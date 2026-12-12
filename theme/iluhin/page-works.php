@@ -20,6 +20,7 @@ $query = new WP_Query(
 ?>
 <div class="ilu-page">
 	<?php get_template_part( 'template-parts/page-head', null, array( 'title' => get_the_title( get_queried_object_id() ) ) ); ?>
+	<?php get_template_part( 'template-parts/works-filter' ); ?>
 	<?php get_template_part( 'template-parts/works-grid', null, array( 'query' => $query ) ); ?>
 </div>
 <?php

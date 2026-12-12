@@ -17,6 +17,10 @@ defined( 'ABSPATH' ) || exit;
 		<?php endif; ?>
 		<span class="work__plus glass"><?php echo iluhin_icon( 'arrow-up-right' ); // phpcs:ignore ?></span>
 	</figure>
+	<?php $cats = get_the_terms( get_the_ID(), 'portfolio_categories' ); ?>
+	<?php if ( $cats && ! is_wp_error( $cats ) ) : ?>
+		<small class="work__cat"><?php echo esc_html( implode( ', ', wp_list_pluck( $cats, 'name' ) ) ); ?></small>
+	<?php endif; ?>
 	<h4><?php the_title(); ?></h4>
 	<?php if ( has_excerpt() ) : ?>
 		<p><?php echo esc_html( wp_strip_all_tags( get_the_excerpt() ) ); ?></p>

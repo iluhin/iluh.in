@@ -67,6 +67,43 @@ function iluhin_upgrade_plans() {
 }
 add_action( 'init', 'iluhin_upgrade_plans' );
 
+/**
+ * One-time switch of saved reviews to the full list from the previous site, with the
+ * authors' photos from the media library. Runs only while every saved review is one of
+ * those authors, so a hand-made list is never replaced.
+ */
+function iluhin_upgrade_reviews() {
+	if ( get_option( 'iluhin_reviews_v2' ) ) {
+		return;
+	}
+	update_option( 'iluhin_reviews_v2', 1, true );
+	$photos = array(
+		'Александр Кузьмин' => 'alexander_kuzmin.jpg',
+		'Игорь Галашевский' => 'igor_galashevskiy.jpg',
+		'Екатерина Благовещенкова' => 'ekaterina_blagoveschenkova.jpg',
+		'Кристина Кондратьева' => 'kristina_kondrateva.jpg',
+		'Денис Ушаков' => 'denis_ushakov.jpg',
+		'Татьяна Курыпова' => 'tatyana_kurypova.jpg',
+		'Олеся' => 'olesya.jpg',
+	);
+	$saved  = get_option( ILUHIN_OPTION, array() );
+	$items  = isset( $saved['reviews']['items'] ) && is_array( $saved['reviews']['items'] ) ? $saved['reviews']['items'] : array();
+	foreach ( $items as $item ) {
+		if ( ! isset( $item['name'] ) || ! isset( $photos[ $item['name'] ] ) ) {
+			return;
+		}
+	}
+	$schema = iluhin_schema();
+	$fresh  = $schema['reviews']['fields']['items']['default'];
+	foreach ( $fresh as $i => $item ) {
+		$url                 = wp_get_upload_dir()['baseurl'] . '/' . $photos[ $item['name'] ];
+		$fresh[ $i ]['photo'] = (int) attachment_url_to_postid( $url );
+	}
+	$saved['reviews']['items'] = $fresh;
+	update_option( ILUHIN_OPTION, $saved );
+}
+add_action( 'init', 'iluhin_upgrade_reviews' );
+
 /** Read one value: iluhin_get( 'hero', 'role' ). */
 function iluhin_get( $sec, $key = null ) {
 	$all = iluhin_settings();

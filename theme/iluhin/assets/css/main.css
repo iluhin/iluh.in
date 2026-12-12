@@ -317,6 +317,13 @@ html.is-loading .up { animation-play-state: paused; }
 .work:hover img { transform: scale(1.06); filter: saturate(1); }
 .work:hover .work__plus, .work:focus-visible .work__plus { opacity: 1; scale: 1; }
 .work h4 { margin-top: 12px; font-size: 16px; font-weight: 600; }
+.work__cat { display: block; margin-top: 12px; font: 500 12px Oswald, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--acc-ink); }
+.work__cat + h4 { margin-top: 4px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: -12px 0 32px; }
+.chips__item { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); font-size: 14px; text-decoration: none; color: var(--soft); transition: color .25s, border-color .25s, background-color .25s; }
+.chips__item small { font-size: 12px; opacity: .6; }
+.chips__item:hover { color: var(--ink); border-color: var(--glass-b); }
+.chips__item[aria-current="page"] { color: var(--on-acc); background: var(--acc); border-color: var(--acc); }
 .work p { font-size: 14px; color: var(--soft); }
 .work--all { display: grid; align-content: end; gap: 6px; padding: 24px; border-radius: 14px; min-height: 160px; }
 .work--all b { font: 600 clamp(40px, 3.6vw, 58px)/1 Oswald, sans-serif; color: var(--acc-ink); }
@@ -338,12 +345,20 @@ html.is-loading .up { animation-play-state: paused; }
 .price--pro h4 { color: var(--acc-ink); }
 
 /* reviews */
-.quotes { display: grid; gap: 16px; }
-.quote { padding: 22px 24px; border-radius: 16px; }
+.quotes { display: grid; grid-auto-flow: column; grid-auto-columns: 100%; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; border-radius: 16px; }
+.quotes::-webkit-scrollbar { display: none; }
+.quote { padding: 24px 26px; border-radius: 16px; scroll-snap-align: start; display: flex; flex-direction: column; }
+.quote figcaption { margin-top: auto; }
+.quotes__nav { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+.quotes__btn { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: var(--ink); font-size: 18px; }
+.quotes__btn[data-dir="-1"] .i { rotate: 180deg; }
+.quotes__btn:disabled { opacity: .35; cursor: default; }
+.quotes__count { font: 500 14px Oswald, sans-serif; letter-spacing: .08em; color: var(--dim); }
+.quotes__count b { color: var(--ink); font-weight: 500; }
 .quote__mark { font-size: 26px; color: var(--acc-ink); }
 .quote blockquote { margin: 6px 0 14px; font-size: 16px; line-height: 1.55; }
 .quote figcaption { display: flex; align-items: center; gap: 12px; font-size: 14px; }
-.ava { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--acc); color: var(--on-acc); font: 600 13px Oswald, sans-serif; flex: none; }
+.ava { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; display: grid; place-items: center; background: var(--acc); color: var(--on-acc); font: 600 13px Oswald, sans-serif; flex: none; }
 .quote b { display: block; font-weight: 600; }
 .quote em { font-style: normal; color: var(--dim); }
 
@@ -453,13 +468,8 @@ html.is-dragging, html.is-dragging * { cursor: grabbing !important; user-select:
 /* ---------- vertical layout ---------- */
 html[data-eff="v"] .panel:not(.hero) { min-height: 100dvh; }
 html[data-eff="v"] .split { min-height: calc(100dvh - 2 * (var(--f) + var(--pad)) - var(--st) - var(--sb)); }
-html[data-eff="v"] .card { position: sticky; top: calc(var(--f) + var(--pad) + var(--st)); height: calc(100dvh - 2 * (var(--f) + var(--pad)) - var(--st) - var(--sb)); }
+html[data-eff="v"] .card { height: calc(100dvh - 2 * (var(--f) + var(--pad)) - var(--st) - var(--sb)); }
 html[data-eff="v"] .body { display: flex; flex-direction: column; justify-content: center; padding: 40px 0; }
-@supports (animation-timeline: view()) {
-  html[data-eff="v"] .panel { view-timeline: --panel block; }
-  html[data-eff="v"] .card img { animation: drift linear both; animation-timeline: --panel; }
-}
-@keyframes drift { from { transform: scale(1.18) translateY(-3%); } to { transform: scale(1.06) translateY(3%); } }
 
 /* ---------- horizontal layout: vertical scroll pans a ribbon ---------- */
 html[data-eff="h"] { scroll-behavior: auto; }
@@ -469,10 +479,10 @@ html[data-eff="h"] .panel { flex: 0 0 100vw; height: 100vh; overflow: clip; }
 html[data-eff="h"] .split { height: 100%; }
 html[data-eff="h"] .card { height: 100%; }
 html[data-eff="h"] .card img { transform: translateX(var(--px, 0)) scale(1.14); }
-/* vertical parallax: photos drift slower than the page (--py set in main.js) */
+/* vertical parallax: the frame scrolls with its block, only the picture inside drifts a little (--py set in main.js) */
 html[data-eff="v"] .card img { transform: translate3d(0, var(--py, 0), 0) scale(1.12); }
 html[data-eff="v"] .hero__photo { transform: translate3d(0, var(--py, 0), 0); }
-html[data-eff="h"] .body { height: 100%; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; justify-content: safe center; padding: 50px 12px 10px 0; scrollbar-width: thin; }
+html[data-eff="h"] .body { height: 100%; overflow-y: auto; display: flex; flex-direction: column; justify-content: safe center; padding: 50px 12px 10px 0; scrollbar-width: thin; }
 html[data-eff="h"] .body > * { flex-shrink: 0; }
 
 /* ---------- responsive ---------- */

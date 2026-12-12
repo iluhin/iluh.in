@@ -202,11 +202,11 @@
   // one frame loop: horizontal pan with easing, card parallax, progress bar
   const bar = $("#progress");
   const imgs = panels.map((p) => p.querySelector(".card img"));
-  // vertical parallax: a photo moves up to 5% of its frame against the scroll; the hero slides a third slower
+  // vertical parallax: frames scroll with the page, the picture inside drifts up to 5% of the frame; the hero lags only slightly
   const heroPhoto = $(".hero__photo");
   const drift = () => {
     const vh = innerHeight;
-    if (heroPhoto && scrollY < vh * 1.5) heroPhoto.style.setProperty("--py", `${(scrollY * 0.3).toFixed(1)}px`);
+    if (heroPhoto && scrollY < vh * 1.5) heroPhoto.style.setProperty("--py", `${(scrollY * 0.12).toFixed(1)}px`);
     imgs.forEach((img) => {
       if (!img) return;
       const r = img.parentElement.getBoundingClientRect();
@@ -232,6 +232,26 @@
     } else if (!reduced) drift();
     requestAnimationFrame(tick);
   };
+
+  // reviews carousel: arrows page by one card, the counter follows native swipes too
+  $$(".quotes").forEach((list) => {
+    const nav = list.nextElementSibling;
+    if (!nav || !nav.classList.contains("quotes__nav")) return;
+    const [prev, next] = nav.querySelectorAll("button");
+    const num = nav.querySelector(".quotes__count b");
+    const sync = () => {
+      const i = Math.round(list.scrollLeft / list.clientWidth);
+      num.textContent = i + 1;
+      prev.disabled = i <= 0;
+      next.disabled = i >= list.children.length - 1;
+    };
+    nav.addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (b) list.scrollBy({ left: list.clientWidth * Number(b.dataset.dir), behavior: reduced ? "auto" : "smooth" });
+    });
+    list.addEventListener("scroll", sync, { passive: true });
+    sync();
+  });
 
   // in-page anchors: horizontal mode maps a panel to its scroll position
   $$('a[href*="#"]').forEach((a) => a.addEventListener("click", (e) => {

@@ -48,7 +48,39 @@ add_action(
 				'show_in_rest'  => true,
 			)
 		);
+		// Same taxonomy name as the previous theme, so the old "Фото / Сайты / Ремонт" terms come back as they are.
+		register_taxonomy(
+			'portfolio_categories',
+			'portfolio',
+			array(
+				'labels'            => array(
+					'name'          => 'Категории работ',
+					'singular_name' => 'Категория работ',
+					'menu_name'     => 'Категории',
+					'add_new_item'  => 'Новая категория',
+					'edit_item'     => 'Редактировать категорию',
+					'all_items'     => 'Все категории',
+				),
+				'hierarchical'      => true,
+				'public'            => true,
+				'show_admin_column' => true,
+				'show_in_rest'      => true,
+				'rewrite'           => array( 'slug' => 'portfolio-category' ),
+			)
+		);
 	}
+);
+
+/** Rewrite rules change with the theme version (new taxonomy URLs): flush once per change. */
+add_action(
+	'init',
+	function () {
+		if ( get_option( 'iluhin_rewrite_v' ) !== '2' ) {
+			flush_rewrite_rules( false );
+			update_option( 'iluhin_rewrite_v', '2', true );
+		}
+	},
+	99
 );
 
 add_action(
