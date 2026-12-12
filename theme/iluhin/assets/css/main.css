@@ -136,9 +136,10 @@ html[data-menu="overlay"] { --sl: 0px; --st: 60px; }
 
   /* top bar and bottom dock: one glass strip, the progress runs along its edge */
   html[data-menu="top"] .rail, html[data-menu="dock"] .rail { bottom: auto; width: auto; height: 56px; flex-direction: row; gap: 6px; padding: 0 8px 0 6px; border-radius: 999px; }
-  html[data-menu="top"] .rail { right: calc(var(--f) + 12px + var(--dock-w, 250px)); }
+  /* hugs its items; may only grow up to the dock */
+  html[data-menu="top"] .rail { max-width: calc(100% - 2 * var(--f) - 24px - var(--dock-w, 250px)); }
   html[data-menu="dock"] .rail { top: auto; bottom: calc(var(--f) + 14px); left: 50%; translate: -50% 0; max-width: calc(100vw - 2 * var(--f) - 48px); }
-  html[data-menu="top"] .rail nav, html[data-menu="dock"] .rail nav { flex-direction: row; align-items: center; justify-content: flex-start; height: 100%; padding: 0; }
+  html[data-menu="top"] .rail nav, html[data-menu="dock"] .rail nav { flex: 0 1 auto; flex-direction: row; align-items: center; justify-content: flex-start; height: 100%; padding: 0; }
   html[data-menu="top"] .rail nav a, html[data-menu="dock"] .rail nav a { padding: 10px 15px; }
   html[data-menu="top"] .rail__progress, html[data-menu="dock"] .rail__progress { position: absolute; left: 28px; right: 28px; bottom: 4px; width: auto; height: 2px; background: transparent; }
   html[data-menu="dock"] .rail__progress { top: 4px; bottom: auto; }
