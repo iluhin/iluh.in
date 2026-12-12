@@ -1,0 +1,40 @@
+/*!
+ * Iluhin Translate admin.
+ * Copyright (c) 2026 Ilya Anisimov (https://iluh.in). All rights reserved.
+ */
+.ilt { --acc: #ffb627; --ink: #17171a; --soft: #6b6b72; --line: #e4e4e8; max-width: 1180px; }
+.ilt-head { margin: 18px 0 14px; padding: 22px 26px; border-radius: 16px; background: #17171a; color: #f4f2ee; }
+.ilt-head h1 { margin: 0 0 6px; padding: 0; color: #fff; font-size: 24px; }
+.ilt-head p { margin: 0; color: #c9c7c2; }
+.ilt-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; }
+.ilt-tabs a { padding: 9px 16px; border-radius: 999px; background: #fff; border: 1px solid var(--line); color: var(--ink); text-decoration: none; font-weight: 500; }
+.ilt-tabs a:hover { border-color: #c9c9cf; }
+.ilt-tabs a.is-on { background: var(--acc); border-color: var(--acc); color: #17171a; }
+.ilt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.ilt-card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 20px 24px; }
+.ilt-card--wide { grid-column: 1 / -1; }
+.ilt-card h2 { margin: 0 0 10px; font-size: 17px; }
+.ilt-form h2 { margin-top: 26px; }
+.ilt-form h2:first-of-type { margin-top: 0; }
+.ilt-big { margin: 0 0 8px; font-size: 34px; font-weight: 600; line-height: 1.1; }
+.ilt-big small { font-size: 14px; font-weight: 400; color: var(--soft); }
+.ilt-stats { margin: 0; color: var(--soft); }
+.ilt-field small { color: var(--soft); }
+.ilt-seg { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.ilt-seg label { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; cursor: pointer; }
+.ilt-seg label:has(input:checked) { border-color: var(--acc); background: #fff6e0; }
+.ilt-error, .ilt-box__error { color: #b32d2e; }
+.ilt-progress { height: 8px; margin: 14px 0 8px; border-radius: 8px; background: #f0f0f2; overflow: hidden; }
+.ilt-progress span { display: block; height: 100%; background: var(--acc); transform-origin: left; transform: scaleX(var(--p, 0)); transition: transform .4s ease; }
+.ilt-log { max-height: 260px; overflow: auto; margin: 0; padding-left: 22px; color: var(--soft); }
+.ilt-log .is-bad { color: #b32d2e; }
+.ilt-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 500; background: #f0f0f2; color: var(--soft); white-space: nowrap; }
+.ilt-badge--ok { background: #e3f6e8; color: #1e7a3a; }
+.ilt-badge--outdated, .ilt-badge--queued { background: #fff3d6; color: #8a5b00; }
+.ilt-badge--error { background: #fde7e7; color: #b32d2e; }
+.ilt-texts td:first-child { width: 42%; }
+.ilt-mark { color: #8a5b00; font-size: 12px; }
+.ilt-foot { margin-top: 22px; color: var(--soft); }
+.ilt-box__lang { display: flex; align-items: center; gap: 10px; margin: 16px 0 8px; font-size: 14px; }
+.ilt-box__lang:first-of-type { margin-top: 4px; }
+.ilt-code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; }

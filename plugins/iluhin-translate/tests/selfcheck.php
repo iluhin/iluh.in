@@ -1,0 +1,83 @@
+<?php
+/**
+ * Self-check of the pure logic. Run inside a local WordPress (e.g. Playground):
+ * open /wp-content/plugins/iluhin-translate/tests/selfcheck.php. Never deployed.
+ *
+ * @package   IluhinTranslate
+ * @copyright 2026 Ilya Anisimov. All rights reserved.
+ */
+
+require dirname( __DIR__, 4 ) . '/wp-load.php';
+header( 'Content-Type: text/plain; charset=utf-8' );
+
+$fails = 0;
+$check = function ( $name, $ok ) use ( &$fails ) {
+	echo ( $ok ? 'ok   ' : 'FAIL ' ) . $name . "\n";
+	$fails += $ok ? 0 : 1;
+};
+
+// Long content splits at blank lines and joins back byte for byte.
+$text = '';
+for ( $i = 0; $i < 300; $i++ ) {
+	$text .= "<!-- wp:paragraph -->\n<p>Абзац номер $i, в нём достаточно текста.</p>\n<!-- /wp:paragraph -->" . ( 0 === $i % 7 ? "\n\n\n" : "\n\n" );
+}
+list( $chunks, $seps ) = ilt_split( $text, 2000 );
+$check( 'split makes several parts', count( $chunks ) > 5 );
+$check( 'every part fits the limit', max( array_map( 'strlen', $chunks ) ) <= 2000 );
+$check( 'join restores the text exactly', ilt_join( $chunks, $seps ) === $text );
+list( $one ) = ilt_split( 'короткий' );
+$check( 'short text stays whole', array( 'короткий' ) === $one );
+
+// Batches.
+$batches = ilt_batches( array_fill( 0, 95, 'слово' ) );
+$check( 'batches hold at most 40 items', 3 === count( $batches ) && 40 === count( $batches[0] ) );
+
+// Parsing the AI answer.
+$check( 'parse plain json', array( 'a', 'b' ) === ilt_parse_translations( '{"translations":["a","b"]}', 2 ) );
+$check( 'parse fenced json', array( 'a' ) === ilt_parse_translations( "```json\n{\"translations\":[\"a\"]}\n```", 1 ) );
+$check( 'wrong count is an error', is_wp_error( ilt_parse_translations( '{"translations":["a"]}', 2 ) ) );
+
+// Addresses.
+$saved = get_option( ILT_OPTION );
+update_option( ILT_OPTION, array_merge( ilt_settings(), array( 'languages' => "en English\nde Deutsch" ) ) );
+$home = untrailingslashit( get_option( 'home' ) );
+$check( 'adds prefix', $home . '/en/blog/' === ilt_localize_url( $home . '/blog/', 'en' ) );
+$check( 'switches prefix', $home . '/de/blog/?x=1#y' === ilt_localize_url( $home . '/en/blog/?x=1#y', 'de' ) );
+$check( 'removes prefix', $home . '/blog/' === ilt_localize_url( $home . '/en/blog/', 'ru' ) );
+$check( 'home page', $home . '/en/' === ilt_localize_url( $home, 'en' ) );
+$check( 'files stay', $home . '/wp-content/a.jpg' === ilt_localize_url( $home . '/wp-content/a.jpg', 'en' ) );
+$check( 'other sites stay', 'https://example.com/x/' === ilt_localize_url( 'https://example.com/x/', 'en' ) );
+$check( 'anchors stay', '#contact' === ilt_localize_url( '#contact', 'en' ) );
+$check( 'real files stay', $home . '/cv.pdf' === ilt_localize_url( $home . '/cv.pdf', 'en' ) );
+$check( 'words starting like a code stay', $home . '/en/english/' === ilt_localize_url( $home . '/english/', 'en' ) );
+$check( 'language list ignores junk', array( 'en' => 'English' ) === ilt_clean_languages( "en English\nru Русский\nbad\nen Again" ) );
+
+// Page translation with a known dictionary.
+$GLOBALS['ilt_lang']           = 'en';
+$GLOBALS['ilt_dicts']['en']    = array(
+	md5( 'Привет' )        => array( 's' => 'Привет', 't' => 'Hello', 'e' => false ),
+	md5( 'Фото "Ильи"' )   => array( 's' => 'Фото "Ильи"', 't' => 'Photo of "Ilya"', 'e' => false ),
+);
+$html = '<html><head><title>Привет</title><script>var a="Привет";</script></head><body><p> Привет </p><!--ilt:skip--><p>Текст записи</p><!--ilt:skip--><p>Вложенный</p><!--/ilt:skip--><p>Хвост записи</p><!--/ilt:skip--><img alt="Фото &quot;Ильи&quot;"><a href="' . $home . '/blog/">Новое</a><a data-ilt-keep title="Русский" href="' . $home . '/">RU</a></body></html>';
+$out  = ilt_translate_html( $html );
+$check( 'text node translated, spaces kept', false !== strpos( $out, '<p> Hello </p>' ) );
+$check( 'title translated', false !== strpos( $out, '<title>Hello</title>' ) );
+$check( 'script untouched', false !== strpos( $out, 'var a="Привет";' ) );
+$check( 'attribute translated and escaped', false !== strpos( $out, 'alt="Photo of &quot;Ilya&quot;"' ) );
+$check( 'site link localized', false !== strpos( $out, 'href="' . $home . '/en/blog/"' ) );
+$check( 'switcher link kept', false !== strpos( $out, 'data-ilt-keep title="Русский" href="' . $home . '/"' ) );
+$check( 'post text left whole', false !== strpos( $out, '<p>Текст записи</p>' ) && ! isset( $GLOBALS['ilt_new'][ md5( 'Текст записи' ) ] ) && ! isset( $GLOBALS['ilt_new'][ md5( 'Хвост записи' ) ] ) && false === strpos( $out, 'ilt:skip' ) );
+$check( 'unknown text queued', isset( $GLOBALS['ilt_new'][ md5( 'Новое' ) ] ) );
+$GLOBALS['ilt_new'] = array();
+
+// Editor box: an untouched textarea comes back with CRLF and must not count as a hand edit.
+require_once ILT_DIR . '/inc/metabox.php';
+$shown = "<p>a</p>\n<p>b</p>";
+$check( 'untouched textarea is not an edit', ! ilt_box_changed( ilt_box_value( "<p>a</p>\r\n<p>b</p>" ), md5( $shown ), $shown ) );
+$check( 'real change is an edit', ilt_box_changed( ilt_box_value( '<p>c</p>' ), md5( $shown ), $shown ) );
+
+// Test provider keeps markup.
+$check( 'fake translation keeps tags', '<p>[EN] Текст</p>' === ilt_fake_translation( '<p>Текст</p>', 'en' ) );
+
+update_option( ILT_OPTION, $saved );
+echo $fails ? "\n$fails FAILED\n" : "\nall passed\n";

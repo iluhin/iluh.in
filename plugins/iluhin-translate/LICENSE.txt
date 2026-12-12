@@ -1,0 +1,6 @@
+Iluhin Translate
+Copyright (c) 2026 Ilya Anisimov (https://iluh.in). All rights reserved.
+
+This plugin is proprietary software. No part of it may be copied, modified,
+distributed, sublicensed or sold without prior written permission of the author.
+It is licensed for use on the author's own websites only.

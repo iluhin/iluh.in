@@ -1,0 +1,383 @@
+<?php
+/**
+ * Admin page "Перевод": state, "Translate all", settings, texts of the site, posts.
+ *
+ * @package   IluhinTranslate
+ * @copyright 2026 Ilya Anisimov. All rights reserved.
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+add_action(
+	'admin_menu',
+	function () {
+		add_menu_page( 'Перевод сайта', 'Перевод', 'manage_options', 'ilt', 'ilt_admin_page', 'dashicons-translation', 4 );
+	}
+);
+
+add_action(
+	'admin_init',
+	function () {
+		register_setting(
+			'ilt',
+			ILT_OPTION,
+			array(
+				'type'              => 'array',
+				'sanitize_callback' => 'ilt_sanitize_settings',
+			)
+		);
+	}
+);
+
+add_action(
+	'admin_enqueue_scripts',
+	function ( $hook ) {
+		if ( 'toplevel_page_ilt' !== $hook ) {
+			return;
+		}
+		wp_enqueue_style( 'ilt-admin', ILT_URI . '/assets/admin.css', array(), ILT_VERSION );
+		wp_enqueue_script( 'ilt-admin', ILT_URI . '/assets/admin.js', array(), ILT_VERSION, true );
+		wp_localize_script(
+			'ilt-admin',
+			'ILT',
+			array(
+				'ajax'  => admin_url( 'admin-ajax.php' ),
+				'nonce' => wp_create_nonce( 'ilt_admin' ),
+			)
+		);
+	}
+);
+
+add_filter(
+	'plugin_action_links_iluhin-translate/iluhin-translate.php',
+	function ( $links ) {
+		array_unshift( $links, '<a href="' . esc_url( admin_url( 'admin.php?page=ilt' ) ) . '">Настройки</a>' );
+		return $links;
+	}
+);
+
+function ilt_admin_url( $tab, $args = array() ) {
+	return add_query_arg( array_merge( array( 'page' => 'ilt', 'tab' => $tab ), $args ), admin_url( 'admin.php' ) );
+}
+
+/** Published posts of the translated types, newest first. */
+function ilt_admin_post_ids() {
+	$ids = get_posts(
+		array(
+			'post_type'      => ilt_post_types(),
+			'post_status'    => 'publish',
+			'posts_per_page' => -1,
+			'fields'         => 'ids',
+			'orderby'        => 'modified',
+		)
+	);
+	update_postmeta_cache( $ids );
+	return $ids;
+}
+
+function ilt_admin_page() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+	$tabs = array(
+		'status'   => 'Состояние',
+		'settings' => 'Настройки',
+		'texts'    => 'Тексты сайта',
+		'posts'    => 'Страницы и записи',
+	);
+	$tab  = isset( $_GET['tab'] ) && isset( $tabs[ $_GET['tab'] ] ) ? sanitize_key( $_GET['tab'] ) : 'status'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	echo '<div class="wrap ilt">';
+	echo '<header class="ilt-head"><h1>Перевод сайта</h1><p>' . esc_html( ilt_admin_summary() ) . '</p></header>';
+	echo '<nav class="ilt-tabs">';
+	foreach ( $tabs as $key => $label ) {
+		printf( '<a href="%s" class="%s">%s</a>', esc_url( ilt_admin_url( $key ) ), $key === $tab ? 'is-on' : '', esc_html( $label ) );
+	}
+	echo '</nav>';
+	if ( isset( $_GET['saved'] ) || isset( $_GET['settings-updated'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		echo '<div class="notice notice-success is-dismissible"><p>Сохранено.</p></div>';
+	}
+	call_user_func( 'ilt_tab_' . $tab );
+	echo '<p class="ilt-foot">Iluhin Translate &copy; ' . esc_html( gmdate( 'Y' ) ) . ' Илья Анисимов. Все права защищены.</p></div>';
+}
+
+function ilt_admin_summary() {
+	$langs = ilt_targets();
+	if ( ! $langs ) {
+		return 'Языки перевода не заданы: добавьте их в настройках.';
+	}
+	$prov = ilt_providers()[ ilt_opt( 'provider' ) ];
+	$key  = 'test' === ilt_opt( 'provider' ) ? '' : ( '' !== ilt_api_key() ? ', ключ задан' : ', ключ не задан' );
+	$warn = get_option( 'permalink_structure' ) ? '' : ' Включите постоянные ссылки (Настройки → Постоянные ссылки): без них адреса /en/ не откроются.';
+	return sprintf( 'Русский → %s. %s%s.%s', implode( ', ', $langs ), $prov, $key, $warn );
+}
+
+// ---------- tab: state ----------
+
+function ilt_tab_status() {
+	$ids = ilt_admin_post_ids();
+	echo '<div class="ilt-grid">';
+	foreach ( ilt_targets() as $lang => $name ) {
+		$count = array_fill_keys( array( 'ok', 'outdated', 'none', 'queued', 'error' ), 0 );
+		foreach ( $ids as $id ) {
+			++$count[ ilt_post_state( $id, $lang ) ];
+		}
+		$texts = count( ilt_dict( $lang ) );
+		printf(
+			'<section class="ilt-card"><h2>%s</h2><p class="ilt-big">%d <small>из %d страниц и записей</small></p><ul class="ilt-stats"><li>Устарело: %d</li><li>Не переведено: %d</li><li>В очереди: %d</li><li>Ошибки: %d</li><li>Текстов сайта в словаре: %d</li></ul></section>',
+			esc_html( $name ),
+			(int) $count['ok'],
+			count( $ids ),
+			(int) $count['outdated'],
+			(int) $count['none'],
+			(int) $count['queued'],
+			(int) $count['error'],
+			(int) $texts
+		);
+	}
+	$pending = count( (array) get_option( ILT_PENDING, array() ) );
+	$error   = (string) get_option( 'ilt_last_error', '' );
+	echo '<section class="ilt-card ilt-card--wide"><h2>Перевести всё</h2>';
+	echo '<p>Переводит всё, что ещё не переведено или устарело: страницы, записи, работы и тексты темы. Поправленное вручную не трогает. Можно закрыть вкладку: недоделанное продолжится в фоне.</p>';
+	printf( '<p>Текстов ждут перевода: <strong id="ilt-pending">%d</strong></p>', (int) $pending );
+	if ( $error ) {
+		printf( '<p class="ilt-error">Последняя ошибка: %s</p>', esc_html( $error ) );
+	}
+	echo '<p><button class="button button-primary button-hero" id="ilt-all"' . ( ilt_ready() && ilt_targets() ? '' : ' disabled' ) . '>Перевести всё</button> ';
+	echo '<button class="button" id="ilt-test"' . ( ilt_ready() && ilt_targets() ? '' : ' disabled' ) . '>Проверить подключение</button></p>';
+	echo '<div class="ilt-progress" hidden><span id="ilt-bar"></span></div><ol class="ilt-log" id="ilt-log" aria-live="polite"></ol>';
+	if ( ! ilt_ready() ) {
+		printf( '<p class="ilt-error">Сначала задайте ключ API в <a href="%s">настройках</a>.</p>', esc_url( ilt_admin_url( 'settings' ) ) );
+	}
+	echo '</section></div>';
+}
+
+// ---------- tab: settings ----------
+
+function ilt_tab_settings() {
+	$s = ilt_settings();
+	echo '<form method="post" action="options.php" class="ilt-card ilt-form">';
+	settings_fields( 'ilt' );
+	$n = ILT_OPTION;
+
+	echo '<h2>Сервис перевода</h2><div class="ilt-seg">';
+	foreach ( ilt_providers() as $key => $label ) {
+		printf( '<label><input type="radio" name="%s[provider]" value="%s"%s> <span>%s</span></label>', esc_attr( $n ), esc_attr( $key ), checked( $s['provider'], $key, false ), esc_html( $label ) );
+	}
+	echo '</div>';
+
+	if ( ilt_key_in_config() ) {
+		echo '<p class="ilt-field"><strong>Ключ API</strong><br>Задан в wp-config.php (ILT_API_KEY).</p>';
+	} else {
+		$has = '' !== $s['api_key'];
+		printf(
+			'<p class="ilt-field"><label><strong>Ключ API</strong><br><input type="password" class="regular-text" name="%s[api_key]" autocomplete="new-password" placeholder="%s"></label><br><small>Хранится в базе сайта и в браузер не отдаётся. Можно задать в wp-config.php: define( \'ILT_API_KEY\', \'...\' );</small>%s</p>',
+			esc_attr( $n ),
+			esc_attr( $has ? 'Ключ сохранён. Чтобы заменить, вставьте новый' : 'Вставьте ключ' ),
+			$has ? sprintf( '<br><label><input type="checkbox" name="%s[forget_key]" value="1"> Удалить сохранённый ключ</label>', esc_attr( $n ) ) : ''
+		);
+	}
+	printf(
+		'<p class="ilt-field"><label><strong>Модель</strong><br><input type="text" class="regular-text" name="%s[model]" value="%s" list="ilt-models"></label><br><small>Для Claude: claude-opus-5-5 (лучшее качество), claude-sonnet-5-5 (дешевле), claude-haiku-5-5 (самая дешёвая). Для OpenRouter: например anthropic/claude-sonnet-5.5.</small></p>',
+		esc_attr( $n ),
+		esc_attr( $s['model'] )
+	);
+	echo '<datalist id="ilt-models"><option value="claude-opus-5-5"><option value="claude-sonnet-5-5"><option value="claude-haiku-5-5"></datalist>';
+	printf(
+		'<p class="ilt-field"><label><strong>Адрес API</strong> (только для OpenAI-совместимого)<br><input type="url" class="regular-text" name="%s[base_url]" value="%s"></label><br><small>OpenRouter: https://openrouter.ai/api/v1 · OpenAI: https://api.openai.com/v1 · DeepSeek: https://api.deepseek.com/v1</small></p>',
+		esc_attr( $n ),
+		esc_attr( $s['base_url'] )
+	);
+
+	echo '<h2>Языки</h2>';
+	printf(
+		'<p class="ilt-field"><label><strong>На какие языки переводить</strong><br><textarea class="large-text" rows="4" name="%s[languages]">%s</textarea></label><br><small>По строке на язык: код и название, например «en English» или «de Deutsch». Код станет началом адреса: iluh.in/en/. Русский — основной язык, его указывать не нужно.</small></p>',
+		esc_attr( $n ),
+		esc_textarea( $s['languages'] )
+	);
+	printf(
+		'<p class="ilt-field"><label><input type="checkbox" name="%s[auto]" value="1"%s> Переводить автоматически, когда страница или запись публикуется или обновляется</label></p>',
+		esc_attr( $n ),
+		checked( $s['auto'], true, false )
+	);
+
+	echo '<h2>Как переводить</h2>';
+	printf(
+		'<p class="ilt-field"><label><strong>Словарь терминов</strong><br><textarea class="large-text" rows="5" name="%s[glossary]" placeholder="кейс = case study&#10;Илюхин">%s</textarea></label><br><small>По строке: «русский = перевод». Слово без перевода останется как есть.</small></p>',
+		esc_attr( $n ),
+		esc_textarea( $s['glossary'] )
+	);
+	printf(
+		'<p class="ilt-field"><label><strong>Пожелания к стилю</strong><br><textarea class="large-text" rows="3" name="%s[style]" placeholder="Обращаться на you, без канцелярита.">%s</textarea></label></p>',
+		esc_attr( $n ),
+		esc_textarea( $s['style'] )
+	);
+	submit_button( 'Сохранить настройки' );
+	echo '</form>';
+}
+
+// ---------- tab: texts ----------
+
+function ilt_tab_texts() {
+	$langs = ilt_targets();
+	if ( ! $langs ) {
+		echo '<p>Сначала добавьте язык в настройках.</p>';
+		return;
+	}
+	$lang = isset( $_GET['lang'], $langs[ $_GET['lang'] ] ) ? sanitize_key( $_GET['lang'] ) : key( $langs ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	$dict = ilt_dict( $lang );
+	echo '<div class="ilt-card ilt-card--wide"><p>Надписи темы, кнопки, меню и тексты главной из «Мой сайт». Новые тексты появляются здесь сами, когда кто-то открывает сайт на этом языке, и переводятся в фоне. Исправленный вручную текст ИИ больше не меняет.</p>';
+	if ( count( $langs ) > 1 ) {
+		echo '<p class="ilt-seg">';
+		foreach ( $langs as $code => $name ) {
+			printf( '<a class="button%s" href="%s">%s</a> ', $code === $lang ? ' button-primary' : '', esc_url( ilt_admin_url( 'texts', array( 'lang' => $code ) ) ), esc_html( $name ) );
+		}
+		echo '</p>';
+	}
+	if ( ! $dict ) {
+		echo '<p>Пока пусто. Нажмите «Перевести всё» на вкладке «Состояние» или откройте сайт на этом языке.</p></div>';
+		return;
+	}
+	echo '<p><input type="search" id="ilt-filter" class="regular-text" placeholder="Найти текст"></p>';
+	printf( '<form method="post" action="%s">', esc_url( admin_url( 'admin-post.php' ) ) );
+	wp_nonce_field( 'ilt_texts' );
+	printf( '<input type="hidden" name="action" value="ilt_texts"><input type="hidden" name="lang" value="%s">', esc_attr( $lang ) );
+	echo '<table class="widefat striped ilt-texts"><thead><tr><th>Русский</th><th>Перевод</th></tr></thead><tbody>';
+	foreach ( $dict as $key => $row ) {
+		printf(
+			'<tr><td>%s%s</td><td><textarea rows="2" class="large-text" name="t[%s]">%s</textarea></td></tr>',
+			esc_html( $row['s'] ),
+			! empty( $row['e'] ) ? ' <em class="ilt-mark">вручную</em>' : '',
+			esc_attr( $key ),
+			esc_textarea( $row['t'] )
+		);
+	}
+	echo '</tbody></table>';
+	submit_button( 'Сохранить тексты' );
+	echo '</form></div>';
+}
+
+add_action(
+	'admin_post_ilt_texts',
+	function () {
+		if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'ilt_texts' ) ) {
+			wp_die( 'Нет доступа.' );
+		}
+		$lang  = isset( $_POST['lang'] ) ? sanitize_key( $_POST['lang'] ) : '';
+		$input = isset( $_POST['t'] ) && is_array( $_POST['t'] ) ? wp_unslash( $_POST['t'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized per row
+		if ( ! isset( ilt_targets()[ $lang ] ) ) {
+			wp_die( 'Неизвестный язык.' );
+		}
+		$dict    = ilt_dict( $lang );
+		$changed = array();
+		foreach ( $input as $key => $value ) {
+			$key   = sanitize_key( $key );
+			$value = wp_kses_post( trim( (string) $value ) );
+			if ( isset( $dict[ $key ] ) && $value !== $dict[ $key ]['t'] ) {
+				$changed[ $key ] = array(
+					's' => $dict[ $key ]['s'],
+					't' => $value,
+					'e' => '' !== $value,
+				);
+			}
+		}
+		if ( $changed ) {
+			ilt_dict_put( $lang, $changed );
+		}
+		wp_safe_redirect( ilt_admin_url( 'texts', array( 'lang' => $lang, 'saved' => 1 ) ) );
+		exit;
+	}
+);
+
+// ---------- tab: posts ----------
+
+function ilt_tab_posts() {
+	$ids   = array_slice( ilt_admin_post_ids(), 0, 300 );
+	$langs = ilt_targets();
+	echo '<div class="ilt-card ilt-card--wide"><table class="widefat striped"><thead><tr><th>Страница или запись</th><th>Тип</th>';
+	foreach ( $langs as $name ) {
+		echo '<th>' . esc_html( $name ) . '</th>';
+	}
+	echo '</tr></thead><tbody>';
+	foreach ( $ids as $id ) {
+		$type = get_post_type_object( get_post_type( $id ) );
+		printf( '<tr><td><a href="%s">%s</a></td><td>%s</td>', esc_url( get_edit_post_link( $id ) ), esc_html( get_the_title( $id ) ), esc_html( $type ? $type->labels->singular_name : '' ) );
+		foreach ( array_keys( $langs ) as $lang ) {
+			$state = ilt_post_state( $id, $lang );
+			$tr    = ilt_get_tr( $id, $lang );
+			printf( '<td><span class="ilt-badge ilt-badge--%s" title="%s">%s</span></td>', esc_attr( $state ), esc_attr( $tr['error'] ), esc_html( ilt_state_label( $state ) ) );
+		}
+		echo '</tr>';
+	}
+	echo '</tbody></table></div>';
+}
+
+// ---------- ajax for the "Translate all" button ----------
+
+function ilt_ajax_guard() {
+	if ( ! current_user_can( 'manage_options' ) || ! check_ajax_referer( 'ilt_admin', 'nonce', false ) ) {
+		wp_send_json_error( array( 'message' => 'Нет доступа.' ), 403 );
+	}
+}
+
+add_action(
+	'wp_ajax_ilt_plan',
+	function () {
+		ilt_ajax_guard();
+		$todo = array();
+		foreach ( ilt_admin_post_ids() as $id ) {
+			foreach ( array_keys( ilt_targets() ) as $lang ) {
+				if ( ilt_stale_fields( $id, $lang ) ) {
+					$todo[] = array(
+						'id'    => $id,
+						'title' => get_the_title( $id ),
+					);
+					break;
+				}
+			}
+		}
+		wp_send_json_success(
+			array(
+				'posts'   => $todo,
+				'pending' => ilt_seed_strings(),
+			)
+		);
+	}
+);
+
+add_action(
+	'wp_ajax_ilt_post',
+	function () {
+		ilt_ajax_guard();
+		$id   = isset( $_POST['id'] ) ? absint( $_POST['id'] ) : 0;
+		$done = $id ? ilt_translate_post( $id ) : new WP_Error( 'ilt_id', 'Нет такой записи.' );
+		if ( is_wp_error( $done ) ) {
+			wp_send_json_error( array( 'message' => $done->get_error_message() ) );
+		}
+		wp_send_json_success();
+	}
+);
+
+add_action(
+	'wp_ajax_ilt_texts',
+	function () {
+		ilt_ajax_guard();
+		$left = ilt_translate_strings( 60 );
+		if ( is_wp_error( $left ) ) {
+			wp_send_json_error( array( 'message' => $left->get_error_message() ) );
+		}
+		wp_send_json_success( array( 'pending' => $left ) );
+	}
+);
+
+add_action(
+	'wp_ajax_ilt_test',
+	function () {
+		ilt_ajax_guard();
+		$lang = key( ilt_targets() );
+		$done = ilt_ai_translate( array( 'Привет! Это проверка связи с сервисом перевода.' ), $lang );
+		if ( is_wp_error( $done ) ) {
+			wp_send_json_error( array( 'message' => $done->get_error_message() ) );
+		}
+		wp_send_json_success( array( 'message' => 'Работает. Ответ: ' . $done[0] ) );
+	}
+);

@@ -1,0 +1,101 @@
+<?php
+/**
+ * Plugin settings: provider, key, model, languages, glossary.
+ *
+ * @package   IluhinTranslate
+ * @copyright 2026 Ilya Anisimov. All rights reserved.
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+const ILT_OPTION = 'ilt_settings';
+
+function ilt_providers() {
+	return array(
+		'anthropic' => 'Claude (Anthropic)',
+		'openai'    => 'OpenAI-совместимый (OpenAI, OpenRouter, DeepSeek…)',
+		'test'      => 'Тестовый режим, без ИИ',
+	);
+}
+
+function ilt_defaults() {
+	return array(
+		'provider'  => 'anthropic',
+		'api_key'   => '',
+		'model'     => 'claude-opus-5-5',
+		'base_url'  => 'https://openrouter.ai/api/v1',
+		'languages' => 'en English',
+		'auto'      => true,
+		'glossary'  => '',
+		'style'     => '',
+	);
+}
+
+function ilt_settings() {
+	$saved = get_option( ILT_OPTION, array() );
+	return array_merge( ilt_defaults(), is_array( $saved ) ? $saved : array() );
+}
+
+function ilt_opt( $key ) {
+	$all = ilt_settings();
+	return isset( $all[ $key ] ) ? $all[ $key ] : null;
+}
+
+/** The key can live in wp-config.php (define( 'ILT_API_KEY', '...' )) to keep it out of the database. */
+function ilt_api_key() {
+	if ( defined( 'ILT_API_KEY' ) && ILT_API_KEY ) {
+		return (string) ILT_API_KEY;
+	}
+	return (string) ilt_opt( 'api_key' );
+}
+
+function ilt_key_in_config() {
+	return defined( 'ILT_API_KEY' ) && ILT_API_KEY;
+}
+
+function ilt_ready() {
+	return 'test' === ilt_opt( 'provider' ) || '' !== ilt_api_key();
+}
+
+function ilt_post_types() {
+	return apply_filters( 'ilt_post_types', array( 'post', 'page', 'portfolio' ) );
+}
+
+/** "en English" lines -> normalized text; unknown or duplicate codes are dropped. */
+function ilt_clean_languages( $raw ) {
+	$out = array();
+	foreach ( preg_split( '/\R/u', (string) $raw ) as $line ) {
+		if ( preg_match( '/^\s*([a-z]{2}(?:-[a-z]{2,4})?)\s+(.+?)\s*$/iu', $line, $m ) ) {
+			$code = strtolower( $m[1] );
+			if ( ilt_source() !== $code && ! isset( $out[ $code ] ) ) {
+				$out[ $code ] = sanitize_text_field( $m[2] );
+			}
+		}
+	}
+	return $out;
+}
+
+function ilt_sanitize_settings( $in ) {
+	$in   = is_array( $in ) ? $in : array();
+	$old  = ilt_settings();
+	$out  = ilt_defaults();
+	$prov = isset( $in['provider'] ) ? sanitize_key( $in['provider'] ) : $old['provider'];
+
+	$out['provider'] = isset( ilt_providers()[ $prov ] ) ? $prov : 'anthropic';
+	// An empty key field keeps the saved key; the checkbox removes it.
+	$key            = isset( $in['api_key'] ) ? trim( sanitize_text_field( $in['api_key'] ) ) : '';
+	$out['api_key'] = ! empty( $in['forget_key'] ) ? '' : ( '' !== $key ? $key : $old['api_key'] );
+	$out['model']   = isset( $in['model'] ) && '' !== trim( $in['model'] ) ? sanitize_text_field( $in['model'] ) : $old['model'];
+	$out['base_url'] = isset( $in['base_url'] ) ? esc_url_raw( trim( $in['base_url'] ) ) : $old['base_url'];
+
+	$langs = ilt_clean_languages( isset( $in['languages'] ) ? $in['languages'] : '' );
+	$lines = array();
+	foreach ( $langs as $code => $name ) {
+		$lines[] = $code . ' ' . $name;
+	}
+	$out['languages'] = implode( "\n", $lines );
+	$out['auto']      = ! empty( $in['auto'] );
+	$out['glossary']  = isset( $in['glossary'] ) ? sanitize_textarea_field( $in['glossary'] ) : '';
+	$out['style']     = isset( $in['style'] ) ? sanitize_textarea_field( $in['style'] ) : '';
+	return $out;
+}
