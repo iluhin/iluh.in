@@ -72,7 +72,6 @@
     if (dock) d.style.setProperty("--dock-w", `${dock.offsetWidth + 12}px`);
     if (navPill) navPill.box = null;
     markNav();
-    $$(".dock__group [aria-current='true']").forEach(movePill);
   };
   addEventListener("resize", fitBar);
   document.fonts?.ready.then(fitBar);

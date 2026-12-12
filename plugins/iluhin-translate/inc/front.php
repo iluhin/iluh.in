@@ -34,25 +34,37 @@ function ilt_page_has( $lang ) {
 	return ilt_has_tr( get_queried_object_id(), $lang );
 }
 
-/** Language switch for the theme's dock (action iluhin_dock). */
+function ilt_short_code( $code ) {
+	return strtoupper( substr( $code, 0, 2 ) );
+}
+
+/**
+ * Language switch for the theme's dock (action iluhin_dock): a button with the current
+ * language opens a list of all languages. The native popover closes on an outside click
+ * and on Escape. Language names stay in their own language (ilt:skip).
+ */
 function ilt_dock_switcher() {
 	$langs = ilt_languages();
 	if ( count( $langs ) < 2 ) {
 		return;
 	}
-	echo '<span class="dock__sep" aria-hidden="true"></span><div class="dock__group dock__langs" role="group" aria-label="Язык"><span class="dock__pill" aria-hidden="true"></span>';
+	printf(
+		'<span class="dock__sep" aria-hidden="true"></span><div class="dock__group dock__langs"><button type="button" class="dock__lang" popovertarget="ilt-langs" aria-label="Сменить язык" title="Сменить язык"><span data-ilt-keep>%s</span></button>',
+		esc_html( ilt_short_code( ilt_lang() ) )
+	);
+	echo '<!--ilt:skip--><div id="ilt-langs" class="dock__langlist glass" popover><ul>';
 	foreach ( $langs as $code => $name ) {
 		printf(
-			'<a href="%s" hreflang="%s" lang="%s" title="%s" aria-current="%s" data-ilt-keep>%s</a>',
+			'<li><a href="%s" hreflang="%s" lang="%s" aria-current="%s" data-ilt-keep><span class="dock__code">%s</span>%s</a></li>',
 			esc_url( ilt_current_url( $code ) ),
 			esc_attr( $code ),
 			esc_attr( $code ),
-			esc_attr( $name ),
 			ilt_lang() === $code ? 'true' : 'false',
-			esc_html( strtoupper( substr( $code, 0, 2 ) ) )
+			esc_html( ilt_short_code( $code ) ),
+			esc_html( $name )
 		);
 	}
-	echo '</div>';
+	echo '</ul></div><!--/ilt:skip--></div>';
 }
 add_action( 'iluhin_dock', 'ilt_dock_switcher' );
 
