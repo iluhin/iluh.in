@@ -200,7 +200,10 @@ html[data-menu="overlay"] { --sl: 0px; --st: 60px; }
 .dock .dock__langlist a:hover { color: var(--ink); background: color-mix(in oklab, var(--ink) 8%, transparent); }
 .dock .dock__langlist a[aria-current="true"] { color: var(--acc-ink); }
 .dock .dock__langlist a[aria-current="true"]::after { content: ""; margin-left: auto; width: 9px; height: 5px; border-left: 2px solid currentColor; border-bottom: 2px solid currentColor; rotate: -45deg; translate: 0 -2px; }
-.dock__code { width: 24px; font: 600 11px/1 Onest, sans-serif; letter-spacing: .06em; opacity: .55; }
+.ilt-flag { flex: none; width: 20px; height: 20px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; box-shadow: 0 0 0 1.5px rgba(255,255,255,.55), 0 1px 3px rgba(0,0,0,.3); }
+.ilt-flag svg { width: 100%; height: 100%; display: block; }
+.ilt-flag--code { font: 700 9px/1 Onest, sans-serif; background: var(--ink); color: var(--bg); }
+.dock .dock__lang { padding-left: 6px; }
 @supports not selector(:popover-open) {
   .dock__langlist { display: none; }
   .dock__langs:focus-within .dock__langlist { display: block; }

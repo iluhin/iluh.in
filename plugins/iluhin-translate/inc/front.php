@@ -49,18 +49,19 @@ function ilt_dock_switcher() {
 		return;
 	}
 	printf(
-		'<span class="dock__sep" aria-hidden="true"></span><div class="dock__group dock__langs"><button type="button" class="dock__lang" popovertarget="ilt-langs" aria-label="Сменить язык" title="Сменить язык"><span data-ilt-keep>%s</span></button>',
+		'<span class="dock__sep" aria-hidden="true"></span><div class="dock__group dock__langs"><button type="button" class="dock__lang" popovertarget="ilt-langs" aria-label="Сменить язык" title="Сменить язык">%s<span data-ilt-keep>%s</span></button>',
+		ilt_flag( ilt_lang() ), // phpcs:ignore -- fixed SVG markup
 		esc_html( ilt_short_code( ilt_lang() ) )
 	);
 	echo '<!--ilt:skip--><div id="ilt-langs" class="dock__langlist glass" popover><ul>';
 	foreach ( $langs as $code => $name ) {
 		printf(
-			'<li><a href="%s" hreflang="%s" lang="%s" aria-current="%s" data-ilt-keep><span class="dock__code">%s</span>%s</a></li>',
+			'<li><a href="%s" hreflang="%s" lang="%s" aria-current="%s" data-ilt-keep>%s%s</a></li>',
 			esc_url( ilt_current_url( $code ) ),
 			esc_attr( $code ),
 			esc_attr( $code ),
 			ilt_lang() === $code ? 'true' : 'false',
-			esc_html( ilt_short_code( $code ) ),
+			ilt_flag( $code ), // phpcs:ignore -- fixed SVG markup
 			esc_html( $name )
 		);
 	}
