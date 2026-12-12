@@ -176,6 +176,7 @@ function ilt_tab_settings() {
 			$has ? sprintf( '<br><label><input type="checkbox" name="%s[forget_key]" value="1"> Удалить сохранённый ключ</label>', esc_attr( $n ) ) : ''
 		);
 	}
+	ilt_key_help( $s['provider'] );
 	printf(
 		'<p class="ilt-field"><label><strong>Модель</strong><br><input type="text" class="regular-text" name="%s[model]" value="%s" list="ilt-models"></label><br><small>Для Claude: claude-opus-5-5 (лучшее качество), claude-sonnet-5-5 (дешевле), claude-haiku-5-5 (самая дешёвая). Для OpenRouter: например anthropic/claude-sonnet-5.5.</small></p>',
 		esc_attr( $n ),
@@ -381,3 +382,36 @@ add_action(
 		wp_send_json_success( array( 'message' => 'Работает. Ответ: ' . $done[0] ) );
 	}
 );
+
+/** Where to get an API key: short steps per service, opened by default while no key is set. */
+function ilt_key_help( $provider ) {
+	$link = static function ( $url, $text ) {
+		return sprintf( '<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>', esc_url( $url ), esc_html( $text ) );
+	};
+	printf(
+		'<details class="ilt-keyhelp"%s><summary>Где взять ключ API</summary>
+		<h4>Claude (Anthropic)</h4>
+		<ol>
+			<li>Зарегистрируйтесь в %s. Это отдельный кабинет для разработчиков, подписка claude.ai для него не нужна.</li>
+			<li>Пополните баланс в разделе %s. Оплата по факту: списываются только переведённые слова.</li>
+			<li>Откройте %s, нажмите «Create Key», скопируйте ключ (начинается с sk-ant-) и вставьте его выше. Ключ показывается один раз.</li>
+		</ol>
+		<h4>OpenRouter (Claude и другие модели через один ключ)</h4>
+		<ol>
+			<li>Зарегистрируйтесь на %s и пополните баланс в разделе %s.</li>
+			<li>Создайте ключ в %s (начинается с sk-or-).</li>
+			<li>Выше выберите «OpenAI-совместимый», адрес https://openrouter.ai/api/v1, модель, например, anthropic/claude-sonnet-5.5.</li>
+		</ol>
+		<p>Подойдёт и OpenAI: ключ берётся в %s, адрес https://api.openai.com/v1.</p>
+		<p>Если регистрация или оплата недоступны в вашей стране, используйте OpenRouter. Ключ никому не передавайте; если он попал в чужие руки, удалите его в том же кабинете и создайте новый.</p>
+		</details>',
+		'' === ilt_api_key() && 'test' !== $provider ? ' open' : '', // phpcs:ignore
+		$link( 'https://platform.claude.com/', 'Claude Console' ), // phpcs:ignore
+		$link( 'https://platform.claude.com/settings/billing', 'Billing' ), // phpcs:ignore
+		$link( 'https://platform.claude.com/settings/keys', 'API Keys' ), // phpcs:ignore
+		$link( 'https://openrouter.ai/', 'openrouter.ai' ), // phpcs:ignore
+		$link( 'https://openrouter.ai/settings/credits', 'Credits' ), // phpcs:ignore
+		$link( 'https://openrouter.ai/settings/keys', 'Keys' ), // phpcs:ignore
+		$link( 'https://platform.openai.com/api-keys', 'platform.openai.com/api-keys' ) // phpcs:ignore
+	);
+}

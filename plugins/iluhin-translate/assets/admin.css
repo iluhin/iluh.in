@@ -38,3 +38,9 @@
 .ilt-box__lang { display: flex; align-items: center; gap: 10px; margin: 16px 0 8px; font-size: 14px; }
 .ilt-box__lang:first-of-type { margin-top: 4px; }
 .ilt-code { font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+
+.ilt-keyhelp { max-width: 680px; margin: 4px 0 18px; padding: 12px 16px; border: 1px solid #dcdcde; border-radius: 8px; background: #fff; }
+.ilt-keyhelp summary { cursor: pointer; font-weight: 600; color: #2271b1; }
+.ilt-keyhelp h4 { margin: 14px 0 6px; }
+.ilt-keyhelp ol { margin: 0 0 0 20px; }
+.ilt-keyhelp li, .ilt-keyhelp p { margin: 4px 0; line-height: 1.5; }
