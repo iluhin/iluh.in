@@ -27,8 +27,7 @@ jobs:
         id: root
         run: |
           ftp() { lftp --env-password -u "$FTP_USER" "$FTP_HOST" -e "set ftp:ssl-allow yes; set net:max-retries 2; set net:timeout 20; $1; bye"; }
-          echo "FTP root listing:"
-          ftp "cls -1" || { echo "::error::Cannot connect to FTP"; exit 1; }
+          ftp "cls -1" >/dev/null || { echo "::error::Cannot connect to FTP"; exit 1; }
           for d in . public_html www htdocs iluh.in iluh.in/public_html iluh.in/www domains/iluh.in/public_html; do
             if ftp "cls -1 $d/wp-config.php" >/dev/null 2>&1; then
               echo "Web root: $d"
@@ -36,6 +35,7 @@ jobs:
               exit 0
             fi
           done
+          ftp "cls -1"
           echo "::error::wp-config.php not found in known folders, see the listing above"
           exit 1
 

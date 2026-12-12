@@ -458,6 +458,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .form { padding: 22px; }
 }
 
+@media (max-width: 380px) {
+  .brand__name { display: none; }
+}
+
 /* ---------- reduced motion: everything static ---------- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
