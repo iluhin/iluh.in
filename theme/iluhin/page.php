@@ -13,7 +13,7 @@ get_header();
 while ( have_posts() ) :
 	the_post();
 	?>
-	<article <?php post_class( 'page page--article' ); ?>>
+	<article <?php post_class( 'ilu-page ilu-page--article' ); ?>>
 		<?php get_template_part( 'template-parts/page-head', null, array( 'title' => get_the_title() ) ); ?>
 		<div class="prose">
 			<?php

@@ -203,6 +203,19 @@
   // one frame loop: horizontal pan with easing, card parallax, progress bar
   const bar = $("#progress");
   const imgs = panels.map((p) => p.querySelector(".card img"));
+  // vertical parallax: a photo moves up to 5% of its frame against the scroll; the hero slides a third slower
+  const heroPhoto = $(".hero__photo");
+  const drift = () => {
+    const vh = innerHeight;
+    if (heroPhoto && scrollY < vh * 1.5) heroPhoto.style.setProperty("--py", `${(scrollY * 0.3).toFixed(1)}px`);
+    imgs.forEach((img) => {
+      if (!img) return;
+      const r = img.parentElement.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > vh) return;
+      const off = (r.top + r.height / 2 - vh / 2) / vh;
+      img.style.setProperty("--py", `${Math.max(-1, Math.min(1, off)) * r.height * -0.05}px`);
+    });
+  };
   const tick = () => {
     const max = d.scrollHeight - innerHeight;
     bar.style.setProperty("--p", max > 0 ? (scrollY / max).toFixed(4) : 0);
@@ -217,7 +230,7 @@
         if (imgs[i] && off > -w && off < w) imgs[i].style.setProperty("--px", `${(off / w) * -40}px`);
       });
       setActive(Math.min(panels.length - 1, Math.round(x / w)));
-    }
+    } else if (!reduced) drift();
     requestAnimationFrame(tick);
   };
 

@@ -21,7 +21,8 @@ iluhin_panel_open( 'contact', 'panel--contact' );
 <div class="foot">
 	<span><?php echo esc_html( iluhin_copyright() ); ?></span>
 	<?php if ( $s['privacy_url'] ) : ?>
-		<a href="<?php echo esc_url( iluhin_url( $s['privacy_url'] ) ); ?>">Политика конфиденциальности</a>
+		<span class="foot-dot" aria-hidden="true"></span>
+		<a href="<?php echo esc_url( iluhin_url( $s['privacy_url'] ) ); ?>"><span class="foot-full">Политика конфиденциальности</span><span class="foot-short">Конфиденциальность</span></a>
 	<?php endif; ?>
 </div>
 <?php

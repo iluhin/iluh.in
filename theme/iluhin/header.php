@@ -69,8 +69,8 @@ echo file_get_contents( ILUHIN_DIR . '/assets/icons.svg' ); // phpcs:ignore Word
 			<button type="button" data-scheme="dark" aria-label="Тёмная тема" title="Тёмная"><?php echo iluhin_icon( 'moon' ); // phpcs:ignore ?></button>
 		</div>
 		<?php if ( $front ) : ?>
-			<span class="dock__sep" aria-hidden="true"></span>
-			<div class="dock__group" role="group" aria-label="Навигация">
+			<span class="dock__sep dock__layout" aria-hidden="true"></span>
+			<div class="dock__group dock__layout" role="group" aria-label="Навигация">
 				<span class="dock__pill" aria-hidden="true"></span>
 				<button type="button" data-layout="v" aria-label="Вертикальная прокрутка" title="Вертикально"><?php echo iluhin_icon( 'rows' ); // phpcs:ignore ?></button>
 				<button type="button" data-layout="h" aria-label="Горизонтальная лента" title="Горизонтально"><?php echo iluhin_icon( 'columns' ); // phpcs:ignore ?></button>

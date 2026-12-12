@@ -14,7 +14,7 @@ while ( have_posts() ) :
 	the_post();
 	$is_work = 'portfolio' === get_post_type();
 	?>
-	<article <?php post_class( 'page page--article' ); ?>>
+	<article <?php post_class( 'ilu-page ilu-page--article' ); ?>>
 		<?php
 		get_template_part(
 			'template-parts/page-head',
