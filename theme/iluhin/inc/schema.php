@@ -142,6 +142,7 @@ function iluhin_schema() {
 			'title'  => 'Опыт',
 			'icon'   => 'calendar-alt',
 			'fields' => iluhin_panel_fields( 'Опыт', 'Шестнадцать лет пути', 'portrait-close.webp', 'Опыт' ) + array(
+				'work_title' => array( 'type' => 'text', 'label' => 'Заголовок списка работы', 'default' => 'Работа', 'help' => 'На широком экране работа и образование стоят двумя колонками.' ),
 				'roles'      => array(
 					'type'    => 'repeater',
 					'label'   => 'Места работы',
@@ -160,7 +161,7 @@ function iluhin_schema() {
 						array( 'year' => '2015', 'title' => 'Начальник отдела, федеральная сеть', 'text' => 'План продаж, люди, мерчандайзинг.' ),
 					),
 				),
-				'edu_title'  => array( 'type' => 'text', 'label' => 'Заголовок второго списка', 'default' => 'Образование и курсы' ),
+				'edu_title'  => array( 'type' => 'text', 'label' => 'Заголовок списка образования', 'default' => 'Образование' ),
 				'education'  => array(
 					'type'    => 'repeater',
 					'label'   => 'Образование, курсы и награды',

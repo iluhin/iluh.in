@@ -11,6 +11,11 @@ defined( 'ABSPATH' ) || exit;
 $s = iluhin_get( 'path' );
 iluhin_panel_open( 'path' );
 ?>
+<div class="cv"><div class="cv__grid">
+<div class="cv__col">
+<?php if ( ! empty( $s['work_title'] ) && ! empty( $s['education'] ) ) : ?>
+	<h3 class="roles__title" data-r><?php echo esc_html( $s['work_title'] ); ?></h3>
+<?php endif; ?>
 <ol class="roles">
 	<?php foreach ( $s['roles'] as $r ) : ?>
 		<li data-r>
@@ -19,7 +24,9 @@ iluhin_panel_open( 'path' );
 		</li>
 	<?php endforeach; ?>
 </ol>
+</div>
 <?php if ( ! empty( $s['education'] ) ) : ?>
+	<div class="cv__col">
 	<?php
 	// Scans open in the Iluhin Shortcodes lightbox when that plugin is active, otherwise as a plain file.
 	if ( function_exists( 'ilus_assets' ) ) {
@@ -44,7 +51,9 @@ iluhin_panel_open( 'path' );
 			</li>
 		<?php endforeach; ?>
 	</ol>
+	</div>
 <?php endif; ?>
+</div></div>
 <?php if ( $s['link_label'] && $s['link_url'] ) : ?>
 	<p class="more" data-r><a class="link" href="<?php echo esc_url( iluhin_url( $s['link_url'] ) ); ?>"><?php echo esc_html( $s['link_label'] ); ?> <?php echo iluhin_icon( 'arrow-right' ); // phpcs:ignore ?></a></p>
 <?php endif; ?>

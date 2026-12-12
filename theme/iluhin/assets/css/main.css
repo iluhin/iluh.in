@@ -305,7 +305,15 @@ html.is-loading .up { animation-play-state: paused; }
 .roles .num { font-size: 30px; line-height: 1; color: var(--acc-ink); font-weight: 500; }
 .roles h4 { font-size: 16.5px; font-weight: 600; }
 .roles p { font-size: 14.5px; color: var(--soft); margin-top: 2px; }
-.roles__title { margin: 30px 0 4px; font: 500 20px/1.2 Oswald, sans-serif; letter-spacing: .04em; text-transform: uppercase; }
+.roles__title { margin: 0 0 4px; font: 500 20px/1.2 Oswald, sans-serif; letter-spacing: .04em; text-transform: uppercase; }
+.cv { container-type: inline-size; }
+.cv__grid { display: grid; gap: 30px; }
+/* work and education side by side once the panel body is wide enough; the year moves above the title */
+@container (min-width: 680px) {
+  .cv__grid:has(> .cv__col + .cv__col) { grid-template-columns: 1fr 1fr; gap: 40px; }
+  .cv__grid:has(> .cv__col + .cv__col) .roles li { grid-template-columns: 1fr; gap: 2px; padding: 10px 0; }
+  .cv__grid:has(> .cv__col + .cv__col) .roles .num { font-size: 22px; }
+}
 .roles--edu li { padding: 12px 0; }
 .roles--edu .num { font-size: 22px; color: var(--dim); }
 .roles__doc { display: inline-flex; align-items: center; gap: 5px; margin-top: 6px; font-size: 13.5px; color: var(--acc-ink); text-decoration: none; }
