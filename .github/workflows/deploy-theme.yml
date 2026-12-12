@@ -1,0 +1,59 @@
+name: Deploy theme
+
+# Lints the Iluhin theme and uploads theme/iluhin to <web root>/wp-content/themes/iluhin via FTP.
+# Uploading does not switch the site: the theme goes live only when activated in WP admin.
+on:
+  push:
+    branches: [prototype]
+    paths: ["theme/**", ".github/workflows/deploy-theme.yml"]
+  workflow_dispatch:
+
+concurrency: deploy-theme
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: PHP syntax
+        run: |
+          php -v | head -1
+          status=0
+          for f in $(find theme/iluhin -name '*.php'); do php -l "$f" || status=1; done
+          exit $status
+      - name: JSON
+        run: python3 -m json.tool theme/iluhin/theme.json >/dev/null
+
+  deploy:
+    needs: lint
+    runs-on: ubuntu-latest
+    env:
+      FTP_HOST: ${{ secrets.FTP_HOST }}
+      FTP_USER: ${{ secrets.FTP_USER }}
+      LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install lftp
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+
+      - name: Detect web root
+        id: root
+        run: |
+          ftp() { lftp --env-password -u "$FTP_USER" "$FTP_HOST" -e "set ftp:ssl-allow yes; set net:max-retries 2; set net:timeout 20; $1; bye"; }
+          ftp "cls -1" >/dev/null || { echo "::error::Cannot connect to FTP"; exit 1; }
+          for d in . public_html www htdocs iluh.in iluh.in/public_html iluh.in/www domains/iluh.in/public_html; do
+            if ftp "cls -1 $d/wp-config.php" >/dev/null 2>&1; then
+              echo "Web root: $d"
+              echo "dir=$d" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
+          echo "::error::wp-config.php not found in known folders"
+          exit 1
+
+      - name: Upload theme
+        # --delete only touches files inside wp-content/themes/iluhin
+        run: |
+          lftp --env-password -u "$FTP_USER" "$FTP_HOST" -e "set ftp:ssl-allow yes; set net:max-retries 2; mirror --reverse --delete --verbose theme/iluhin ${{ steps.root.outputs.dir }}/wp-content/themes/iluhin; bye"
+          echo "Uploaded. Activate it in WP admin: Appearance > Themes > Iluhin"

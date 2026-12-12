@@ -1,0 +1,118 @@
+<?php
+/**
+ * Theme supports, content types and front-end assets.
+ *
+ * @package   Iluhin
+ * @copyright 2026 Ilya Anisimov. All rights reserved.
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+add_action(
+	'after_setup_theme',
+	function () {
+		load_theme_textdomain( 'iluhin', ILUHIN_DIR . '/languages' );
+		add_theme_support( 'title-tag' );
+		add_theme_support( 'post-thumbnails' );
+		add_theme_support( 'automatic-feed-links' );
+		add_theme_support( 'responsive-embeds' );
+		add_theme_support( 'html5', array( 'search-form', 'comment-form', 'comment-list', 'gallery', 'caption', 'style', 'script' ) );
+		add_theme_support( 'editor-styles' );
+		add_image_size( 'iluhin-card', 1000, 1400, true );
+		add_image_size( 'iluhin-wide', 1024, 640, true );
+	}
+);
+
+/** Works: keeps the /portfolio/ URLs of the previous theme. */
+add_action(
+	'init',
+	function () {
+		register_post_type(
+			'portfolio',
+			array(
+				'labels'        => array(
+					'name'          => 'Работы',
+					'singular_name' => 'Работа',
+					'add_new'       => 'Добавить работу',
+					'add_new_item'  => 'Новая работа',
+					'edit_item'     => 'Редактировать работу',
+					'all_items'     => 'Все работы',
+					'menu_name'     => 'Работы',
+				),
+				'public'        => true,
+				'has_archive'   => true,
+				'rewrite'       => array( 'slug' => 'portfolio' ),
+				'menu_icon'     => 'dashicons-format-gallery',
+				'menu_position' => 4,
+				'supports'      => array( 'title', 'editor', 'thumbnail', 'excerpt' ),
+				'show_in_rest'  => true,
+			)
+		);
+	}
+);
+
+add_action(
+	'after_switch_theme',
+	function () {
+		flush_rewrite_rules();
+	}
+);
+
+add_action(
+	'wp_enqueue_scripts',
+	function () {
+		wp_enqueue_style( 'iluhin', ILUHIN_URI . '/assets/css/main.css', array(), ILUHIN_VERSION );
+		wp_enqueue_script( 'iluhin', ILUHIN_URI . '/assets/js/main.js', array(), ILUHIN_VERSION, array( 'strategy' => 'defer', 'in_footer' => true ) );
+		wp_localize_script(
+			'iluhin',
+			'ILUHIN',
+			array(
+				'ajax'    => admin_url( 'admin-ajax.php' ),
+				'nonce'   => wp_create_nonce( 'iluhin_contact' ),
+				'email'   => iluhin_get( 'contact', 'email' ),
+				'refract' => (bool) iluhin_get( 'look', 'refract' ),
+			)
+		);
+
+		$accent = iluhin_get( 'look', 'accent' );
+		if ( $accent && '#ffb627' !== strtolower( $accent ) ) {
+			wp_add_inline_style( 'iluhin', ':root{--acc-custom:' . sanitize_hex_color( $accent ) . '}' );
+		}
+	}
+);
+
+/** Preload fonts and the hero portrait; restore the saved scheme before first paint. */
+add_action(
+	'wp_head',
+	function () {
+		foreach ( array( 'oswald-cyrillic', 'onest-cyrillic' ) as $font ) {
+			printf( '<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n", esc_url( ILUHIN_URI . '/assets/fonts/' . $font . '.woff2' ) );
+		}
+		if ( is_front_page() ) {
+			printf( '<link rel="preload" as="image" href="%s">' . "\n", esc_url( iluhin_field_image( 'hero', 'photo' ) ) );
+		}
+		$look = iluhin_get( 'look' );
+		?>
+<script>(function(d){try{var s=localStorage.getItem("iluhin-scheme"),l=localStorage.getItem("iluhin-layout"),def=<?php echo wp_json_encode( $look['scheme'] ); ?>,dock=<?php echo $look['dock'] ? 'true' : 'false'; ?>;if(!dock){s=null;l=null}if(!s){s=def==="auto"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):def}d.dataset.scheme=s;d.dataset.layout=l||<?php echo wp_json_encode( $look['layout'] ); ?>}catch(e){d.dataset.scheme="dark";d.dataset.layout="v"}})(document.documentElement);</script>
+		<?php
+	},
+	1
+);
+
+add_filter(
+	'excerpt_length',
+	function () {
+		return 22;
+	}
+);
+
+add_filter(
+	'excerpt_more',
+	function () {
+		return '…';
+	}
+);
+
+// Lighter front end: the theme ships its own icons, emoji scripts are not needed.
+remove_action( 'wp_head', 'print_emoji_detection_script', 7 );
+remove_action( 'wp_print_styles', 'print_emoji_styles' );

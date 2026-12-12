@@ -1,0 +1,22 @@
+{
+	"$schema": "https://schemas.wp.org/wp/6.4/theme.json",
+	"version": 2,
+	"settings": {
+		"appearanceTools": false,
+		"layout": { "contentSize": "720px", "wideSize": "1100px" },
+		"color": {
+			"defaultPalette": false,
+			"palette": [
+				{ "slug": "accent", "color": "#ffb627", "name": "Акцент" },
+				{ "slug": "ink", "color": "#16171a", "name": "Тёмный" },
+				{ "slug": "paper", "color": "#f1efea", "name": "Светлый" }
+			]
+		},
+		"typography": {
+			"fontFamilies": [
+				{ "slug": "body", "name": "Onest", "fontFamily": "Onest, system-ui, sans-serif" },
+				{ "slug": "display", "name": "Oswald", "fontFamily": "Oswald, 'Arial Narrow', sans-serif" }
+			]
+		}
+	}
+}

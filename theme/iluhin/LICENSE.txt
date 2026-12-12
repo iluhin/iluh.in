@@ -1,0 +1,11 @@
+Iluhin theme
+Copyright (c) 2026 Ilya Anisimov (https://iluh.in). All rights reserved.
+
+The design, source code, texts, photographs and graphics of this theme
+are the property of Ilya Anisimov. No part of the theme may be copied,
+modified, redistributed, sublicensed or sold without the author's prior
+written permission.
+
+Bundled third-party assets keep their own licenses:
+- Oswald and Onest fonts: SIL Open Font License 1.1.
+- Phosphor icons: MIT License.
