@@ -11,13 +11,49 @@ defined( 'ABSPATH' ) || exit;
 $s = iluhin_get( 'contact' );
 iluhin_panel_open( 'contact', 'panel--contact' );
 ?>
+<?php
+// Phone and WhatsApp links are built from the digits of the typed number.
+$digits = static function ( $number ) {
+	return preg_replace( '/\D+/', '', (string) $number );
+};
+$lines  = array();
+if ( $s['phone'] && $digits( $s['phone'] ) ) {
+	$lines[] = array( 'Телефон', $s['phone'], 'tel:+' . $digits( $s['phone'] ) );
+}
+if ( $s['whatsapp'] && $digits( $s['whatsapp'] ) ) {
+	$lines[] = array( 'WhatsApp', $s['whatsapp'], 'https://wa.me/' . $digits( $s['whatsapp'] ) );
+}
+if ( $s['teams'] ) {
+	$lines[] = array( 'Microsoft Teams', $s['teams'], '' );
+}
+?>
+<div class="cwrap"><div class="cwrap__grid">
+<div class="cinfo">
 <?php if ( $s['lead'] ) : ?>
 	<p class="lead" data-r><?php echo esc_html( $s['lead'] ); ?></p>
 <?php endif; ?>
 <?php if ( $s['email'] ) : ?>
 	<button class="mail" id="mail" type="button" data-r data-email="<?php echo esc_attr( $s['email'] ); ?>" aria-label="Скопировать почту <?php echo esc_attr( $s['email'] ); ?>"><?php echo esc_html( $s['email'] ); ?> <?php echo iluhin_icon( 'copy' ); // phpcs:ignore ?></button>
 <?php endif; ?>
+<?php if ( $lines ) : ?>
+	<dl class="clist" data-r>
+		<?php foreach ( $lines as $line ) : ?>
+			<div>
+				<dt><?php echo esc_html( $line[0] ); ?></dt>
+				<dd>
+					<?php if ( $line[2] ) : ?>
+						<a href="<?php echo esc_url( $line[2], array( 'tel', 'https' ) ); ?>"<?php echo 0 === strpos( $line[2], 'https' ) ? ' target="_blank" rel="noopener"' : ''; ?>><?php echo esc_html( $line[1] ); ?></a>
+					<?php else : ?>
+						<?php echo esc_html( $line[1] ); ?>
+					<?php endif; ?>
+				</dd>
+			</div>
+		<?php endforeach; ?>
+	</dl>
+<?php endif; ?>
+</div>
 <?php get_template_part( 'template-parts/contact-form' ); ?>
+</div></div>
 <?php
 $networks = array(
 	'telegram'  => 'Telegram',

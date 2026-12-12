@@ -73,10 +73,10 @@ add_action( 'init', 'iluhin_upgrade_plans' );
  * those authors, so a hand-made list is never replaced.
  */
 function iluhin_upgrade_reviews() {
-	if ( get_option( 'iluhin_reviews_v2' ) ) {
+	if ( get_option( 'iluhin_reviews_v3' ) ) {
 		return;
 	}
-	update_option( 'iluhin_reviews_v2', 1, true );
+	update_option( 'iluhin_reviews_v3', 1, true ); // v3: restores the list after a stale settings form saved the old three
 	$photos = array(
 		'Александр Кузьмин' => 'alexander_kuzmin.jpg',
 		'Игорь Галашевский' => 'igor_galashevskiy.jpg',

@@ -273,6 +273,9 @@ function iluhin_schema() {
 			'fields' => iluhin_panel_fields( 'Контакты', 'Давайте знакомиться', 'portrait-hero.webp', 'Контакты' ) + array(
 				'lead'        => array( 'type' => 'text', 'label' => 'Текст над почтой', 'default' => 'Встреча в Мурманске или видеозвонок. Отвечаю сам, обычно в тот же день.' ),
 				'email'       => array( 'type' => 'email', 'label' => 'Почта на сайте', 'default' => 'web@iluh.in' ),
+				'phone'       => array( 'type' => 'text', 'label' => 'Телефон', 'default' => '+7 (911) 333 96 33', 'help' => 'Пустое поле скрывает строку.' ),
+				'whatsapp'    => array( 'type' => 'text', 'label' => 'WhatsApp (номер)', 'default' => '+7 (911) 333 96 33', 'help' => 'Ссылка на чат соберётся из номера. Пустое поле скрывает строку.' ),
+				'teams'       => array( 'type' => 'text', 'label' => 'Microsoft Teams', 'default' => '@iluhin', 'help' => 'Пустое поле скрывает строку.' ),
 				'form_to'     => array( 'type' => 'email', 'label' => 'Куда приходят заявки', 'default' => 'web@iluh.in', 'help' => 'Письма с формы уходят сюда через почту WordPress.' ),
 				'topics'      => array( 'type' => 'textarea', 'label' => 'Темы в форме (по строке)', 'default' => "Автоматизация\nОбучение команды", 'help' => 'Названия тарифов добавятся сами.' ),
 				'social_title' => array( 'type' => 'text', 'label' => 'Заголовок над соцсетями', 'default' => 'Подписывайтесь' ),
