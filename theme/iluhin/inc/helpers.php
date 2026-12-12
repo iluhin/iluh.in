@@ -165,6 +165,10 @@ function iluhin_form_topics() {
 			$topics[] = $line;
 		}
 	}
+	// The "leave a review" card in the reviews grid preselects this topic.
+	if ( iluhin_get( 'reviews', 'enabled' ) && iluhin_get( 'reviews', 'cta_title' ) ) {
+		$topics[] = 'Отзыв';
+	}
 	return array_values( array_unique( $topics ) );
 }
 

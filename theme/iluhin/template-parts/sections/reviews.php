@@ -22,6 +22,7 @@ iluhin_panel_open( 'reviews' );
 		<figure class="quote glass" data-r>
 			<?php echo iluhin_icon( 'quotes', 'quote__mark' ); // phpcs:ignore ?>
 			<blockquote><?php echo esc_html( $q['text'] ); ?></blockquote>
+			<button type="button" class="quote__more" hidden aria-expanded="false">Читать полностью</button>
 			<figcaption>
 				<?php $ava = ! empty( $q['photo'] ) ? wp_get_attachment_image_url( (int) $q['photo'], 'thumbnail' ) : ''; ?>
 				<?php if ( $ava ) : ?>
@@ -33,6 +34,13 @@ iluhin_panel_open( 'reviews' );
 			</figcaption>
 		</figure>
 	<?php endforeach; ?>
+	<?php if ( $s['cta_title'] && $s['cta_label'] && iluhin_get( 'contact', 'enabled' ) ) : // fills the free cell of the desktop grid ?>
+		<div class="quote quote--cta glass" data-r>
+			<h4><?php echo esc_html( $s['cta_title'] ); ?></h4>
+			<?php if ( $s['cta_text'] ) : ?><p><?php echo esc_html( $s['cta_text'] ); ?></p><?php endif; ?>
+			<a class="btn btn--acc" href="#contact" data-plan="Отзыв"><?php echo esc_html( $s['cta_label'] ); ?> <?php echo iluhin_icon( 'arrow-right' ); // phpcs:ignore ?></a>
+		</div>
+	<?php endif; ?>
 </div>
 <?php if ( count( $s['items'] ) > 1 ) : ?>
 	<div class="quotes__nav">

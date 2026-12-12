@@ -1,6 +1,8 @@
 <?php
 /**
- * Pricing panel: each plan button preselects the form topic.
+ * Pricing panel as a comparison table: rows are the items of all plans, a leading
+ * minus in a plan's list means the plan lacks that item. Each plan button
+ * preselects the form topic.
  *
  * @package   Iluhin
  * @copyright 2026 Ilya Anisimov. All rights reserved.
@@ -8,32 +10,65 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$s = iluhin_get( 'prices' );
+$s     = iluhin_get( 'prices' );
+$plans = (array) $s['plans'];
+$rows  = array(); // item => array( plan index => included )
+foreach ( $plans as $i => $p ) {
+	foreach ( preg_split( '/\R/u', (string) $p['features'] ) as $line ) {
+		$line = trim( $line );
+		$off  = '-' === substr( $line, 0, 1 );
+		$line = ltrim( $line, '- ' );
+		if ( '' !== $line ) {
+			$rows[ $line ][ $i ] = ! $off;
+		}
+	}
+}
+$buttons = $s['button'] && iluhin_get( 'contact', 'enabled' );
+
 iluhin_panel_open( 'prices' );
 ?>
-<div class="prices">
-	<?php foreach ( $s['plans'] as $p ) : ?>
-		<article class="price glass<?php echo $p['featured'] ? ' price--pro' : ''; ?>" data-r>
-			<h4><?php echo esc_html( $p['name'] ); ?></h4>
-			<b><?php echo esc_html( $p['price'] ); ?></b>
-			<ul>
-				<?php
-				foreach ( preg_split( '/\R/u', $p['features'] ) as $line ) :
-					$line = trim( $line );
-					$off  = '-' === substr( $line, 0, 1 ); // a leading minus marks an item the plan does not include
-					$line = ltrim( $line, '- ' );
-					if ( '' === $line ) {
-						continue;
-					}
-					?>
-					<li<?php echo $off ? ' class="is-off"' : ''; ?>><?php echo $off ? '<del>' . esc_html( $line ) . '</del><span class="screen-reader-text"> (не входит)</span>' : esc_html( $line ); ?></li>
+<div class="ptable" data-r tabindex="0" role="region" aria-label="Сравнение тарифов, таблица листается вбок">
+	<table>
+		<thead>
+			<tr>
+				<td></td>
+				<?php foreach ( $plans as $p ) : ?>
+					<th scope="col"<?php echo $p['featured'] ? ' class="is-pro"' : ''; ?>>
+						<span class="ptable__name"><?php echo esc_html( $p['name'] ); ?></span>
+						<b class="ptable__price"><?php echo esc_html( $p['price'] ); ?></b>
+					</th>
 				<?php endforeach; ?>
-			</ul>
-			<?php if ( $s['button'] && iluhin_get( 'contact', 'enabled' ) ) : ?>
-				<a class="btn <?php echo $p['featured'] ? 'btn--acc' : 'btn--glass glass'; ?>" href="#contact" data-plan="<?php echo esc_attr( $p['name'] ); ?>"><?php echo esc_html( $s['button'] ); ?></a>
-			<?php endif; ?>
-		</article>
-	<?php endforeach; ?>
+			</tr>
+		</thead>
+		<tbody>
+			<?php foreach ( $rows as $item => $has ) : ?>
+				<tr>
+					<th scope="row"><?php echo esc_html( $item ); ?></th>
+					<?php foreach ( $plans as $i => $p ) : ?>
+						<td<?php echo $p['featured'] ? ' class="is-pro"' : ''; ?>>
+							<?php if ( ! empty( $has[ $i ] ) ) : ?>
+								<?php echo iluhin_icon( 'check', 'ptable__yes' ); // phpcs:ignore ?><span class="screen-reader-text">входит</span>
+							<?php else : ?>
+								<span class="ptable__no" aria-hidden="true"></span><span class="screen-reader-text">не входит</span>
+							<?php endif; ?>
+						</td>
+					<?php endforeach; ?>
+				</tr>
+			<?php endforeach; ?>
+		</tbody>
+		<?php if ( $buttons ) : ?>
+			<tfoot>
+				<tr>
+					<td></td>
+					<?php foreach ( $plans as $p ) : ?>
+						<td<?php echo $p['featured'] ? ' class="is-pro"' : ''; ?>>
+							<a class="btn <?php echo $p['featured'] ? 'btn--acc' : 'btn--glass glass'; ?>" href="#contact" data-plan="<?php echo esc_attr( $p['name'] ); ?>" aria-label="<?php echo esc_attr( $s['button'] . ': ' . $p['name'] ); ?>"><?php echo esc_html( $s['button'] ); ?></a>
+						</td>
+					<?php endforeach; ?>
+				</tr>
+			</tfoot>
+		<?php endif; ?>
+	</table>
 </div>
 <?php if ( $s['note'] ) : ?>
 	<p class="note" data-r><?php echo esc_html( $s['note'] ); ?></p>

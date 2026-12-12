@@ -20,17 +20,45 @@ $posts = new WP_Query(
 
 iluhin_panel_open( 'blog' );
 ?>
-<ul class="posts">
-	<?php
-	while ( $posts->have_posts() ) :
-		$posts->the_post();
-		?>
-		<li data-r><?php get_template_part( 'template-parts/post-row' ); ?></li>
+<?php if ( 'list' === $s['view'] ) : ?>
+	<ul class="posts">
 		<?php
-	endwhile;
-	wp_reset_postdata();
-	?>
-</ul>
+		while ( $posts->have_posts() ) :
+			$posts->the_post();
+			?>
+			<li data-r><?php get_template_part( 'template-parts/post-row' ); ?></li>
+			<?php
+		endwhile;
+		?>
+	</ul>
+<?php elseif ( 'featured' === $s['view'] && $posts->have_posts() ) : ?>
+	<div class="post-feature">
+		<?php
+		$posts->the_post();
+		get_template_part( 'template-parts/post-card', null, array( 'tag' => 'h3' ) );
+		?>
+		<ul class="posts">
+			<?php
+			while ( $posts->have_posts() ) :
+				$posts->the_post();
+				?>
+				<li data-r><?php get_template_part( 'template-parts/post-row' ); ?></li>
+				<?php
+			endwhile;
+			?>
+		</ul>
+	</div>
+<?php else : ?>
+	<div class="post-grid">
+		<?php
+		while ( $posts->have_posts() ) :
+			$posts->the_post();
+			get_template_part( 'template-parts/post-card', null, array( 'tag' => 'h3' ) );
+		endwhile;
+		?>
+	</div>
+<?php endif; ?>
+<?php wp_reset_postdata(); ?>
 <?php if ( $s['all_label'] && $s['all_url'] ) : ?>
 	<div class="about__cta" data-r>
 		<a class="btn btn--glass glass" href="<?php echo esc_url( iluhin_url( $s['all_url'] ) ); ?>"><?php echo esc_html( $s['all_label'] ); ?> <?php echo iluhin_icon( 'arrow-right' ); // phpcs:ignore ?></a>

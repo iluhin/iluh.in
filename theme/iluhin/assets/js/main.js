@@ -233,6 +233,34 @@
     requestAnimationFrame(tick);
   };
 
+  // footer pill: on touch the first tap reveals it, links work from the second tap
+  const foot = $("#siteFoot");
+  if (foot) {
+    let hide = 0;
+    foot.addEventListener("click", (e) => {
+      if (foot.classList.contains("is-on") || !matchMedia("(hover: none)").matches) return;
+      e.preventDefault();
+      foot.classList.add("is-on");
+      clearTimeout(hide);
+      hide = setTimeout(() => foot.classList.remove("is-on"), 5000);
+    });
+    document.addEventListener("pointerdown", (e) => { if (!foot.contains(e.target)) foot.classList.remove("is-on"); }, { passive: true });
+  }
+
+  // reviews grid: long reviews are clamped, the button shows the rest
+  $$(".quote__more").forEach((btn) => {
+    const card = btn.closest(".quote");
+    const text = card.querySelector("blockquote");
+    const fit = () => { btn.hidden = !card.classList.contains("is-open") && text.scrollHeight <= text.clientHeight + 2; };
+    btn.addEventListener("click", () => {
+      const open = card.classList.toggle("is-open");
+      btn.setAttribute("aria-expanded", String(open));
+      btn.textContent = open ? "Свернуть" : "Читать полностью";
+    });
+    fit();
+    addEventListener("resize", fit, { passive: true });
+  });
+
   // reviews carousel: arrows page by one card, the counter follows native swipes too
   $$(".quotes").forEach((list) => {
     const nav = list.nextElementSibling;

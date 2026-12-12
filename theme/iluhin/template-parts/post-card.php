@@ -7,6 +7,8 @@
  */
 
 defined( 'ABSPATH' ) || exit;
+
+$iluhin_tag = isset( $args['tag'] ) && 'h3' === $args['tag'] ? 'h3' : 'h2'; // h3 inside front-page sections
 ?>
 <article <?php post_class( 'post-card' ); ?> data-r>
 	<a href="<?php the_permalink(); ?>">
@@ -18,7 +20,7 @@ defined( 'ABSPATH' ) || exit;
 			<?php endif; ?>
 		</figure>
 		<time datetime="<?php echo esc_attr( get_the_date( 'c' ) ); ?>"><?php echo esc_html( get_the_date( 'j F Y' ) ); ?></time>
-		<h2><?php the_title(); ?></h2>
+		<<?php echo $iluhin_tag; // phpcs:ignore -- fixed value ?>><?php the_title(); ?></<?php echo $iluhin_tag; // phpcs:ignore ?>>
 		<p><?php echo esc_html( wp_strip_all_tags( get_the_excerpt() ) ); ?></p>
 	</a>
 </article>

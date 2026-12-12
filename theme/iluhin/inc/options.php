@@ -104,6 +104,27 @@ function iluhin_upgrade_reviews() {
 }
 add_action( 'init', 'iluhin_upgrade_reviews' );
 
+/** One-time fill of the new education list, with the scans already in the media library. */
+function iluhin_upgrade_education() {
+	if ( get_option( 'iluhin_education_v1' ) ) {
+		return;
+	}
+	update_option( 'iluhin_education_v1', 1, true );
+	$saved = get_option( ILUHIN_OPTION, array() );
+	if ( ! is_array( $saved ) || isset( $saved['path']['education'] ) ) {
+		return;
+	}
+	$files  = array( 'diplom.jpg', 'sert_pedantru.jpg', 'finotdel_gratitude.jpg', 'mts_sert.jpg', 'mts_sert_course.jpg', 'ukc_comline.jpg' );
+	$schema = iluhin_schema();
+	$fresh  = $schema['path']['fields']['education']['default'];
+	foreach ( $fresh as $i => $row ) {
+		$fresh[ $i ]['doc'] = (int) attachment_url_to_postid( wp_get_upload_dir()['baseurl'] . '/' . $files[ $i ] );
+	}
+	$saved['path']['education'] = $fresh;
+	update_option( ILUHIN_OPTION, $saved );
+}
+add_action( 'init', 'iluhin_upgrade_education' );
+
 /** Read one value: iluhin_get( 'hero', 'role' ). */
 function iluhin_get( $sec, $key = null ) {
 	$all = iluhin_settings();
