@@ -26,6 +26,7 @@ function ilus_reference() {
 		array( 'Колонки', 'Текст в несколько колонок; на телефоне друг под другом.', '[ilu_row][ilu_column size="1/3"]Левая[/ilu_column][ilu_column size="2/3"]Правая, вдвое шире[/ilu_column][/ilu_row]', 'size: 1/2, 1/3, 2/3, 1/4, 3/4 и т. п. · center="yes"' ),
 		array( 'Вкладки', 'Переключаемые вкладки, работают и с клавиатуры.', '[ilu_tabs][ilu_tab title="Сайты"]Под ключ.[/ilu_tab][ilu_tab title="Обучение"]Для команд.[/ilu_tab][/ilu_tabs]', 'tabs: active="номер" · vertical="yes" · tab: title · disabled="yes"' ),
 		array( 'Спойлер и аккордеон', 'Раскрывающийся блок; внутри аккордеона открыт только один.', '[ilu_accordion][ilu_spoiler title="Сколько стоит сайт?"]От 5 000 ₽.[/ilu_spoiler][ilu_spoiler title="Сроки?"]От трёх дней.[/ilu_spoiler][/ilu_accordion]', 'spoiler: title · open="yes" · anchor' ),
+		array( 'Лайтбокс', 'Картинка или видео открывается на весь экран; между картинками страницы можно листать стрелками.', '[ilu_lightbox src="/wp-content/uploads/photo.jpg"]<img src="/wp-content/uploads/photo.jpg" alt="">[/ilu_lightbox]', 'src · type: image, iframe (видео YouTube или страница) · title (подпись)' ),
 		array( 'Видео YouTube', 'Видео без слежки (youtube-nocookie), подстраивается под ширину.', '[ilu_youtube url="https://www.youtube.com/watch?v=dQw4w9WgXcQ"]', 'url · title · autoplay="yes" (без звука) · mute="yes" · responsive="no" + width, height' ),
 	);
 }

@@ -32,6 +32,7 @@ function ilus_shortcodes() {
 		'accordion' => 'ilus_accordion',
 		'spoiler'   => 'ilus_spoiler',
 		'youtube'   => 'ilus_youtube',
+		'lightbox'  => 'ilus_lightbox',
 	);
 }
 

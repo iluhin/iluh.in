@@ -54,4 +54,10 @@ $check( 'note has no stray paragraph tags', false === strpos( $wrapped, '<div cl
 $check( 'su_ alias works when Shortcodes Ultimate is off', shortcode_exists( 'su_button' ) );
 $check( 'video uses nocookie domain', false !== strpos( do_shortcode( '[ilu_youtube url="https://youtu.be/dQw4w9WgXcQ"]' ), 'youtube-nocookie.com/embed/dQw4w9WgXcQ' ) );
 
+$lb = do_shortcode( '[su_lightbox src="https://example.com/a.jpg" type="image" mobile="yes"]<img src="https://example.com/a.jpg">[/su_lightbox]' );
+$check( 'lightbox wraps content in a link to the image', false !== strpos( $lb, 'href="https://example.com/a.jpg"' ) && false !== strpos( $lb, 'data-ilus-lightbox="image"' ) && false !== strpos( $lb, '<img' ) );
+$check( 'lightbox drops javascript src', false === strpos( do_shortcode( '[ilu_lightbox src="javascript:alert(1)"]x[/ilu_lightbox]' ), 'javascript' ) );
+$check( 'lightbox iframe turns youtube into embed', false !== strpos( do_shortcode( '[ilu_lightbox type="iframe" src="https://youtu.be/dQw4w9WgXcQ"]v[/ilu_lightbox]' ), 'youtube-nocookie.com/embed/dQw4w9WgXcQ' ) );
+$check( 'lightbox inline type shows content only', 'x' === do_shortcode( '[ilu_lightbox type="inline" src="#a"]x[/ilu_lightbox]' ) );
+
 echo $fails ? "\n$fails FAILED\n" : "\nall passed\n";
