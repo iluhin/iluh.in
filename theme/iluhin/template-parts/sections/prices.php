@@ -17,7 +17,7 @@ iluhin_panel_open( 'prices' );
 			<h4><?php echo esc_html( $p['name'] ); ?></h4>
 			<b><?php echo esc_html( $p['price'] ); ?></b>
 			<ul>
-				<?php foreach ( preg_split( '/\R/', $p['features'] ) as $line ) : ?>
+				<?php foreach ( preg_split( '/\R/u', $p['features'] ) as $line ) : ?>
 					<?php if ( trim( $line ) ) : ?><li><?php echo esc_html( trim( $line ) ); ?></li><?php endif; ?>
 				<?php endforeach; ?>
 			</ul>

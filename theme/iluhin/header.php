@@ -13,7 +13,7 @@ $front = is_front_page();
 $html_class = $look['loader'] ? 'is-loading' : '';
 ?>
 <!DOCTYPE html>
-<html <?php language_attributes(); ?> class="<?php echo esc_attr( $html_class ); ?>" data-scheme="dark" data-layout="v">
+<html <?php language_attributes(); ?> class="<?php echo esc_attr( $html_class ); ?>" data-scheme="dark" data-layout="v" data-menu="<?php echo esc_attr( $look['menu'] ); ?>">
 <head>
 <meta charset="<?php bloginfo( 'charset' ); ?>">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -52,6 +52,7 @@ echo file_get_contents( ILUHIN_DIR . '/assets/icons.svg' ); // phpcs:ignore Word
 		<?php get_template_part( 'template-parts/logo' ); ?>
 	</a>
 	<nav aria-label="Разделы">
+		<span class="nav__pill" aria-hidden="true"></span>
 		<?php foreach ( iluhin_nav_items() as $item ) : ?>
 			<a href="<?php echo esc_url( $item['url'] ); ?>" data-id="<?php echo esc_attr( $item['id'] ); ?>"<?php echo ( ! $front && 'blog' === $item['id'] && ( is_home() || is_singular( 'post' ) || is_archive() || is_page( 'blog' ) ) ) ? ' class="is-on" aria-current="page"' : ''; ?>><?php echo esc_html( $item['label'] ); ?></a>
 		<?php endforeach; ?>
@@ -62,6 +63,7 @@ echo file_get_contents( ILUHIN_DIR . '/assets/icons.svg' ); // phpcs:ignore Word
 <div class="dock glass lens" role="toolbar" aria-label="Вид сайта">
 	<?php if ( $look['dock'] ) : ?>
 		<div class="dock__group" role="group" aria-label="Цветовая схема">
+			<span class="dock__pill" aria-hidden="true"></span>
 			<button type="button" data-scheme="light" aria-label="Светлая тема" title="Светлая"><?php echo iluhin_icon( 'sun' ); // phpcs:ignore ?></button>
 			<button type="button" data-scheme="grey" aria-label="Серая тема" title="Серая"><?php echo iluhin_icon( 'circle-half' ); // phpcs:ignore ?></button>
 			<button type="button" data-scheme="dark" aria-label="Тёмная тема" title="Тёмная"><?php echo iluhin_icon( 'moon' ); // phpcs:ignore ?></button>
@@ -69,12 +71,13 @@ echo file_get_contents( ILUHIN_DIR . '/assets/icons.svg' ); // phpcs:ignore Word
 		<?php if ( $front ) : ?>
 			<span class="dock__sep" aria-hidden="true"></span>
 			<div class="dock__group" role="group" aria-label="Навигация">
+				<span class="dock__pill" aria-hidden="true"></span>
 				<button type="button" data-layout="v" aria-label="Вертикальная прокрутка" title="Вертикально"><?php echo iluhin_icon( 'rows' ); // phpcs:ignore ?></button>
 				<button type="button" data-layout="h" aria-label="Горизонтальная лента" title="Горизонтально"><?php echo iluhin_icon( 'columns' ); // phpcs:ignore ?></button>
 			</div>
 		<?php endif; ?>
 	<?php endif; ?>
-	<button type="button" class="dock__menu" id="menuBtn" aria-label="Меню" aria-expanded="false" aria-controls="rail"><?php echo iluhin_icon( 'list' ); // phpcs:ignore ?></button>
+	<button type="button" class="dock__menu" id="menuBtn" aria-label="Меню" aria-expanded="false" aria-controls="rail"><?php echo iluhin_icon( 'list', 'i-open' ) . iluhin_icon( 'x', 'i-close' ); // phpcs:ignore ?><span class="dock__menu-t">Меню</span></button>
 	<div class="hint glass" id="hint" role="status"></div>
 </div>
 

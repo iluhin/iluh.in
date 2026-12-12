@@ -19,7 +19,7 @@ if ( is_search() ) {
 	$title = 'Блог';
 }
 ?>
-<div class="page">
+<div class="ilu-page">
 	<?php get_template_part( 'template-parts/page-head', null, array( 'title' => $title, 'kicker' => is_archive() || is_search() ? 'Блог' : '' ) ); ?>
 	<?php get_template_part( 'template-parts/post-list' ); ?>
 </div>

@@ -22,11 +22,35 @@
   const toast = (t, ms = 2800) => { const el = $("#toast"); el.textContent = t; el.classList.add("is-on"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("is-on"), ms); };
   const NAMES = { light: "Светлая тема", grey: "Серая тема", dark: "Тёмная тема", v: "Вертикальная прокрутка", h: "Горизонтальная лента" };
 
+  // ---------- liquid marker (dock buttons, active menu item) ----------
+  // The drop first stretches over both the old and the new target, then contracts onto the new one.
+  const box = (el) => ({ l: el.offsetLeft, t: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight });
+  const place = (pill, r) => Object.assign(pill.style, { left: `${r.l}px`, top: `${r.t}px`, width: `${r.w}px`, height: `${r.h}px` });
+  const flow = (pill, target) => {
+    if (!pill || !target?.offsetWidth) return;
+    const to = box(target), from = pill.box;
+    pill.box = to;
+    clearTimeout(pill.t);
+    if (!from || reduced || (from.l === to.l && from.t === to.t)) {
+      pill.classList.add("is-instant"); place(pill, to); void pill.offsetWidth; pill.classList.remove("is-instant");
+      return;
+    }
+    const l = Math.min(from.l, to.l), t = Math.min(from.t, to.t);
+    place(pill, { l, t, w: Math.max(from.l + from.w, to.l + to.w) - l, h: Math.max(from.t + from.h, to.t + to.h) - t });
+    pill.t = setTimeout(() => place(pill, to), 190);
+  };
+  const movePill = (btn) => flow(btn.closest(".dock__group")?.querySelector(".dock__pill"), btn);
+  const markPressed = (attr, value) => $$(`button[data-${attr}]`).forEach((b) => {
+    const on = b.dataset[attr] === value;
+    b.setAttribute("aria-pressed", on);
+    if (on) movePill(b);
+  });
+
   // ---------- scheme ----------
   const setScheme = (s, say) => {
     d.dataset.scheme = s;
     if (say) store.set("iluhin-scheme", s);
-    $$("button[data-scheme]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.scheme === s));
+    markPressed("scheme", s);
     if (say) hint(NAMES[s]);
   };
   $$("button[data-scheme]").forEach((b) => b.addEventListener("click", () => setScheme(b.dataset.scheme, true)));
@@ -35,6 +59,22 @@
   // ---------- mobile menu ----------
   const rail = $("#rail"), menuBtn = $("#menuBtn");
   const closeMenu = () => { rail.classList.remove("is-open"); menuBtn.setAttribute("aria-expanded", "false"); };
+  const navPill = $(".nav__pill");
+  const markNav = () => {
+    const on = $(".rail nav a.is-on");
+    navPill?.classList.toggle("is-on", !!on);
+    if (on) flow(navPill, on);
+  };
+  // the top bar must end where the dock starts
+  const fitBar = () => {
+    const dock = $(".dock");
+    if (dock) d.style.setProperty("--dock-w", `${dock.offsetWidth + 12}px`);
+    if (navPill) navPill.box = null;
+    markNav();
+  };
+  addEventListener("resize", fitBar);
+  document.fonts?.ready.then(fitBar);
+  fitBar();
   menuBtn.addEventListener("click", () => menuBtn.setAttribute("aria-expanded", rail.classList.toggle("is-open")));
   addEventListener("keydown", (e) => { if (e.key === "Escape") closeMenu(); });
 
@@ -117,7 +157,8 @@
 
   const measure = () => {
     if (d.dataset.eff !== "h") return;
-    dist = track.scrollWidth - innerWidth;
+    const last = panels[panels.length - 1];
+    dist = Math.max(0, last.offsetLeft + last.offsetWidth - innerWidth);
     stage.style.setProperty("--wrap-h", `${dist + innerHeight}px`);
     wrapTop = stage.offsetTop;
   };
@@ -127,7 +168,8 @@
     const eff = d.dataset.layout === "h" && canH() ? "h" : "v";
     const was = active;
     d.dataset.eff = eff;
-    $$("button[data-layout]").forEach((b) => { b.setAttribute("aria-pressed", b.dataset.layout === eff); b.disabled = b.dataset.layout === "h" && !canH(); });
+    $$("button[data-layout]").forEach((b) => { b.disabled = b.dataset.layout === "h" && !canH(); });
+    markPressed("layout", eff);
     track.style.transform = "";
     stage.style.removeProperty("--wrap-h");
     measure();
@@ -148,6 +190,7 @@
     active = i;
     const on = linkOf(i);
     links.forEach((a) => a.classList.toggle("is-on", a === on));
+    markNav();
   };
   const spy = new IntersectionObserver((es) => es.forEach((e) => {
     if (d.dataset.eff === "v" && e.isIntersecting) setActive(panels.indexOf(e.target));
@@ -185,6 +228,72 @@
     scrollTo({ top: targetY(i), behavior: reduced ? "instant" : "smooth" });
     history.replaceState(null, "", a.hash);
   }));
+
+  // horizontal ribbon: when scrolling stops between two panels, glide to the nearer one
+  let snapT;
+  const snap = () => {
+    if (d.dataset.eff !== "h" || dragging) return;
+    const pos = scrollY - wrapTop;
+    if (pos <= 0 || pos >= dist) return;
+    const i = Math.round(pos / innerWidth);
+    const y = targetY(Math.min(panels.length - 1, i));
+    if (Math.abs(y - scrollY) > 2) scrollTo({ top: y, behavior: reduced ? "instant" : "smooth" });
+  };
+  addEventListener("scroll", () => { clearTimeout(snapT); snapT = setTimeout(snap, 180); }, { passive: true });
+
+  // drag the page with the mouse: vertical drag in the column layout, horizontal in the ribbon
+  let dragging = false;
+  if (cfg.drag && matchMedia("(pointer: fine)").matches) {
+    d.classList.add("can-drag");
+    const SKIP = "a, button, input, textarea, select, label, summary, [contenteditable], .hero__dots";
+    let sx = 0, sy = 0, y0 = 0, last = 0, lastT = 0, vel = 0, armed = false, coast = 0;
+    const stopCoast = () => cancelAnimationFrame(coast);
+    stage.addEventListener("dragstart", (e) => e.preventDefault());
+    stage.addEventListener("pointerdown", (e) => {
+      if (e.pointerType !== "mouse" || e.button !== 0 || e.target.closest(SKIP)) return;
+      stopCoast();
+      armed = true; dragging = false;
+      sx = e.clientX; sy = e.clientY; y0 = scrollY; vel = 0;
+      last = d.dataset.eff === "h" ? sx : sy; lastT = e.timeStamp;
+    });
+    addEventListener("pointermove", (e) => {
+      if (!armed) return;
+      const h = d.dataset.eff === "h";
+      const delta = h ? e.clientX - sx : e.clientY - sy;
+      if (!dragging) {
+        if (Math.abs(delta) < 6) return;
+        dragging = true;
+        d.classList.add("is-dragging");
+        getSelection()?.removeAllRanges();
+      }
+      const p = h ? e.clientX : e.clientY, dt = Math.max(1, e.timeStamp - lastT);
+      vel = vel * 0.6 + ((p - last) / dt) * 0.4;
+      last = p; lastT = e.timeStamp;
+      scrollTo({ top: y0 - delta, behavior: "instant" });
+    });
+    const release = () => {
+      if (!armed) return;
+      armed = false;
+      if (!dragging) return;
+      d.classList.remove("is-dragging");
+      // swallow the click that ends a drag, so links under the cursor stay put
+      const kill = (e) => { e.preventDefault(); e.stopPropagation(); };
+      addEventListener("click", kill, { capture: true, once: true });
+      setTimeout(() => removeEventListener("click", kill, true), 60);
+      setTimeout(() => { dragging = false; }, 0);
+      let v = reduced ? 0 : vel * 16;
+      const glide = () => {
+        if (Math.abs(v) < 0.5) return snap();
+        scrollTo({ top: scrollY - v, behavior: "instant" });
+        v *= 0.92;
+        coast = requestAnimationFrame(glide);
+      };
+      glide();
+    };
+    addEventListener("pointerup", release);
+    addEventListener("pointercancel", release);
+    addEventListener("wheel", stopCoast, { passive: true });
+  }
 
   applyLayout(false);
   setActive(0);

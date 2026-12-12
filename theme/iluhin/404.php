@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
 
 get_header();
 ?>
-<div class="page page--404">
+<div class="ilu-page ilu-page--404">
 	<?php get_template_part( 'template-parts/page-head', null, array( 'kicker' => 'Ошибка 404', 'title' => 'Такой страницы нет', 'text' => 'Возможно, она переехала. Начните с главной или загляните в блог.' ) ); ?>
 	<p class="about__cta">
 		<a class="btn btn--acc" href="<?php echo esc_url( home_url( '/' ) ); ?>">На главную <?php echo iluhin_icon( 'arrow-right' ); // phpcs:ignore ?></a>

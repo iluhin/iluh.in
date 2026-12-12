@@ -61,8 +61,8 @@ add_action(
 add_action(
 	'wp_enqueue_scripts',
 	function () {
-		wp_enqueue_style( 'iluhin', ILUHIN_URI . '/assets/css/main.css', array(), ILUHIN_VERSION );
-		wp_enqueue_script( 'iluhin', ILUHIN_URI . '/assets/js/main.js', array(), ILUHIN_VERSION, array( 'strategy' => 'defer', 'in_footer' => true ) );
+		wp_enqueue_style( 'iluhin', ILUHIN_URI . '/assets/css/main.css', array(), iluhin_ver( '/assets/css/main.css' ) );
+		wp_enqueue_script( 'iluhin', ILUHIN_URI . '/assets/js/main.js', array(), iluhin_ver( '/assets/js/main.js' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
 		wp_localize_script(
 			'iluhin',
 			'ILUHIN',
@@ -71,11 +71,12 @@ add_action(
 				'nonce'   => wp_create_nonce( 'iluhin_contact' ),
 				'email'   => iluhin_get( 'contact', 'email' ),
 				'refract' => (bool) iluhin_get( 'look', 'refract' ),
+				'drag'    => (bool) iluhin_get( 'look', 'drag' ),
 			)
 		);
 
 		if ( is_front_page() && 'particles' === iluhin_get( 'hero', 'effect' ) ) {
-			wp_enqueue_script( 'iluhin-particles', ILUHIN_URI . '/assets/js/particles.js', array(), ILUHIN_VERSION, array( 'strategy' => 'defer', 'in_footer' => true ) );
+			wp_enqueue_script( 'iluhin-particles', ILUHIN_URI . '/assets/js/particles.js', array(), iluhin_ver( '/assets/js/particles.js' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
 		}
 
 		$accent = iluhin_get( 'look', 'accent' );

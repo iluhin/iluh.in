@@ -13,6 +13,12 @@ define( 'ILUHIN_VERSION', '1.0.0' );
 define( 'ILUHIN_DIR', get_template_directory() );
 define( 'ILUHIN_URI', get_template_directory_uri() );
 
+/** Asset version that changes whenever the file does, so browsers never keep a stale copy. */
+function iluhin_ver( $rel ) {
+	$time = @filemtime( ILUHIN_DIR . $rel ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+	return ILUHIN_VERSION . ( $time ? '.' . $time : '' );
+}
+
 require ILUHIN_DIR . '/inc/schema.php';
 require ILUHIN_DIR . '/inc/options.php';
 require ILUHIN_DIR . '/inc/setup.php';

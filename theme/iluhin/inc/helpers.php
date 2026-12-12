@@ -115,7 +115,7 @@ function iluhin_form_topics() {
 			$topics[] = $plan['name'];
 		}
 	}
-	foreach ( preg_split( '/\R/', (string) iluhin_get( 'contact', 'topics' ) ) as $line ) {
+	foreach ( preg_split( '/\R/u', (string) iluhin_get( 'contact', 'topics' ) ) as $line ) {
 		$line = trim( $line );
 		if ( '' !== $line ) {
 			$topics[] = $line;

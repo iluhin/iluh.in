@@ -24,8 +24,8 @@ function iluhin_admin_assets( $hook ) {
 		return;
 	}
 	wp_enqueue_media();
-	wp_enqueue_style( 'iluhin-admin', ILUHIN_URI . '/assets/css/admin.css', array(), ILUHIN_VERSION );
-	wp_enqueue_script( 'iluhin-admin', ILUHIN_URI . '/assets/js/admin.js', array(), ILUHIN_VERSION, true );
+	wp_enqueue_style( 'iluhin-admin', ILUHIN_URI . '/assets/css/admin.css', array(), iluhin_ver( '/assets/css/admin.css' ) );
+	wp_enqueue_script( 'iluhin-admin', ILUHIN_URI . '/assets/js/admin.js', array(), iluhin_ver( '/assets/js/admin.js' ), true );
 	$accent = iluhin_get( 'look', 'accent' );
 	wp_add_inline_style( 'iluhin-admin', '.ilu{--acc:' . ( $accent ? $accent : '#ffb627' ) . '}' );
 }
