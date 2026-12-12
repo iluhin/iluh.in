@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C. Техконсоль | iluh.in</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#111214">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/*
+ * Direction C: tech console. Graphite with grain, mono everywhere data lives, one brand blue.
+ * Signature: the portrait is rendered live as ASCII and sharpens around the cursor.
+ */
+html, body { background: #111214; }
+:root {
+  --bg: #111214;
+  --panel: #17181b;
+  --ink: #e9e9e6;
+  --dim: #85878d;
+  --line: #26282c;
+  --blue: #4d78ff;
+  --ok: #46d07a;
+  --sans: "Geist", system-ui, sans-serif;
+  --mono: "Geist Mono", ui-monospace, monospace;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { color: var(--ink); font: 400 15px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+body::after { content: ""; position: fixed; inset: 0; z-index: 90; pointer-events: none; opacity: .06; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+ul, ol { list-style: none; }
+:focus-visible { outline: 1px solid var(--blue); outline-offset: 3px; }
+.m { font-family: var(--mono); font-size: 12px; }
+.dim { color: var(--dim); }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 28px; }
+
+/* status bar with real numbers from the browser */
+.status { position: sticky; top: 0; z-index: 50; display: flex; gap: 22px; padding: 6px 28px; border-bottom: 1px solid var(--line); background: rgb(17 18 20 / .85); backdrop-filter: blur(8px); font: 400 11px var(--mono); color: var(--dim); white-space: nowrap; overflow: hidden; }
+.status b { color: var(--ink); font-weight: 500; }
+.status .ok { color: var(--ok); }
+.nav { display: flex; align-items: center; gap: 28px; padding: 18px 0; }
+.nav svg { width: 26px; height: 26px; display: block; }
+.nav__links { display: flex; gap: 22px; margin: 0 auto; font-size: 14px; }
+.nav__links a { color: var(--dim); transition: color .2s; }
+.nav__links a:hover { color: var(--ink); }
+.kbd { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; font: 500 12px var(--mono); background: var(--panel); transition: border-color .2s; }
+.kbd:hover { border-color: var(--blue); }
+
+/* hero: terminal + ascii portrait */
+.hero { display: grid; grid-template-columns: 1.05fr .95fr; gap: 28px; align-items: stretch; padding: 28px 0 64px; min-height: calc(100dvh - 110px); }
+.term { display: flex; flex-direction: column; justify-content: flex-end; }
+.term__log { font: 400 14px/1.75 var(--mono); color: var(--dim); min-height: 9.5em; }
+.term__log .cmd { color: var(--ink); }
+.term__log .cmd::before { content: "~ "; color: var(--blue); }
+.caret { display: inline-block; width: .6em; height: 1.1em; vertical-align: -.2em; background: var(--blue); animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.hero h1 { margin: 26px 0 18px; font: 600 clamp(44px, 6vw, 88px)/0.95 var(--sans); letter-spacing: -0.045em; }
+.hero h1 span { color: var(--dim); }
+.hero p.lead { max-width: 44ch; font-size: 17px; color: #b8b9bc; }
+.actions { display: flex; gap: 10px; margin-top: 26px; flex-wrap: wrap; }
+.btn { display: inline-flex; align-items: center; gap: 10px; padding: 12px 18px; border-radius: 10px; font: 500 14px var(--sans); border: 1px solid var(--line); background: var(--panel); transition: border-color .2s, transform .15s; }
+.btn:hover { border-color: var(--dim); }
+.btn:active { transform: translateY(1px); }
+.btn--primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.btn--primary:hover { background: #fff; }
+.btn kbd { font: 500 11px var(--mono); opacity: .55; }
+.ascii { position: relative; border: 1px solid var(--line); border-radius: 14px; background: #0c0d0f; overflow: hidden; cursor: crosshair; min-height: 420px; }
+.ascii pre { position: absolute; inset: 0; display: grid; place-items: center; font: 500 9px/9px var(--mono); letter-spacing: 0; color: #cfd2d8; white-space: pre; user-select: none; }
+.ascii figcaption { position: absolute; left: 14px; bottom: 12px; right: 14px; display: flex; justify-content: space-between; font: 400 11px var(--mono); color: var(--dim); }
+
+/* sections */
+section.block { padding: 72px 0; border-top: 1px solid var(--line); }
+.head { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; margin-bottom: 28px; }
+.head h2 { font: 600 clamp(26px, 2.6vw, 36px)/1.1 var(--sans); letter-spacing: -0.03em; }
+
+/* git-log style career */
+.log li { display: grid; grid-template-columns: 90px 24px 1fr auto; gap: 14px; align-items: baseline; padding: 11px 0; }
+.log .hash { font: 400 12px var(--mono); color: var(--blue); }
+.log .node { position: relative; height: 100%; }
+.log .node::before { content: ""; position: absolute; left: 50%; top: -11px; bottom: -11px; width: 1px; background: var(--line); }
+.log .node::after { content: ""; position: absolute; left: calc(50% - 4px); top: 7px; width: 9px; height: 9px; border-radius: 50%; background: var(--bg); border: 1.5px solid var(--dim); }
+.log li:first-child .node::after { background: var(--ok); border-color: var(--ok); }
+.log h3 { font: 500 15px var(--sans); }
+.log p { font-size: 13px; color: var(--dim); }
+.log time { font: 400 12px var(--mono); color: var(--dim); }
+
+/* services grid: keyboard keys */
+.svc { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.svc li { background: var(--bg); padding: 22px; min-height: 150px; display: flex; flex-direction: column; gap: 8px; transition: background .25s; }
+.svc li:hover { background: var(--panel); }
+.svc li:first-child { grid-column: span 2; }
+.svc .key { align-self: flex-start; padding: 2px 8px; border: 1px solid var(--line); border-bottom-width: 3px; border-radius: 6px; font: 500 12px var(--mono); color: var(--dim); }
+.svc li:hover .key { color: var(--blue); border-color: var(--blue); }
+.svc h3 { font: 500 17px var(--sans); margin-top: auto; }
+.svc p { font-size: 13px; color: var(--dim); }
+
+/* works index with hover preview */
+.works { border-top: 1px solid var(--line); }
+.works a { display: grid; grid-template-columns: 1fr 1fr 80px; gap: 16px; align-items: baseline; padding: 12px 6px; border-bottom: 1px solid var(--line); background-image: linear-gradient(90deg, var(--blue), var(--blue)); background-size: 0 100%; background-repeat: no-repeat; transition: background-size .45s var(--ease), color .2s; }
+.works a:hover { background-size: 100% 100%; color: #fff; }
+.works a:hover .dim { color: rgb(255 255 255 / .75); }
+.works b { font: 500 15px var(--sans); }
+.works time { text-align: right; }
+.peek { position: fixed; z-index: 40; left: 0; top: 0; width: 300px; aspect-ratio: 16/10; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); pointer-events: none; opacity: 0; transform: translate3d(var(--x, 0), var(--y, 0), 0) scale(.94); transition: opacity .2s, transform .25s var(--ease); }
+.peek.on { opacity: 1; transform: translate3d(var(--x, 0), var(--y, 0), 0) scale(1); }
+
+/* ls -la blog */
+.ls a { display: grid; grid-template-columns: 110px 90px 1fr; gap: 16px; padding: 9px 6px; border-radius: 8px; font: 400 13px var(--mono); transition: background .2s; }
+.ls a:hover { background: var(--panel); }
+.ls a span:last-child { font-family: var(--sans); font-size: 15px; color: var(--ink); }
+
+/* contact prompt */
+.prompt { display: grid; grid-template-columns: 1fr auto; gap: 18px; align-items: end; }
+.prompt h2 { font: 600 clamp(36px, 5vw, 72px)/1 var(--sans); letter-spacing: -0.045em; }
+.mail { font: 500 clamp(18px, 2vw, 24px) var(--mono); border-bottom: 1px solid var(--blue); }
+footer { display: flex; justify-content: space-between; padding: 28px; border-top: 1px solid var(--line); font: 400 12px var(--mono); color: var(--dim); }
+
+/* palette */
+.pal { position: fixed; inset: 0; z-index: 80; display: grid; place-items: start center; padding-top: 14vh; background: rgb(0 0 0 / .5); backdrop-filter: blur(4px); }
+.pal[hidden] { display: none; }
+.pal__box { width: min(560px, 92vw); background: var(--panel); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 30px 80px rgb(0 0 0 / .5); overflow: hidden; }
+.pal input { width: 100%; padding: 16px 18px; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); font: 400 16px var(--sans); outline: none; }
+.pal ul { padding: 6px; }
+.pal li > * { display: flex; justify-content: space-between; width: 100%; padding: 10px 12px; border-radius: 8px; font-size: 14px; text-align: left; }
+.pal li .on { background: rgb(77 120 255 / .18); color: #fff; }
+.toast { position: fixed; left: 50%; bottom: 24px; z-index: 85; transform: translate(-50%, 12px); opacity: 0; padding: 10px 16px; border-radius: 10px; background: var(--ink); color: var(--bg); font: 500 13px var(--sans); transition: .3s var(--ease); }
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+[data-in] { opacity: 0; transform: translateY(14px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
+[data-in].in { opacity: 1; transform: none; }
+
+@media (max-width: 900px) {
+  .nav__links { display: none; }
+  .nav .kbd { margin-left: auto; }
+  .hero { grid-template-columns: 1fr; min-height: 0; }
+  .ascii { min-height: 360px; order: -1; }
+  .svc { grid-template-columns: 1fr; }
+  .svc li:first-child { grid-column: auto; }
+  .log li { grid-template-columns: 70px 20px 1fr; }
+  .log time { display: none; }
+  .works a { grid-template-columns: 1fr 60px; }
+  .works a .dim:not(time) { display: none; }
+  .ls a { grid-template-columns: 80px 1fr; }
+  .ls a span:nth-child(2) { display: none; }
+  .prompt { grid-template-columns: 1fr; }
+  .peek { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  [data-in] { opacity: 1; transform: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="status" aria-label="Статус">
+  <span class="ok">● online</span>
+  <span>MSK <b id="clock">--:--:--</b></span>
+  <span>load <b id="load">--</b></span>
+  <span>scroll <b id="scroll">0%</b></span>
+  <span>fps <b id="fps">--</b></span>
+  <span>posts <b>1 300+</b></span>
+  <span>Ctrl/⌘K: навигация</span>
+</div>
+
+<div class="wrap">
+  <header class="nav">
+    <a href="../" aria-label="К выбору вариантов"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="6" width="9" height="9" fill="#4d78ff"/><path fill="currentColor" d="M22 6h36v52H6V22h9v27h34V15H22z"/><path fill="currentColor" d="M22 22h20v20h-8V30h-4v12h-8z"/></svg></a>
+    <nav class="nav__links"><a href="#log-section">Путь</a><a href="#svc">Услуги</a><a href="#works">Работы</a><a href="#blog">Блог</a><a href="#contact">Контакт</a></nav>
+    <button class="kbd" id="palBtn" type="button">⌘K <span class="dim">поиск</span></button>
+  </header>
+
+  <section class="hero">
+    <div class="term">
+      <div class="term__log" id="log" aria-hidden="true"></div>
+      <h1>Илья Анисимов<span>.</span></h1>
+      <p class="lead">Управляю людьми, процессами и кодом. Навожу порядок там, где его не было.</p>
+      <div class="actions">
+        <a class="btn btn--primary" href="#contact">Познакомиться <kbd>↵</kbd></a>
+        <a class="btn" href="#works">Работы <kbd>W</kbd></a>
+      </div>
+    </div>
+    <figure class="ascii" id="ascii">
+      <pre id="pre" aria-hidden="true"></pre>
+      <img src="../img/portrait-hero.webp" alt="Илья Анисимов" id="src" hidden>
+      <figcaption><span>portrait.webp → ascii</span><span id="asciiHint">наведите</span></figcaption>
+    </figure>
+  </section>
+
+  <section class="block" id="log-section">
+    <div class="head"><h2>git log --career</h2><a class="m dim" href="/resume/">полное резюме →</a></div>
+    <ol class="log">
+      <li data-in><span class="hash">a3f9c21</span><span class="node"></span><div><h3>Цифровые решения</h3><p>Пивоварня «Пилигрим»: сайт, почта, Bitrix24, автоматизация.</p></div><time>2026</time></li>
+      <li data-in><span class="hash">7be04d8</span><span class="node"></span><div><h3>Управляющий розничной сети</h3><p>Точки, команда, инвентаризации, аналитика.</p></div><time>2024</time></li>
+      <li data-in><span class="hash">51c2e90</span><span class="node"></span><div><h3>Обучение и развитие</h3><p>OKRAINA.TEAM: курсы, видеоинструкции, HR-бренд.</p></div><time>2021</time></li>
+      <li data-in><span class="hash">0d7a6f3</span><span class="node"></span><div><h3>Территориальный управляющий</h3><p>Сеть офисов, подбор людей, аренда, подрядчики.</p></div><time>2019</time></li>
+      <li data-in><span class="hash">e81b5a4</span><span class="node"></span><div><h3>Сервисный центр с нуля</h3><p>Ремонт Apple: менеджмент и инженерия в одном лице.</p></div><time>2017</time></li>
+      <li data-in><span class="hash">c4092be</span><span class="node"></span><div><h3>Начальник отдела</h3><p>Федеральная сеть: план, люди, мерчандайзинг.</p></div><time>2015</time></li>
+    </ol>
+  </section>
+
+  <section class="block" id="svc">
+    <div class="head"><h2>Что делаю</h2><a class="m dim" href="/services/">тарифы от 5 000 ₽ →</a></div>
+    <ul class="svc">
+      <li data-in><span class="key">S</span><h3>Сайты</h3><p>Визитка, портал, магазин. Дизайн, тексты, SEO под ключ.</p></li>
+      <li data-in><span class="key">A</span><h3>Автоматизация</h3><p>Bitrix24, 1С и свои веб-сервисы.</p></li>
+      <li data-in><span class="key">T</span><h3>Обучение команд</h3><p>Курсы и видео, после которых работают увереннее.</p></li>
+      <li data-in><span class="key">M</span><h3>Медиа</h3><p>Съёмка, монтаж, звук, ретушь.</p></li>
+      <li data-in><span class="key">R</span><h3>Программный ремонт</h3><p>Ноутбук тормозит, телефон сбоит.</p></li>
+    </ul>
+  </section>
+
+  <section class="block" id="works">
+    <div class="head"><h2>Работы <span class="dim">/ 40+</span></h2><a class="m dim" href="/works/">все →</a></div>
+    <div class="works">
+      <a href="/portfolio/piligrim/" data-img="../img/work-piligrim.webp"><b>Пивоварня «Пилигрим»</b><span class="dim">сайт с доставкой</span><time class="m dim">2025</time></a>
+      <a href="/portfolio/mirkazoku/" data-img="../img/work-mirkazoku.webp"><b>МИР КАЗОКУ</b><span class="dim">сайт-визитка</span><time class="m dim">2022</time></a>
+      <a href="/portfolio/okraina-team/" data-img="../img/work-okraina.webp"><b>OKRAINA.TEAM</b><span class="dim">обучение и HR</span><time class="m dim">2023</time></a>
+      <a href="/portfolio/letnijfrukt/" data-img="../img/work-letnijfrukt.webp"><b>Летний Фрукт</b><span class="dim">сайт компании</span><time class="m dim">2020</time></a>
+      <a href="/portfolio/krabstar/" data-img="../img/work-krabstar.webp"><b>Крабстар</b><span class="dim">снабжение судов</span><time class="m dim">2019</time></a>
+      <a href="/portfolio/moremont/" data-img="../img/work-moremont.webp"><b>Моремонт</b><span class="dim">ремонт квартир</span><time class="m dim">2019</time></a>
+    </div>
+  </section>
+
+  <section class="block" id="blog">
+    <div class="head"><h2>ls ~/blog</h2><a class="m dim" href="/blog/">весь блог →</a></div>
+    <div class="ls">
+      <a href="/kuda-ushli-moi-mysli/" data-in><span class="dim">25.10.2026</span><span class="dim">мысли</span><span>Куда ушли мои мысли</span></a>
+      <a href="/svoboda-vmesto-raspisaniya/" data-in><span class="dim">03.08.2026</span><span class="dim">мысли</span><span>Свобода вместо расписания</span></a>
+      <a href="/vsemu-svoyo-vremya/" data-in><span class="dim">28.07.2026</span><span class="dim">мысли</span><span>Всему своё время</span></a>
+      <a href="/microsoft-edge/" data-in><span class="dim">07.07.2026</span><span class="dim">софт</span><span>Microsoft Edge 150</span></a>
+      <a href="/hexagon/" data-in><span class="dim">01.06.2026</span><span class="dim">прочее</span><span>Игра «Гексагон»</span></a>
+    </div>
+  </section>
+
+  <section class="block" id="contact">
+    <div class="prompt">
+      <h2>Давайте<br>познакомимся.</h2>
+      <div>
+        <p class="m dim" style="margin-bottom:10px">отвечаю сам, обычно в тот же день</p>
+        <button class="mail" id="mail" type="button">web@iluh.in</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer><span>© 2026 Илья Анисимов</span><a href="/privacy-policy/">privacy</a></footer>
+
+<img class="peek" id="peek" alt="" aria-hidden="true">
+<div class="pal" id="pal" hidden role="dialog" aria-label="Навигация">
+  <div class="pal__box"><input id="palInput" placeholder="Введите раздел или команду" autocomplete="off"><ul id="palList"></ul></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // status bar: real numbers
+  const fmt = new Intl.DateTimeFormat("ru-RU", { timeZone: "Europe/Moscow", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  const tick = () => ($("#clock").textContent = fmt.format(new Date()));
+  tick(); setInterval(tick, 1000);
+  addEventListener("load", () => setTimeout(() => {
+    const nav = performance.getEntriesByType("navigation")[0];
+    $("#load").textContent = nav ? `${Math.round(nav.loadEventEnd)}ms` : "--";
+  }, 0));
+  let frames = 0, last = performance.now();
+  (function fps(t) { frames++; if (t - last > 1000) { $("#fps").textContent = frames; frames = 0; last = t; } requestAnimationFrame(fps); })(last);
+  addEventListener("scroll", () => {
+    const p = scrollY / (document.documentElement.scrollHeight - innerHeight);
+    $("#scroll").textContent = `${Math.round(p * 100)}%`;
+  }, { passive: true });
+
+  // terminal intro
+  const lines = [["whoami", "ilya anisimov, murmansk"], ["cat roles.txt", "управленец · тренер · разработчик"], ["uptime", "16 лет в рознице, сервисе и цифре"]];
+  const log = $("#log");
+  async function type() {
+    for (const [cmd, out] of lines) {
+      const c = document.createElement("div"); c.className = "cmd"; log.append(c);
+      for (const ch of cmd) { c.textContent += ch; if (!reduced) await new Promise((r) => setTimeout(r, 45)); }
+      const o = document.createElement("div"); o.textContent = out; log.append(o);
+      if (!reduced) await new Promise((r) => setTimeout(r, 260));
+    }
+    const k = document.createElement("div"); k.className = "cmd"; k.innerHTML = '<span class="caret"></span>'; log.append(k);
+  }
+  type();
+
+  // ascii portrait: luminance -> glyph ramp, sharper and brighter around the cursor
+  const RAMP = " .:-=+*#%@";
+  const img = $("#src"), pre = $("#pre"), box = $("#ascii");
+  let lum = null, cols = 0, rows = 0, mx = -1, my = -1, dirty = true;
+  function sample() {
+    const r = box.getBoundingClientRect();
+    cols = Math.floor(r.width / 5.4); rows = Math.floor(r.height / 9);
+    const c = document.createElement("canvas"); c.width = cols; c.height = rows;
+    const g = c.getContext("2d");
+    const s = Math.max(cols / img.naturalWidth, rows / (img.naturalHeight * 0.6));
+    const w = img.naturalWidth * s, h = img.naturalHeight * 0.6 * s;
+    g.drawImage(img, (cols - w) / 2, (rows - h) * 0.25, w, h);
+    const d = g.getImageData(0, 0, cols, rows).data;
+    lum = new Float32Array(cols * rows);
+    for (let i = 0; i < lum.length; i++) lum[i] = (0.3 * d[i * 4] + 0.59 * d[i * 4 + 1] + 0.11 * d[i * 4 + 2]) / 255;
+    dirty = true;
+  }
+  function draw(t) {
+    if (lum && (dirty || mx >= 0)) {
+      let out = "";
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          let l = Math.min(1, Math.max(0, (lum[y * cols + x] - 0.06) * 1.7));
+          if (mx >= 0) {
+            const k = Math.max(0, 1 - Math.hypot(x - mx, (y - my) * 1.9) / 16);
+            l = Math.min(1, l * (1 + 0.6 * k) + k * 0.15);
+            if (!reduced && k < 0.05 && Math.random() < 0.004) l = Math.random();
+          }
+          out += RAMP[Math.min(RAMP.length - 1, Math.floor(l * RAMP.length))];
+        }
+        out += "\n";
+      }
+      pre.textContent = out;
+      dirty = false;
+    }
+    requestAnimationFrame(draw);
+  }
+  (img.complete ? Promise.resolve() : new Promise((r) => img.addEventListener("load", r))).then(() => { sample(); requestAnimationFrame(draw); });
+  addEventListener("resize", () => lum && sample());
+  box.addEventListener("pointermove", (e) => { const r = box.getBoundingClientRect(); mx = ((e.clientX - r.left) / r.width) * cols; my = ((e.clientY - r.top) / r.height) * rows; });
+  box.addEventListener("pointerleave", () => { mx = -1; dirty = true; });
+  if (matchMedia("(pointer: coarse)").matches) $("#asciiHint").textContent = "проведите пальцем";
+
+  // reveals
+  const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && (e.target.classList.add("in"), io.unobserve(e.target))));
+  document.querySelectorAll("[data-in]").forEach((el, i) => { el.style.transitionDelay = `${(i % 6) * 50}ms`; io.observe(el); });
+
+  // works preview
+  const peek = $("#peek");
+  document.querySelectorAll(".works a").forEach((a) => {
+    a.addEventListener("pointerenter", () => { peek.src = a.dataset.img; peek.classList.add("on"); });
+    a.addEventListener("pointerleave", () => peek.classList.remove("on"));
+  });
+  addEventListener("pointermove", (e) => { peek.style.setProperty("--x", `${e.clientX + 24}px`); peek.style.setProperty("--y", `${e.clientY - 90}px`); }, { passive: true });
+
+  // mail + palette + single-key shortcuts
+  const toast = (t) => { const el = $("#toast"); el.textContent = t; el.classList.add("on"); setTimeout(() => el.classList.remove("on"), 2000); };
+  const copy = () => navigator.clipboard.writeText("web@iluh.in").then(() => toast("Почта скопирована"), () => (location.href = "mailto:web@iluh.in"));
+  $("#mail").addEventListener("click", copy);
+  const items = [["Путь", "#log-section", "G"], ["Услуги", "#svc", "S"], ["Работы", "#works", "W"], ["Блог", "#blog", "B"], ["Контакт", "#contact", "C"], ["Резюме", "/resume/", ""], ["Скопировать почту", copy, ""], ["Другие варианты", "../", ""]];
+  const pal = $("#pal"), input = $("#palInput"), list = $("#palList");
+  let sel = 0, shown = [];
+  const go = (a) => { pal.hidden = true; typeof a === "string" ? (location.href = a) : a(); };
+  const render = () => {
+    shown = items.filter(([t]) => t.toLowerCase().includes(input.value.toLowerCase()));
+    sel = Math.min(sel, Math.max(0, shown.length - 1));
+    list.innerHTML = shown.map(([t, , k], i) => `<li><button type="button" data-i="${i}" class="${i === sel ? "on" : ""}">${t}<span class="m dim">${k}</span></button></li>`).join("");
+  };
+  const open = () => { pal.hidden = false; input.value = ""; sel = 0; render(); input.focus(); };
+  $("#palBtn").addEventListener("click", open);
+  list.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) go(shown[b.dataset.i][1]); });
+  pal.addEventListener("click", (e) => e.target === pal && (pal.hidden = true));
+  input.addEventListener("input", () => { sel = 0; render(); });
+  addEventListener("keydown", (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); pal.hidden ? open() : (pal.hidden = true); return; }
+    if (!pal.hidden) {
+      if (e.key === "Escape") pal.hidden = true;
+      if (e.key === "ArrowDown") { sel++; render(); }
+      if (e.key === "ArrowUp") { sel = Math.max(0, sel - 1); render(); }
+      if (e.key === "Enter" && shown[sel]) go(shown[sel][1]);
+      return;
+    }
+    if (e.target.closest("input, textarea") || e.metaKey || e.ctrlKey || e.altKey) return;
+    const hit = items.find(([, , k]) => k && k === e.key.toUpperCase());
+    if (hit) go(hit[1]);
+  });
+})();
+</script>
+</body>
+</html>
