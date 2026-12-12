@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Илья Анисимов | iluh.in</title>
+<meta name="description" content="Илья Анисимов: управление розницей, обучение команд, сайты и автоматизация. Резюме, работы и мысли.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0F141D">
+<link rel="icon" href="https://iluh.in/wp-content/uploads/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- shortcut: Google Fonts and the Phosphor CDN are fine for the prototype; the theme self-hosts both -->
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap&subset=cyrillic" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link rel="preload" as="image" href="img/portrait-hero.webp">
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.dataset.theme = localStorage.getItem("theme") || "dark";</script>
+</head>
+<body>
+
+<div class="progress" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="nav" id="top">
+  <div class="nav__inner wrap">
+    <a href="#top" class="brand" aria-label="iluh.in, на главную">
+      <svg class="brand__mark" viewBox="0 0 64 64" aria-hidden="true">
+        <rect x="6" y="6" width="9" height="9" class="mark-dot"/>
+        <path d="M22 6h36v52H6V22h9v27h34V15H22z" class="mark-steel"/>
+        <path d="M22 22h20v20h-8V30h-4v12h-8z" class="mark-steel"/>
+      </svg>
+      <span class="brand__name">Илюхин</span>
+    </a>
+    <nav class="nav__links" aria-label="Основное меню">
+      <a href="#path">Опыт</a>
+      <a href="#services">Услуги</a>
+      <a href="#works">Работы</a>
+      <a href="#thoughts">Мысли</a>
+      <a href="#contact">Контакты</a>
+    </nav>
+    <div class="nav__tools">
+      <button class="lang" type="button" aria-label="Язык сайта: русский">RU</button>
+      <button class="icon-btn" type="button" id="themeToggle" aria-label="Сменить тему"><i class="ph ph-moon-stars"></i></button>
+      <a href="#contact" class="btn btn--primary btn--sm nav__cta">Познакомиться</a>
+      <button class="icon-btn burger" type="button" id="burger" aria-expanded="false" aria-controls="menu" aria-label="Открыть меню"><i class="ph ph-list"></i></button>
+    </div>
+  </div>
+</header>
+
+<div class="menu" id="menu" hidden>
+  <nav aria-label="Мобильное меню">
+    <a href="#path" style="--i:0">Опыт</a>
+    <a href="#services" style="--i:1">Услуги</a>
+    <a href="#works" style="--i:2">Работы</a>
+    <a href="#thoughts" style="--i:3">Мысли</a>
+    <a href="#contact" style="--i:4">Контакты</a>
+  </nav>
+</div>
+
+<main>
+
+  <!-- HERO -->
+  <section class="hero wrap">
+    <div class="hero__text">
+      <p class="eyebrow rise" style="--d:0">Илья Анисимов, Мурманск</p>
+      <h1 class="hero__title">
+        <span class="line"><span class="rise" style="--d:1">Управляю людьми,</span></span>
+        <span class="line"><span class="rise" style="--d:2">процессами <em>и кодом.</em></span></span>
+      </h1>
+      <p class="hero__sub rise" style="--d:3">16 лет в рознице, сервисе и цифровых проектах. Строю команды, запускаю точки, делаю сайты и автоматизацию.</p>
+      <div class="hero__cta rise" style="--d:4">
+        <a href="#contact" class="btn btn--primary">Познакомиться <i class="ph ph-arrow-right"></i></a>
+        <a href="#works" class="btn btn--ghost">Смотреть работы</a>
+      </div>
+    </div>
+    <figure class="hero__portrait">
+      <span class="hero__square" aria-hidden="true"></span>
+      <img src="img/portrait-hero.webp" alt="Илья Анисимов, портрет" width="1100" height="1100" fetchpriority="high">
+    </figure>
+  </section>
+
+  <!-- FACTS -->
+  <section class="facts wrap" aria-label="В цифрах">
+    <div class="fact reveal"><span class="fact__num" data-count="16">16</span><span class="fact__label">лет опыта в управлении и цифре</span></div>
+    <div class="fact reveal"><span class="fact__num" data-count="53">53</span><span class="fact__label">проекта: сайты, сервисы, обучение</span></div>
+    <div class="fact reveal"><span class="fact__num" data-count="34">34</span><span class="fact__label">довольных клиента, всегда на совесть</span></div>
+    <div class="fact reveal"><span class="fact__num" data-count="7000" data-suffix="+">7000+</span><span class="fact__label">постов за 6 лет в блоге и соцсетях</span></div>
+  </section>
+
+  <!-- PATH -->
+  <section class="path wrap" id="path">
+    <div class="path__aside">
+      <h2 class="h2">Путь</h2>
+      <p class="lead">От продаж в федеральной сети до цифровых решений для бизнеса. Каждая ступень добавляла инструмент.</p>
+      <a href="/resume/" class="link">Полное резюме <i class="ph ph-arrow-up-right"></i></a>
+      <img class="path__photo" src="img/portrait-suit.webp" alt="Илья Анисимов в деловом костюме" width="900" height="1600" loading="lazy">
+    </div>
+    <ol class="timeline">
+      <li class="tl reveal">
+        <span class="tl__year">2026</span>
+        <div><h3>Специалист по цифровым решениям</h3><p>Пивоварня «Пилигрим»: сайт, корпоративная почта, Bitrix24 и автоматизация.</p></div>
+      </li>
+      <li class="tl reveal">
+        <span class="tl__year">2024</span>
+        <div><h3>Управляющий розничной сети</h3><p>Операционка точек, найм и обучение команды, инвентаризации и аналитика.</p></div>
+      </li>
+      <li class="tl reveal">
+        <span class="tl__year">2021</span>
+        <div><h3>Обучение и развитие персонала</h3><p>OKRAINA.TEAM: авторские курсы, видеоинструкции, HR-бренд и бережливое производство.</p></div>
+      </li>
+      <li class="tl reveal">
+        <span class="tl__year">2021</span>
+        <div><h3>Зам. руководителя направления</h3><p>Розничная сеть Мурманска и области: склады, офисы, товарный цикл и логистика.</p></div>
+      </li>
+      <li class="tl reveal">
+        <span class="tl__year">2019</span>
+        <div><h3>Территориальный управляющий</h3><p>Развитие сети офисов, подбор людей, аренда и работа с подрядчиками.</p></div>
+      </li>
+      <li class="tl reveal">
+        <span class="tl__year">2017</span>
+        <div><h3>Руководитель сервисного центра</h3><p>Запуск сервиса Apple с нуля: менеджмент и инженерия в одном лице.</p></div>
+      </li>
+      <li class="tl reveal">
+        <span class="tl__year">2015</span>
+        <div><h3>Начальник отдела</h3><p>Федеральная сеть: план, команда, мерчандайзинг и замещение директора.</p></div>
+      </li>
+    </ol>
+  </section>
+
+  <!-- SERVICES -->
+  <section class="services wrap" id="services">
+    <h2 class="h2">Чем могу быть полезен</h2>
+    <div class="bento">
+      <article class="tile tile--sites spot reveal">
+        <img src="https://iluh.in/wp-content/uploads/piligrim.jpg" alt="Сайт пивоварни «Пилигрим»" loading="lazy">
+        <div class="tile__body">
+          <i class="ph ph-browsers"></i>
+          <h3>Создание сайтов</h3>
+          <p>Визитка, портал или магазин. Дизайн, структура, тексты и SEO.</p>
+        </div>
+      </article>
+      <article class="tile tile--auto spot reveal">
+        <i class="ph ph-flow-arrow"></i>
+        <h3>Автоматизация бизнеса</h3>
+        <p>Убираю лишние шаги: Bitrix24, 1С, свои веб-сервисы.</p>
+      </article>
+      <article class="tile spot reveal">
+        <i class="ph ph-chalkboard-teacher"></i>
+        <h3>Обучение команд</h3>
+        <p>Курсы и видеоинструкции, после которых люди работают увереннее.</p>
+      </article>
+      <article class="tile tile--media spot reveal">
+        <img src="https://iluh.in/wp-content/uploads/okraina.jpg" alt="" loading="lazy">
+        <div class="tile__body">
+          <i class="ph ph-film-slate"></i>
+          <h3>Медиаконтент</h3>
+          <p>Съёмка, монтаж, звук и ретушь.</p>
+        </div>
+      </article>
+      <article class="tile spot reveal">
+        <i class="ph ph-pen-nib"></i>
+        <h3>Копирайтинг</h3>
+        <p>Статьи, посты и обзоры живым языком, без воды.</p>
+      </article>
+      <article class="tile spot reveal">
+        <i class="ph ph-wrench"></i>
+        <h3>Программный ремонт</h3>
+        <p>Когда тормозит ноутбук или телефон выдаёт ошибку.</p>
+      </article>
+    </div>
+    <div class="price reveal">
+      <p><strong>Сайты от 5 000 ₽.</strong> Вы захотите заплатить мне больше.</p>
+      <a href="/services/" class="link">Тарифы <i class="ph ph-arrow-up-right"></i></a>
+    </div>
+  </section>
+
+  <!-- WORKS: vertical scroll drives a horizontal track -->
+  <section class="works" id="works">
+    <div class="works__sticky">
+      <div class="wrap works__head">
+        <h2 class="h2">Работы</h2>
+        <p class="muted">Листайте вниз, лента едет сама.</p>
+      </div>
+      <div class="works__track" id="worksTrack">
+        <a class="work" href="/portfolio/piligrim/"><img src="https://iluh.in/wp-content/uploads/piligrim.jpg" alt="" loading="lazy"><div><h3>Пивоварня «Пилигрим»</h3><p>Сайт с доставкой, 2025</p></div></a>
+        <a class="work" href="/portfolio/mirkazoku/"><img src="https://iluh.in/wp-content/uploads/mirkazoku.jpg" alt="" loading="lazy"><div><h3>МИР КАЗОКУ</h3><p>Сайт-визитка, 2022</p></div></a>
+        <a class="work" href="/portfolio/okraina-team/"><img src="https://iluh.in/wp-content/uploads/okraina.jpg" alt="" loading="lazy"><div><h3>OKRAINA.TEAM</h3><p>Обучение и HR-бренд</p></div></a>
+        <a class="work" href="/portfolio/letnijfrukt/"><img src="https://iluh.in/wp-content/uploads/letnijfrukt.jpg" alt="" loading="lazy"><div><h3>Летний Фрукт</h3><p>Сайт компании</p></div></a>
+        <a class="work" href="/portfolio/krabstar/"><img src="https://iluh.in/wp-content/uploads/krabstar.jpg" alt="" loading="lazy"><div><h3>Крабстар</h3><p>Снабжение судов</p></div></a>
+        <a class="work" href="/portfolio/moremont/"><img src="https://iluh.in/wp-content/uploads/moremont.jpg" alt="" loading="lazy"><div><h3>Моремонт</h3><p>Ремонт в Москве</p></div></a>
+        <a class="work work--all" href="/works/"><span>Все работы</span><i class="ph ph-arrow-right"></i><small>40+ проектов</small></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- THOUGHTS -->
+  <section class="thoughts wrap" id="thoughts">
+    <div class="thoughts__band">
+      <img src="img/portrait-light.webp" alt="" width="1073" height="1600" loading="lazy">
+      <div class="thoughts__head">
+        <h2 class="h2">Мысли вслух</h2>
+        <p class="lead">Дневник, где я думаю вслух: о времени, решениях и технологиях.</p>
+      </div>
+    </div>
+    <ul class="posts" id="posts"></ul>
+    <div class="loader" id="loader" aria-live="polite">
+      <div class="skeleton"></div><div class="skeleton"></div>
+      <p class="loader__note">Подгружаю ещё записи. Если интернет медленный, это займёт пару секунд.</p>
+    </div>
+    <a href="/blog/" class="btn btn--ghost posts__all" id="postsAll" hidden>Весь блог: 1 300+ записей <i class="ph ph-arrow-right"></i></a>
+    <img class="preview" id="preview" alt="" aria-hidden="true">
+  </section>
+
+  <!-- TESTIMONIALS (the only marquee on the page) -->
+  <section class="voices" aria-label="Отзывы">
+    <div class="marquee">
+      <div class="marquee__track">
+        <figure class="quote"><blockquote>«Блоки расположены логично, нет перегруза. За SEO отдельная благодарность.»</blockquote><figcaption>Екатерина Благовещенкова, «Время Бизнеса»</figcaption></figure>
+        <figure class="quote"><blockquote>«Делаю уже не первый сайт его руками и головой. Быстро, удобно, понятно.»</blockquote><figcaption>Игорь Галашевский, «Хороший Плотник»</figcaption></figure>
+        <figure class="quote"><blockquote>«Хороший минимализм, остроумно и со вкусом.»</blockquote><figcaption>Денис Ушаков, ведущий мероприятий</figcaption></figure>
+        <figure class="quote"><blockquote>«Любые технические сложности решаются быстро и профессионально.»</blockquote><figcaption>Александр Кузьмин, ООО «ПЗК ГРУПП»</figcaption></figure>
+        <figure class="quote"><blockquote>«Стиль, динамика, учтены все пожелания.»</blockquote><figcaption>Татьяна Курыпова, ногтевая студия</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="contact wrap" id="contact">
+    <figure class="contact__face">
+      <img src="img/portrait-close.webp" alt="Илья Анисимов, крупный план" width="893" height="1600" loading="lazy">
+      <figcaption>
+        <h2 class="contact__title">Давайте познакомимся лично.</h2>
+        <p class="lead">Кофе в Мурманске или видеозвонок из любой точки. Расскажите, что задумали.</p>
+      </figcaption>
+    </figure>
+    <div class="contact__intro">
+      <button class="mail" type="button" id="copyMail" data-mail="web@iluh.in">
+        <span>web@iluh.in</span><i class="ph ph-copy"></i>
+      </button>
+      <ul class="channels">
+        <li><a href="/contacts/"><i class="ph ph-whatsapp-logo"></i>WhatsApp</a></li>
+        <li><a href="/contacts/"><i class="ph ph-video-camera"></i>Zoom</a></li>
+        <li><a href="/contacts/"><i class="ph ph-microsoft-teams-logo"></i>Teams</a></li>
+      </ul>
+    <form class="form" id="form" novalidate>
+      <label for="f-name">Как вас зовут</label>
+      <input id="f-name" name="name" autocomplete="name" required>
+      <label for="f-contact">Почта или телефон</label>
+      <input id="f-contact" name="contact" required>
+      <label for="f-msg">Сообщение</label>
+      <textarea id="f-msg" name="message" rows="4" required></textarea>
+      <p class="form__error" id="formError" role="alert"></p>
+      <button class="btn btn--primary" type="submit">Отправить <i class="ph ph-paper-plane-tilt"></i></button>
+    </form>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer wrap">
+  <span>© 2026 Илья Анисимов</span>
+  <nav aria-label="Нижнее меню"><a href="#path">Опыт</a><a href="#works">Работы</a><a href="#thoughts">Мысли</a><a href="/privacy-policy/">Политика конфиденциальности</a></nav>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js" defer></script>
+</body>
+</html>
