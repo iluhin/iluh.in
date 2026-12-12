@@ -1,0 +1,124 @@
+/* Iluhin Shortcodes. Colours follow the Iluhin theme's variables and fall back to neutral values in other themes. */
+:where([class^="ilus-"], [class*=" ilus-"]) {
+  --ilus-acc: var(--acc, #ffb627);
+  --ilus-on-acc: var(--on-acc, #1a1405);
+  --ilus-ink: var(--ink, #1d1d1f);
+  --ilus-soft: var(--soft, #55575c);
+  --ilus-line: var(--line, rgba(0,0,0,.12));
+  --ilus-bg2: var(--bg2, rgba(0,0,0,.04));
+  --ilus-ease: var(--ease, cubic-bezier(.16,1,.3,1));
+}
+.ilus-center { text-align: center; }
+
+/* button */
+/* Doubled class: themes colour links inside post text (.prose a), which would hide the label. */
+.ilus-btn { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 48px; padding: 10px 24px; border-radius: 999px; border: 1px solid transparent;
+  font: 500 15px/1.1 Oswald, system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; text-decoration: none !important;
+  transition: transform .25s var(--ilus-ease), background-color .3s, color .3s, border-color .3s; }
+.ilus-btn:active { transform: translateY(1px) scale(.98); }
+.ilus-btn small { font: 400 12px/1.2 system-ui, sans-serif; letter-spacing: 0; text-transform: none; opacity: .75; }
+.ilus-btn.ilus-btn--accent { background: var(--ilus-acc); color: var(--ilus-on-acc); box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 14px 30px -14px var(--ilus-acc); }
+.ilus-btn--accent:hover { filter: brightness(1.06); }
+.ilus-btn.ilus-btn--glass { color: var(--ilus-ink); background: var(--glass, rgba(127,127,127,.12)); border-color: var(--glass-b, rgba(127,127,127,.25));
+  -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%); }
+.ilus-btn.ilus-btn--ghost { color: var(--ilus-ink); border-color: currentColor; }
+.ilus-btn--ghost:hover, .ilus-btn--glass:hover { border-color: var(--ilus-acc); }
+.ilus-btn--s { min-height: 38px; padding: 6px 16px; font-size: 13px; }
+.ilus-btn--l { min-height: 58px; padding: 12px 32px; font-size: 17px; }
+.ilus-btn--wide { display: flex; width: 100%; }
+
+/* heading, divider, spacer */
+.ilus-heading { font-family: Oswald, system-ui, sans-serif; font-weight: 600; text-transform: uppercase; letter-spacing: .02em; line-height: 1.15; margin: 1.2em 0 .6em; }
+.ilus-heading::after { content: ""; display: block; width: 46px; height: 4px; margin-top: 12px; border-radius: 2px; background: var(--ilus-acc); }
+.ilus-heading--center { text-align: center; }
+.ilus-heading--center::after { margin-inline: auto; }
+.ilus-heading--right { text-align: right; }
+.ilus-heading--right::after { margin-left: auto; }
+.ilus-divider { display: flex; align-items: center; gap: 14px; }
+.ilus-divider hr { flex: 1; margin: 0; border: 0; border-top: 1px solid var(--ilus-line); }
+.ilus-divider a { font-size: 13px; color: var(--ilus-soft); text-decoration: none; }
+.ilus-divider a:hover { color: var(--ilus-acc); }
+.ilus-spacer { display: block; }
+
+/* inline marks */
+.ilus-highlight { background: color-mix(in oklab, var(--ilus-acc) 35%, transparent); color: inherit; padding: 0 .2em; border-radius: 4px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.ilus-label { display: inline-block; padding: 2px 9px; border-radius: 999px; font: 600 12px/1.5 system-ui, sans-serif; vertical-align: .1em; background: var(--ilus-bg2); color: var(--ilus-ink); border: 1px solid var(--ilus-line); }
+.ilus-label--success { background: #2f9e5a; color: #fff; border-color: transparent; }
+.ilus-label--warning { background: var(--ilus-acc); color: var(--ilus-on-acc); border-color: transparent; }
+.ilus-label--important { background: #d64545; color: #fff; border-color: transparent; }
+.ilus-label--black { background: #111; color: #fff; border-color: transparent; }
+.ilus-label--info { background: #2f7fd6; color: #fff; border-color: transparent; }
+.ilus-dropcap { float: left; font: 600 var(--ilus-drop, 2.5em)/.85 Oswald, system-ui, sans-serif; margin: .06em .12em 0 0; color: var(--ilus-acc); }
+
+/* quote */
+.ilus-quote { margin: 1.6em 0; padding: 4px 0 4px 24px; border-left: 3px solid var(--ilus-acc); }
+.ilus-quote blockquote { margin: 0; padding: 0; border: 0; font-size: 1.15em; line-height: 1.5; font-style: normal; color: inherit; }
+.ilus-quote figcaption { margin-top: 10px; font-size: 14px; color: var(--ilus-soft); }
+.ilus-quote figcaption::before { content: "— "; }
+
+/* box, note */
+.ilus-box { margin: 1.4em 0; border-radius: 14px; overflow: hidden; border: 1px solid var(--ilus-box, var(--ilus-line)); background: var(--ilus-bg2); }
+.ilus-box__title { padding: 12px 18px; font: 600 15px/1.3 Oswald, system-ui, sans-serif; letter-spacing: .05em; text-transform: uppercase; background: var(--ilus-box, var(--ilus-acc)); color: var(--ilus-box-on, var(--ilus-on-acc)); }
+.ilus-box__body { padding: 16px 18px; }
+.ilus-note { margin: 1.4em 0; padding: 14px 18px; border-radius: 12px; border-left: 4px solid var(--ilus-note, var(--ilus-acc)); background: color-mix(in oklab, var(--ilus-note, var(--ilus-acc)) 12%, transparent); }
+.ilus-note--success { --ilus-note: #2f9e5a; }
+.ilus-note--warning { --ilus-note: #e8901a; }
+.ilus-note--danger { --ilus-note: #d64545; }
+.ilus-box__body > :first-child, .ilus-note > :first-child, .ilus-spoiler__body > :first-child, .ilus-tabs__panel > :first-child, .ilus-col > :first-child { margin-top: 0; }
+.ilus-box__body > :last-child, .ilus-note > :last-child, .ilus-spoiler__body > :last-child, .ilus-tabs__panel > :last-child, .ilus-col > :last-child { margin-bottom: 0; }
+
+/* list */
+.ilus-list ul { list-style: none; padding-left: 0; }
+.ilus-list li { position: relative; padding-left: 26px; margin: 6px 0; }
+.ilus-list li::before { content: ""; position: absolute; left: 4px; top: .55em; width: 8px; height: 8px; border-radius: 50%; background: var(--ilus-mark, var(--ilus-acc)); }
+.ilus-list--check li::before { top: .35em; width: 11px; height: 6px; border-radius: 0; background: none; border-left: 2px solid var(--ilus-mark, var(--ilus-acc)); border-bottom: 2px solid var(--ilus-mark, var(--ilus-acc)); rotate: -45deg; }
+.ilus-list--arrow li::before { top: .45em; width: 7px; height: 7px; border-radius: 0; background: none; border-right: 2px solid var(--ilus-mark, var(--ilus-acc)); border-top: 2px solid var(--ilus-mark, var(--ilus-acc)); rotate: 45deg; }
+.ilus-list--cross li::before { top: .7em; width: 10px; height: 2px; border-radius: 1px; background: var(--ilus-mark, #d64545); }
+.ilus-list--star li::before { content: "\2605"; top: 0; width: auto; height: auto; background: none; color: var(--ilus-mark, var(--ilus-acc)); }
+
+/* tooltip */
+.ilus-tip { position: relative; border-bottom: 1px dashed currentColor; cursor: help; }
+.ilus-tip__box { position: absolute; z-index: 60; width: max-content; max-width: min(300px, 80vw); padding: 8px 12px; border-radius: 10px; font-size: 14px; line-height: 1.4; font-weight: 400;
+  background: #1d1d20; color: #f1efea; box-shadow: 0 12px 30px -12px rgba(0,0,0,.5); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .2s, visibility .2s; }
+.ilus-tip:hover .ilus-tip__box, .ilus-tip:focus .ilus-tip__box, .ilus-tip:focus-within .ilus-tip__box { opacity: 1; visibility: visible; }
+.ilus-tip--top .ilus-tip__box { bottom: calc(100% + 8px); left: 50%; translate: -50% 0; }
+.ilus-tip--bottom .ilus-tip__box { top: calc(100% + 8px); left: 50%; translate: -50% 0; }
+.ilus-tip--left .ilus-tip__box { right: calc(100% + 8px); top: 50%; translate: 0 -50%; }
+.ilus-tip--right .ilus-tip__box { left: calc(100% + 8px); top: 50%; translate: 0 -50%; }
+
+/* columns */
+.ilus-row { display: flex; flex-wrap: wrap; gap: 24px; margin: 1.4em 0; }
+.ilus-col { flex: var(--ilus-col, .5) 1 0; min-width: 0; } /* grow in proportion to the size, gaps come out of all columns */
+.ilus-col--center { text-align: center; }
+@media (max-width: 767px) { .ilus-col { flex: 1 1 100%; } }
+
+/* tabs */
+.ilus-tabs { margin: 1.4em 0; }
+.ilus-tabs__list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.ilus-tabs__list button { min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--ilus-line); background: transparent; color: var(--ilus-soft); font: 500 14px system-ui, sans-serif; cursor: pointer; transition: color .25s, background-color .25s, border-color .25s; }
+.ilus-tabs__list button:hover { color: var(--ilus-ink); }
+.ilus-tabs__list button[aria-selected="true"] { background: var(--ilus-acc); border-color: var(--ilus-acc); color: var(--ilus-on-acc); }
+.ilus-tabs__panel:focus-visible { outline: 2px solid var(--ilus-acc); outline-offset: 4px; border-radius: 8px; }
+.ilus-tabs--vertical { display: grid; grid-template-columns: minmax(140px, 220px) 1fr; gap: 20px; }
+.ilus-tabs--vertical .ilus-tabs__list { flex-direction: column; margin: 0; }
+.ilus-tabs--vertical .ilus-tabs__list button { text-align: left; }
+@media (max-width: 767px) { .ilus-tabs--vertical { grid-template-columns: 1fr; } .ilus-tabs--vertical .ilus-tabs__list { flex-direction: row; } }
+
+/* spoiler, accordion */
+.ilus-accordion { margin: 1.4em 0; }
+.ilus-spoiler { margin: 10px 0; border: 1px solid var(--ilus-line); border-radius: 14px; background: var(--ilus-bg2); }
+.ilus-spoiler summary { display: flex; align-items: center; gap: 12px; padding: 14px 18px; cursor: pointer; font-weight: 600; list-style: none; }
+.ilus-spoiler summary::-webkit-details-marker { display: none; }
+.ilus-spoiler summary::before { content: ""; flex: none; width: 8px; height: 8px; border-right: 2px solid var(--ilus-acc); border-bottom: 2px solid var(--ilus-acc); rotate: -45deg; transition: rotate .25s var(--ilus-ease); }
+.ilus-spoiler[open] summary::before { rotate: 45deg; }
+.ilus-spoiler summary:focus-visible { outline: 2px solid var(--ilus-acc); outline-offset: -2px; border-radius: 14px; }
+.ilus-spoiler__body { padding: 0 18px 16px 38px; }
+
+/* video */
+.ilus-video { position: relative; margin: 1.4em 0; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #000; }
+.ilus-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.ilus-error { padding: 8px 12px; border: 1px dashed #d64545; border-radius: 8px; color: #d64545; font-size: 14px; }
+
+@media (prefers-reduced-motion: reduce) {
+  [class^="ilus-"], [class^="ilus-"] *, [class*=" ilus-"], [class*=" ilus-"] * { transition: none !important; }
+}

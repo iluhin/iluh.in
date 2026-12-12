@@ -1,0 +1,110 @@
+<?php
+/**
+ * Registration and small helpers shared by every shortcode.
+ *
+ * @package IluhinShortcodes
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Every shortcode: name => callback. Each is registered as ilu_<name>, and as su_<name>
+ * when no other plugin owns that tag, so old Shortcodes Ultimate content keeps working.
+ */
+function ilus_shortcodes() {
+	return array(
+		'button'    => 'ilus_button',
+		'box'       => 'ilus_box',
+		'note'      => 'ilus_note',
+		'heading'   => 'ilus_heading',
+		'divider'   => 'ilus_divider',
+		'spacer'    => 'ilus_spacer',
+		'highlight' => 'ilus_highlight',
+		'label'     => 'ilus_label',
+		'quote'     => 'ilus_quote',
+		'dropcap'   => 'ilus_dropcap',
+		'list'      => 'ilus_list',
+		'tooltip'   => 'ilus_tooltip',
+		'row'       => 'ilus_row',
+		'column'    => 'ilus_column',
+		'tabs'      => 'ilus_tabs',
+		'tab'       => 'ilus_tab',
+		'accordion' => 'ilus_accordion',
+		'spoiler'   => 'ilus_spoiler',
+		'youtube'   => 'ilus_youtube',
+	);
+}
+
+function ilus_register_all() {
+	foreach ( ilus_shortcodes() as $name => $callback ) {
+		add_shortcode( 'ilu_' . $name, $callback );
+		if ( ! shortcode_exists( 'su_' . $name ) ) {
+			add_shortcode( 'su_' . $name, $callback );
+		}
+	}
+	wp_register_style( 'iluhin-shortcodes', ILUS_URI . '/assets/shortcodes.css', array(), ilus_ver( 'assets/shortcodes.css' ) );
+	wp_register_script( 'iluhin-shortcodes', ILUS_URI . '/assets/shortcodes.js', array(), ilus_ver( 'assets/shortcodes.js' ), true );
+}
+
+function ilus_ver( $file ) {
+	$path = ILUS_DIR . '/' . $file;
+	return file_exists( $path ) ? (string) filemtime( $path ) : ILUS_VERSION;
+}
+
+/** Styles load only on pages that use a shortcode; the script only where tabs are. */
+function ilus_assets( $script = false ) {
+	wp_enqueue_style( 'iluhin-shortcodes' );
+	if ( $script ) {
+		wp_enqueue_script( 'iluhin-shortcodes' );
+	}
+}
+
+/** Defaults merged with the given attributes; names follow Shortcodes Ultimate where they overlap. */
+function ilus_atts( $defaults, $atts, $tag ) {
+	return shortcode_atts( $defaults, is_array( $atts ) ? $atts : array(), $tag );
+}
+
+function ilus_yes( $value ) {
+	return in_array( strtolower( trim( (string) $value ) ), array( 'yes', 'true', '1', 'on', 'да' ), true );
+}
+
+/** A hex colour or '' (never raw user CSS). */
+function ilus_color( $value ) {
+	$c = sanitize_hex_color( trim( (string) $value ) );
+	return $c ? $c : '';
+}
+
+function ilus_int( $value, $min, $max, $default ) {
+	if ( ! is_numeric( $value ) ) {
+		return $default;
+	}
+	return max( $min, min( $max, (int) $value ) );
+}
+
+/** Inline style from property => value pairs, skipping empty values. */
+function ilus_style( $props ) {
+	$out = '';
+	foreach ( $props as $prop => $value ) {
+		if ( '' !== $value && null !== $value ) {
+			$out .= $prop . ':' . $value . ';';
+		}
+	}
+	return $out ? ' style="' . esc_attr( $out ) . '"' : '';
+}
+
+/** Extra classes from the class attribute, sanitized one by one. */
+function ilus_class( $base, $extra = '' ) {
+	$list = array_filter( array_map( 'sanitize_html_class', preg_split( '/\s+/', $base . ' ' . $extra ) ) );
+	return esc_attr( implode( ' ', $list ) );
+}
+
+/**
+ * Nested content: run inner shortcodes and drop the stray paragraph tags wpautop leaves
+ * around them ("</p>" right after the opening tag, "<p>" right before the closing one).
+ */
+function ilus_content( $content ) {
+	$content = do_shortcode( shortcode_unautop( trim( (string) $content ) ) );
+	$content = preg_replace( '#^\s*(</p>|<br\s*/?>)\s*#i', '', $content );
+	$content = preg_replace( '#\s*(<p>|<br\s*/?>)\s*$#i', '', $content );
+	return $content;
+}

@@ -1,0 +1,57 @@
+<?php
+/**
+ * Self-check of the shortcodes. Run inside a local WordPress (e.g. Playground):
+ * open /wp-content/plugins/iluhin-shortcodes/tests/selfcheck.php. Never deployed.
+ *
+ * @package   IluhinShortcodes
+ * @copyright 2026 Ilya Anisimov. All rights reserved.
+ */
+
+require dirname( __DIR__, 4 ) . '/wp-load.php';
+header( 'Content-Type: text/plain; charset=utf-8' );
+
+$fails = 0;
+$check = function ( $name, $ok ) use ( &$fails ) {
+	echo ( $ok ? 'ok   ' : 'FAIL ' ) . $name . "\n";
+	$fails += $ok ? 0 : 1;
+};
+
+// Helpers.
+$check( 'youtube id from watch url', 'dQw4w9WgXcQ' === ilus_youtube_id( 'https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=10' ) );
+$check( 'youtube id from short url', 'dQw4w9WgXcQ' === ilus_youtube_id( 'https://youtu.be/dQw4w9WgXcQ' ) );
+$check( 'youtube id from shorts url', 'dQw4w9WgXcQ' === ilus_youtube_id( 'https://youtube.com/shorts/dQw4w9WgXcQ' ) );
+$check( 'youtube bare id', 'dQw4w9WgXcQ' === ilus_youtube_id( 'dQw4w9WgXcQ' ) );
+$check( 'not youtube gives nothing', '' === ilus_youtube_id( 'https://vimeo.com/123' ) );
+$check( 'column 1/3', abs( ilus_column_width( '1/3' ) - 33.3333 ) < 0.001 );
+$check( 'column bad size is half', 50 === ilus_column_width( 'wide' ) );
+$check( 'colour must be hex', '' === ilus_color( 'red;background:url(x)' ) && '#ffb627' === ilus_color( '#ffb627' ) );
+$check( 'list marker from su syntax', 'check' === ilus_list_marker( 'icon: check' ) );
+
+// Rendering.
+$btn = do_shortcode( '[ilu_button url="javascript:alert(1)" style="ghost" size="9"]Go[/ilu_button]' );
+$check( 'button drops javascript urls', false === strpos( $btn, 'javascript' ) );
+$check( 'button maps su sizes and styles', false !== strpos( $btn, 'ilus-btn--ghost' ) && false !== strpos( $btn, 'ilus-btn--l' ) );
+$check( 'button text not double wrapped', false !== strpos( $btn, '<span>Go</span>' ) );
+
+$tabs = do_shortcode( '[ilu_tabs active="2"][ilu_tab title="A"]one[/ilu_tab][ilu_tab title="B"]two[/ilu_tab][/ilu_tabs]' );
+$check( 'tabs build two tab buttons', 2 === substr_count( $tabs, 'role="tab"' ) );
+$check( 'second tab active', 1 === preg_match( '#aria-selected="true"[^>]*>B<#', $tabs ) );
+$check( 'one panel hidden', 1 === substr_count( $tabs, ' hidden' ) );
+$check( 'tab stack is empty after use', empty( $GLOBALS['ilus_tabs'] ) );
+
+$acc = do_shortcode( '[ilu_accordion][ilu_spoiler title="Q1"]A1[/ilu_spoiler][ilu_spoiler title="Q2" open="yes"]A2[/ilu_spoiler][/ilu_accordion]' );
+preg_match_all( '#name="([^"]+)"#', $acc, $m );
+$check( 'accordion spoilers share one name', 2 === count( $m[1] ) && $m[1][0] === $m[1][1] );
+$check( 'open spoiler stays open', 1 === substr_count( $acc, ' open' ) );
+$check( 'lone spoiler has no group', false === strpos( do_shortcode( '[ilu_spoiler]x[/ilu_spoiler]' ), 'name=' ) );
+
+$tip = do_shortcode( '[ilu_tooltip text="<script>x</script><b>ok</b>"]word[/ilu_tooltip]' );
+$check( 'tooltip strips scripts', false === strpos( $tip, '<script' ) && false !== strpos( $tip, '<b>ok</b>' ) );
+
+$wrapped = do_shortcode( wpautop( "[ilu_note]\nТекст\n[/ilu_note]" ) );
+$check( 'note has no stray paragraph tags', false === strpos( $wrapped, '<div class="ilus-note ilus-note--info"></p>' ) );
+
+$check( 'su_ alias works when Shortcodes Ultimate is off', shortcode_exists( 'su_button' ) );
+$check( 'video uses nocookie domain', false !== strpos( do_shortcode( '[ilu_youtube url="https://youtu.be/dQw4w9WgXcQ"]' ), 'youtube-nocookie.com/embed/dQw4w9WgXcQ' ) );
+
+echo $fails ? "\n$fails FAILED\n" : "\nall passed\n";
