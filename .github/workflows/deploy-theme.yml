@@ -1,11 +1,12 @@
 name: Deploy theme
 
-# Lints the Iluhin theme and uploads theme/iluhin to <web root>/wp-content/themes/iluhin via FTP.
-# Uploading does not switch the site: the theme goes live only when activated in WP admin.
+# Lints the Iluhin theme and plugins, uploads theme/iluhin to <web root>/wp-content/themes/iluhin
+# and each plugins/<name> to <web root>/wp-content/plugins/<name> via FTP (tests/ stays local).
+# Uploading does not switch the site: a theme or plugin goes live only when activated in WP admin.
 on:
   push:
     branches: [prototype]
-    paths: ["theme/**", ".github/workflows/deploy-theme.yml"]
+    paths: ["theme/**", "plugins/**", ".github/workflows/deploy-theme.yml"]
   workflow_dispatch:
 
 concurrency: deploy-theme
@@ -19,7 +20,7 @@ jobs:
         run: |
           php -v | head -1
           status=0
-          for f in $(find theme/iluhin -name '*.php'); do php -l "$f" || status=1; done
+          for f in $(find theme/iluhin plugins -name '*.php'); do php -l "$f" || status=1; done
           exit $status
       - name: JSON
         run: python3 -m json.tool theme/iluhin/theme.json >/dev/null
@@ -57,3 +58,12 @@ jobs:
         run: |
           lftp --env-password -u "$FTP_USER" "$FTP_HOST" -e "set ftp:ssl-allow yes; set net:max-retries 2; mirror --reverse --delete --verbose theme/iluhin ${{ steps.root.outputs.dir }}/wp-content/themes/iluhin; bye"
           echo "Uploaded. Activate it in WP admin: Appearance > Themes > Iluhin"
+
+      - name: Upload plugins
+        # --delete only touches files inside each wp-content/plugins/<name>
+        run: |
+          for dir in plugins/*/; do
+            name=$(basename "$dir")
+            lftp --env-password -u "$FTP_USER" "$FTP_HOST" -e "set ftp:ssl-allow yes; set net:max-retries 2; mirror --reverse --delete --verbose --exclude-glob tests/ plugins/$name ${{ steps.root.outputs.dir }}/wp-content/plugins/$name; bye"
+            echo "Uploaded plugin $name. Activate it in WP admin: Plugins"
+          done
