@@ -60,6 +60,13 @@ function iluhin_schema() {
 				'role'       => array( 'type' => 'text', 'label' => 'Чем занимаетесь', 'default' => 'Управление, обучение и цифровые решения для бизнеса' ),
 				'photo'      => array( 'type' => 'image', 'label' => 'Портрет', 'default' => 'portrait-hero.webp', 'help' => 'Лучше квадратное фото на тёмном фоне, человек справа.' ),
 				'grayscale'  => array( 'type' => 'checkbox', 'label' => 'Чёрно-белый портрет', 'default' => true ),
+				'effect'     => array(
+					'type'    => 'select',
+					'label'   => 'Эффект портрета',
+					'default' => 'particles',
+					'options' => array( 'particles' => 'Частицы', 'none' => 'Без эффекта' ),
+					'help'    => 'Частицы: фото собирается из точек при загрузке, а на компьютере рассыпается под курсором.',
+				),
 				'cta'        => array( 'type' => 'text', 'label' => 'Главная кнопка', 'default' => 'Познакомиться' ),
 				'cta2'       => array( 'type' => 'text', 'label' => 'Вторая кнопка (к кейсам)', 'default' => 'Кейсы', 'help' => 'Оставьте пустым, чтобы скрыть.' ),
 			),

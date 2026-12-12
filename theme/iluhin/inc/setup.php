@@ -74,6 +74,10 @@ add_action(
 			)
 		);
 
+		if ( is_front_page() && 'particles' === iluhin_get( 'hero', 'effect' ) ) {
+			wp_enqueue_script( 'iluhin-particles', ILUHIN_URI . '/assets/js/particles.js', array(), ILUHIN_VERSION, array( 'strategy' => 'defer', 'in_footer' => true ) );
+		}
+
 		$accent = iluhin_get( 'look', 'accent' );
 		if ( $accent && '#ffb627' !== strtolower( $accent ) ) {
 			wp_add_inline_style( 'iluhin', ':root{--acc-custom:' . sanitize_hex_color( $accent ) . '}' );

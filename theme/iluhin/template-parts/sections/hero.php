@@ -12,7 +12,8 @@ $h     = iluhin_get( 'hero' );
 $photo = iluhin_field_image( 'hero', 'photo' );
 $name  = trim( $h['first_name'] . ' ' . $h['last_name'] );
 ?>
-<section class="panel hero<?php echo $h['grayscale'] ? ' hero--mono' : ''; ?>" id="home" aria-label="<?php echo esc_attr( $name ); ?>">
+<?php $dots = 'particles' === $h['effect']; ?>
+<section class="panel hero<?php echo $h['grayscale'] ? ' hero--mono' : ''; ?><?php echo $dots ? ' hero--assemble' : ''; ?>" id="home"<?php echo $dots ? ' data-effect="particles"' : ''; ?> aria-label="<?php echo esc_attr( $name ); ?>">
 	<div class="hero__photo"><img src="<?php echo esc_url( $photo ); ?>" alt="<?php echo esc_attr( $name ); ?>" fetchpriority="high"></div>
 	<div class="hero__text">
 		<?php if ( $h['hi'] ) : ?>
