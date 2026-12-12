@@ -17,8 +17,16 @@ iluhin_panel_open( 'prices' );
 			<h4><?php echo esc_html( $p['name'] ); ?></h4>
 			<b><?php echo esc_html( $p['price'] ); ?></b>
 			<ul>
-				<?php foreach ( preg_split( '/\R/u', $p['features'] ) as $line ) : ?>
-					<?php if ( trim( $line ) ) : ?><li><?php echo esc_html( trim( $line ) ); ?></li><?php endif; ?>
+				<?php
+				foreach ( preg_split( '/\R/u', $p['features'] ) as $line ) :
+					$line = trim( $line );
+					$off  = '-' === substr( $line, 0, 1 ); // a leading minus marks an item the plan does not include
+					$line = ltrim( $line, '- ' );
+					if ( '' === $line ) {
+						continue;
+					}
+					?>
+					<li<?php echo $off ? ' class="is-off"' : ''; ?>><?php echo $off ? '<del>' . esc_html( $line ) . '</del><span class="screen-reader-text"> (не входит)</span>' : esc_html( $line ); ?></li>
 				<?php endforeach; ?>
 			</ul>
 			<?php if ( $s['button'] && iluhin_get( 'contact', 'enabled' ) ) : ?>

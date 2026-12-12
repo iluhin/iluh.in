@@ -330,6 +330,9 @@ html.is-loading .up { animation-play-state: paused; }
 .price ul { list-style: none; font-size: 14px; color: var(--soft); flex: 1; }
 .price li { padding: 3px 0 3px 18px; position: relative; }
 .price li::before { content: ""; position: absolute; left: 0; top: 11px; width: 8px; height: 2px; background: var(--acc); }
+.price li.is-off { color: var(--dim); }
+.price li.is-off::before { background: var(--line); }
+.price del { text-decoration-color: color-mix(in oklab, var(--dim) 70%, transparent); text-decoration-thickness: 1px; }
 .price .btn { margin-top: 16px; min-height: 44px; padding: 0 18px; font-size: 13.5px; align-self: flex-start; }
 .price--pro { border-color: color-mix(in oklab, var(--acc) 70%, transparent); }
 .price--pro h4 { color: var(--acc-ink); }

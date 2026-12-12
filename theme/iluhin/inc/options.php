@@ -34,6 +34,39 @@ function iluhin_settings() {
 	return $cache;
 }
 
+/**
+ * One-time upgrade of saved plans that still hold the old short default lists
+ * ("Всё из ...") to the full lists with excluded items marked by a leading minus.
+ */
+function iluhin_upgrade_plans() {
+	if ( get_option( 'iluhin_plans_v2' ) ) {
+		return;
+	}
+	update_option( 'iluhin_plans_v2', 1, true );
+	$saved = get_option( ILUHIN_OPTION, array() );
+	if ( empty( $saved['prices']['plans'] ) || ! is_array( $saved['prices']['plans'] ) ) {
+		return;
+	}
+	$map     = array(
+		"Хостинг и домен\nSSL-сертификат\nМобильная версия" => "Хостинг и домен\nSSL-сертификат\nМобильная версия\n-Корпоративная почта\n-Панель управления\n-Год обслуживания\n-Мониторинг сайта\n-Тексты и графика\n-Базовое продвижение\n-Исходники проекта",
+		"Всё из «Кода»\nКорпоративная почта\nПанель управления" => "Хостинг и домен\nSSL-сертификат\nМобильная версия\nКорпоративная почта\nПанель управления\n-Год обслуживания\n-Мониторинг сайта\n-Тексты и графика\n-Базовое продвижение\n-Исходники проекта",
+		"Всё из «Лайта»\nГод обслуживания\nМониторинг сайта" => "Хостинг и домен\nSSL-сертификат\nМобильная версия\nКорпоративная почта\nПанель управления\nГод обслуживания\nМониторинг сайта\n-Тексты и графика\n-Базовое продвижение\n-Исходники проекта",
+		"Всё из «Базового»\nТексты и графика\nПродвижение и исходники" => "Хостинг и домен\nSSL-сертификат\nМобильная версия\nКорпоративная почта\nПанель управления\nГод обслуживания\nМониторинг сайта\nТексты и графика\nБазовое продвижение\nИсходники проекта",
+	);
+	$changed = false;
+	foreach ( $saved['prices']['plans'] as $i => $p ) {
+		$text = isset( $p['features'] ) ? str_replace( "\r\n", "\n", trim( $p['features'] ) ) : '';
+		if ( isset( $map[ $text ] ) ) {
+			$saved['prices']['plans'][ $i ]['features'] = $map[ $text ];
+			$changed = true;
+		}
+	}
+	if ( $changed ) {
+		update_option( ILUHIN_OPTION, $saved );
+	}
+}
+add_action( 'init', 'iluhin_upgrade_plans' );
+
 /** Read one value: iluhin_get( 'hero', 'role' ). */
 function iluhin_get( $sec, $key = null ) {
 	$all = iluhin_settings();
