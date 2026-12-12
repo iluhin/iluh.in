@@ -127,16 +127,21 @@
 .ilus-lightbox { cursor: zoom-in; }
 .ilus-lightbox img { transition: opacity .25s; }
 .ilus-lightbox:hover img { opacity: .9; }
-.ilus-lb { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; color: #f1efea; }
-.ilus-lb::backdrop { background: rgba(8,8,9,.92); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-.ilus-lb__stage { position: absolute; inset: 56px 72px; display: grid; place-items: center; }
-.ilus-lb__stage img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 6px; box-shadow: 0 30px 80px -30px #000; }
-.ilus-lb__stage iframe { width: min(100%, calc((100dvh - 112px) * 16 / 9)); aspect-ratio: 16 / 9; border: 0; border-radius: 10px; background: #000; }
-.ilus-lb__cap { position: absolute; left: 72px; right: 72px; bottom: 16px; text-align: center; font-size: 14px; opacity: .8; }
-.ilus-lb button { position: absolute; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgba(255,255,255,.2); background: rgba(30,30,33,.6); color: inherit; font-size: 22px; line-height: 1; cursor: pointer; }
+/* lightbox: a centred card over the dimmed page; the picture always fits whole */
+.ilus-lb { --ilus-lb-room: min(calc(100dvh - 120px), 78dvh); width: fit-content; min-width: min(420px, calc(100vw - 24px)); max-width: min(1000px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); margin: auto; padding: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,.12); border-radius: 20px; background: rgba(24,24,27,.96); color: #f1efea; box-shadow: 0 40px 120px -30px rgba(0,0,0,.85); }
+.ilus-lb[open] { display: grid; grid-template-columns: 1fr auto; gap: 10px 16px; align-items: center; animation: ilus-lb-in .25s ease-out; }
+.ilus-lb::backdrop { background: rgba(8,8,9,.55); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.ilus-lb__stage { grid-column: 1 / -1; position: relative; display: flex; justify-content: center; }
+.ilus-lb__stage img { display: block; width: auto; height: auto; max-width: 100%; max-height: var(--ilus-lb-room); object-fit: contain; border-radius: 10px; }
+.ilus-lb__stage iframe { display: block; width: min(976px, calc(100vw - 48px), calc(var(--ilus-lb-room) * 16 / 9)); aspect-ratio: 16 / 9; border: 0; border-radius: 10px; background: #000; }
+.ilus-lb__cap { margin: 0 4px 2px; font-size: 14px; opacity: .85; }
+.ilus-lb__count { margin: 0 6px 2px 0; font-size: 13px; opacity: .6; }
+.ilus-lb button { position: absolute; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border-radius: 50%; border: 1px solid rgba(255,255,255,.2); background: rgba(20,20,22,.7); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); color: inherit; font-size: 20px; line-height: 1; cursor: pointer; transition: border-color .2s, color .2s; }
+.ilus-lb button[hidden] { display: none; }
 .ilus-lb button:hover, .ilus-lb button:focus-visible { border-color: var(--ilus-acc, #ffb627); color: var(--ilus-acc, #ffb627); outline: none; }
-.ilus-lb__close { top: 12px; right: 12px; }
-.ilus-lb__prev { left: 12px; top: 50%; translate: 0 -50%; }
-.ilus-lb__next { right: 12px; top: 50%; translate: 0 -50%; }
-.ilus-lb__count { position: absolute; top: 24px; left: 20px; font-size: 13px; opacity: .7; }
-@media (max-width: 767px) { .ilus-lb__stage { inset: 64px 8px 48px; } .ilus-lb__prev, .ilus-lb__next { top: auto; bottom: 8px; translate: none; } .ilus-lb__cap { left: 64px; right: 64px; } }
+.ilus-lb__close { top: 20px; right: 20px; }
+.ilus-lb__prev { left: 20px; top: calc(50% - 18px); translate: 0 -50%; }
+.ilus-lb__next { right: 20px; top: calc(50% - 18px); translate: 0 -50%; }
+@keyframes ilus-lb-in { from { opacity: 0; scale: .97; } }
+@media (prefers-reduced-motion: reduce) { .ilus-lb[open] { animation: none; } }
+@media (max-width: 767px) { .ilus-lb { --ilus-lb-room: calc(100dvh - 110px); padding: 8px; border-radius: 16px; } .ilus-lb__close { top: 14px; right: 14px; } .ilus-lb__prev { left: 14px; } .ilus-lb__next { right: 14px; } }

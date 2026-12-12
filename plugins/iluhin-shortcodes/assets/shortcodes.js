@@ -79,8 +79,12 @@
   dlg.querySelector(".ilus-lb__close").addEventListener("click", () => dlg.close());
   prev.addEventListener("click", () => step(-1));
   next.addEventListener("click", () => step(1));
-  // A click on the dark area around the picture closes the viewer.
-  dlg.addEventListener("click", (e) => { if (e.target === dlg || e.target === stage) dlg.close(); });
+  // A click or tap outside the card (on the dimmed page) closes the viewer; the backdrop reports the dialog as target.
+  dlg.addEventListener("click", (e) => {
+    if (e.target !== dlg) return;
+    const r = dlg.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dlg.close();
+  });
   dlg.addEventListener("keydown", (e) => {
     if (e.key === "ArrowRight") step(1);
     if (e.key === "ArrowLeft") step(-1);
