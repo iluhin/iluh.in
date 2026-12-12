@@ -66,12 +66,16 @@ add_action(
 		wp_localize_script(
 			'iluhin',
 			'ILUHIN',
-			array(
+			apply_filters(
+				'iluhin_script_data',
+				array(
 				'ajax'    => admin_url( 'admin-ajax.php' ),
 				'nonce'   => wp_create_nonce( 'iluhin_contact' ),
 				'email'   => iluhin_get( 'contact', 'email' ),
 				'refract' => (bool) iluhin_get( 'look', 'refract' ),
 				'drag'    => (bool) iluhin_get( 'look', 'drag' ),
+				'i18n'    => iluhin_js_strings(),
+				)
 			)
 		);
 

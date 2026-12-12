@@ -20,7 +20,8 @@
 
   const hint = (t) => { const h = $("#hint"); if (!h) return; h.textContent = t; h.classList.add("is-on"); clearTimeout(hint.t); hint.t = setTimeout(() => h.classList.remove("is-on"), 1600); };
   const toast = (t, ms = 2800) => { const el = $("#toast"); el.textContent = t; el.classList.add("is-on"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("is-on"), ms); };
-  const NAMES = { light: "Светлая тема", grey: "Серая тема", dark: "Тёмная тема", v: "Вертикальная прокрутка", h: "Горизонтальная лента" };
+  const T = cfg.i18n || {};
+  const NAMES = { light: T.light, grey: T.grey, dark: T.dark, v: T.v, h: T.h };
 
   // ---------- liquid marker (dock buttons, active menu item) ----------
   // The drop first stretches over both the old and the new target, then contracts onto the new one.
@@ -71,6 +72,7 @@
     if (dock) d.style.setProperty("--dock-w", `${dock.offsetWidth + 12}px`);
     if (navPill) navPill.box = null;
     markNav();
+    $$(".dock__group [aria-current='true']").forEach(movePill);
   };
   addEventListener("resize", fitBar);
   document.fonts?.ready.then(fitBar);
@@ -106,7 +108,7 @@
   const mail = $("#mail");
   if (mail) mail.addEventListener("click", () => {
     const addr = mail.dataset.email;
-    navigator.clipboard.writeText(addr).then(() => toast("Почта скопирована"), () => (location.href = `mailto:${addr}`));
+    navigator.clipboard.writeText(addr).then(() => toast(T.copied), () => (location.href = `mailto:${addr}`));
   });
   $$("[data-plan]").forEach((a) => a.addEventListener("click", () => { const p = $("#plan"); if (p) p.value = a.dataset.plan; }));
 
@@ -118,24 +120,25 @@
     const bad = req.filter((f) => (f.type === "checkbox" ? !f.checked : !f.value.trim()));
     req.forEach((f) => f.setAttribute("aria-invalid", bad.includes(f)));
     if (bad.length) {
-      err.textContent = bad.some((f) => f.type === "checkbox") && bad.length === 1 ? "Нужно согласие на обработку данных." : "Заполните, пожалуйста, все поля.";
+      err.textContent = bad.some((f) => f.type === "checkbox") && bad.length === 1 ? T.consent : T.fill;
       return bad[0].focus();
     }
     err.textContent = "";
     const body = new FormData(form);
     body.append("action", "iluhin_contact");
     body.append("nonce", cfg.nonce || "");
-    btn.setAttribute("aria-busy", "true"); label.textContent = "Отправляю…";
+    body.append("lang", d.lang || "");
+    btn.setAttribute("aria-busy", "true"); label.textContent = T.sending;
     try {
       const res = await fetch(cfg.ajax, { method: "POST", body, credentials: "same-origin" });
       const json = await res.json().catch(() => ({}));
-      if (!json.success) throw new Error(json.data?.message || "Не получилось отправить. Попробуйте ещё раз.");
+      if (!json.success) throw new Error(json.data?.message || T.failed);
       form.reset();
       toast(json.data.message, 4200);
     } catch (x) {
       err.textContent = x.message;
     } finally {
-      btn.removeAttribute("aria-busy"); label.textContent = "Отправить";
+      btn.removeAttribute("aria-busy"); label.textContent = T.send;
     }
   });
 

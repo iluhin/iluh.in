@@ -77,6 +77,7 @@ echo file_get_contents( ILUHIN_DIR . '/assets/icons.svg' ); // phpcs:ignore Word
 			</div>
 		<?php endif; ?>
 	<?php endif; ?>
+	<?php do_action( 'iluhin_dock' ); // a language switcher plugs in here ?>
 	<button type="button" class="dock__menu" id="menuBtn" aria-label="Меню" aria-expanded="false" aria-controls="rail"><?php echo iluhin_icon( 'list', 'i-open' ) . iluhin_icon( 'x', 'i-close' ); // phpcs:ignore ?><span class="dock__menu-t">Меню</span></button>
 	<div class="hint glass" id="hint" role="status"></div>
 </div>

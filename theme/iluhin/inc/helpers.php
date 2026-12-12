@@ -33,6 +33,50 @@ function iluhin_field_image( $sec, $key, $size = 'large' ) {
 }
 
 /** Inline SVG icon from the bundled sprite. */
+/** Visitor-facing text that a translation plugin may replace (hook: iluhin_text). */
+function iluhin_text( $text ) {
+	return apply_filters( 'iluhin_text', $text );
+}
+
+/** Texts the front-end script shows; passed through iluhin_script_data. */
+function iluhin_js_strings() {
+	return array(
+		'light'   => 'Светлая тема',
+		'grey'    => 'Серая тема',
+		'dark'    => 'Тёмная тема',
+		'v'       => 'Вертикальная прокрутка',
+		'h'       => 'Горизонтальная лента',
+		'copied'  => 'Почта скопирована',
+		'consent' => 'Нужно согласие на обработку данных.',
+		'fill'    => 'Заполните, пожалуйста, все поля.',
+		'sending' => 'Отправляю…',
+		'send'    => 'Отправить',
+		'failed'  => 'Не получилось отправить. Попробуйте ещё раз.',
+	);
+}
+
+/** Every Russian text of the theme settings and scripts, so a translator can prepare them up front. */
+function iluhin_seed_strings( $strings ) {
+	$walk = function ( $value ) use ( &$walk, &$strings ) {
+		if ( is_array( $value ) ) {
+			array_map( $walk, $value );
+		} elseif ( is_string( $value ) && preg_match( '/\p{Cyrillic}/u', $value ) ) {
+			$strings[] = $value;
+		}
+	};
+	$walk( iluhin_settings() );
+	$walk( iluhin_js_strings() );
+	$walk( iluhin_contact_messages() );
+	return $strings;
+}
+add_filter( 'ilt_seed_strings', 'iluhin_seed_strings' );
+add_action(
+	'update_option_iluhin_settings',
+	function () {
+		do_action( 'ilt_strings_changed' );
+	}
+);
+
 function iluhin_icon( $name, $class = '' ) {
 	return sprintf(
 		'<svg class="i %s" aria-hidden="true" focusable="false"><use href="#i-%s"></use></svg>',

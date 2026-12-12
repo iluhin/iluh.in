@@ -8,17 +8,35 @@
 
 defined( 'ABSPATH' ) || exit;
 
+/** Answers the visitor sees, by key. */
+function iluhin_contact_messages() {
+	return array(
+		'stale'   => 'Страница устарела. Обновите её и отправьте ещё раз.',
+		'thanks'  => 'Спасибо!',
+		'fill'    => 'Заполните, пожалуйста, все поля.',
+		'consent' => 'Нужно согласие на обработку данных.',
+		'long'    => 'Сообщение слишком длинное.',
+		'wait'    => 'Заявка уже отправлена. Повторить можно через минуту.',
+		'mail'    => 'Письмо не ушло. Напишите, пожалуйста, на почту напрямую.',
+		'sent'    => 'Спасибо! Заявка отправлена, отвечу в ближайшее время.',
+	);
+}
+
 function iluhin_contact_handle() {
-	$fail = function ( $msg, $code = 400 ) {
-		wp_send_json_error( array( 'message' => $msg ), $code );
+	$say  = function ( $key ) {
+		$all = iluhin_contact_messages();
+		return iluhin_text( $all[ $key ] );
+	};
+	$fail = function ( $key, $code = 400 ) use ( $say ) {
+		wp_send_json_error( array( 'message' => $say( $key ) ), $code );
 	};
 
 	if ( ! check_ajax_referer( 'iluhin_contact', 'nonce', false ) ) {
-		$fail( 'Страница устарела. Обновите её и отправьте ещё раз.', 403 );
+		$fail( 'stale', 403 );
 	}
 	// Honeypot: real visitors never fill this hidden field.
 	if ( ! empty( $_POST['website'] ) ) {
-		wp_send_json_success( array( 'message' => 'Спасибо!' ) );
+		wp_send_json_success( array( 'message' => $say( 'thanks' ) ) );
 	}
 
 	$name    = sanitize_text_field( wp_unslash( isset( $_POST['name'] ) ? $_POST['name'] : '' ) );
@@ -28,20 +46,20 @@ function iluhin_contact_handle() {
 	$consent = ! empty( $_POST['consent'] );
 
 	if ( '' === $name || '' === $contact || '' === $message ) {
-		$fail( 'Заполните, пожалуйста, все поля.' );
+		$fail( 'fill' );
 	}
 	if ( ! $consent ) {
-		$fail( 'Нужно согласие на обработку данных.' );
+		$fail( 'consent' );
 	}
 	if ( mb_strlen( $message ) > 5000 || mb_strlen( $name ) > 200 || mb_strlen( $contact ) > 200 ) {
-		$fail( 'Сообщение слишком длинное.' );
+		$fail( 'long' );
 	}
 
 	// One request per minute from one address.
 	$ip  = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
 	$key = 'iluhin_cf_' . md5( $ip );
 	if ( get_transient( $key ) ) {
-		$fail( 'Заявка уже отправлена. Повторить можно через минуту.', 429 );
+		$fail( 'wait', 429 );
 	}
 	set_transient( $key, 1, MINUTE_IN_SECONDS );
 
@@ -57,9 +75,9 @@ function iluhin_contact_handle() {
 
 	if ( ! wp_mail( $to, $subject, $body, $headers ) ) {
 		delete_transient( $key );
-		$fail( 'Письмо не ушло. Напишите, пожалуйста, на почту напрямую.', 500 );
+		$fail( 'mail', 500 );
 	}
-	wp_send_json_success( array( 'message' => 'Спасибо! Заявка отправлена, отвечу в ближайшее время.' ) );
+	wp_send_json_success( array( 'message' => $say( 'sent' ) ) );
 }
 add_action( 'wp_ajax_iluhin_contact', 'iluhin_contact_handle' );
 add_action( 'wp_ajax_nopriv_iluhin_contact', 'iluhin_contact_handle' );
