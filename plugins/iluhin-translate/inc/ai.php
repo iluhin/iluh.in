@@ -133,6 +133,8 @@ function ilt_ai_request( array $texts, $lang ) {
 				$texts
 			);
 		case 'openai':
+		case 'chatgpt':
+		case 'gemini':
 			return ilt_openai_request( $texts, $lang );
 		default:
 			return ilt_anthropic_request( $texts, $lang );
@@ -216,7 +218,7 @@ function ilt_openai_request( array $texts, $lang ) {
 	if ( '' === $key ) {
 		return new WP_Error( 'ilt_key', 'Не задан ключ API.' );
 	}
-	$url  = untrailingslashit( (string) ilt_opt( 'base_url' ) ) . '/chat/completions';
+	$url  = ilt_base_url() . '/chat/completions';
 	$data = ilt_post_json(
 		$url,
 		array(

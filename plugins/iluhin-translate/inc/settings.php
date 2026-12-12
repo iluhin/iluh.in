@@ -13,9 +13,34 @@ const ILT_OPTION = 'ilt_settings';
 function ilt_providers() {
 	return array(
 		'anthropic' => 'Claude (Anthropic)',
-		'openai'    => 'OpenAI-совместимый (OpenAI, OpenRouter, DeepSeek…)',
+		'chatgpt'   => 'ChatGPT (OpenAI)',
+		'gemini'    => 'Google Gemini',
+		'openai'    => 'Другой OpenAI-совместимый (OpenRouter, DeepSeek…)',
 		'test'      => 'Тестовый режим, без ИИ',
 	);
+}
+
+/**
+ * Fixed API address and starting model of each service; '' means "take it from the settings".
+ * ChatGPT and Gemini both answer the OpenAI chat format, so they share one request function.
+ */
+function ilt_provider_info( $provider ) {
+	$info = array(
+		'anthropic' => array( '', 'claude-opus-5-5' ),
+		'chatgpt'   => array( 'https://api.openai.com/v1', 'gpt-6.3-astra' ),
+		'gemini'    => array( 'https://generativelanguage.googleapis.com/v1beta/openai', 'gemini-3.8-flash' ),
+	);
+	return isset( $info[ $provider ] ) ? $info[ $provider ] : array( '', '' );
+}
+
+/** Services that speak the OpenAI chat format. */
+function ilt_is_openai_style( $provider ) {
+	return in_array( $provider, array( 'openai', 'chatgpt', 'gemini' ), true );
+}
+
+function ilt_base_url() {
+	list( $fixed ) = ilt_provider_info( ilt_opt( 'provider' ) );
+	return untrailingslashit( '' !== $fixed ? $fixed : (string) ilt_opt( 'base_url' ) );
 }
 
 function ilt_defaults() {
@@ -86,6 +111,11 @@ function ilt_sanitize_settings( $in ) {
 	$key            = isset( $in['api_key'] ) ? trim( sanitize_text_field( $in['api_key'] ) ) : '';
 	$out['api_key'] = ! empty( $in['forget_key'] ) ? '' : ( '' !== $key ? $key : $old['api_key'] );
 	$out['model']   = isset( $in['model'] ) && '' !== trim( $in['model'] ) ? sanitize_text_field( $in['model'] ) : $old['model'];
+	// Switching the service without touching the model would send e.g. a Claude model name to Gemini.
+	list( , $start ) = ilt_provider_info( $out['provider'] );
+	if ( $out['provider'] !== $old['provider'] && $out['model'] === $old['model'] && '' !== $start ) {
+		$out['model'] = $start;
+	}
 	$out['base_url'] = isset( $in['base_url'] ) ? esc_url_raw( trim( $in['base_url'] ) ) : $old['base_url'];
 
 	$langs = ilt_clean_languages( isset( $in['languages'] ) ? $in['languages'] : '' );

@@ -178,13 +178,18 @@ function ilt_tab_settings() {
 	}
 	ilt_key_help( $s['provider'] );
 	printf(
-		'<p class="ilt-field"><label><strong>Модель</strong><br><input type="text" class="regular-text" name="%s[model]" value="%s" list="ilt-models"></label><br><small>Для Claude: claude-opus-5-5 (лучшее качество), claude-sonnet-5-5 (дешевле), claude-haiku-5-5 (самая дешёвая). Для OpenRouter: например anthropic/claude-sonnet-5.5.</small></p>',
+		'<p class="ilt-field"><label><strong>Модель</strong><br><input type="text" class="regular-text" name="%s[model]" value="%s" list="ilt-models"></label><br><small>Для Claude: claude-opus-5-5 (лучшее качество), claude-sonnet-5-5 (дешевле), claude-haiku-5-5 (самая дешёвая). Для ChatGPT, Gemini и OpenRouter, когда ключ сохранён, в подсказке поля появятся модели, доступные вашему ключу. При смене сервиса модель подставится сама.</small></p>',
 		esc_attr( $n ),
 		esc_attr( $s['model'] )
 	);
-	echo '<datalist id="ilt-models"><option value="claude-opus-5-5"><option value="claude-sonnet-5-5"><option value="claude-haiku-5-5"></datalist>';
+	$models = 'anthropic' === $s['provider'] ? array( 'claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5' ) : ilt_remote_models();
+	echo '<datalist id="ilt-models">';
+	foreach ( $models as $model ) {
+		printf( '<option value="%s">', esc_attr( $model ) );
+	}
+	echo '</datalist>';
 	printf(
-		'<p class="ilt-field"><label><strong>Адрес API</strong> (только для OpenAI-совместимого)<br><input type="url" class="regular-text" name="%s[base_url]" value="%s"></label><br><small>OpenRouter: https://openrouter.ai/api/v1 · OpenAI: https://api.openai.com/v1 · DeepSeek: https://api.deepseek.com/v1</small></p>',
+		'<p class="ilt-field"><label><strong>Адрес API</strong> (только для «Другой OpenAI-совместимый»; у ChatGPT и Gemini он задан сам)<br><input type="url" class="regular-text" name="%s[base_url]" value="%s"></label><br><small>OpenRouter: https://openrouter.ai/api/v1 · OpenAI: https://api.openai.com/v1 · DeepSeek: https://api.deepseek.com/v1</small></p>',
 		esc_attr( $n ),
 		esc_attr( $s['base_url'] )
 	);
@@ -402,7 +407,17 @@ function ilt_key_help( $provider ) {
 			<li>Создайте ключ в %s (начинается с sk-or-).</li>
 			<li>Выше выберите «OpenAI-совместимый», адрес https://openrouter.ai/api/v1, модель, например, anthropic/claude-sonnet-5.5.</li>
 		</ol>
-		<p>Подойдёт и OpenAI: ключ берётся в %s, адрес https://api.openai.com/v1.</p>
+		<h4>ChatGPT (OpenAI)</h4>
+		<ol>
+			<li>Войдите на %s и пополните баланс в разделе %s. Подписка ChatGPT Plus для API не подходит, это отдельная оплата.</li>
+			<li>Создайте ключ в %s (начинается с sk-) и вставьте его выше, выбрав «ChatGPT (OpenAI)».</li>
+		</ol>
+		<h4>Google Gemini</h4>
+		<ol>
+			<li>Войдите в %s своим аккаунтом Google.</li>
+			<li>Нажмите «Create API key» на странице %s и вставьте ключ выше, выбрав «Google Gemini». У Gemini есть бесплатный лимит, для большого сайта подключите оплату в Google Cloud.</li>
+		</ol>
+		<p><strong>Важно для России.</strong> Anthropic, OpenAI и Google не работают с российскими аккаунтами и не отвечают на запросы с российских IP-адресов. Запросы к ним идут с сервера сайта, поэтому значение имеет, где стоит хостинг. Если хостинг в России, используйте OpenRouter.</p>
 		<p>Если регистрация или оплата недоступны в вашей стране, используйте OpenRouter. Ключ никому не передавайте; если он попал в чужие руки, удалите его в том же кабинете и создайте новый.</p>
 		</details>',
 		'' === ilt_api_key() && 'test' !== $provider ? ' open' : '', // phpcs:ignore
@@ -412,6 +427,43 @@ function ilt_key_help( $provider ) {
 		$link( 'https://openrouter.ai/', 'openrouter.ai' ), // phpcs:ignore
 		$link( 'https://openrouter.ai/settings/credits', 'Credits' ), // phpcs:ignore
 		$link( 'https://openrouter.ai/settings/keys', 'Keys' ), // phpcs:ignore
-		$link( 'https://platform.openai.com/api-keys', 'platform.openai.com/api-keys' ) // phpcs:ignore
+		$link( 'https://platform.openai.com/', 'platform.openai.com' ), // phpcs:ignore
+		$link( 'https://platform.openai.com/settings/organization/billing/overview', 'Billing' ), // phpcs:ignore
+		$link( 'https://platform.openai.com/api-keys', 'API keys' ), // phpcs:ignore
+		$link( 'https://aistudio.google.com/', 'Google AI Studio' ), // phpcs:ignore
+		$link( 'https://aistudio.google.com/apikey', 'Get API key' ) // phpcs:ignore
 	);
+}
+
+/**
+ * Models the saved key can use, from the service's own /models list (OpenAI format).
+ * Cached for 12 hours; a failed request is retried after 10 minutes.
+ */
+function ilt_remote_models() {
+	if ( ! ilt_is_openai_style( ilt_opt( 'provider' ) ) || '' === ilt_api_key() || '' === ilt_base_url() ) {
+		return array();
+	}
+	$cache  = 'ilt_models_' . md5( ilt_base_url() . ilt_api_key() );
+	$models = get_transient( $cache );
+	if ( is_array( $models ) ) {
+		return $models;
+	}
+	$res    = wp_safe_remote_get(
+		ilt_base_url() . '/models',
+		array(
+			'timeout' => 8,
+			'headers' => array( 'authorization' => 'Bearer ' . ilt_api_key() ),
+		)
+	);
+	$data   = is_wp_error( $res ) ? null : json_decode( wp_remote_retrieve_body( $res ), true );
+	$models = array();
+	foreach ( isset( $data['data'] ) && is_array( $data['data'] ) ? $data['data'] : array() as $row ) {
+		if ( isset( $row['id'] ) && is_string( $row['id'] ) ) {
+			$models[] = preg_replace( '#^models/#', '', $row['id'] ); // Gemini lists ids as models/...
+		}
+	}
+	sort( $models );
+	$models = array_slice( array_unique( $models ), 0, 300 );
+	set_transient( $cache, $models, $models ? 12 * HOUR_IN_SECONDS : 10 * MINUTE_IN_SECONDS );
+	return $models;
 }

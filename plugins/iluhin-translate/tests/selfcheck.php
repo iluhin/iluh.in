@@ -76,6 +76,18 @@ $shown = "<p>a</p>\n<p>b</p>";
 $check( 'untouched textarea is not an edit', ! ilt_box_changed( ilt_box_value( "<p>a</p>\r\n<p>b</p>" ), md5( $shown ), $shown ) );
 $check( 'real change is an edit', ilt_box_changed( ilt_box_value( '<p>c</p>' ), md5( $shown ), $shown ) );
 
+// Providers: ChatGPT and Gemini use fixed OpenAI-format addresses; a service switch replaces an untouched model.
+update_option( ILT_OPTION, array_merge( ilt_defaults(), array( 'provider' => 'gemini' ) ) );
+$check( 'gemini address is fixed', 'https://generativelanguage.googleapis.com/v1beta/openai' === ilt_base_url() );
+update_option( ILT_OPTION, array_merge( ilt_defaults(), array( 'provider' => 'openai', 'base_url' => 'https://openrouter.ai/api/v1/' ) ) );
+$check( 'custom address comes from settings', 'https://openrouter.ai/api/v1' === ilt_base_url() );
+update_option( ILT_OPTION, array_merge( ilt_defaults(), array( 'provider' => 'anthropic', 'model' => 'claude-opus-5-5' ) ) );
+$switched = ilt_sanitize_settings( array( 'provider' => 'chatgpt', 'model' => 'claude-opus-5-5', 'languages' => 'en English' ) );
+$check( 'switch to chatgpt replaces claude model', 'chatgpt' === $switched['provider'] && 0 === strpos( $switched['model'], 'gpt-' ) );
+$kept = ilt_sanitize_settings( array( 'provider' => 'gemini', 'model' => 'gemini-custom', 'languages' => 'en English' ) );
+$check( 'model typed with the switch is kept', 'gemini-custom' === $kept['model'] );
+$check( 'all three chat-format services share one request', ilt_is_openai_style( 'chatgpt' ) && ilt_is_openai_style( 'gemini' ) && ! ilt_is_openai_style( 'anthropic' ) );
+
 // Test provider keeps markup.
 $check( 'fake translation keeps tags', '<p>[EN] Текст</p>' === ilt_fake_translation( '<p>Текст</p>', 'en' ) );
 
