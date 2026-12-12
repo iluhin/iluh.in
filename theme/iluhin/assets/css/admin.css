@@ -140,3 +140,12 @@
 @media (prefers-reduced-motion: reduce) {
   .ilu *, .ilu *::before, .ilu *::after { animation: none !important; transition: none !important; }
 }
+
+/* view pickers: a small schematic of each layout before its name */
+.ilu-seg--pics .ilu-seg__o span::before { content: ""; flex: none; width: 34px; height: 24px; border: 1px solid #c3c8cf; border-radius: 4px; background-color: #fff; background-repeat: no-repeat; --c: #9aa0a6; }
+.ilu-seg--pics .ilu-seg__o input:checked + span::before { --c: var(--acc); border-color: var(--acc); }
+.ilu-seg--pics [data-v="grid"] span::before { background-image: linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)); background-size: 13px 8px; background-position: 3px 3px, 17px 3px, 3px 12px, 17px 12px; }
+.ilu-seg--pics [data-v="featured"] span::before { background-image: linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)); background-size: 27px 9px, 27px 2px, 20px 2px; background-position: 3px 3px, 3px 15px, 3px 19px; }
+.ilu-seg--pics [data-v="list"] span::before { background-image: linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)); background-size: 27px 3px; background-position: 3px 4px, 3px 10px, 3px 16px; }
+.ilu-seg--pics [data-v="spotlight"] span::before { background-image: linear-gradient(var(--c), var(--c)), radial-gradient(circle, var(--c) 1.6px, transparent 2px); background-size: 27px 11px, 6px 6px; background-position: 3px 3px, 4px 15px; background-repeat: no-repeat, repeat-x; }
+.ilu-seg--pics [data-v="strip"] span::before { background-image: linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)); background-size: 12px 16px, 12px 16px, 4px 16px; background-position: 3px 3px, 17px 3px, 31px 3px; }

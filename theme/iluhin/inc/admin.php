@@ -167,7 +167,7 @@ function iluhin_admin_field( $name, $field, $value, $id ) {
 			break;
 
 		case 'select':
-			printf( '<span class="ilu-label">%s</span><div class="ilu-seg" role="radiogroup" aria-label="%s">', esc_html( $label ), esc_attr( $label ) );
+			printf( '<span class="ilu-label">%s</span><div class="ilu-seg%s" role="radiogroup" aria-label="%s">', esc_html( $label ), empty( $field['pics'] ) ? '' : ' ilu-seg--pics', esc_attr( $label ) );
 			foreach ( $field['options'] as $opt => $text ) {
 				printf(
 					'<label class="ilu-seg__o" data-v="%1$s"><input type="radio" name="%2$s" value="%1$s" %3$s><span>%4$s</span></label>',

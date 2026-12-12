@@ -271,21 +271,27 @@
     addEventListener("resize", fit, { passive: true });
   });
 
-  // reviews carousel: arrows page by one card, the counter follows native swipes too
+  // reviews carousel: faces and arrows jump to a review, native swipes move the faces too
   $$(".quotes").forEach((list) => {
     const nav = list.nextElementSibling;
     if (!nav || !nav.classList.contains("quotes__nav")) return;
-    const [prev, next] = nav.querySelectorAll("button");
-    const num = nav.querySelector(".quotes__count b");
+    const faces = [...nav.querySelectorAll(".quotes__face")];
+    const [prev, next] = nav.querySelectorAll(".quotes__btn");
+    // one step is the distance between two cards, so the strip view (two cards in view) pages by one too
+    const step = () => (list.children.length > 1 ? list.children[1].offsetLeft - list.children[0].offsetLeft : list.clientWidth) || 1;
+    const at = () => Math.round(list.scrollLeft / step());
+    const go = (i) => list.scrollTo({ left: step() * i, behavior: reduced ? "auto" : "smooth" });
     const sync = () => {
-      const i = Math.round(list.scrollLeft / list.clientWidth);
-      num.textContent = i + 1;
+      const i = at();
+      faces.forEach((f, k) => f.setAttribute("aria-current", String(k === i)));
       prev.disabled = i <= 0;
-      next.disabled = i >= list.children.length - 1;
+      next.disabled = list.scrollLeft >= list.scrollWidth - list.clientWidth - 2;
     };
     nav.addEventListener("click", (e) => {
-      const b = e.target.closest("button");
-      if (b) list.scrollBy({ left: list.clientWidth * Number(b.dataset.dir), behavior: reduced ? "auto" : "smooth" });
+      const face = e.target.closest(".quotes__face");
+      const arrow = e.target.closest(".quotes__btn");
+      if (face) go(Number(face.dataset.i));
+      else if (arrow) go(at() + Number(arrow.dataset.dir));
     });
     list.addEventListener("scroll", sync, { passive: true });
     sync();
