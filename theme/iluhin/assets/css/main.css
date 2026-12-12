@@ -405,22 +405,31 @@ html.is-loading .up { animation-play-state: paused; }
 .mail { display: inline-flex; align-items: center; gap: 12px; margin: 4px 0 6px; padding: 0; border: 0; background: none; cursor: pointer; font: 500 clamp(30px, 3vw, 46px)/1.1 Oswald, sans-serif; color: var(--ink); }
 .mail .i { font-size: .6em; color: var(--acc-ink); }
 .mail:hover { color: var(--acc-ink); }
-/* social buttons in brand colours */
+/* social links: quiet tiles in the site's own colours, the brand colour shows on the icon only on hover */
 .socials { margin-top: 30px; padding-top: 22px; border-top: 1px solid var(--line); }
-.socials__title { margin-bottom: 12px; font: 500 20px/1.2 Oswald, sans-serif; letter-spacing: .04em; text-transform: uppercase; }
-.socials__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 10px; }
-.soc { --brand: #444; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 16px 8px 10px; border-radius: 999px; background: var(--brand); color: #fff; text-decoration: none; box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 12px 26px -14px var(--brand); transition: transform .25s var(--ease), filter .25s; }
-.soc:hover { transform: translateY(-2px); filter: brightness(1.08); }
-.soc:active { transform: translateY(0) scale(.98); }
-.soc .i { flex: none; width: 38px; height: 38px; padding: 8px; border-radius: 50%; background: rgba(255,255,255,.18); fill: currentColor; }
-.soc b { display: block; font-weight: 600; font-size: 15px; line-height: 1.2; }
-.soc small { display: block; font-size: 12.5px; opacity: .85; }
+.socials__title { margin-bottom: 12px; font: 500 14px Oswald, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--soft); }
+.socials__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+.soc { --brand: var(--acc); display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 9px 14px 9px 9px; border-radius: 16px; border: 1px solid var(--line); background: color-mix(in oklab, var(--bg2) 55%, transparent); color: var(--ink); text-decoration: none; transition: border-color .3s, transform .25s var(--ease); }
+.soc:hover, .soc:focus-visible { border-color: color-mix(in oklab, var(--brand) 55%, transparent); transform: translateY(-2px); }
+.soc .i { flex: none; width: 40px; height: 40px; padding: 10px; border-radius: 12px; background: var(--bg); color: var(--soft); fill: currentColor; transition: color .3s, background .3s; }
+.soc:hover .i, .soc:focus-visible .i { color: #fff; background: var(--brand); }
+.soc b { display: block; font-weight: 600; font-size: 14.5px; line-height: 1.2; }
+.soc small { display: block; font-size: 12.5px; color: var(--dim); }
 .soc--telegram { --brand: #229ED9; }
 .soc--vk { --brand: #0077FF; }
 .soc--youtube { --brand: #E62117; }
-.soc--instagram { --brand: #D6249F; background: radial-gradient(circle at 20% 110%, #fdcb52 0%, #fd5949 30%, #d6249f 60%, #285AEB 100%); }
+.soc--instagram { --brand: #D6249F; }
+.soc--instagram:hover .i, .soc--instagram:focus-visible .i { background: radial-gradient(circle at 20% 110%, #fdcb52 0%, #fd5949 30%, #d6249f 60%, #285AEB 100%); }
 .soc--facebook { --brand: #0866FF; }
 .socials__note { margin-top: 10px; font-size: 12px; color: var(--dim); }
+/* cookie notice above the footer pill */
+.cookie { position: fixed; z-index: 58; left: 50%; bottom: calc(var(--f) + 56px + var(--sb, 0px)); translate: -50% 0; display: flex; align-items: center; gap: 16px; width: min(620px, calc(100vw - 2 * var(--f) - 24px)); padding: 14px 14px 14px 20px; border-radius: 20px; font-size: 13.5px; line-height: 1.45; color: var(--soft); animation: rise .5s var(--ease) both; }
+.cookie[hidden] { display: none; }
+.cookie a { color: var(--acc-ink); text-underline-offset: 3px; }
+.cookie .btn { flex: none; min-height: 40px; padding: 0 18px; font-size: 13px; }
+@keyframes rise { from { opacity: 0; translate: -50% 16px; } }
+@media (max-width: 480px) { .cookie { flex-direction: column; align-items: stretch; } .cookie .btn { justify-content: center; } }
+@media (prefers-reduced-motion: reduce) { .cookie { animation: none; } }
 .form { display: grid; gap: 14px; margin-top: 22px; }
 .form__row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .form label { display: grid; gap: 7px; font-size: 13.5px; color: var(--soft); }

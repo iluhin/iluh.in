@@ -233,6 +233,16 @@
     requestAnimationFrame(tick);
   };
 
+  // cookie notice: shown until accepted, the choice is kept for a year
+  const cookie = $("#cookie");
+  if (cookie && !document.cookie.split("; ").includes("iluhin_cookie=1")) {
+    cookie.hidden = false;
+    $("#cookieOk").addEventListener("click", () => {
+      document.cookie = "iluhin_cookie=1; max-age=31536000; path=/; SameSite=Lax";
+      cookie.hidden = true;
+    });
+  }
+
   // footer pill: on touch the first tap reveals it, links work from the second tap
   const foot = $("#siteFoot");
   if (foot) {
