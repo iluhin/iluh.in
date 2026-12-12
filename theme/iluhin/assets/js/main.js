@@ -229,17 +229,22 @@
     history.replaceState(null, "", a.hash);
   }));
 
-  // horizontal ribbon: when scrolling stops between two panels, glide to the nearer one
-  let snapT;
+  // horizontal ribbon is magnetic: a small push past the resting panel carries on to the next one,
+  // a tiny nudge (trackpad jitter) springs back
+  let snapT, home = 0;
   const snap = () => {
     if (d.dataset.eff !== "h" || dragging) return;
-    const pos = scrollY - wrapTop;
-    if (pos <= 0 || pos >= dist) return;
-    const i = Math.round(pos / innerWidth);
-    const y = targetY(Math.min(panels.length - 1, i));
-    if (Math.abs(y - scrollY) > 2) scrollTo({ top: y, behavior: reduced ? "instant" : "smooth" });
+    const w = innerWidth, pos = scrollY - wrapTop;
+    if (pos <= 0 || pos >= dist) { home = pos <= 0 ? 0 : panels.length - 1; return; }
+    const off = pos - home * w, push = Math.min(70, w * 0.04);
+    const i = off > push ? Math.ceil(pos / w) : off < -push ? Math.floor(pos / w) : home;
+    const k = Math.max(0, Math.min(panels.length - 1, i));
+    const y = targetY(k);
+    if (Math.abs(y - scrollY) <= 2) { home = k; return; }
+    home = k;
+    scrollTo({ top: y, behavior: reduced ? "instant" : "smooth" });
   };
-  addEventListener("scroll", () => { clearTimeout(snapT); snapT = setTimeout(snap, 180); }, { passive: true });
+  addEventListener("scroll", () => { clearTimeout(snapT); snapT = setTimeout(snap, 120); }, { passive: true });
 
   // drag the page with the mouse: vertical drag in the column layout, horizontal in the ribbon
   let dragging = false;

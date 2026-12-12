@@ -9,7 +9,7 @@
 @font-face { font-family: Onest; font-weight: 400 600; font-display: swap; src: url(../fonts/onest-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 
 /* ---------- tokens: three schemes ---------- */
-:root { --acc: var(--acc-custom, #ffb627); --f: 14px; --rail: 78px; --pad: 28px; --r: 18px; --ease: cubic-bezier(.16,1,.3,1); }
+:root { --acc: var(--acc-custom, #ffb627); --f: 14px; --rail: 78px; --pad: clamp(28px, 2.6vw, 52px); --g: clamp(12px, 1.1vw, 22px); --r: 18px; --ease: cubic-bezier(.16,1,.3,1); }
 html[data-scheme="dark"] {
   --bg: #151517; --bg2: #1d1d20; --ink: #f1efea; --soft: #b5b3ae; --dim: #8a8985;
   --line: rgba(255,255,255,.09); --frame: #0b0b0c; --acc-ink: var(--acc); --on-acc: #1a1405;
@@ -106,12 +106,12 @@ html:not(.is-loading) .loader { animation: none; opacity: 0; visibility: hidden;
 
 /* ---------- menu: rail | top | dock | overlay (html[data-menu]) ---------- */
 /* space the menu takes from the content: left, top, bottom */
-:root { --sl: calc(12px + var(--rail)); --st: 0px; --sb: 0px; }
-html[data-menu="top"] { --sl: 0px; --st: 68px; }
-html[data-menu="dock"] { --sl: 0px; --sb: 68px; }
+:root { --sl: calc(var(--g) + var(--rail)); --st: 0px; --sb: 0px; }
+html[data-menu="top"] { --sl: 0px; --st: 76px; }
+html[data-menu="dock"] { --sl: 0px; --sb: 76px; }
 html[data-menu="overlay"] { --sl: 0px; --st: 60px; }
 
-.rail { position: fixed; z-index: 50; left: calc(var(--f) + 12px); top: calc(var(--f) + 12px + var(--ab, 0px)); bottom: calc(var(--f) + 12px);
+.rail { position: fixed; z-index: 50; left: calc(var(--f) + var(--g)); top: calc(var(--f) + var(--g) + var(--ab, 0px)); bottom: calc(var(--f) + var(--g));
   width: var(--rail); border-radius: 28px; display: flex; flex-direction: column; align-items: center; padding: 18px 0; }
 .brand { display: grid; place-items: center; width: 44px; height: 44px; flex: none; color: var(--ink); }
 .brand .logo { width: 34px; height: 34px; }
@@ -137,8 +137,8 @@ html[data-menu="overlay"] { --sl: 0px; --st: 60px; }
   /* top bar and bottom dock: one glass strip, the progress runs along its edge */
   html[data-menu="top"] .rail, html[data-menu="dock"] .rail { bottom: auto; width: auto; height: 56px; flex-direction: row; gap: 6px; padding: 0 8px 0 6px; border-radius: 999px; }
   /* hugs its items; may only grow up to the dock */
-  html[data-menu="top"] .rail { max-width: calc(100% - 2 * var(--f) - 24px - var(--dock-w, 250px)); }
-  html[data-menu="dock"] .rail { top: auto; bottom: calc(var(--f) + 14px); left: 50%; translate: -50% 0; max-width: calc(100vw - 2 * var(--f) - 48px); }
+  html[data-menu="top"] .rail { max-width: calc(100% - 2 * var(--f) - 2 * var(--g) - var(--dock-w, 250px)); }
+  html[data-menu="dock"] .rail { top: auto; bottom: calc(var(--f) + var(--g)); left: 50%; translate: -50% 0; max-width: calc(100vw - 2 * var(--f) - 48px); }
   html[data-menu="top"] .rail nav, html[data-menu="dock"] .rail nav { flex: 0 1 auto; flex-direction: row; align-items: center; justify-content: flex-start; height: 100%; padding: 0; }
   html[data-menu="top"] .rail nav a, html[data-menu="dock"] .rail nav a { padding: 10px 15px; }
   html[data-menu="top"] .rail__progress, html[data-menu="dock"] .rail__progress { position: absolute; left: 28px; right: 28px; bottom: 4px; width: auto; height: 2px; background: transparent; }
@@ -149,7 +149,7 @@ html[data-menu="overlay"] { --sl: 0px; --st: 60px; }
   html[data-menu="overlay"] .rail { bottom: auto; width: 56px; height: 56px; padding: 6px; border-radius: 18px; }
   html[data-menu="overlay"] .rail nav, html[data-menu="overlay"] .rail__progress { display: none; }
   html[data-menu="overlay"] .dock__menu { display: flex !important; width: auto; padding: 0 16px 0 12px; gap: 8px; border-radius: 999px; }
-  html[data-menu="overlay"] .rail.is-open { z-index: 45; inset: calc(var(--f) + 12px); top: calc(var(--f) + 12px + var(--ab, 0px)); width: auto; height: auto; padding: 28px; border-radius: 28px; align-items: flex-start; animation: menuIn .45s var(--ease); }
+  html[data-menu="overlay"] .rail.is-open { z-index: 45; inset: calc(var(--f) + var(--g)); top: calc(var(--f) + var(--g) + var(--ab, 0px)); width: auto; height: auto; padding: 28px; border-radius: 28px; align-items: flex-start; animation: menuIn .45s var(--ease); }
   html[data-menu="overlay"] .rail.is-open nav { display: flex; align-items: flex-start; justify-content: center; gap: 2px; padding: 0 0 0 clamp(24px, 8vw, 140px); }
   html[data-menu="overlay"] .rail.is-open nav a { padding: 4px 0; text-align: left; font: 600 clamp(34px, 4.4vw, 60px)/1.05 Oswald, sans-serif; text-transform: uppercase; color: var(--ink); }
   html[data-menu="overlay"] .rail.is-open nav a:hover, html[data-menu="overlay"] .rail.is-open nav a.is-on { color: var(--acc-ink); }
@@ -162,7 +162,7 @@ html[data-menu="overlay"] { --sl: 0px; --st: 60px; }
 html[data-menu="overlay"] .dock__menu-t { display: inline; }
 
 /* ---------- dock ---------- */
-.dock { position: fixed; z-index: 50; top: calc(var(--f) + 12px + var(--ab, 0px)); right: calc(var(--f) + 12px); display: flex; align-items: center; gap: 4px; padding: 5px; border-radius: 999px; }
+.dock { position: fixed; z-index: 50; top: calc(var(--f) + var(--g) + var(--ab, 0px)); right: calc(var(--f) + var(--g)); display: flex; align-items: center; gap: 4px; padding: 5px; border-radius: 999px; }
 .dock:not(:has(button:not(.dock__menu))) { display: none; }
 .dock__group { display: flex; gap: 2px; }
 .dock__sep { width: 1px; height: 22px; margin: 0 6px; background: var(--glass-b); }
@@ -442,7 +442,7 @@ html[data-eff="h"] .body > * { flex-shrink: 0; }
 
 /* ---------- responsive ---------- */
 @media (max-width: 1023px) {
-  :root, html[data-menu] { --f: 8px; --pad: 18px; --sl: 0px; --st: 0px; --sb: 0px; }
+  :root, html[data-menu] { --f: 8px; --pad: 18px; --g: 10px; --sl: 0px; --st: 0px; --sb: 0px; }
   .rail { display: none; }
   .nav__pill { display: none; }
   .rail.is-open nav a.is-on { color: var(--acc-ink); }
