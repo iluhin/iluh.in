@@ -156,6 +156,25 @@ html[data-menu="overlay"] { --sl: 0px; --st: 60px; }
   html[data-menu="overlay"] .rail.is-open .nav__pill { display: none; }
 }
 @keyframes menuIn { from { opacity: 0; transform: scale(.98); } }
+/* phone menu */
+.scrim { display: none; }
+@keyframes mm-pop { from { opacity: 0; transform: translateX(14px) scale(.6); } }
+@keyframes mm-fade { from { opacity: 0; } }
+@keyframes mm-fade-out { to { opacity: 0; } }
+@keyframes mm-drop { from { opacity: .5; clip-path: inset(0 0 calc(100% - 44px) calc(100% - 44px) round 22px); } to { opacity: 1; clip-path: inset(0 round 22px); } }
+@keyframes mm-drop-out { from { clip-path: inset(0 round 22px); } to { opacity: 0; clip-path: inset(0 0 calc(100% - 44px) calc(100% - 44px) round 22px); } }
+@keyframes mm-sheet { from { transform: translateX(105%); } }
+@keyframes mm-sheet-out { to { transform: translateX(105%); } }
+@keyframes mm-fall { from { opacity: 0; transform: translateY(-16px) scale(.86); } }
+@keyframes mm-fall-out { to { opacity: 0; transform: translateY(-10px) scale(.9); } }
+@keyframes mm-rise { from { opacity: 0; transform: translateY(32px); } }
+/* while the phone menu folds or unfolds, only the toolbar morphs; the rest of the page does not cross-fade */
+html.mm-vt::view-transition-old(root), html.mm-vt::view-transition-new(root) { animation: none; }
+::view-transition-group(dock) { overflow: clip; border-radius: 999px; animation-duration: .45s; animation-timing-function: cubic-bezier(.34, 1.2, .5, 1); }
+::view-transition-old(dock), ::view-transition-new(dock) { height: 100%; width: auto; object-fit: none; object-position: right center; inset: 0 0 0 auto; }
+@media (prefers-reduced-motion: reduce) {
+  .dock > *, .rail.is-open, .rail.is-open nav a, .scrim { animation: none !important; }
+}
 .dock__menu .i-close, .dock__menu[aria-expanded="true"] .i-open { display: none; }
 .dock__menu[aria-expanded="true"] .i-close { display: block; }
 .dock__menu-t { display: none; font: 500 14px Onest, sans-serif; }
@@ -637,12 +656,52 @@ html[data-eff="h"] .body > * { flex-shrink: 0; }
   .rail { display: none; }
   .nav__pill { display: none; }
   .rail.is-open nav a.is-on { color: var(--acc-ink); }
-  .rail.is-open { display: flex; inset: calc(var(--f) + 64px) calc(var(--f) + 10px) auto auto; width: 220px; max-height: calc(100dvh - 100px); padding: 12px; border-radius: 22px; }
+  .rail.is-open { display: flex; inset: calc(var(--f) + 64px + var(--ab, 0px)) calc(var(--f) + 10px) auto auto; width: 220px; max-height: calc(100dvh - 100px); padding: 12px; border-radius: 22px; }
   .rail.is-open .brand, .rail.is-open .rail__progress { display: none; }
   .rail.is-open nav a { text-align: left; padding: 12px 16px; font-size: 15px; }
   .dock, .dock:not(:has(button:not(.dock__menu))) { display: flex; }
   .dock__menu { display: grid !important; }
   .dock__layout { display: none !important; }
+  /* phones: the whole toolbar folds into one "Menu" drop; it opens into the sections plus the view controls */
+  .dock { view-transition-name: dock; }
+  .dock .dock__menu { width: auto; padding: 0 16px 0 13px; gap: 8px; display: flex !important; align-items: center; border-radius: 999px; color: var(--ink); }
+  .dock__menu-t { display: inline; }
+  html:not(.mm-open) .dock > :not(.dock__menu, .hint) { display: none !important; }
+  html.mm-open .dock__menu-t { display: none; }
+  html.mm-open .dock .dock__menu { padding: 0 10px; justify-content: center; }
+  html.mm-open .dock > :not(.dock__menu, .hint) { animation: mm-pop .45s cubic-bezier(.34, 1.5, .5, 1) both; }
+  html.mm-open .dock > :nth-child(2) { animation-delay: 50ms; }
+  html.mm-open .dock > :nth-child(3) { animation-delay: 100ms; }
+  html.mm-open .dock > :nth-child(4) { animation-delay: 150ms; }
+  .scrim { position: fixed; inset: 0; z-index: 45; background: color-mix(in oklab, var(--bg) 45%, transparent); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+  html.mm-open .scrim { display: block; animation: mm-fade .3s var(--ease) both; }
+  html.mm-closing .scrim { animation: mm-fade-out .28s var(--ease) both; }
+  .rail.is-open { overflow-y: auto; }
+  .rail.is-open nav { flex: none; overflow: visible; }
+
+  /* drop: the panel swells out of the corner under the button, like the liquid marker */
+  html[data-mmenu="drop"] .rail.is-open { animation: mm-drop .55s cubic-bezier(.34, 1.25, .5, 1) both; }
+  html[data-mmenu="drop"].mm-closing .rail.is-open { animation: mm-drop-out .28s var(--ease) both; }
+  html[data-mmenu="drop"] .rail.is-open nav a { animation: mm-fade .35s var(--ease) both; animation-delay: calc(140ms + var(--i, 0) * 25ms); }
+
+  /* sheet: a glass curtain slides in from the right edge */
+  html[data-mmenu="sheet"] .rail.is-open { inset: var(--ab, 0px) 0 0 auto; width: min(300px, 82vw); max-height: none; padding: 84px 14px 24px; border-radius: 28px 0 0 28px; justify-content: flex-start; animation: mm-sheet .5s var(--ease) both; }
+  html[data-mmenu="sheet"].mm-closing .rail.is-open { animation: mm-sheet-out .28s var(--ease) both; }
+  html[data-mmenu="sheet"] .rail.is-open nav a { padding: 14px 18px; font-size: 17px; }
+
+  /* cascade: no panel, every section falls out of the button as its own glass capsule */
+  html[data-mmenu="cascade"] .rail.rail.is-open { width: auto; padding: 0; background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  html[data-mmenu="cascade"] .rail.is-open::before, html[data-mmenu="cascade"] .rail.is-open::after { display: none; }
+  html[data-mmenu="cascade"] .rail.is-open nav { gap: 6px; align-items: flex-end; padding: 2px; }
+  html[data-mmenu="cascade"] .rail.is-open nav a { padding: 11px 20px; border: 1px solid var(--glass-b); background: linear-gradient(135deg, rgba(255,255,255,.14), rgba(255,255,255,.03) 60%), var(--glass); -webkit-backdrop-filter: blur(18px) saturate(170%); backdrop-filter: blur(18px) saturate(170%);
+    box-shadow: inset 0 1px 0 var(--glass-hi), 0 12px 30px -14px var(--shadow); animation: mm-fall .5s cubic-bezier(.34, 1.5, .5, 1) both; animation-delay: calc(var(--i, 0) * 35ms); }
+  html[data-mmenu="cascade"].mm-closing .rail.is-open nav a { animation: mm-fall-out .22s var(--ease) both; animation-delay: calc((8 - var(--i, 0)) * 12ms); }
+
+  /* full screen: the page blurs away and the section names rise in large type */
+  html[data-mmenu="full"] .rail.is-open { inset: var(--ab, 0px) 0 0 0; width: auto; max-height: none; padding: 96px 30px 30px; border-radius: 0; justify-content: flex-start; background: color-mix(in oklab, var(--bg) 70%, transparent); animation: mm-fade .3s var(--ease) both; }
+  html[data-mmenu="full"].mm-closing .rail.is-open { animation: mm-fade-out .28s var(--ease) both; }
+  html[data-mmenu="full"] .rail.is-open nav a { padding: 5px 2px; font: 600 clamp(30px, 9vw, 46px)/1.1 Oswald, sans-serif; text-transform: uppercase; color: var(--ink); animation: mm-rise .6s var(--ease) both; animation-delay: calc(80ms + var(--i, 0) * 40ms); }
+  html[data-mmenu="full"] .rail.is-open nav a.is-on { color: var(--acc-ink); }
   @media (max-width: 480px) {
     .dock button, .dock a, .dock__pill { width: 34px; height: 34px; }
     .dock button { font-size: 17px; }

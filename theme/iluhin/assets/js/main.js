@@ -59,7 +59,39 @@
 
   // ---------- mobile menu ----------
   const rail = $("#rail"), menuBtn = $("#menuBtn");
-  const closeMenu = () => { rail.classList.remove("is-open"); menuBtn.setAttribute("aria-expanded", "false"); };
+  // On phones the whole toolbar is one "Menu" drop: opening morphs it wide and plays the chosen entrance,
+  // closing plays the exit first and folds the toolbar back. Desktop overlay menus open and close at once.
+  const phone = matchMedia("(max-width: 1023px)");
+  const morph = (fn) => {
+    if (!document.startViewTransition || reduced || !phone.matches) return fn();
+    d.classList.add("mm-vt");
+    document.startViewTransition(fn).finished.finally(() => d.classList.remove("mm-vt"));
+  };
+  let shut = 0, openY = 0;
+  const isOpen = () => rail.classList.contains("is-open") && !d.classList.contains("mm-closing");
+  const openMenu = () => {
+    clearTimeout(shut);
+    openY = scrollY;
+    morph(() => {
+      d.classList.remove("mm-closing");
+      d.classList.add("mm-open");
+      rail.classList.add("is-open");
+      menuBtn.setAttribute("aria-expanded", "true");
+      // the drops in the toolbar were measured while it was folded: place them on the pressed buttons again
+      $$(".dock button[aria-pressed='true']").forEach((b) => { const p = b.closest(".dock__group")?.querySelector(".dock__pill"); if (p) p.box = null; movePill(b); });
+    });
+  };
+  const closeMenu = () => {
+    if (!isOpen()) return;
+    const done = () => morph(() => {
+      d.classList.remove("mm-open", "mm-closing");
+      rail.classList.remove("is-open");
+      menuBtn.setAttribute("aria-expanded", "false");
+    });
+    if (!phone.matches || reduced) return done();
+    d.classList.add("mm-closing");
+    shut = setTimeout(done, 280);
+  };
   const navPill = $(".nav__pill");
   const markNav = () => {
     const on = $(".rail nav a.is-on");
@@ -76,8 +108,11 @@
   addEventListener("resize", fitBar);
   document.fonts?.ready.then(fitBar);
   fitBar();
-  menuBtn.addEventListener("click", () => menuBtn.setAttribute("aria-expanded", rail.classList.toggle("is-open")));
-  addEventListener("keydown", (e) => { if (e.key === "Escape") closeMenu(); });
+  menuBtn.addEventListener("click", () => (isOpen() ? closeMenu() : openMenu()));
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && isOpen()) { closeMenu(); menuBtn.focus(); } });
+  // a tap anywhere else or a real scroll of the page folds the menu back
+  addEventListener("pointerdown", (e) => { if (isOpen() && !e.target.closest(".rail, .dock, .dock__langlist")) closeMenu(); });
+  addEventListener("scroll", () => { if (isOpen() && phone.matches && Math.abs(scrollY - openY) > 60) closeMenu(); }, { passive: true });
 
   // specular highlight follows the pointer on the glass under it
   document.addEventListener("pointermove", (e) => {

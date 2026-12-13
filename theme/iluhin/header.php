@@ -13,7 +13,7 @@ $front = is_front_page();
 $html_class = $look['loader'] ? 'is-loading' : '';
 ?>
 <!DOCTYPE html>
-<html <?php language_attributes(); ?> class="<?php echo esc_attr( $html_class ); ?>" data-scheme="dark" data-layout="v" data-menu="<?php echo esc_attr( $look['menu'] ); ?>" data-bg="<?php echo esc_attr( $look['bg'] ); ?>">
+<html <?php language_attributes(); ?> class="<?php echo esc_attr( $html_class ); ?>" data-scheme="dark" data-layout="v" data-menu="<?php echo esc_attr( $look['menu'] ); ?>" data-mmenu="<?php echo esc_attr( $look['mmenu'] ); ?>" data-bg="<?php echo esc_attr( $look['bg'] ); ?>">
 <head>
 <meta charset="<?php bloginfo( 'charset' ); ?>">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -53,12 +53,13 @@ echo file_get_contents( ILUHIN_DIR . '/assets/icons.svg' ); // phpcs:ignore Word
 	</a>
 	<nav aria-label="Разделы">
 		<span class="nav__pill" aria-hidden="true"></span>
-		<?php foreach ( iluhin_nav_items() as $item ) : ?>
-			<a href="<?php echo esc_url( $item['url'] ); ?>" data-id="<?php echo esc_attr( $item['id'] ); ?>"<?php echo ( ! $front && 'blog' === $item['id'] && ( is_home() || is_singular( 'post' ) || is_archive() || is_page( 'blog' ) ) ) ? ' class="is-on" aria-current="page"' : ''; ?>><?php echo esc_html( $item['label'] ); ?></a>
+		<?php foreach ( array_values( iluhin_nav_items() ) as $iluhin_i => $item ) : ?>
+			<a href="<?php echo esc_url( $item['url'] ); ?>" style="--i:<?php echo (int) $iluhin_i; ?>" data-id="<?php echo esc_attr( $item['id'] ); ?>"<?php echo ( ! $front && 'blog' === $item['id'] && ( is_home() || is_singular( 'post' ) || is_archive() || is_page( 'blog' ) ) ) ? ' class="is-on" aria-current="page"' : ''; ?>><?php echo esc_html( $item['label'] ); ?></a>
 		<?php endforeach; ?>
 	</nav>
 	<div class="rail__progress" aria-hidden="true"><span id="progress"></span></div>
 </aside>
+<div class="scrim" aria-hidden="true"></div>
 
 <div class="dock glass lens" role="toolbar" aria-label="Вид сайта">
 	<?php if ( $look['dock'] ) : ?>
