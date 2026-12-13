@@ -16,7 +16,7 @@ iluhin_panel_open( 'path' );
 <?php if ( ! empty( $s['work_title'] ) && ! empty( $s['education'] ) ) : ?>
 	<h3 class="roles__title" data-r><?php echo esc_html( $s['work_title'] ); ?></h3>
 <?php endif; ?>
-<ol class="roles">
+<ol class="roles roles--jobs">
 	<?php foreach ( $s['roles'] as $r ) : ?>
 		<?php get_template_part( 'template-parts/cv-role', null, array( 'role' => $r ) ); ?>
 	<?php endforeach; ?>

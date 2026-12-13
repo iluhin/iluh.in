@@ -288,16 +288,23 @@
       const card = list[at], tpl = card.querySelector("template.work__more"), go = card.querySelector("h4 a");
       const img = card.querySelector(".work__open img"), pic = img ? img.cloneNode() : card.querySelector(".work__blank")?.cloneNode(true);
       if (img) Object.assign(pic, { loading: "eager", alt: "", sizes: "(max-width: 640px) 100vw, 720px" });
-      q(".wdlg__media").replaceChildren(...(pic ? [pic] : []));
+      q(".wdlg__pic").replaceChildren(...(pic ? [pic] : []));
       q(".wdlg__cat").textContent = card.querySelector(".work__cat")?.textContent || "";
       q(".wdlg__title").textContent = go.textContent;
-      q(".wdlg__more").replaceChildren(tpl.content.cloneNode(true));
+      const more = tpl.content.cloneNode(true);
+      q(".wdlg__info").replaceChildren(...more.querySelectorAll("dl"));
+      q(".wdlg__text").replaceChildren(...more.querySelectorAll("p"));
       q(".wdlg__go").href = go.href;
       q(".wdlg__ask").dataset.discuss = `${T.like}: ${go.textContent.trim()}`;
-      const site = q(".wdlg__site");
-      site.hidden = !tpl.dataset.link;
-      if (tpl.dataset.link) site.href = tpl.dataset.link;
-      q(".wdlg__nav").hidden = list.length < 2;
+      // the live site shows its domain on the cover; an archived copy says so
+      const site = q(".wdlg__site"), link = tpl.dataset.link;
+      site.hidden = !link;
+      if (link) {
+        const host = new URL(link, location.href).hostname.replace(/^www\./, "");
+        site.href = link;
+        site.querySelector("span").textContent = host === "web.archive.org" ? T.archived : host;
+      }
+      wdlg.classList.toggle("is-single", list.length < 2);
       q(".wdlg__count").textContent = `${at + 1} / ${list.length}`;
       q(".mdl__in").scrollTop = 0;
     };

@@ -342,6 +342,7 @@ function iluhin_schema() {
 				'nowapp'       => array( 'type' => 'url', 'label' => 'Now', 'default' => 'https://nowapp.me/iluhin' ),
 				'privacy_url' => array( 'type' => 'url', 'label' => 'Политика конфиденциальности', 'default' => '/privacy-policy/' ),
 				'copyright'   => array( 'type' => 'text', 'label' => 'Подпись в подвале', 'default' => 'Илья Анисимов', 'help' => 'На сайте будет: © год и эта подпись.' ),
+				'chip'        => array( 'type' => 'text', 'label' => 'Значок подвала', 'default' => '©iluhin', 'help' => 'Короткая надпись внизу экрана; полная строка с политикой раскрывается из неё.' ),
 				'cookie_on'   => array( 'type' => 'checkbox', 'label' => 'Показывать плашку про cookie', 'default' => true, 'help' => 'Появляется при первом визите и скрывается после нажатия кнопки.' ),
 				'cookie_text' => array( 'type' => 'textarea', 'label' => 'Текст плашки', 'default' => 'Сайт использует файлы cookie в своей работе. Продолжая пользоваться сайтом, вы даёте согласие на работу с этими файлами.' ),
 				'cookie_link' => array( 'type' => 'text', 'label' => 'Ссылка на политику в плашке', 'default' => 'Подробнее', 'help' => 'Ведёт на политику конфиденциальности. Пустое поле убирает ссылку.' ),

@@ -15,7 +15,7 @@ defined( 'ABSPATH' ) || exit;
 // so a passing pointer never lands on the privacy link by accident. With the bottom dock it moves to the right edge.
 ?>
 <footer class="site-foot" id="siteFoot">
-	<button type="button" class="site-foot__chip glass" aria-expanded="false" aria-controls="siteFootFull" aria-label="<?php echo esc_attr( iluhin_copyright() ); ?>">©</button>
+	<button type="button" class="site-foot__chip glass" aria-expanded="false" aria-controls="siteFootFull" aria-label="<?php echo esc_attr( iluhin_copyright() ); ?>"><?php echo esc_html( iluhin_get( 'contact', 'chip' ) ? iluhin_get( 'contact', 'chip' ) : '©' ); ?></button>
 	<div class="site-foot__full glass" id="siteFootFull">
 		<span><?php echo esc_html( iluhin_copyright() ); ?></span>
 		<span class="foot-ver" title="Версия сайта">v<?php echo esc_html( ILUHIN_VERSION ); ?></span>
@@ -53,20 +53,25 @@ if ( 'off' === $wip && isset( $_GET['wip'] ) ) { // phpcs:ignore WordPress.Secur
 	<dialog class="mdl mdl--work" id="workDlg" aria-labelledby="workDlgTitle">
 		<div class="mdl__in glass">
 			<button type="button" class="mdl__x glass" data-close aria-label="Закрыть"><?php echo iluhin_icon( 'x' ); // phpcs:ignore ?></button>
-			<figure class="wdlg__media"></figure>
+			<figure class="wdlg__media">
+				<div class="wdlg__pic"></div>
+				<span class="wdlg__count glass" aria-live="polite"></span>
+				<button type="button" class="wdlg__step wdlg__step--prev glass" data-step="-1" aria-label="Предыдущая работа"><?php echo iluhin_icon( 'arrow-right' ); // phpcs:ignore ?></button>
+				<button type="button" class="wdlg__step wdlg__step--next glass" data-step="1" aria-label="Следующая работа"><?php echo iluhin_icon( 'arrow-right' ); // phpcs:ignore ?></button>
+				<a class="wdlg__site glass" href="#" target="_blank" rel="noopener" hidden><?php echo iluhin_icon( 'globe' ); // phpcs:ignore ?><span></span><?php echo iluhin_icon( 'arrow-up-right' ); // phpcs:ignore ?></a>
+			</figure>
 			<div class="wdlg__body">
-				<small class="work__cat wdlg__cat"></small>
-				<h2 class="wdlg__title" id="workDlgTitle"></h2>
-				<div class="wdlg__more"></div>
-				<div class="wdlg__acts">
-					<a class="btn btn--acc wdlg__go" href="#">Подробнее <?php echo iluhin_icon( 'arrow-right' ); // phpcs:ignore ?></a>
-					<a class="btn btn--glass glass wdlg__ask" href="#discuss">Хочу похожий</a>
-					<a class="link wdlg__site" href="#" target="_blank" rel="noopener" hidden>Открыть сайт <?php echo iluhin_icon( 'arrow-up-right' ); // phpcs:ignore ?></a>
+				<div class="wdlg__main">
+					<small class="work__cat wdlg__cat"></small>
+					<h2 class="wdlg__title" id="workDlgTitle"></h2>
+					<div class="wdlg__text"></div>
 				</div>
-				<div class="wdlg__nav">
-					<button type="button" class="wdlg__step glass" data-step="-1" aria-label="Предыдущая работа"><?php echo iluhin_icon( 'arrow-right' ); // phpcs:ignore ?></button>
-					<span class="wdlg__count" aria-live="polite"></span>
-					<button type="button" class="wdlg__step glass" data-step="1" aria-label="Следующая работа"><?php echo iluhin_icon( 'arrow-right' ); // phpcs:ignore ?></button>
+				<div class="wdlg__side">
+					<div class="wdlg__info"></div>
+					<div class="wdlg__acts">
+						<a class="btn btn--acc wdlg__go" href="#">Подробнее <?php echo iluhin_icon( 'arrow-right' ); // phpcs:ignore ?></a>
+						<a class="btn btn--glass glass wdlg__ask" href="#discuss">Хочу похожий</a>
+					</div>
 				</div>
 			</div>
 		</div>
