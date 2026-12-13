@@ -23,6 +23,23 @@ function iluhin_ver( $rel ) {
 	return ILUHIN_VERSION . ( $time ? '.' . $time : '' );
 }
 
+/*
+ * Works, requests and shortcodes come from the ILUHIN TOOLS plugin. While it is switched off the theme
+ * loads its required modules from it itself, so the site keeps working; without the plugin at all
+ * the admin shows a warning.
+ */
+if ( ! function_exists( 'iluhin_tools_boot' ) && is_readable( WP_PLUGIN_DIR . '/iluhin-tools/loader.php' ) ) {
+	require_once WP_PLUGIN_DIR . '/iluhin-tools/loader.php';
+	iluhin_tools_boot( true );
+} elseif ( ! function_exists( 'iluhin_tools_boot' ) ) {
+	add_action(
+		'admin_notices',
+		function () {
+			echo '<div class="notice notice-error"><p>Теме Iluhin нужен плагин ILUHIN TOOLS: без него не работают разделы «Работы», «Заявки» и шорткоды. Загрузите и включите его.</p></div>';
+		}
+	);
+}
+
 require ILUHIN_DIR . '/inc/schema.php';
 require ILUHIN_DIR . '/inc/options.php';
 require ILUHIN_DIR . '/inc/setup.php';

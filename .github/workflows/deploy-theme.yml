@@ -1,7 +1,8 @@
 name: Deploy theme
 
 # Lints the Iluhin theme and plugins, uploads theme/iluhin to <web root>/wp-content/themes/iluhin
-# and each plugins/<name> to <web root>/wp-content/plugins/<name> via FTP (tests/ stays local).
+# and each plugins/<name> to <web root>/wp-content/plugins/<name> via FTP (tests/ folders stay local).
+# The old iluhin-translate and iluhin-shortcodes folders stay on the server: ILUHIN TOOLS switches them off.
 # Uploading does not switch the site: a theme or plugin goes live only when activated in WP admin.
 on:
   push:
@@ -64,6 +65,6 @@ jobs:
         run: |
           for dir in plugins/*/; do
             name=$(basename "$dir")
-            lftp --env-password -u "$FTP_USER" "$FTP_HOST" -e "set ftp:ssl-allow yes; set net:max-retries 2; mirror --reverse --delete --verbose --exclude-glob tests/ plugins/$name ${{ steps.root.outputs.dir }}/wp-content/plugins/$name; bye"
+            lftp --env-password -u "$FTP_USER" "$FTP_HOST" -e "set ftp:ssl-allow yes; set net:max-retries 2; mirror --reverse --delete --verbose --exclude '(^|/)tests/$' plugins/$name ${{ steps.root.outputs.dir }}/wp-content/plugins/$name; bye"
             echo "Uploaded plugin $name. Activate it in WP admin: Plugins"
           done

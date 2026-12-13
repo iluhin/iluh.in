@@ -1,0 +1,28 @@
+<?php
+/**
+ * ILUHIN TOOLS module "Шорткоды" (required): content shortcodes in the site's style: buttons, boxes,
+ * notes, columns, tabs, spoilers, quotes, video, lightbox and more. Understands the su_ shortcodes of
+ * Shortcodes Ultimate while that plugin is off. Formerly the Iluhin Shortcodes plugin.
+ *
+ * @package   IluhinTools
+ * @copyright 2026 Ilya Anisimov. All rights reserved.
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+define( 'ILUS_VERSION', '1.0.0' );
+define( 'ILUS_DIR', __DIR__ );
+define( 'ILUS_URI', plugins_url( '', __FILE__ ) );
+
+require ILUS_DIR . '/inc/helpers.php';
+require ILUS_DIR . '/inc/text.php';
+require ILUS_DIR . '/inc/blocks.php';
+require ILUS_DIR . '/inc/layout.php';
+require ILUS_DIR . '/inc/lightbox.php';
+
+if ( is_admin() ) {
+	require ILUS_DIR . '/inc/admin.php';
+}
+
+// Registered late so an active Shortcodes Ultimate keeps its own su_ tags.
+add_action( 'init', 'ilus_register_all', 20 );

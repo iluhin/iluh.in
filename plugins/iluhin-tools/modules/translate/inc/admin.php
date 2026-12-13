@@ -11,7 +11,7 @@ defined( 'ABSPATH' ) || exit;
 add_action(
 	'admin_menu',
 	function () {
-		add_menu_page( 'Перевод сайта', 'Перевод', 'manage_options', 'ilt', 'ilt_admin_page', 'dashicons-translation', 4 );
+		add_submenu_page( 'iluhin-tools', 'Перевод сайта', 'Перевод сайта', 'manage_options', 'ilt', 'ilt_admin_page' );
 	}
 );
 
@@ -32,7 +32,7 @@ add_action(
 add_action(
 	'admin_enqueue_scripts',
 	function ( $hook ) {
-		if ( 'toplevel_page_ilt' !== $hook ) {
+		if ( 'ilt' !== ( isset( $_GET['page'] ) ? sanitize_key( $_GET['page'] ) : '' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only picks the screen
 			return;
 		}
 		wp_enqueue_style( 'ilt-admin', ILT_URI . '/assets/admin.css', array(), ILT_VERSION );
@@ -48,13 +48,6 @@ add_action(
 	}
 );
 
-add_filter(
-	'plugin_action_links_iluhin-translate/iluhin-translate.php',
-	function ( $links ) {
-		array_unshift( $links, '<a href="' . esc_url( admin_url( 'admin.php?page=ilt' ) ) . '">Настройки</a>' );
-		return $links;
-	}
-);
 
 function ilt_admin_url( $tab, $args = array() ) {
 	return add_query_arg( array_merge( array( 'page' => 'ilt', 'tab' => $tab ), $args ), admin_url( 'admin.php' ) );
@@ -178,7 +171,7 @@ function ilt_tab_settings() {
 	}
 	ilt_key_help( $s['provider'] );
 	printf(
-		'<p class="ilt-field"><label><strong>Модель</strong><br><input type="text" class="regular-text" name="%s[model]" value="%s" list="ilt-models"></label><br><small>Для Claude: claude-opus-5-5 (лучшее качество), claude-sonnet-5-5 (дешевле), claude-haiku-5-5 (самая дешёвая). Для ChatGPT, Gemini и OpenRouter, когда ключ сохранён, в подсказке поля появятся модели, доступные вашему ключу. При смене сервиса модель подставится сама.</small></p>',
+		'<p class="ilt-field"><label><strong>Модель</strong><br><input type="text" class="regular-text" name="%s[model]" value="%s" list="ilt-models"></label><br><small>Для Claude: claude-opus-5-5 (лучшее качество), claude-sonnet-5-5 (дешевле), claude-haiku-5-5 (самая дешёвая). Для ChatGPT, Gemini, OpenRouter и Groq, когда ключ сохранён, в подсказке поля появятся модели, доступные вашему ключу. При смене сервиса модель подставится сама.</small></p>',
 		esc_attr( $n ),
 		esc_attr( $s['model'] )
 	);
@@ -189,7 +182,7 @@ function ilt_tab_settings() {
 	}
 	echo '</datalist>';
 	printf(
-		'<p class="ilt-field"><label><strong>Адрес API</strong> (только для «Другой OpenAI-совместимый»; у ChatGPT и Gemini он задан сам)<br><input type="url" class="regular-text" name="%s[base_url]" value="%s"></label><br><small>OpenRouter: https://openrouter.ai/api/v1 · OpenAI: https://api.openai.com/v1 · DeepSeek: https://api.deepseek.com/v1</small></p>',
+		'<p class="ilt-field"><label><strong>Адрес API</strong> (только для «Другой OpenAI-совместимый»; у остальных сервисов он задан сам)<br><input type="url" class="regular-text" name="%s[base_url]" value="%s"></label><br><small>OpenRouter: https://openrouter.ai/api/v1 · OpenAI: https://api.openai.com/v1 · DeepSeek: https://api.deepseek.com/v1</small></p>',
 		esc_attr( $n ),
 		esc_attr( $s['base_url'] )
 	);
@@ -401,11 +394,16 @@ function ilt_key_help( $provider ) {
 			<li>Пополните баланс в разделе %s. Оплата по факту: списываются только переведённые слова.</li>
 			<li>Откройте %s, нажмите «Create Key», скопируйте ключ (начинается с sk-ant-) и вставьте его выше. Ключ показывается один раз.</li>
 		</ol>
-		<h4>OpenRouter (Claude и другие модели через один ключ)</h4>
+		<h4>OpenRouter (Claude и другие модели через один ключ, есть бесплатные)</h4>
 		<ol>
-			<li>Зарегистрируйтесь на %s и пополните баланс в разделе %s.</li>
+			<li>Зарегистрируйтесь на %s. Для платных моделей пополните баланс в разделе %s.</li>
 			<li>Создайте ключ в %s (начинается с sk-or-).</li>
-			<li>Выше выберите «OpenAI-совместимый», адрес https://openrouter.ai/api/v1, модель, например, anthropic/claude-sonnet-5.5.</li>
+			<li>Выше выберите «OpenRouter» и модель из подсказки поля. Бесплатные модели оканчиваются на «:free»: у них дневной лимит запросов, на большой сайт его может не хватить, тогда перевод продолжится на следующий день.</li>
+		</ol>
+		<h4>Groq (бесплатно, с дневным лимитом)</h4>
+		<ol>
+			<li>Войдите на %s.</li>
+			<li>Создайте ключ на странице %s (начинается с gsk_) и вставьте его выше, выбрав «Groq». Модель подставится сама, другие видны в подсказке поля.</li>
 		</ol>
 		<h4>ChatGPT (OpenAI)</h4>
 		<ol>
@@ -417,6 +415,7 @@ function ilt_key_help( $provider ) {
 			<li>Войдите в %s своим аккаунтом Google.</li>
 			<li>Нажмите «Create API key» на странице %s и вставьте ключ выше, выбрав «Google Gemini». У Gemini есть бесплатный лимит, для большого сайта подключите оплату в Google Cloud.</li>
 		</ol>
+		<p><strong>Бесплатные лимиты</strong> у Groq, OpenRouter (модели «:free») и Gemini меняются сервисами без предупреждения; тексты на бесплатных тарифах сервис может использовать для обучения моделей. Для перевода личного сайта это обычно не важно, для чужих данных лучше платный тариф.</p>
 		<p><strong>Важно для России.</strong> Anthropic, OpenAI и Google не работают с российскими аккаунтами и не отвечают на запросы с российских IP-адресов. Запросы к ним идут с сервера сайта, поэтому значение имеет, где стоит хостинг. Если хостинг в России, используйте OpenRouter.</p>
 		<p>Если регистрация или оплата недоступны в вашей стране, используйте OpenRouter. Ключ никому не передавайте; если он попал в чужие руки, удалите его в том же кабинете и создайте новый.</p>
 		</details>',
@@ -427,6 +426,8 @@ function ilt_key_help( $provider ) {
 		$link( 'https://openrouter.ai/', 'openrouter.ai' ), // phpcs:ignore
 		$link( 'https://openrouter.ai/settings/credits', 'Credits' ), // phpcs:ignore
 		$link( 'https://openrouter.ai/settings/keys', 'Keys' ), // phpcs:ignore
+		$link( 'https://console.groq.com/', 'console.groq.com' ), // phpcs:ignore
+		$link( 'https://console.groq.com/keys', 'API Keys' ), // phpcs:ignore
 		$link( 'https://platform.openai.com/', 'platform.openai.com' ), // phpcs:ignore
 		$link( 'https://platform.openai.com/settings/organization/billing/overview', 'Billing' ), // phpcs:ignore
 		$link( 'https://platform.openai.com/api-keys', 'API keys' ), // phpcs:ignore

@@ -35,7 +35,7 @@ function ilus_reference() {
 add_action(
 	'admin_menu',
 	function () {
-		$hook = add_options_page( 'Шорткоды', 'Шорткоды', 'edit_posts', 'ilus', 'ilus_reference_page' );
+		$hook = add_submenu_page( 'iluhin-tools', 'Шорткоды', 'Шорткоды', 'edit_posts', 'ilus', 'ilus_reference_page' );
 		add_action(
 			'admin_print_styles-' . $hook,
 			function () {

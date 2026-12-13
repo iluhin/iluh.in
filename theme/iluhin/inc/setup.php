@@ -23,54 +23,6 @@ add_action(
 	}
 );
 
-/** Works: keeps the /portfolio/ URLs of the previous theme. */
-add_action(
-	'init',
-	function () {
-		register_post_type(
-			'portfolio',
-			array(
-				'labels'        => array(
-					'name'          => 'Работы',
-					'singular_name' => 'Работа',
-					'add_new'       => 'Добавить работу',
-					'add_new_item'  => 'Новая работа',
-					'edit_item'     => 'Редактировать работу',
-					'all_items'     => 'Все работы',
-					'menu_name'     => 'Работы',
-				),
-				'public'        => true,
-				'has_archive'   => true,
-				'rewrite'       => array( 'slug' => 'portfolio' ),
-				'menu_icon'     => 'dashicons-format-gallery',
-				'menu_position' => 4,
-				'supports'      => array( 'title', 'editor', 'thumbnail', 'excerpt' ),
-				'show_in_rest'  => true,
-			)
-		);
-		// Same taxonomy name as the previous theme, so the old "Фото / Сайты / Ремонт" terms come back as they are.
-		register_taxonomy(
-			'portfolio_categories',
-			'portfolio',
-			array(
-				'labels'            => array(
-					'name'          => 'Категории работ',
-					'singular_name' => 'Категория работ',
-					'menu_name'     => 'Категории',
-					'add_new_item'  => 'Новая категория',
-					'edit_item'     => 'Редактировать категорию',
-					'all_items'     => 'Все категории',
-				),
-				'hierarchical'      => true,
-				'public'            => true,
-				'show_admin_column' => true,
-				'show_in_rest'      => true,
-				'rewrite'           => array( 'slug' => 'portfolio-category' ),
-			)
-		);
-	}
-);
-
 /** Rewrite rules change with the theme version (new taxonomy URLs): flush once per change. */
 add_action(
 	'init',

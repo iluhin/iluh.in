@@ -15,7 +15,9 @@ function ilt_providers() {
 		'anthropic' => 'Claude (Anthropic)',
 		'chatgpt'   => 'ChatGPT (OpenAI)',
 		'gemini'    => 'Google Gemini',
-		'openai'    => 'Другой OpenAI-совместимый (OpenRouter, DeepSeek…)',
+		'openrouter' => 'OpenRouter (сотни моделей, есть бесплатные)',
+		'groq'      => 'Groq (бесплатный дневной лимит)',
+		'openai'    => 'Другой OpenAI-совместимый (DeepSeek…)',
 		'test'      => 'Тестовый режим, без ИИ',
 	);
 }
@@ -29,13 +31,15 @@ function ilt_provider_info( $provider ) {
 		'anthropic' => array( '', 'claude-opus-5-5' ),
 		'chatgpt'   => array( 'https://api.openai.com/v1', 'gpt-6.3-astra' ),
 		'gemini'    => array( 'https://generativelanguage.googleapis.com/v1beta/openai', 'gemini-3.8-flash' ),
+		'openrouter' => array( 'https://openrouter.ai/api/v1', 'openrouter/auto' ),
+		'groq'      => array( 'https://api.groq.com/openai/v1', 'openai/gpt-oss-120b' ),
 	);
 	return isset( $info[ $provider ] ) ? $info[ $provider ] : array( '', '' );
 }
 
 /** Services that speak the OpenAI chat format. */
 function ilt_is_openai_style( $provider ) {
-	return in_array( $provider, array( 'openai', 'chatgpt', 'gemini' ), true );
+	return in_array( $provider, array( 'openai', 'chatgpt', 'gemini', 'openrouter', 'groq' ), true );
 }
 
 function ilt_base_url() {

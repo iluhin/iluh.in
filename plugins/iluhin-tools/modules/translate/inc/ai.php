@@ -135,6 +135,8 @@ function ilt_ai_request( array $texts, $lang ) {
 		case 'openai':
 		case 'chatgpt':
 		case 'gemini':
+		case 'openrouter':
+		case 'groq':
 			return ilt_openai_request( $texts, $lang );
 		default:
 			return ilt_anthropic_request( $texts, $lang );

@@ -76,7 +76,6 @@ function iluhin_seed_strings( $strings ) {
 	};
 	$walk( iluhin_settings() );
 	$walk( iluhin_js_strings() );
-	$walk( iluhin_contact_messages() );
 	return $strings;
 }
 add_filter( 'ilt_seed_strings', 'iluhin_seed_strings' );

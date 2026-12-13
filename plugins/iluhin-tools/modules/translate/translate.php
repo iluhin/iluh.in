@@ -1,17 +1,10 @@
 <?php
 /**
- * Plugin Name:       Iluhin Translate
- * Plugin URI:        https://iluh.in
- * Description:       AI translation of the site: pages, posts, works and every text of the theme, with addresses like /en/.
- * Version:           1.0.0
- * Requires at least: 6.4
- * Requires PHP:      7.4
- * Author:            Илья Анисимов
- * Author URI:        https://iluh.in
- * License:           Proprietary. All rights reserved.
- * Text Domain:       iluhin-translate
+ * ILUHIN TOOLS module "Перевод сайта ИИ": AI translation of the site: pages, posts, works and every
+ * text of the theme, with addresses like /en/. Formerly the Iluhin Translate plugin; its settings,
+ * translations and option names are kept as they were.
  *
- * @package   IluhinTranslate
+ * @package   IluhinTools
  * @copyright 2026 Ilya Anisimov. All rights reserved.
  */
 

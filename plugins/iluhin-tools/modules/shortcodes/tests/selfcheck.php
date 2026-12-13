@@ -1,13 +1,13 @@
 <?php
 /**
  * Self-check of the shortcodes. Run inside a local WordPress (e.g. Playground):
- * open /wp-content/plugins/iluhin-shortcodes/tests/selfcheck.php. Never deployed.
+ * open /wp-content/plugins/iluhin-tools/modules/shortcodes/tests/selfcheck.php. Never deployed.
  *
  * @package   IluhinShortcodes
  * @copyright 2026 Ilya Anisimov. All rights reserved.
  */
 
-require dirname( __DIR__, 4 ) . '/wp-load.php';
+require dirname( __DIR__, 6 ) . '/wp-load.php';
 header( 'Content-Type: text/plain; charset=utf-8' );
 
 $fails = 0;
