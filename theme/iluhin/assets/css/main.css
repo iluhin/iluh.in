@@ -501,13 +501,13 @@ html.is-loading .up { animation-play-state: paused; }
 @media (max-width: 480px) { .cookie { flex-direction: column; align-items: stretch; } .cookie .btn { justify-content: center; } }
 @media (prefers-reduced-motion: reduce) { .cookie { animation: none; } }
 .form { display: grid; gap: 14px; margin-top: 22px; padding: 24px; border-radius: 20px; }
-/* contact details beside the form once the panel body is wide enough, so the fields stay short */
-.cwrap { container-type: inline-size; }
-@container (min-width: 720px) {
-  .cwrap__grid { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 48px; align-items: start; }
-  .cwrap .form { margin-top: 0; padding: 28px; }
-  .cwrap .form__row { grid-template-columns: 1fr; }
-}
+/* contact details beside the form once the panel body is wide enough (about 720px), so the fields stay short.
+   Wrapping flex, not a size container: in the horizontal ribbon Chrome left the reveal transitions inside
+   the container stuck at their first frame, so the whole block stayed invisible. */
+.cwrap__grid { display: flex; flex-wrap: wrap; gap: 22px 48px; align-items: flex-start; }
+.cinfo { flex: .85 1 300px; min-width: 0; }
+.cwrap .form { flex: 1.15 1 360px; min-width: 0; margin-top: 0; }
+.cwrap .form__row { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
 .form__row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .form label { display: grid; gap: 7px; font-size: 13.5px; color: var(--soft); }
 .form input:not([type="checkbox"]), .form select, .form textarea { width: 100%; min-height: 46px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg2); color: var(--ink); font-size: 15px; transition: border-color .25s; }
