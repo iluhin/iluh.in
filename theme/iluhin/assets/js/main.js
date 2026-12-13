@@ -278,34 +278,67 @@
     };
   };
 
-  // privacy policy: its links open the text in a glass popup over the page (and over the form popup),
-  // the page itself stays for direct visits; on any loading error the link works as usual
+  // privacy policy: its links open the text in a glass popup over the page (and over the form popup);
+  // links to other pages of the site inside it open in the same popup, with a back button.
+  // The pages stay for direct visits; whatever cannot be shown here opens as usual
   const privDlg = $("#docDlg"), doc = cfg.privacy;
   if (privDlg && doc) {
     const path = (u) => new URL(u, location.href).pathname.replace(/\/+$/, "");
-    const body = privDlg.querySelector(".doc__body");
-    let from = null, loaded = false;
+    const q = (s) => privDlg.querySelector(s);
+    const cache = new Map(), stack = [];
+    let from = null;
+    // a published page of this site by its address, or null
+    const load = async (url) => {
+      const key = path(url);
+      if (!cache.has(key)) {
+        const slug = key.split("/").pop();
+        const res = slug && await fetch(`${doc.pages}?slug=${encodeURIComponent(slug)}&_fields=title,content,link`, { credentials: "same-origin" });
+        const page = res?.ok ? (await res.json()).find((p) => path(p.link) === key) : null;
+        cache.set(key, page ? { url: page.link, title: page.title.rendered, html: page.content.rendered } : null);
+      }
+      return cache.get(key);
+    };
+    const render = () => {
+      const page = stack.at(-1);
+      q(".doc__title").innerHTML = page.title; // the site's own published page
+      q(".doc__body").innerHTML = page.html;
+      q(".doc__foot a").href = page.url;
+      q(".doc__back").hidden = stack.length < 2;
+      q(".mdl__in").scrollTop = 0;
+    };
+    const go = async (a, fresh) => {
+      if (fresh) {
+        from = a;
+        d.classList.add("has-modal");
+        if (!privDlg.open) privDlg.showModal();
+      }
+      try {
+        const page = await load(a.href);
+        if (!page) throw new Error("not a page");
+        if (fresh) stack.length = 0;
+        stack.push(page);
+        render();
+      } catch {
+        location.href = a.href;
+      }
+    };
     privDlg.addEventListener("click", (e) => { if (e.target === privDlg || e.target.closest("[data-close]")) privDlg.close(); });
     privDlg.addEventListener("close", () => {
       if (!$("dialog.mdl[open]")) d.classList.remove("has-modal");
       from?.focus?.({ preventScroll: true });
     });
-    document.addEventListener("click", async (e) => {
+    q(".doc__back").addEventListener("click", () => { stack.pop(); render(); q(".doc__title").focus(); });
+    document.addEventListener("click", (e) => {
       const a = e.target.closest("a[href]");
-      if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || a.closest("#docDlg")) return;
-      if (path(a.href) !== path(doc.url) || path(location.href) === path(doc.url)) return;
-      e.preventDefault();
-      from = a;
-      d.classList.add("has-modal");
-      privDlg.showModal();
-      if (loaded) return;
-      try {
-        const res = await fetch(doc.rest, { credentials: "same-origin" });
-        if (!res.ok) throw new Error(res.status);
-        body.innerHTML = (await res.json()).content.rendered; // the site's own published page
-        loaded = true;
-      } catch {
-        location.href = a.href;
+      if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || a.target === "_blank") return;
+      const u = new URL(a.href, location.href);
+      if (a.closest("#docDlg")) {
+        if (a.closest(".doc__foot") || u.origin !== location.origin || u.hash || /\.\w{2,4}$/.test(u.pathname)) return;
+        e.preventDefault();
+        go(a, false);
+      } else if (path(a.href) === path(doc.url) && path(location.href) !== path(doc.url)) {
+        e.preventDefault();
+        go(a, true);
       }
     });
   }

@@ -1062,6 +1062,11 @@ html.has-modal { overflow: hidden; }
 .mdl--doc { max-width: min(760px, calc(100vw - 32px)); }
 .mdl--doc .mdl__in { padding: 30px 30px 22px; }
 .doc__title { padding-right: 48px; }
+.doc__title:focus { outline: none; }
+.doc__back { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 12px; padding: 0; border: 0; background: none; color: var(--acc-ink); font: 500 13px/1 Oswald, sans-serif; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
+.doc__back[hidden] { display: none; }
+.doc__back .i { rotate: 180deg; transition: translate .25s var(--ease); }
+.doc__back:hover .i { translate: -3px 0; }
 .doc__body { margin-top: 16px; font-size: 15px; line-height: 1.65; color: var(--soft); }
 .doc__body h2, .doc__body h3 { margin: 1.4em 0 .5em; font-size: 17px; color: var(--ink); }
 .doc__wait { color: var(--dim); }
