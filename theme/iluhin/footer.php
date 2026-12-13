@@ -10,13 +10,20 @@ defined( 'ABSPATH' ) || exit;
 
 ?>
 </main>
-<?php // Pinned over the content at the bottom centre, faint until hovered, focused or tapped. ?>
-<footer class="site-foot glass" id="siteFoot">
-	<span><?php echo esc_html( iluhin_copyright() ); ?></span>
-	<?php if ( iluhin_get( 'contact', 'privacy_url' ) ) : ?>
-		<span class="foot-dot" aria-hidden="true"></span>
-		<a href="<?php echo esc_url( iluhin_url( iluhin_get( 'contact', 'privacy_url' ) ) ); ?>"><span class="foot-full">Политика конфиденциальности</span><span class="foot-short">Конфиденциальность</span></a>
-	<?php endif; ?>
+<?php
+// A small "©" chip; the full line opens on a deliberate hover (after a pause), on focus or on a tap,
+// so a passing pointer never lands on the privacy link by accident. With the bottom dock it moves to the right edge.
+?>
+<footer class="site-foot" id="siteFoot">
+	<button type="button" class="site-foot__chip glass" aria-expanded="false" aria-controls="siteFootFull" aria-label="<?php echo esc_attr( iluhin_copyright() ); ?>">©</button>
+	<div class="site-foot__full glass" id="siteFootFull">
+		<span><?php echo esc_html( iluhin_copyright() ); ?></span>
+		<span class="foot-ver" title="Версия сайта">v<?php echo esc_html( ILUHIN_VERSION ); ?></span>
+		<?php if ( iluhin_get( 'contact', 'privacy_url' ) ) : ?>
+			<span class="foot-dot" aria-hidden="true"></span>
+			<a href="<?php echo esc_url( iluhin_url( iluhin_get( 'contact', 'privacy_url' ) ) ); ?>"><span class="foot-full">Политика конфиденциальности</span><span class="foot-short">Конфиденциальность</span></a>
+		<?php endif; ?>
+	</div>
 </footer>
 <?php $c = iluhin_get( 'contact' ); ?>
 <?php if ( $c['cookie_on'] && $c['cookie_text'] ) : // shown by main.js until the visitor accepts ?>

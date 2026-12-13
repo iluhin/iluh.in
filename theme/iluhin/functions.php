@@ -9,7 +9,11 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ILUHIN_VERSION', '1.0.0' );
+/*
+ * Site version, shown next to the copyright. Bump the minor number (1.1, 1.2...) for a batch of new
+ * features, the major one for a redesign; small fixes keep the number. Keep style.css "Version" in step.
+ */
+define( 'ILUHIN_VERSION', '1.0' );
 define( 'ILUHIN_DIR', get_template_directory() );
 define( 'ILUHIN_URI', get_template_directory_uri() );
 

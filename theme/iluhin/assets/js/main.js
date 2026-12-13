@@ -360,18 +360,14 @@
     });
   }
 
-  // footer pill: on touch the first tap reveals it, links work from the second tap
+  // footer: the "©" chip opens the full line on a tap or click (hover and focus are handled in CSS)
   const foot = $("#siteFoot");
   if (foot) {
-    let hide = 0;
-    foot.addEventListener("click", (e) => {
-      if (foot.classList.contains("is-on") || !matchMedia("(hover: none)").matches) return;
-      e.preventDefault();
-      foot.classList.add("is-on");
-      clearTimeout(hide);
-      hide = setTimeout(() => foot.classList.remove("is-on"), 5000);
-    });
-    document.addEventListener("pointerdown", (e) => { if (!foot.contains(e.target)) foot.classList.remove("is-on"); }, { passive: true });
+    const chip = foot.querySelector(".site-foot__chip");
+    const setFoot = (on) => { foot.classList.toggle("is-on", on); chip.setAttribute("aria-expanded", String(on)); };
+    chip.addEventListener("click", () => setFoot(!foot.classList.contains("is-on")));
+    document.addEventListener("pointerdown", (e) => { if (!foot.contains(e.target)) setFoot(false); }, { passive: true });
+    addEventListener("keydown", (e) => { if (e.key === "Escape" && foot.classList.contains("is-on")) { setFoot(false); chip.focus(); } });
   }
 
   // reviews grid: long reviews are clamped, the button shows the rest

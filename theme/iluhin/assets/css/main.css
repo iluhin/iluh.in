@@ -772,15 +772,30 @@ html.is-dragging, html.is-dragging * { cursor: grabbing !important; user-select:
 .comment-form label { display: block; font-size: 13.5px; color: var(--soft); margin-bottom: 6px; }
 .comment-form input:not([type="checkbox"]):not([type="submit"]), .comment-form textarea { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg2); }
 .comment-form .submit { min-height: 46px; padding: 0 24px; border: 0; border-radius: 999px; background: var(--acc); color: var(--on-acc); font: 500 15px Oswald, sans-serif; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
-/* footer: a pill pinned over the content, faint until hovered, focused or tapped */
-.site-foot { position: fixed; z-index: 55; left: 50%; bottom: calc(var(--f) + 10px + var(--sb, 0px)); translate: -50% 0; display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 2 * var(--f) - 24px); padding: 7px 16px; border-radius: 999px; font-size: 12.5px; color: var(--soft); white-space: nowrap; opacity: .35; transition: opacity .35s; }
-.site-foot:hover, .site-foot:focus-within, .site-foot.is-on { opacity: 1; }
+/* footer: a faint "©" chip; the full line grows out of it after a deliberate hover, on focus or on a tap */
+.site-foot { position: fixed; z-index: 55; left: 50%; bottom: calc(var(--f) + 10px + var(--sb, 0px)); translate: -50% 0; font-size: 12.5px; color: var(--soft); }
+.site-foot__chip { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border-radius: 50%; font: 500 14px/1 Onest, system-ui, sans-serif; color: inherit; cursor: pointer; opacity: .45; transition: opacity .3s, scale .3s var(--ease); }
+.site-foot__full { position: absolute; left: 50%; bottom: 0; translate: -50% 0; display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 2 * var(--f) - 24px); padding: 7px 16px; border-radius: 999px; white-space: nowrap;
+  opacity: 0; visibility: hidden; scale: .6; transform-origin: 50% 100%; transition: opacity .25s, scale .35s var(--ease), visibility 0s .35s; }
+/* the pause before opening filters out a pointer that only passes by */
+.site-foot:hover .site-foot__full, .site-foot:focus-within .site-foot__full, .site-foot.is-on .site-foot__full { opacity: 1; visibility: visible; scale: 1; }
+.site-foot:hover .site-foot__full { transition: opacity .25s .45s, scale .35s var(--ease) .45s, visibility 0s .45s; }
+.site-foot:focus-within .site-foot__full, .site-foot.is-on .site-foot__full { transition-delay: 0s; }
+.site-foot__chip:hover { opacity: .8; }
 .site-foot a { color: inherit; text-underline-offset: 3px; }
 .site-foot a:hover { color: var(--acc-ink); }
+.foot-ver { font-size: 11px; opacity: .6; font-variant-numeric: tabular-nums; }
 .foot-short { display: none; }
 @media (max-width: 480px) { .foot-full { display: none; } .foot-short { display: inline; } }
-@media (max-width: 640px) { .site-foot { bottom: calc(var(--f) + 4px + var(--sb, 0px)); gap: 8px; padding: 3px 12px; font-size: 12px; } }
+@media (max-width: 640px) { .site-foot { bottom: calc(var(--f) + 4px + var(--sb, 0px)); } .site-foot__full { gap: 8px; padding: 5px 12px; font-size: 12px; } }
 .foot-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--acc); opacity: .7; }
+/* with the bottom dock the bottom centre is taken: the chip sits on the right edge and the line reads upwards */
+@media (min-width: 1024px) {
+  html[data-menu="dock"] .site-foot { left: auto; bottom: auto; right: calc(var(--f) + 6px); top: 50%; translate: 0 -50%; }
+  html[data-menu="dock"] .site-foot__full { left: auto; right: 0; bottom: auto; top: 50%; translate: 0 -50%; writing-mode: vertical-rl; rotate: 180deg; padding: 16px 7px; transform-origin: 50% 50%; max-width: none; max-height: calc(100vh - 2 * var(--f) - 24px); }
+  html[data-menu="dock"] .foot-dot { margin: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .site-foot__full { scale: 1; } }
 
 /* ---------- vertical layout ---------- */
 html[data-eff="v"] .panel:not(.hero) { min-height: 100dvh; }
