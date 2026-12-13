@@ -35,7 +35,8 @@ function iluhin_plan_page_id( $plan ) {
 	}
 	$name = mb_strtolower( trim( (string) $plan['name'] ) );
 	foreach ( $pages as $p ) {
-		if ( '' !== $name && preg_match( '/«([^»]+)»/u', $p->post_title, $m ) && mb_strtolower( trim( $m[1] ) ) === $name ) {
+		// stored titles may use straight quotes, the «» appear only on output
+		if ( '' !== $name && preg_match( '/["«„“]([^"»“”]+)["»“”]/u', $p->post_title, $m ) && mb_strtolower( trim( $m[1] ) ) === $name ) {
 			return (int) $p->ID;
 		}
 	}
