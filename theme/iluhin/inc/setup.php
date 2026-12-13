@@ -23,6 +23,24 @@ add_action(
 	}
 );
 
+/** Widget area next to the blog; empty, the theme fills it with its own set (template-parts/blog-sidebar.php). */
+add_action(
+	'widgets_init',
+	function () {
+		register_sidebar(
+			array(
+				'id'            => 'blog',
+				'name'          => 'Сайдбар блога',
+				'description'   => 'Колонка на страницах блога. Включается в «Мой сайт» → «Блог». Пока здесь пусто, показываются блоки темы: об авторе, рубрики, свежие записи, метки.',
+				'before_widget' => '<section id="%1$s" class="bside__box glass %2$s">',
+				'after_widget'  => '</section>',
+				'before_title'  => '<h2 class="bside__title">',
+				'after_title'   => '</h2>',
+			)
+		);
+	}
+);
+
 /** Rewrite rules change with the theme version (new taxonomy URLs): flush once per change. */
 add_action(
 	'init',

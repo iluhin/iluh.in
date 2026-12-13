@@ -2,7 +2,7 @@
 /**
  * Settings schema: one place that drives the admin form, defaults and sanitizing.
  *
- * Field types: text, textarea, url, email, image, select, checkbox, color, number, date, icon, repeater.
+ * Field types: text, textarea, url, email, image, video, select, checkbox, color, number, date, icon, repeater.
  *
  * @package   Iluhin
  * @copyright 2026 Ilya Anisimov. All rights reserved.
@@ -43,13 +43,14 @@ function iluhin_default_services() {
 }
 
 /** Fields every photo-card panel shares. */
-function iluhin_panel_fields( $nav, $card_title, $image, $heading ) {
+function iluhin_panel_fields( $nav, $card_title, $image, $heading, $video = '' ) {
 	return array(
 		'enabled'    => array( 'type' => 'checkbox', 'label' => 'Показывать раздел', 'default' => true ),
 		'nav'        => array( 'type' => 'text', 'label' => 'Пункт в меню', 'default' => $nav ),
 		'heading'    => array( 'type' => 'text', 'label' => 'Заголовок раздела', 'default' => $heading ),
 		'card_title' => array( 'type' => 'text', 'label' => 'Надпись на фото', 'default' => $card_title ),
 		'card_image' => array( 'type' => 'image', 'label' => 'Фото карточки', 'default' => $image, 'help' => 'Вертикальное фото, от 900 px по ширине.' ),
+		'card_video' => array( 'type' => 'video', 'label' => 'Видео карточки', 'default' => $video, 'help' => 'Вместо фото: стоит на первом кадре, играет при наведении мыши, на телефоне по касанию. Без звука, MP4 до 10 секунд и 2 МБ.' ),
 	);
 }
 
@@ -332,6 +333,16 @@ function iluhin_schema() {
 					'options' => array( 'grid' => 'Сетка', 'magazine' => 'Журнал', 'mosaic' => 'Мозаика', 'feed' => 'Лента' ),
 					'help'    => 'Страница со всеми записями, рубрики и поиск. Журнал: первая запись крупно, заголовок поверх фото. Мозаика: плитки разного размера. Лента: фото слева, текст справа.',
 				),
+				'infinite'  => array( 'type' => 'checkbox', 'label' => 'Подгружать следующую страницу блога при прокрутке до конца', 'default' => true, 'help' => 'Внизу появляется значок загрузки, и записи добавляются в список. Выключено: внизу кнопки страниц.' ),
+				'sidebar'   => array(
+					'type'    => 'select',
+					'label'   => 'Сайдбар на страницах блога',
+					'default' => 'off',
+					'options' => array( 'off' => 'Без сайдбара', 'right' => 'Справа', 'left' => 'Слева' ),
+					'help'    => 'Колонка рядом со списком записей, рубриками и результатами поиска. На телефоне уходит под записи. Что в ней: Внешний вид → Виджеты → «Сайдбар блога». Пока там пусто, показывается набор по умолчанию: об авторе, рубрики, свежие записи, метки.',
+				),
+				'sidebar_posts' => array( 'type' => 'checkbox', 'label' => 'Сайдбар и внутри записей', 'default' => true ),
+				'sidebar_about' => array( 'type' => 'textarea', 'label' => 'Текст «Об авторе» в сайдбаре', 'default' => 'Пишу о сайтах, полезном софте и работе с людьми. Только то, что сам проверил на практике.' ),
 				'count'     => array( 'type' => 'number', 'label' => 'Сколько записей показать', 'default' => 4, 'min' => 1, 'max' => 6 ),
 				'all_label' => array( 'type' => 'text', 'label' => 'Кнопка', 'default' => 'Весь блог' ),
 				'all_url'   => array( 'type' => 'url', 'label' => 'Ссылка кнопки', 'default' => '/blog/' ),
@@ -340,7 +351,7 @@ function iluhin_schema() {
 		'contact'  => array(
 			'title'  => 'Контакты',
 			'icon'   => 'email-alt',
-			'fields' => iluhin_panel_fields( 'Контакты', 'Давайте знакомиться', 'portrait-hero.webp', 'Контакты' ) + array(
+			'fields' => iluhin_panel_fields( 'Контакты', 'Давайте знакомиться', 'portrait-hero.webp', 'Контакты', 'contact.mp4' ) + array(
 				'lead'        => array( 'type' => 'text', 'label' => 'Текст над почтой', 'default' => 'Встреча в Мурманске или видеозвонок. Отвечаю сам, обычно в тот же день.' ),
 				'email'       => array( 'type' => 'email', 'label' => 'Почта на сайте', 'default' => 'web@iluh.in' ),
 				'phone'       => array( 'type' => 'text', 'label' => 'Телефон', 'default' => '+7 (911) 333 96 33', 'help' => 'Пустое поле скрывает строку.' ),

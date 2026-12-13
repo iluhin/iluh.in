@@ -313,6 +313,23 @@ function iluhin_admin_field( $name, $field, $value, $id ) {
 			);
 			break;
 
+		case 'video':
+			$default = isset( $field['default'] ) ? $field['default'] : '';
+			$current = (int) $value;
+			printf(
+				'<span class="ilu-label">%1$s</span><div class="ilu-media" data-kind="video" data-default="%2$s"><video src="%3$s" muted playsinline preload="metadata"></video><div><input type="hidden" name="%4$s" value="%5$s"><button type="button" class="ilu-btn ilu-btn--ghost" data-pick>Выбрать видео</button><button type="button" class="ilu-link" data-clear %6$s>Убрать видео</button><button type="button" class="ilu-link" data-reset %7$s>%8$s</button>%9$s</div></div>',
+				esc_html( $label ),
+				esc_url( iluhin_video( 0, $default ) ),
+				esc_url( iluhin_video( $current, $default ) ),
+				esc_attr( $name ),
+				esc_attr( $current ),
+				$current < 0 || ( ! $current && ! $default ) ? 'hidden' : '',
+				$current ? '' : 'hidden',
+				$default ? 'Вернуть пример темы' : 'Без видео',
+				$help // phpcs:ignore
+			);
+			break;
+
 		case 'repeater':
 			iluhin_admin_repeater( $name, $field, is_array( $value ) ? $value : array(), $id );
 			break;

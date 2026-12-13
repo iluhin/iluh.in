@@ -99,7 +99,7 @@
 
 /* image */
 .ilu-media { display: flex; align-items: center; gap: 18px; }
-.ilu-media img { width: 96px; height: 96px; object-fit: cover; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); }
+.ilu-media :is(img, video) { width: 96px; height: 96px; object-fit: cover; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); }
 .ilu-media > div { display: grid; gap: 8px; justify-items: start; }
 
 /* repeater */

@@ -14,7 +14,7 @@ while ( have_posts() ) :
 	the_post();
 	$is_work = 'portfolio' === get_post_type();
 	?>
-	<article <?php post_class( 'ilu-page ilu-page--article' ); ?>>
+	<article <?php post_class( 'ilu-page ilu-page--article' . ( iluhin_blog_side() ? ' ilu-page--aside' : '' ) ); ?>>
 		<?php
 		get_template_part(
 			'template-parts/page-head',
@@ -48,8 +48,11 @@ while ( have_posts() ) :
 					</div>
 				</aside>
 			</div>
-		<?php elseif ( has_post_thumbnail() ) : ?>
-			<figure class="article__cover"><?php the_post_thumbnail( 'large', array( 'alt' => '' ) ); ?></figure>
+		<?php else : ?>
+			<?php iluhin_blog_open(); ?>
+			<?php if ( has_post_thumbnail() ) : ?>
+				<figure class="article__cover"><?php the_post_thumbnail( 'large', array( 'alt' => '' ) ); ?></figure>
+			<?php endif; ?>
 		<?php endif; ?>
 		<div class="prose">
 			<?php
@@ -67,6 +70,7 @@ while ( have_posts() ) :
 			if ( comments_open() || get_comments_number() ) {
 				comments_template();
 			}
+			iluhin_blog_close();
 			?>
 		<?php endif; ?>
 	</article>

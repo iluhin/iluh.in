@@ -26,6 +26,17 @@ function iluhin_image( $value, $size = 'large', $default = '' ) {
 	return $file ? ILUHIN_URI . '/assets/img/' . basename( $file ) : '';
 }
 
+/** Video URL of a video field: an upload, the theme's file from assets/video, or '' when switched off (-1). */
+function iluhin_video( $value, $default = '' ) {
+	if ( (int) $value > 0 ) {
+		$url = wp_get_attachment_url( (int) $value );
+		if ( $url ) {
+			return $url;
+		}
+	}
+	return (int) $value < 0 || ! $default ? '' : ILUHIN_URI . '/assets/video/' . basename( $default );
+}
+
 /** The accent colour as a hex code: a palette colour or the custom one. */
 function iluhin_accent() {
 	$look  = iluhin_get( 'look' );
@@ -62,6 +73,7 @@ function iluhin_js_strings() {
 		'failed'  => 'Не получилось отправить. Попробуйте ещё раз.',
 		'like'    => 'Похожий проект',
 		'archived' => 'Копия в веб-архиве',
+		'more'    => 'Загружаю ещё записи',
 	);
 }
 
@@ -143,7 +155,17 @@ function iluhin_panel_open( $key, $class = '' ) {
 	<section class="panel <?php echo esc_attr( $class ); ?>" id="<?php echo esc_attr( $key ); ?>">
 		<div class="split">
 			<figure class="card">
-				<img src="<?php echo esc_url( $img ); ?>" alt="" loading="lazy" decoding="async">
+				<?php
+				$fields = iluhin_schema()[ $key ]['fields'];
+				$video  = iluhin_video( isset( $sec['card_video'] ) ? $sec['card_video'] : 0, $fields['card_video']['default'] );
+				// the theme's own sample ships with a still of its first frame; an upload shows its own first frame
+				$poster = 0 < (int) ( isset( $sec['card_video'] ) ? $sec['card_video'] : 0 ) ? '' : preg_replace( '/\.mp4$/', '.webp', $video );
+				?>
+				<?php if ( $video ) : ?>
+					<video src="<?php echo esc_url( $video ); ?>#t=0.001"<?php echo $poster ? ' poster="' . esc_url( $poster ) . '"' : ''; ?> muted loop playsinline preload="metadata" aria-hidden="true" data-card-video></video>
+				<?php else : ?>
+					<img src="<?php echo esc_url( $img ); ?>" alt="" loading="lazy" decoding="async">
+				<?php endif; ?>
 				<figcaption class="glass"><span></span><h2><?php echo esc_html( $sec['card_title'] ); ?></h2></figcaption>
 			</figure>
 			<div class="body">
@@ -263,6 +285,35 @@ function iluhin_form_topics() {
 		$topics[] = 'Отзыв';
 	}
 	return array_values( array_unique( $topics ) );
+}
+
+/** Side of the blog sidebar on this page, 'left' or 'right', or '' when there is none. */
+function iluhin_blog_side() {
+	$side = iluhin_get( 'blog', 'sidebar' );
+	if ( ! in_array( $side, array( 'left', 'right' ), true ) ) {
+		return '';
+	}
+	if ( is_singular( 'post' ) ) {
+		return iluhin_get( 'blog', 'sidebar_posts' ) ? $side : '';
+	}
+	return is_home() || is_search() || is_category() || is_tag() || is_date() || is_author() || is_page_template( 'page-blog.php' ) || is_page( 'blog' ) ? $side : '';
+}
+
+/** Opens the two-column blog layout when this page has a sidebar. */
+function iluhin_blog_open() {
+	$side = iluhin_blog_side();
+	if ( $side ) {
+		printf( '<div class="blay blay--%s"><div class="blay__main">', esc_attr( $side ) );
+	}
+}
+
+/** Closes the layout opened by iluhin_blog_open() and prints the sidebar. */
+function iluhin_blog_close() {
+	if ( iluhin_blog_side() ) {
+		echo '</div>';
+		get_template_part( 'template-parts/blog-sidebar' );
+		echo '</div>';
+	}
 }
 
 /** Pagination with theme markup. */

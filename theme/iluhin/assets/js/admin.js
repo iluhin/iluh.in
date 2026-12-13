@@ -109,8 +109,17 @@
     } else if (b.hasAttribute("data-reset")) {
       const m = b.closest(".ilu-media");
       m.querySelector("input").value = "0";
-      m.querySelector("img").src = m.dataset.default;
+      m.querySelector("img,video").src = m.dataset.default;
       b.hidden = true;
+      const clear = m.querySelector("[data-clear]");
+      if (clear) clear.hidden = !m.dataset.default;
+      setDirty(true);
+    } else if (b.hasAttribute("data-clear")) {
+      const m = b.closest(".ilu-media");
+      m.querySelector("input").value = "-1";
+      m.querySelector("video").removeAttribute("src");
+      b.hidden = true;
+      m.querySelector("[data-reset]").hidden = false;
       setDirty(true);
     }
   });
@@ -197,12 +206,17 @@
   // ---------- media picker ----------
   function pick(m) {
     if (!window.wp?.media) return;
-    const frame = wp.media({ title: "Выберите фото", button: { text: "Поставить это фото" }, library: { type: "image" }, multiple: false });
+    const video = m.dataset.kind === "video";
+    const frame = wp.media(video
+      ? { title: "Выберите видео", button: { text: "Поставить это видео" }, library: { type: "video" }, multiple: false }
+      : { title: "Выберите фото", button: { text: "Поставить это фото" }, library: { type: "image" }, multiple: false });
     frame.on("select", () => {
       const a = frame.state().get("selection").first().toJSON();
       m.querySelector("input").value = a.id;
-      m.querySelector("img").src = a.sizes?.medium?.url || a.url;
+      m.querySelector("img,video").src = video ? a.url : a.sizes?.medium?.url || a.url;
       m.querySelector("[data-reset]").hidden = false;
+      const clear = m.querySelector("[data-clear]");
+      if (clear) clear.hidden = false;
       setDirty(true);
     });
     frame.open();

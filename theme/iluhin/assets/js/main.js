@@ -454,6 +454,64 @@
     addEventListener("keydown", (e) => { if (e.key === "Escape" && foot.classList.contains("is-on")) { setFoot(false); chip.focus(); } });
   }
 
+  // card videos rest on their first frame: they play while the mouse is over the card, on touch
+  // screens a tap starts and stops them, and they stop once scrolled away
+  $$("video[data-card-video]").forEach((v) => {
+    const card = v.closest(".card");
+    const play = () => v.play().catch(() => {});
+    const stop = () => v.pause();
+    if (matchMedia("(hover: hover)").matches) {
+      card.addEventListener("pointerenter", play);
+      card.addEventListener("pointerleave", stop);
+    } else {
+      card.addEventListener("click", () => (v.paused ? play() : stop()));
+    }
+    new IntersectionObserver(([e]) => e.isIntersecting || stop()).observe(card);
+  });
+
+  // blog, "load on scroll": near the end of the list the next page's cards join it while a loader
+  // shows; the page buttons stay for visitors without scripts and come back on a loading error
+  $$("[data-infinite]").forEach((box) => {
+    const next = () => box.querySelector(".pager a.next");
+    if (!next()) return;
+    const list = box.firstElementChild, loader = document.createElement("p");
+    loader.className = "more-load";
+    loader.setAttribute("role", "status");
+    loader.innerHTML = `<span class="more-load__dots" aria-hidden="true"><i></i><i></i><i></i></span><span>${T.more || ""}</span>`;
+    box.classList.add("is-infinite");
+    box.append(loader);
+    let busy = false;
+    const stop = () => { watch.disconnect(); loader.remove(); };
+    const load = async () => {
+      const a = next();
+      if (busy || !a) return;
+      busy = true;
+      loader.classList.add("is-on");
+      try {
+        const res = await fetch(a.href, { credentials: "same-origin" });
+        if (!res.ok) throw new Error(res.status);
+        const more = new DOMParser().parseFromString(await res.text(), "text/html").querySelector("[data-infinite]");
+        if (!more) throw new Error("no list");
+        const cards = [...more.firstElementChild.children];
+        list.append(...cards);
+        cards.forEach((el) => io.observe(el));
+        const pager = more.querySelector(".pager");
+        box.querySelector(".pager")?.replaceWith(...(pager ? [pager] : []));
+      } catch {
+        box.classList.remove("is-infinite");
+        stop();
+        return;
+      }
+      busy = false;
+      loader.classList.remove("is-on");
+      if (!next()) return stop();
+      watch.unobserve(loader); // a loader still on screen gets checked again right away
+      watch.observe(loader);
+    };
+    const watch = new IntersectionObserver(([e]) => e.isIntersecting && load(), { rootMargin: "0px 0px 500px" });
+    watch.observe(loader);
+  });
+
   // ---------- inner pages: no ribbon, just reveals ----------
   const track = $("#track");
   if (!track) {
@@ -514,7 +572,7 @@
 
   // one frame loop: horizontal pan with easing, card parallax, progress bar
   const bar = $("#progress");
-  const imgs = panels.map((p) => p.querySelector(".card img"));
+  const imgs = panels.map((p) => p.querySelector(".card img, .card video"));
   // vertical parallax: frames scroll with the page, the picture inside drifts up to 5% of the frame; the hero lags only slightly
   const heroPhoto = $(".hero__photo");
   const drift = () => {

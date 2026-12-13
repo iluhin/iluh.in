@@ -259,6 +259,8 @@ function iluhin_sanitize_field( $field, $raw ) {
 			return sanitize_email( (string) $raw );
 		case 'image':
 			return absint( $raw );
+		case 'video': // attachment id; 0 is the theme's sample, -1 is "no video"
+			return max( -1, (int) $raw );
 		case 'date':
 			return preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) $raw ) ? (string) $raw : '';
 		case 'number':
