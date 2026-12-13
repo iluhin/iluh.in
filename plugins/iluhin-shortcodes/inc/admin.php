@@ -27,6 +27,7 @@ function ilus_reference() {
 		array( 'Вкладки', 'Переключаемые вкладки, работают и с клавиатуры.', '[ilu_tabs][ilu_tab title="Сайты"]Под ключ.[/ilu_tab][ilu_tab title="Обучение"]Для команд.[/ilu_tab][/ilu_tabs]', 'tabs: active="номер" · vertical="yes" · tab: title · disabled="yes"' ),
 		array( 'Спойлер и аккордеон', 'Раскрывающийся блок; внутри аккордеона открыт только один.', '[ilu_accordion][ilu_spoiler title="Сколько стоит сайт?"]От 5 000 ₽.[/ilu_spoiler][ilu_spoiler title="Сроки?"]От трёх дней.[/ilu_spoiler][/ilu_accordion]', 'spoiler: title · open="yes" · anchor' ),
 		array( 'Лайтбокс', 'Картинка или видео открывается на весь экран; между картинками страницы можно листать стрелками.', '[ilu_lightbox src="/wp-content/uploads/photo.jpg"]<img src="/wp-content/uploads/photo.jpg" alt="">[/ilu_lightbox]', 'src · type: image, iframe (видео YouTube или страница) · title (подпись)' ),
+		array( 'Обсудить проект', 'Кнопка открывает окно с формой заявки темы Iluhin, тема уже вписана. То же делает любая ссылка с адресом #discuss или #discuss:Тема.', '[ilu_discuss topic="Сайт для кафе"]Обсудить[/ilu_discuss]', 'topic (тема в форме) · style: accent, glass, ghost · size: s, m, l · center: yes' ),
 		array( 'Видео YouTube', 'Видео без слежки (youtube-nocookie), подстраивается под ширину.', '[ilu_youtube url="https://www.youtube.com/watch?v=dQw4w9WgXcQ"]', 'url · title · autoplay="yes" (без звука) · mute="yes" · responsive="no" + width, height' ),
 	);
 }

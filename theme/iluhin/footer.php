@@ -49,6 +49,48 @@ if ( 'off' === $wip && isset( $_GET['wip'] ) ) { // phpcs:ignore WordPress.Secur
 		<p class="wip__note glass" id="wipNote"><?php echo esc_html( iluhin_get( 'look', 'wip_text' ) ); ?></p>
 	</div>
 <?php endif; ?>
+<?php if ( iluhin_work_dialog_needed() ) : // filled from the clicked card by main.js ?>
+	<dialog class="mdl mdl--work" id="workDlg" aria-labelledby="workDlgTitle">
+		<div class="mdl__in glass">
+			<button type="button" class="mdl__x glass" data-close aria-label="Закрыть"><?php echo iluhin_icon( 'x' ); // phpcs:ignore ?></button>
+			<figure class="wdlg__media"></figure>
+			<div class="wdlg__body">
+				<small class="work__cat wdlg__cat"></small>
+				<h2 class="wdlg__title" id="workDlgTitle"></h2>
+				<div class="wdlg__more"></div>
+				<div class="wdlg__acts">
+					<a class="btn btn--acc wdlg__go" href="#">Подробнее <?php echo iluhin_icon( 'arrow-right' ); // phpcs:ignore ?></a>
+					<a class="btn btn--glass glass wdlg__ask" href="#discuss">Хочу похожий</a>
+					<a class="link wdlg__site" href="#" target="_blank" rel="noopener" hidden>Открыть сайт <?php echo iluhin_icon( 'arrow-up-right' ); // phpcs:ignore ?></a>
+				</div>
+				<div class="wdlg__nav">
+					<button type="button" class="wdlg__step glass" data-step="-1" aria-label="Предыдущая работа"><?php echo iluhin_icon( 'arrow-right' ); // phpcs:ignore ?></button>
+					<span class="wdlg__count" aria-live="polite"></span>
+					<button type="button" class="wdlg__step glass" data-step="1" aria-label="Следующая работа"><?php echo iluhin_icon( 'arrow-right' ); // phpcs:ignore ?></button>
+				</div>
+			</div>
+		</div>
+	</dialog>
+<?php endif; ?>
+<?php // "Discuss" popup: tariff buttons, #discuss links in any text and the [ilu_discuss] shortcode open it. ?>
+<dialog class="mdl mdl--ask" id="discussDlg" aria-labelledby="discussTitle">
+	<div class="mdl__in glass">
+		<button type="button" class="mdl__x glass" data-close aria-label="Закрыть"><?php echo iluhin_icon( 'x' ); // phpcs:ignore ?></button>
+		<div class="ask__head">
+			<h2 class="ask__title" id="discussTitle"><?php echo esc_html( iluhin_get( 'contact', 'ask_title' ) ); ?></h2>
+			<?php if ( iluhin_get( 'contact', 'ask_text' ) ) : ?>
+				<p class="ask__text"><?php echo esc_html( iluhin_get( 'contact', 'ask_text' ) ); ?></p>
+			<?php endif; ?>
+		</div>
+		<?php get_template_part( 'template-parts/contact-form', null, array( 'id' => 'askForm', 'free_topic' => true ) ); ?>
+		<div class="ask__done" hidden>
+			<span class="ask__ok"><?php echo iluhin_icon( 'check' ); // phpcs:ignore ?></span>
+			<h2 class="ask__title" tabindex="-1">Заявка отправлена</h2>
+			<p class="ask__text"></p>
+			<button type="button" class="btn btn--glass glass" data-close>Закрыть</button>
+		</div>
+	</div>
+</dialog>
 <div class="toast glass" id="toast" role="status"></div>
 <?php wp_footer(); ?>
 </body>

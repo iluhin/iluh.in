@@ -77,6 +77,37 @@ function ilus_button( $atts, $content, $tag ) {
 	return ilus_yes( $a['center'] ) ? '<div class="ilus-center">' . $html . '</div>' : $html;
 }
 
+/**
+ * A button that opens the theme's "discuss" popup form, with the topic filled in:
+ * [ilu_discuss topic="Сайт для кафе"]Обсудить[/ilu_discuss]. Without the Iluhin theme it is a #discuss link.
+ */
+function ilus_discuss( $atts, $content, $tag ) {
+	$a    = ilus_atts(
+		array(
+			'topic'  => '',
+			'style'  => 'accent',
+			'size'   => 'm',
+			'center' => 'no',
+			'class'  => '',
+		),
+		$atts,
+		$tag
+	);
+	$text = '' !== trim( (string) $content ) ? $content : 'Обсудить проект';
+	$html = ilus_button(
+		array(
+			'url'    => '#discuss',
+			'style'  => $a['style'],
+			'size'   => $a['size'],
+			'center' => $a['center'],
+			'class'  => $a['class'],
+		),
+		$text,
+		$tag
+	);
+	return preg_replace( '/<a /', '<a data-discuss="' . esc_attr( wp_strip_all_tags( $a['topic'] ) ) . '" ', $html, 1 );
+}
+
 function ilus_heading( $atts, $content, $tag ) {
 	$a = ilus_atts(
 		array(

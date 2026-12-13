@@ -60,4 +60,8 @@ $check( 'lightbox drops javascript src', false === strpos( do_shortcode( '[ilu_l
 $check( 'lightbox iframe turns youtube into embed', false !== strpos( do_shortcode( '[ilu_lightbox type="iframe" src="https://youtu.be/dQw4w9WgXcQ"]v[/ilu_lightbox]' ), 'youtube-nocookie.com/embed/dQw4w9WgXcQ' ) );
 $check( 'lightbox inline type shows content only', 'x' === do_shortcode( '[ilu_lightbox type="inline" src="#a"]x[/ilu_lightbox]' ) );
 
+$ask = do_shortcode( '[ilu_discuss topic="Сайт <b>для</b> кафе"]Обсудить[/ilu_discuss]' );
+$check( 'discuss opens the popup with a plain-text topic', false !== strpos( $ask, 'href="#discuss"' ) && false !== strpos( $ask, 'data-discuss="Сайт для кафе"' ) );
+$check( 'discuss has a default label', false !== strpos( do_shortcode( '[ilu_discuss]' ), 'Обсудить проект' ) );
+
 echo $fails ? "\n$fails FAILED\n" : "\nall passed\n";

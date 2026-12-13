@@ -228,10 +228,10 @@
   });
   $$("[data-plan]").forEach((a) => a.addEventListener("click", () => { const p = $("#plan"); if (p) p.value = a.dataset.plan; }));
 
-  const form = $("#form");
-  if (form) form.addEventListener("submit", async (e) => {
+  // every request form (the Contacts one and the one in the "discuss" popup)
+  $$("form.js-ask").forEach((form) => form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const err = $("#formError"), btn = form.querySelector("[type=submit]"), label = btn.querySelector("span");
+    const err = form.querySelector(".form__error"), btn = form.querySelector("[type=submit]"), label = btn.querySelector("span");
     const req = [...form.querySelectorAll("[required]")];
     const bad = req.filter((f) => (f.type === "checkbox" ? !f.checked : !f.value.trim()));
     req.forEach((f) => f.setAttribute("aria-invalid", bad.includes(f)));
@@ -244,19 +244,113 @@
     body.append("action", "iluhin_contact");
     body.append("nonce", cfg.nonce || "");
     body.append("lang", d.lang || "");
+    body.append("page", location.href.split("#")[0]);
     btn.setAttribute("aria-busy", "true"); label.textContent = T.sending;
     try {
       const res = await fetch(cfg.ajax, { method: "POST", body, credentials: "same-origin" });
       const json = await res.json().catch(() => ({}));
       if (!json.success) throw new Error(json.data?.message || T.failed);
       form.reset();
-      toast(json.data.message, 4200);
+      form.dispatchEvent(new CustomEvent("iluhin:sent", { detail: json.data.message }));
+      if (!form.closest("dialog")) toast(json.data.message, 4200);
     } catch (x) {
       err.textContent = x.message;
     } finally {
       btn.removeAttribute("aria-busy"); label.textContent = T.send;
     }
-  });
+  }));
+
+  // ---------- popups: one helper for the work card and the "discuss" form ----------
+  // showModal gives the focus trap, Esc and the top layer; a click on the backdrop closes,
+  // and the focus goes back to what opened the popup (back() may point it elsewhere).
+  const modal = (dlg, back) => {
+    let from = null;
+    dlg.addEventListener("click", (e) => { if (e.target === dlg || e.target.closest("[data-close]")) dlg.close(); });
+    dlg.addEventListener("close", () => {
+      if (!$("dialog.mdl[open]")) d.classList.remove("has-modal");
+      (back?.() || from)?.focus?.({ preventScroll: true });
+    });
+    return (opener) => {
+      $$("dialog.mdl[open]").forEach((o) => o !== dlg && o.close());
+      from = opener || document.activeElement;
+      d.classList.add("has-modal");
+      if (!dlg.open) dlg.showModal();
+    };
+  };
+
+  const wdlg = $("#workDlg");
+  if (wdlg) {
+    let list = [], at = 0;
+    const open = modal(wdlg, () => list[at]?.querySelector(".work__open"));
+    const q = (s) => wdlg.querySelector(s);
+    const show = (i) => {
+      at = (i + list.length) % list.length;
+      const card = list[at], tpl = card.querySelector("template.work__more"), go = card.querySelector("h4 a");
+      const img = card.querySelector(".work__open img"), pic = img ? img.cloneNode() : card.querySelector(".work__blank")?.cloneNode(true);
+      if (img) Object.assign(pic, { loading: "eager", alt: "", sizes: "(max-width: 640px) 100vw, 720px" });
+      q(".wdlg__media").replaceChildren(...(pic ? [pic] : []));
+      q(".wdlg__cat").textContent = card.querySelector(".work__cat")?.textContent || "";
+      q(".wdlg__title").textContent = go.textContent;
+      q(".wdlg__more").replaceChildren(tpl.content.cloneNode(true));
+      q(".wdlg__go").href = go.href;
+      q(".wdlg__ask").dataset.discuss = `${T.like}: ${go.textContent.trim()}`;
+      const site = q(".wdlg__site");
+      site.hidden = !tpl.dataset.link;
+      if (tpl.dataset.link) site.href = tpl.dataset.link;
+      q(".wdlg__nav").hidden = list.length < 2;
+      q(".wdlg__count").textContent = `${at + 1} / ${list.length}`;
+      q(".mdl__in").scrollTop = 0;
+    };
+    document.addEventListener("click", (e) => {
+      const b = e.target.closest(".work__open");
+      if (!b) return;
+      const card = b.closest(".work");
+      list = [...card.parentElement.children].filter((c) => c.querySelector(":scope > figure > .work__open"));
+      show(list.indexOf(card));
+      open(b);
+    });
+    wdlg.addEventListener("click", (e) => { const s = e.target.closest("[data-step]"); if (s) show(at + Number(s.dataset.step)); });
+    wdlg.addEventListener("keydown", (e) => {
+      if (list.length < 2 || !["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+      show(at + (e.key === "ArrowRight" ? 1 : -1));
+    });
+  }
+
+  const ddlg = $("#discussDlg");
+  if (ddlg) {
+    const open = modal(ddlg);
+    const form = ddlg.querySelector("form"), done = ddlg.querySelector(".ask__done"), head = ddlg.querySelector(".ask__head");
+    const ask = (topic, opener) => {
+      form.hidden = head.hidden = false; done.hidden = true;
+      form.querySelector("[name=plan]").value = topic || "";
+      open(opener);
+      form.querySelector("[name=name]").focus();
+    };
+    form.addEventListener("iluhin:sent", (e) => {
+      form.hidden = head.hidden = true; done.hidden = false;
+      done.querySelector(".ask__text").textContent = e.detail;
+      done.querySelector(".ask__title").focus();
+    });
+    // #discuss or #discuss:Topic in any link, or data-discuss="Topic" (tariff buttons, the shortcode)
+    const topicOf = (hash) => { try { return decodeURIComponent(hash.split(":").slice(1).join(":")); } catch (x) { return ""; } };
+    document.addEventListener("click", (e) => {
+      const a = e.target.closest('a[href^="#discuss"], [data-discuss]');
+      if (!a) return;
+      e.preventDefault();
+      ask(a.dataset.discuss ?? topicOf(a.getAttribute("href") || ""), a);
+    });
+    if (/^#discuss(:|$)/.test(location.hash)) ask(topicOf(location.hash));
+  }
+
+  // footer: the "©" chip opens the full line on a tap or click (hover and focus are handled in CSS)
+  const foot = $("#siteFoot");
+  if (foot) {
+    const chip = foot.querySelector(".site-foot__chip");
+    const setFoot = (on) => { foot.classList.toggle("is-on", on); chip.setAttribute("aria-expanded", String(on)); };
+    chip.addEventListener("click", () => setFoot(!foot.classList.contains("is-on")));
+    document.addEventListener("pointerdown", (e) => { if (!foot.contains(e.target)) setFoot(false); }, { passive: true });
+    addEventListener("keydown", (e) => { if (e.key === "Escape" && foot.classList.contains("is-on")) { setFoot(false); chip.focus(); } });
+  }
 
   // ---------- inner pages: no ribbon, just reveals ----------
   const track = $("#track");
@@ -360,15 +454,6 @@
     });
   }
 
-  // footer: the "©" chip opens the full line on a tap or click (hover and focus are handled in CSS)
-  const foot = $("#siteFoot");
-  if (foot) {
-    const chip = foot.querySelector(".site-foot__chip");
-    const setFoot = (on) => { foot.classList.toggle("is-on", on); chip.setAttribute("aria-expanded", String(on)); };
-    chip.addEventListener("click", () => setFoot(!foot.classList.contains("is-on")));
-    document.addEventListener("pointerdown", (e) => { if (!foot.contains(e.target)) setFoot(false); }, { passive: true });
-    addEventListener("keydown", (e) => { if (e.key === "Escape" && foot.classList.contains("is-on")) { setFoot(false); chip.focus(); } });
-  }
 
   // reviews grid: long reviews are clamped, the button shows the rest
   $$(".quote__more").forEach((btn) => {

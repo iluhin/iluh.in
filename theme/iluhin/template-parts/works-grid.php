@@ -9,9 +9,11 @@
 defined( 'ABSPATH' ) || exit;
 
 $query = isset( $args['query'] ) ? $args['query'] : $GLOBALS['wp_query'];
+$view  = iluhin_get( 'cases', 'page_view' );
+$view  = 'list' === $view ? 'list works--page-list' : 'page-' . $view; // the list reuses the front-page list look
 ?>
 <?php if ( $query->have_posts() ) : ?>
-	<div class="works works--page">
+	<div class="works works--page works--<?php echo esc_attr( $view ); ?>">
 		<?php
 		while ( $query->have_posts() ) {
 			$query->the_post();

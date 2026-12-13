@@ -23,7 +23,7 @@ foreach ( $plans as $i => $p ) {
 		}
 	}
 }
-$buttons = $s['button'] && iluhin_get( 'contact', 'enabled' );
+$buttons = (bool) $s['button']; // the popup form works even with the Contacts section hidden
 
 iluhin_panel_open( 'prices' );
 ?>
@@ -70,7 +70,7 @@ iluhin_panel_open( 'prices' );
 					<td></td>
 					<?php foreach ( $plans as $p ) : ?>
 						<td<?php echo $p['featured'] ? ' class="is-pro"' : ''; ?>>
-							<a class="btn <?php echo $p['featured'] ? 'btn--acc' : 'btn--glass glass'; ?>" href="#contact" data-plan="<?php echo esc_attr( $p['name'] ); ?>" aria-label="<?php echo esc_attr( $s['button'] . ': ' . $p['name'] ); ?>"><?php echo esc_html( $s['button'] ); ?></a>
+							<a class="btn <?php echo $p['featured'] ? 'btn--acc' : 'btn--glass glass'; ?>" href="#discuss" data-discuss="<?php echo esc_attr( $p['name'] ); ?>" aria-label="<?php echo esc_attr( $s['button'] . ': ' . $p['name'] ); ?>"><?php echo esc_html( $s['button'] ); ?></a>
 						</td>
 					<?php endforeach; ?>
 				</tr>

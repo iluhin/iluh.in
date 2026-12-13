@@ -29,6 +29,7 @@ require ILUHIN_DIR . '/inc/setup.php';
 require ILUHIN_DIR . '/inc/helpers.php';
 require ILUHIN_DIR . '/inc/meta.php';
 require ILUHIN_DIR . '/inc/contact.php';
+require ILUHIN_DIR . '/inc/works.php';
 
 if ( is_admin() ) {
 	require ILUHIN_DIR . '/inc/admin.php';

@@ -25,7 +25,30 @@ while ( have_posts() ) :
 			)
 		);
 		?>
-		<?php if ( has_post_thumbnail() ) : ?>
+		<?php if ( $is_work ) : // cover on the left; category, details and actions on the right, like the old site ?>
+			<?php
+			$iluhin_info = iluhin_work_info_html( get_the_ID() );
+			$iluhin_cats = iluhin_work_cats( get_the_ID() );
+			$iluhin_link = iluhin_work_meta( get_the_ID() )['link'];
+			?>
+			<div class="wtop<?php echo has_post_thumbnail() ? '' : ' wtop--bare'; ?>">
+				<?php if ( has_post_thumbnail() ) : ?>
+					<figure class="article__cover"><?php the_post_thumbnail( 'large', array( 'alt' => '' ) ); ?></figure>
+				<?php endif; ?>
+				<aside class="wsum glass" aria-label="О работе">
+					<?php if ( $iluhin_cats ) : ?>
+						<p class="work__cat"><?php echo esc_html( $iluhin_cats ); ?></p>
+					<?php endif; ?>
+					<?php echo $iluhin_info; // phpcs:ignore -- escaped inside ?>
+					<div class="wsum__acts">
+						<?php if ( $iluhin_link ) : ?>
+							<a class="btn btn--glass glass" href="<?php echo esc_url( $iluhin_link ); ?>" target="_blank" rel="noopener">Открыть сайт <?php echo iluhin_icon( 'arrow-up-right' ); // phpcs:ignore ?></a>
+						<?php endif; ?>
+						<a class="btn btn--acc" href="#discuss" data-discuss="<?php echo esc_attr( 'Похожий проект: ' . wp_strip_all_tags( get_the_title() ) ); ?>">Хочу похожий</a>
+					</div>
+				</aside>
+			</div>
+		<?php elseif ( has_post_thumbnail() ) : ?>
 			<figure class="article__cover"><?php the_post_thumbnail( 'large', array( 'alt' => '' ) ); ?></figure>
 		<?php endif; ?>
 		<div class="prose">
