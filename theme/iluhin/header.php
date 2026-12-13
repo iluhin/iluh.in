@@ -10,7 +10,8 @@ defined( 'ABSPATH' ) || exit;
 
 $look  = iluhin_get( 'look' );
 $front = is_front_page();
-$html_class = $look['loader'] ? 'is-loading' : '';
+$preloader  = iluhin_preloader();
+$html_class = $preloader ? 'is-loading' : '';
 ?>
 <!DOCTYPE html>
 <html <?php language_attributes(); ?> class="<?php echo esc_attr( $html_class ); ?>" data-scheme="dark" data-layout="v" data-menu="<?php echo esc_attr( $look['menu'] ); ?>" data-mmenu="<?php echo esc_attr( $look['mmenu'] ); ?>" data-bg="<?php echo esc_attr( $look['bg'] ); ?>">
@@ -33,12 +34,22 @@ echo file_get_contents( ILUHIN_DIR . '/assets/icons.svg' ); // phpcs:ignore Word
 	</filter>
 </svg>
 
-<?php if ( $look['loader'] ) : ?>
-<div class="loader" aria-hidden="true">
+<?php if ( $preloader ) : ?>
+<div class="loader loader--<?php echo esc_attr( $preloader ); ?>" aria-hidden="true">
 	<div class="loader__in">
-		<?php get_template_part( 'template-parts/logo' ); ?>
-		<div class="loader__bars"><span></span><span></span><span></span><span></span><span></span></div>
-		Загружаю
+		<?php if ( 'draw' === $preloader ) : ?>
+			<svg class="loader__draw" viewBox="0 0 64 64"><rect x="6" y="6" width="9" height="9"/><path pathLength="100" d="M22 6h36v52H6V22h9v27h34V15H22z"/><path pathLength="100" d="M22 22h20v20h-8V30h-4v12h-8z"/></svg>
+		<?php elseif ( 'drop' === $preloader ) : ?>
+			<div class="loader__drop"><span></span></div>
+		<?php else : ?>
+			<?php get_template_part( 'template-parts/logo' ); ?>
+		<?php endif; ?>
+		<?php if ( 'bars' === $preloader ) : ?>
+			<div class="loader__bars"><span></span><span></span><span></span><span></span><span></span></div>
+		<?php elseif ( 'curtain' === $preloader ) : ?>
+			<div class="loader__line"></div>
+		<?php endif; ?>
+		<?php echo 'curtain' === $preloader ? '' : esc_html( iluhin_text( 'Загружаю' ) ); ?>
 	</div>
 </div>
 <?php endif; ?>
@@ -63,20 +74,26 @@ echo file_get_contents( ILUHIN_DIR . '/assets/icons.svg' ); // phpcs:ignore Word
 
 <div class="dock glass lens" role="toolbar" aria-label="Вид сайта">
 	<?php if ( $look['dock'] ) : ?>
-		<div class="dock__group" role="group" aria-label="Цветовая схема">
-			<span class="dock__pill" aria-hidden="true"></span>
-			<button type="button" data-scheme="light" aria-label="Светлая тема" title="Светлая"><?php echo iluhin_icon( 'sun' ); // phpcs:ignore ?></button>
-			<button type="button" data-scheme="grey" aria-label="Серая тема" title="Серая"><?php echo iluhin_icon( 'circle-half' ); // phpcs:ignore ?></button>
-			<button type="button" data-scheme="dark" aria-label="Тёмная тема" title="Тёмная"><?php echo iluhin_icon( 'moon' ); // phpcs:ignore ?></button>
-		</div>
-		<?php if ( $front ) : ?>
-			<span class="dock__sep dock__layout" aria-hidden="true"></span>
-			<div class="dock__group dock__layout" role="group" aria-label="Навигация">
-				<span class="dock__pill" aria-hidden="true"></span>
-				<button type="button" data-layout="v" aria-label="Вертикальная прокрутка" title="Вертикально"><?php echo iluhin_icon( 'rows' ); // phpcs:ignore ?></button>
-				<button type="button" data-layout="h" aria-label="Горизонтальная лента" title="Горизонтально"><?php echo iluhin_icon( 'columns' ); // phpcs:ignore ?></button>
+		<div class="dock__view">
+			<button type="button" class="dock__gear" popovertarget="viewPanel" aria-label="Настроить вид сайта" title="Вид сайта"><?php echo iluhin_icon( 'gear-six' ); // phpcs:ignore ?></button>
+			<div id="viewPanel" class="dock__panel glass" popover>
+				<p class="dock__panel-t">Тема</p>
+				<div class="dock__group" role="group" aria-label="Цветовая схема">
+					<span class="dock__pill" aria-hidden="true"></span>
+					<button type="button" data-scheme="light" aria-label="Светлая тема"><?php echo iluhin_icon( 'sun' ); // phpcs:ignore ?><span>Светлая</span></button>
+					<button type="button" data-scheme="grey" aria-label="Серая тема"><?php echo iluhin_icon( 'circle-half' ); // phpcs:ignore ?><span>Серая</span></button>
+					<button type="button" data-scheme="dark" aria-label="Тёмная тема"><?php echo iluhin_icon( 'moon' ); // phpcs:ignore ?><span>Тёмная</span></button>
+				</div>
+				<?php if ( $front ) : ?>
+					<p class="dock__panel-t dock__layout">Навигация</p>
+					<div class="dock__group dock__layout" role="group" aria-label="Навигация">
+						<span class="dock__pill" aria-hidden="true"></span>
+						<button type="button" data-layout="v" aria-label="Вертикальная прокрутка"><?php echo iluhin_icon( 'rows' ); // phpcs:ignore ?><span>Вертикально</span></button>
+						<button type="button" data-layout="h" aria-label="Горизонтальная лента"><?php echo iluhin_icon( 'columns' ); // phpcs:ignore ?><span>Горизонтально</span></button>
+					</div>
+				<?php endif; ?>
 			</div>
-		<?php endif; ?>
+		</div>
 	<?php endif; ?>
 	<?php do_action( 'iluhin_dock' ); // a language switcher plugs in here ?>
 	<button type="button" class="dock__menu" id="menuBtn" aria-label="Меню" aria-expanded="false" aria-controls="rail"><?php echo iluhin_icon( 'list', 'i-open' ) . iluhin_icon( 'x', 'i-close' ); // phpcs:ignore ?><span class="dock__menu-t">Меню</span></button>

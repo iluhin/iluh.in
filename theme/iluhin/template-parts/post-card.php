@@ -18,6 +18,12 @@ $iluhin_tag = isset( $args['tag'] ) && 'h3' === $args['tag'] ? 'h3' : 'h2'; // h
 			<?php else : ?>
 				<span class="work__blank"><?php echo esc_html( mb_substr( get_the_title(), 0, 1 ) ); ?></span>
 			<?php endif; ?>
+			<?php
+			$iluhin_cat = array_values( array_filter( get_the_category(), fn( $c ) => (int) get_option( 'default_category' ) !== $c->term_id ) );
+			if ( $iluhin_cat ) :
+				?>
+				<span class="post-card__cat glass"><?php echo esc_html( $iluhin_cat[0]->name ); ?></span>
+			<?php endif; ?>
 		</figure>
 		<time datetime="<?php echo esc_attr( get_the_date( 'c' ) ); ?>"><?php echo esc_html( get_the_date( 'j F Y' ) ); ?></time>
 		<<?php echo $iluhin_tag; // phpcs:ignore -- fixed value ?>><?php the_title(); ?></<?php echo $iluhin_tag; // phpcs:ignore ?>>

@@ -26,6 +26,14 @@ function iluhin_image( $value, $size = 'large', $default = '' ) {
 	return $file ? ILUHIN_URI . '/assets/img/' . basename( $file ) : '';
 }
 
+/** The accent colour as a hex code: a palette colour or the custom one. */
+function iluhin_accent() {
+	$look  = iluhin_get( 'look' );
+	$color = 'custom' === $look['accent'] ? $look['accent_custom'] : $look['accent'];
+	$color = sanitize_hex_color( (string) $color );
+	return $color ? $color : '#ffb627';
+}
+
 /** Image of a settings field, falling back to the field's bundled default. */
 function iluhin_field_image( $sec, $key, $size = 'large' ) {
 	$schema = iluhin_schema();

@@ -21,6 +21,9 @@ if ( is_search() ) {
 ?>
 <div class="ilu-page">
 	<?php get_template_part( 'template-parts/page-head', null, array( 'title' => $title, 'kicker' => is_archive() || is_search() ? 'Блог' : '' ) ); ?>
+	<?php if ( ! is_search() && ( is_home() || is_category() ) ) : ?>
+		<?php get_template_part( 'template-parts/post-cats' ); ?>
+	<?php endif; ?>
 	<?php get_template_part( 'template-parts/post-list' ); ?>
 </div>
 <?php

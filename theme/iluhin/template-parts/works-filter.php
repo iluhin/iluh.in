@@ -20,7 +20,8 @@ if ( is_wp_error( $terms ) || ! $terms ) {
 $all     = is_page() ? get_permalink() : get_post_type_archive_link( 'portfolio' );
 $current = is_tax( 'portfolio_categories' ) ? get_queried_object_id() : 0;
 ?>
-<nav class="chips" aria-label="Категории работ">
+<nav class="chips glass lens" aria-label="Категории работ">
+	<span class="chips__pill" aria-hidden="true"></span>
 	<a class="chips__item" href="<?php echo esc_url( $all ); ?>"<?php echo $current ? '' : ' aria-current="page"'; ?>>Все</a>
 	<?php foreach ( $terms as $t ) : ?>
 		<a class="chips__item" href="<?php echo esc_url( get_term_link( $t ) ); ?>"<?php echo $current === $t->term_id ? ' aria-current="page"' : ''; ?>><?php echo esc_html( $t->name ); ?> <small><?php echo (int) $t->count; ?></small></a>

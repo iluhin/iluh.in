@@ -118,8 +118,7 @@ add_action(
 			wp_enqueue_script( 'iluhin-hero-fx', ILUHIN_URI . '/assets/js/hero-fx.js', array(), iluhin_ver( '/assets/js/hero-fx.js' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
 		}
 
-		$accent = iluhin_get( 'look', 'accent' );
-		$accent = sanitize_hex_color( (string) $accent );
+		$accent = iluhin_accent();
 		if ( $accent && '#ffb627' !== strtolower( $accent ) ) {
 			// darker accents (blue, violet, red) need white text on buttons
 			list( $r, $g, $b ) = sscanf( $accent, '#%02x%02x%02x' );
@@ -141,7 +140,7 @@ add_action(
 		}
 		$look = iluhin_get( 'look' );
 		?>
-<script>(function(d){try{var s=localStorage.getItem("iluhin-scheme"),l=localStorage.getItem("iluhin-layout"),def=<?php echo wp_json_encode( $look['scheme'] ); ?>,dock=<?php echo $look['dock'] ? 'true' : 'false'; ?>;if(!dock){s=null;l=null}if(!s){s=def==="auto"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):def}d.dataset.scheme=s;d.dataset.layout=l||<?php echo wp_json_encode( $look['layout'] ); ?>}catch(e){d.dataset.scheme="dark";d.dataset.layout="v"}})(document.documentElement);</script>
+<script>(function(d){try{var s=localStorage.getItem("iluhin-scheme"),l=localStorage.getItem("iluhin-layout"),def=<?php echo wp_json_encode( $look['scheme'] ); ?>,dock=<?php echo $look['dock'] ? 'true' : 'false'; ?>;if(!dock){s=null;l=null}if(!s){s=def==="auto"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):def}d.dataset.scheme=s;d.dataset.layout=l||<?php echo wp_json_encode( $look['layout'] ); ?>}catch(e){d.dataset.scheme="dark";d.dataset.layout="v"}try{if(sessionStorage.getItem("iluhin-visit"))d.classList.remove("is-loading");sessionStorage.setItem("iluhin-visit","1")}catch(e){}})(document.documentElement);</script>
 		<?php
 	},
 	1

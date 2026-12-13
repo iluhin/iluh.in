@@ -23,6 +23,7 @@ require ILUHIN_DIR . '/inc/schema.php';
 require ILUHIN_DIR . '/inc/options.php';
 require ILUHIN_DIR . '/inc/setup.php';
 require ILUHIN_DIR . '/inc/helpers.php';
+require ILUHIN_DIR . '/inc/meta.php';
 require ILUHIN_DIR . '/inc/contact.php';
 
 if ( is_admin() ) {

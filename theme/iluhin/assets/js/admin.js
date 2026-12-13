@@ -71,6 +71,15 @@
     const row = b.closest(".ilu-row");
     const rep = b.closest(".ilu-rep");
 
+    if (b.hasAttribute("data-fold")) {
+      const open = row.classList.toggle("is-closed") === false;
+      b.setAttribute("aria-expanded", open);
+      return;
+    }
+    if (b.hasAttribute("data-help")) {
+      b.setAttribute("aria-expanded", b.closest(".ilu-field").classList.toggle("is-help"));
+      return;
+    }
     if (b.hasAttribute("data-add")) {
       const tpl = rep.querySelector(":scope > template");
       const id = String(uid++);
@@ -78,6 +87,8 @@
       // nested names and ids carry the placeholder; give the row a unique key
       $$("[name],[id],[for]", node).forEach((el) => ["name", "id", "for"].forEach((a) => el.hasAttribute(a) && el.setAttribute(a, el.getAttribute(a).replaceAll("__i__", id))));
       node.classList.add("is-new");
+      node.classList.remove("is-closed");
+      node.querySelector("[data-fold]")?.setAttribute("aria-expanded", "true");
       rep.querySelector(":scope > .ilu-rep__list").append(node);
       node.querySelector("input:not([type=hidden]):not([type=radio]),textarea")?.focus();
       syncRep(rep);
@@ -110,6 +121,77 @@
     if (!row || !e.target.matches("input[type=text],textarea")) return;
     const first = row.querySelector(":scope > .ilu-grid input[type=text], :scope > .ilu-grid textarea");
     if (first === e.target) row.querySelector(".ilu-row__title").textContent = e.target.value.trim().split(/\s+/).slice(0, 8).join(" ") || "Новый пункт";
+  });
+
+  // ---------- help behind a "?" button; it also opens while the field is being edited ----------
+  $$(".ilu-field").forEach((f) => {
+    if (!f.querySelector(":scope > .ilu-help, :scope > .ilu-rep > .ilu-help")) return;
+    f.classList.add("has-help");
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "ilu-qm";
+    b.dataset.help = "";
+    b.textContent = "?";
+    b.setAttribute("aria-label", "Подсказка");
+    b.setAttribute("aria-expanded", "false");
+    f.prepend(b);
+  });
+
+  // ---------- fields shown only for one value of a select ----------
+  const conds = $$("[data-show-if]");
+  const syncConds = () => conds.forEach((f) => {
+    const on = form.querySelector(`input[name="${CSS.escape(f.dataset.showIf)}"]:checked`);
+    f.hidden = !on || on.value !== f.dataset.showValue;
+  });
+  form.addEventListener("change", syncConds);
+  syncConds();
+
+  // ---------- colour: palette and code stay in step ----------
+  $$("[data-color-for]").forEach((pick) => {
+    const text = document.getElementById(pick.dataset.colorFor);
+    pick.addEventListener("input", () => { text.value = pick.value; });
+    text.addEventListener("input", () => { if (/^#[0-9a-f]{6}$/i.test(text.value)) pick.value = text.value; });
+  });
+
+  // ---------- search across every section ----------
+  const find = document.getElementById("iluFind");
+  const panes = $$(".ilu-pane");
+  let opened = location.hash.slice(1);
+  find?.addEventListener("input", () => {
+    const q = find.value.trim().toLowerCase();
+    form.classList.toggle("is-finding", !!q);
+    if (!q) {
+      $$(".is-miss").forEach((el) => el.classList.remove("is-miss"));
+      show(opened);
+      return;
+    }
+    if (!form.classList.contains("is-finding")) opened = location.hash.slice(1);
+    panes.forEach((p) => {
+      p.hidden = false;
+      $$(".ilu-block", p).forEach((blk) => {
+        const title = blk.querySelector("summary").textContent.toLowerCase();
+        let hits = 0;
+        $$(":scope > .ilu-grid > .ilu-field", blk).forEach((f) => {
+          const hit = title.includes(q) || f.textContent.toLowerCase().includes(q);
+          f.classList.toggle("is-miss", !hit);
+          hits += hit;
+        });
+        blk.classList.toggle("is-miss", !hits);
+        if (hits) blk.open = true;
+      });
+      p.classList.toggle("is-miss", !$$(".ilu-block:not(.is-miss)", p).length);
+    });
+  });
+  tabs.forEach((t) => t.addEventListener("click", () => {
+    if (!find?.value) { opened = t.dataset.sec; return; }
+    find.value = "";
+    find.dispatchEvent(new Event("input"));
+    show(t.dataset.sec);
+  }));
+
+  // Ctrl+S saves
+  addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); form.requestSubmit(); }
   });
 
   // ---------- media picker ----------

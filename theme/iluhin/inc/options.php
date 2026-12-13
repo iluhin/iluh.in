@@ -67,6 +67,22 @@ function iluhin_upgrade_plans() {
 }
 add_action( 'init', 'iluhin_upgrade_plans' );
 
+/** One-time move from the old loader checkbox to the preloader style: off stays off. */
+function iluhin_upgrade_preloader() {
+	if ( get_option( 'iluhin_preloader_v1' ) ) {
+		return;
+	}
+	update_option( 'iluhin_preloader_v1', 1, true );
+	$saved = get_option( ILUHIN_OPTION, array() );
+	if ( ! is_array( $saved ) || ! isset( $saved['look'] ) || ! array_key_exists( 'loader', $saved['look'] ) || isset( $saved['look']['preloader'] ) ) {
+		return;
+	}
+	$saved['look']['preloader'] = $saved['look']['loader'] ? 'bars' : 'off';
+	unset( $saved['look']['loader'] );
+	update_option( ILUHIN_OPTION, $saved );
+}
+add_action( 'init', 'iluhin_upgrade_preloader' );
+
 /**
  * One-time switch of saved reviews to the full list from the previous site, with the
  * authors' photos from the media library. Runs only while every saved review is one of

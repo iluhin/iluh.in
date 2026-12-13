@@ -55,6 +55,11 @@
     if (say) hint(NAMES[s]);
   };
   $$("button[data-scheme]").forEach((b) => b.addEventListener("click", () => setScheme(b.dataset.scheme, true)));
+  // the switches live in a popover: measure the drops once it is shown
+  $("#viewPanel")?.addEventListener("toggle", (e) => {
+    if (e.newState !== "open") return;
+    $$("#viewPanel button[aria-pressed='true']").forEach((b) => { const p = b.closest(".dock__group").querySelector(".dock__pill"); p.box = null; movePill(b); });
+  });
   setScheme(d.dataset.scheme);
 
   // ---------- mobile menu ----------
@@ -174,6 +179,23 @@
     box.addEventListener("scroll", () => { if (Date.now() - auto > 1200) yield_(); sync(); }, { passive: true });
     ["pointerdown", "keydown"].forEach((ev) => bar.addEventListener(ev, yield_, { passive: true }));
     new IntersectionObserver(([e]) => (e.isIntersecting ? play() : stop()), { threshold: 0.6 }).observe(box);
+  });
+
+  // category bars (blog, works): the drop rests on the current link and flows to the one under the pointer
+  $$(".chips").forEach((bar) => {
+    const pill = bar.querySelector(".chips__pill"), items = [...bar.querySelectorAll(".chips__item")];
+    const home = items.find((a) => a.getAttribute("aria-current") === "page") || items[0];
+    if (!pill || !home) return;
+    let lit = home;
+    const go = (a) => { lit.classList.remove("is-lit"); lit = a; a.classList.add("is-lit"); flow(pill, a); };
+    const reset = () => { pill.box = null; go(home); bar.scrollLeft = home.offsetLeft - (bar.clientWidth - home.offsetWidth) / 2; };
+    bar.classList.add("is-live");
+    items.forEach((a) => { a.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") go(a); }); a.addEventListener("focus", () => go(a)); });
+    bar.addEventListener("pointerleave", () => go(home));
+    bar.addEventListener("focusout", (e) => { if (!bar.contains(e.relatedTarget)) go(home); });
+    addEventListener("resize", reset);
+    document.fonts?.ready.then(reset);
+    reset();
   });
 
   // work-in-progress stamp: lands big once per session, then flies to the corner and stays as a seal

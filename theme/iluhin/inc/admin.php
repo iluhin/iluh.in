@@ -26,8 +26,7 @@ function iluhin_admin_assets( $hook ) {
 	wp_enqueue_media();
 	wp_enqueue_style( 'iluhin-admin', ILUHIN_URI . '/assets/css/admin.css', array(), iluhin_ver( '/assets/css/admin.css' ) );
 	wp_enqueue_script( 'iluhin-admin', ILUHIN_URI . '/assets/js/admin.js', array(), iluhin_ver( '/assets/js/admin.js' ), true );
-	$accent = iluhin_get( 'look', 'accent' );
-	wp_add_inline_style( 'iluhin-admin', '.ilu{--acc:' . ( $accent ? $accent : '#ffb627' ) . '}' );
+	wp_add_inline_style( 'iluhin-admin', '.ilu{--acc:' . iluhin_accent() . '}' );
 }
 
 add_filter(
@@ -81,22 +80,38 @@ function iluhin_admin_page() {
 		<form method="post" action="options.php" class="ilu-form" id="iluForm">
 			<?php settings_fields( 'iluhin' ); ?>
 			<div class="ilu-body">
-				<nav class="ilu-tabs" role="tablist" aria-label="Разделы настроек" aria-orientation="vertical">
-					<?php foreach ( $schema as $sec => $def ) : ?>
-						<?php $off = isset( $def['fields']['enabled'] ) && empty( $values[ $sec ]['enabled'] ); ?>
-						<button type="button" role="tab" id="tab-<?php echo esc_attr( $sec ); ?>" aria-controls="sec-<?php echo esc_attr( $sec ); ?>" data-sec="<?php echo esc_attr( $sec ); ?>" class="<?php echo $off ? 'is-off' : ''; ?>">
-							<span class="dashicons dashicons-<?php echo esc_attr( $def['icon'] ); ?>"></span>
-							<span class="ilu-tabs__t"><?php echo esc_html( $def['title'] ); ?></span>
-							<span class="ilu-tabs__off" title="Раздел скрыт">скрыт</span>
-						</button>
-					<?php endforeach; ?>
-				</nav>
+				<div class="ilu-side">
+					<label class="ilu-find">
+						<span class="dashicons dashicons-search" aria-hidden="true"></span>
+						<input type="search" id="iluFind" placeholder="Найти настройку" aria-label="Найти настройку" autocomplete="off">
+					</label>
+					<nav class="ilu-tabs" role="tablist" aria-label="Разделы настроек" aria-orientation="vertical">
+						<?php foreach ( iluhin_admin_groups( $schema ) as $group => $secs ) : ?>
+							<p class="ilu-tabs__g"><?php echo esc_html( $group ); ?></p>
+							<?php foreach ( $secs as $sec ) : ?>
+								<?php
+								$def = $schema[ $sec ];
+								$off = isset( $def['fields']['enabled'] ) && empty( $values[ $sec ]['enabled'] );
+								?>
+								<button type="button" role="tab" id="tab-<?php echo esc_attr( $sec ); ?>" aria-controls="sec-<?php echo esc_attr( $sec ); ?>" data-sec="<?php echo esc_attr( $sec ); ?>" class="<?php echo $off ? 'is-off' : ''; ?>">
+									<span class="dashicons dashicons-<?php echo esc_attr( $def['icon'] ); ?>"></span>
+									<span class="ilu-tabs__t"><?php echo esc_html( $def['title'] ); ?></span>
+									<span class="ilu-tabs__off" title="Раздел скрыт">скрыт</span>
+								</button>
+							<?php endforeach; ?>
+						<?php endforeach; ?>
+					</nav>
+				</div>
 
 				<div class="ilu-panes">
 					<?php foreach ( $schema as $sec => $def ) : ?>
 						<section class="ilu-pane" role="tabpanel" id="sec-<?php echo esc_attr( $sec ); ?>" aria-labelledby="tab-<?php echo esc_attr( $sec ); ?>" hidden>
 							<div class="ilu-pane__head">
 								<h2><?php echo esc_html( $def['title'] ); ?></h2>
+								<?php $view = iluhin_admin_view_url( $sec ); ?>
+								<?php if ( $view ) : ?>
+									<a class="ilu-view" href="<?php echo esc_url( $view ); ?>" target="_blank" rel="noopener">Открыть на сайте<span class="dashicons dashicons-external" aria-hidden="true"></span></a>
+								<?php endif; ?>
 								<?php if ( isset( $def['fields']['enabled'] ) ) : ?>
 									<label class="ilu-switch">
 										<input type="checkbox" name="<?php echo esc_attr( ILUHIN_OPTION . "[$sec][enabled]" ); ?>" value="1" <?php checked( ! empty( $values[ $sec ]['enabled'] ) ); ?> data-toggle="<?php echo esc_attr( $sec ); ?>">
@@ -105,16 +120,22 @@ function iluhin_admin_page() {
 									</label>
 								<?php endif; ?>
 							</div>
-							<div class="ilu-grid">
-								<?php
-								foreach ( $def['fields'] as $key => $field ) {
-									if ( 'enabled' === $key ) {
-										continue;
-									}
-									iluhin_admin_field( ILUHIN_OPTION . "[$sec][$key]", $field, $values[ $sec ][ $key ], "$sec-$key" );
-								}
-								?>
-							</div>
+							<?php foreach ( iluhin_admin_blocks( $sec, $def['fields'] ) as $title => $keys ) : ?>
+								<details class="ilu-block" open>
+									<summary><span><?php echo esc_html( $title ); ?></span><span class="dashicons dashicons-arrow-down-alt2" aria-hidden="true"></span></summary>
+									<div class="ilu-grid">
+										<?php
+										foreach ( $keys as $key ) {
+											$field = $def['fields'][ $key ];
+											if ( 'repeater' === $field['type'] ) {
+												$field['label'] = ''; // the card title already names the list
+											}
+											iluhin_admin_field( ILUHIN_OPTION . "[$sec][$key]", $field, $values[ $sec ][ $key ], "$sec-$key" );
+										}
+										?>
+									</div>
+								</details>
+							<?php endforeach; ?>
 						</section>
 					<?php endforeach; ?>
 				</div>
@@ -122,12 +143,89 @@ function iluhin_admin_page() {
 
 			<div class="ilu-bar">
 				<span class="ilu-bar__state" id="iluState" aria-live="polite"></span>
+				<span class="ilu-bar__key">Ctrl + S</span>
 				<button type="submit" class="ilu-btn" id="iluSave"><span>Сохранить</span></button>
 			</div>
 		</form>
 		<div class="ilu-toast<?php echo $saved ? ' is-on' : ''; ?>" id="iluToast" role="status"><?php echo $saved ? 'Сохранено. Изменения уже на сайте.' : ''; ?></div>
 	</div>
 	<?php
+}
+
+/** Sections in the side menu, grouped; a section missing from the map lands in the last group. */
+function iluhin_admin_groups( $schema ) {
+	$groups = array(
+		'Главная страница' => array( 'hero', 'about', 'services', 'path', 'cases', 'prices', 'reviews', 'blog', 'contact' ),
+		'Оформление'       => array( 'look' ),
+		'Ссылки и поиск'   => array( 'seo' ),
+	);
+	$listed = array();
+	foreach ( $groups as $name => $secs ) {
+		$groups[ $name ] = array_values( array_filter( $secs, fn( $s ) => isset( $schema[ $s ] ) ) );
+		$listed          = array_merge( $listed, $groups[ $name ] );
+	}
+	$rest = array_diff( array_keys( $schema ), $listed );
+	if ( $rest ) {
+		$groups['Ссылки и поиск'] = array_merge( $groups['Ссылки и поиск'], array_values( $rest ) );
+	}
+	return array_filter( $groups );
+}
+
+/** Where a section can be seen on the site, for the "Открыть на сайте" link. */
+function iluhin_admin_view_url( $sec ) {
+	if ( 'blog' === $sec ) {
+		return iluhin_url( iluhin_get( 'blog', 'all_url' ) );
+	}
+	if ( in_array( $sec, iluhin_panel_keys(), true ) ) {
+		return home_url( '/#' . $sec );
+	}
+	return in_array( $sec, array( 'hero', 'look', 'seo' ), true ) ? home_url( '/' ) : '';
+}
+
+/**
+ * Cards of fields inside a section: by kind (texts, photos, look), every list on its own card.
+ * Appearance has hand-made cards because its fields are all of one kind.
+ *
+ * @return array<string, string[]> Card title => field keys.
+ */
+function iluhin_admin_blocks( $sec, $fields ) {
+	unset( $fields['enabled'] );
+	$cards = array();
+	if ( 'look' === $sec ) {
+		$cards = array(
+			'Цвет и тема'           => array( 'scheme', 'accent', 'accent_custom', 'bg', 'refract' ),
+			'Меню и навигация'      => array( 'layout', 'menu', 'mmenu', 'dock', 'drag' ),
+			'Анимация'              => array( 'preloader' ),
+			'Уведомление о работах' => array( 'wip', 'wip_text' ),
+		);
+	} else {
+		$kind = array(
+			'image'    => 'Фото',
+			'select'   => 'Вид',
+			'checkbox' => 'Вид',
+			'icon'     => 'Вид',
+		);
+		foreach ( array( 'Тексты', 'Фото', 'Вид' ) as $t ) {
+			$cards[ $t ] = array();
+		}
+		foreach ( $fields as $key => $f ) {
+			if ( 'repeater' === $f['type'] ) {
+				$cards[ $f['label'] ] = array( $key );
+			} else {
+				$cards[ isset( $kind[ $f['type'] ] ) ? $kind[ $f['type'] ] : 'Тексты' ][] = $key;
+			}
+		}
+	}
+	$placed = array();
+	foreach ( $cards as $t => $keys ) {
+		$cards[ $t ] = array_values( array_filter( $keys, fn( $k ) => isset( $fields[ $k ] ) ) );
+		$placed      = array_merge( $placed, $cards[ $t ] );
+	}
+	$rest = array_diff( array_keys( $fields ), $placed );
+	if ( $rest ) {
+		$cards['Ещё'] = array_values( $rest );
+	}
+	return array_filter( $cards );
 }
 
 /** Wide fields take the full row of the two-column grid. */
@@ -148,8 +246,13 @@ function iluhin_admin_field( $name, $field, $value, $id ) {
 	$class = 'ilu-field ilu-field--' . $type . ( iluhin_admin_is_wide( $field ) ? ' is-wide' : '' );
 	$label = isset( $field['label'] ) ? $field['label'] : '';
 	$help  = isset( $field['help'] ) ? '<p class="ilu-help">' . esc_html( $field['help'] ) . '</p>' : '';
+	$cond  = '';
+	if ( isset( $field['show_if'] ) ) {
+		// shown only while a sibling select has a given value, e.g. the custom accent colour
+		$cond = sprintf( ' data-show-if="%s" data-show-value="%s"', esc_attr( preg_replace( '/\[[^\[\]]*\]$/', '[' . $field['show_if'][0] . ']', $name ) ), esc_attr( $field['show_if'][1] ) );
+	}
 
-	echo '<div class="' . esc_attr( $class ) . '">';
+	echo '<div class="' . esc_attr( $class ) . '"' . $cond . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above
 
 	switch ( $type ) {
 		case 'checkbox':
@@ -175,7 +278,7 @@ function iluhin_admin_field( $name, $field, $value, $id ) {
 					esc_attr( $name ),
 					checked( (string) $value, (string) $opt, false ),
 					esc_html( $text ),
-					empty( $field['swatch'] ) ? '' : ' style="--sw:' . esc_attr( $opt ) . '"'
+					empty( $field['swatch'] ) ? '' : ' style="--sw:' . esc_attr( 'custom' === $opt ? 'conic-gradient(#f43f5e, #f59e0b, #a3e635, #22b8cf, #6366f1, #ec4899, #f43f5e)' : $opt ) . '"'
 				);
 			}
 			echo '</div>' . $help; // phpcs:ignore
@@ -214,6 +317,18 @@ function iluhin_admin_field( $name, $field, $value, $id ) {
 			iluhin_admin_repeater( $name, $field, is_array( $value ) ? $value : array(), $id );
 			break;
 
+		case 'color':
+			// the text box holds the value; the palette only fills it
+			printf(
+				'<label for="%1$s">%2$s</label><div class="ilu-color"><input type="color" value="%3$s" aria-label="Палитра" data-color-for="%1$s"><input id="%1$s" type="text" name="%4$s" value="%3$s" maxlength="7" pattern="#[0-9a-fA-F]{6}" spellcheck="false"></div>%5$s',
+				esc_attr( $id ),
+				esc_html( $label ),
+				esc_attr( $value ),
+				esc_attr( $name ),
+				$help // phpcs:ignore
+			);
+			break;
+
 		default:
 			$input = array(
 				'text'   => 'text',
@@ -247,7 +362,9 @@ function iluhin_admin_field( $name, $field, $value, $id ) {
 
 function iluhin_admin_repeater( $name, $field, $rows, $id ) {
 	$max = isset( $field['max'] ) ? (int) $field['max'] : 30;
-	printf( '<span class="ilu-label">%s</span>', esc_html( $field['label'] ) );
+	if ( '' !== $field['label'] ) {
+		printf( '<span class="ilu-label">%s</span>', esc_html( $field['label'] ) );
+	}
 	printf( '<div class="ilu-rep" data-max="%d">', (int) $max );
 	echo '<ol class="ilu-rep__list">';
 	foreach ( array_values( $rows ) as $i => $row ) {
@@ -274,9 +391,9 @@ function iluhin_admin_row( $name, $field, $row, $i, $id ) {
 		}
 	}
 	?>
-	<li class="ilu-row">
+	<li class="ilu-row is-closed">
 		<div class="ilu-row__bar">
-			<span class="ilu-row__title"><?php echo esc_html( $first ? wp_trim_words( $first, 8 ) : 'Новый пункт' ); ?></span>
+			<button type="button" class="ilu-row__title" data-fold aria-expanded="false"><?php echo esc_html( $first ? wp_trim_words( $first, 8 ) : 'Новый пункт' ); ?></button>
 			<button type="button" class="ilu-ico" data-up title="Выше" aria-label="Поднять выше"><span class="dashicons dashicons-arrow-up-alt2"></span></button>
 			<button type="button" class="ilu-ico" data-down title="Ниже" aria-label="Опустить ниже"><span class="dashicons dashicons-arrow-down-alt2"></span></button>
 			<button type="button" class="ilu-ico ilu-ico--del" data-del title="Удалить" aria-label="Удалить пункт"><span class="dashicons dashicons-trash"></span></button>
