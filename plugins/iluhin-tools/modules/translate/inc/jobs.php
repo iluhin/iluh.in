@@ -93,24 +93,24 @@ function ilt_translate_post( $post_id ) {
 }
 add_action( 'ilt_post_job', 'ilt_translate_post' );
 
-/** Title and excerpt go in one request; long content is split at blank lines. */
+/**
+ * Title, excerpt and content go in as few requests as fit: every request repeats the instructions,
+ * so a short post costs one request instead of two. Long content is split at blank lines.
+ */
 function ilt_translate_fields( array $fields, $lang ) {
-	$out   = array();
-	$short = array_diff_key( $fields, array( 'content' => 1 ) );
-	if ( $short ) {
-		$done = ilt_ai_translate( array_values( $short ), $lang );
-		if ( is_wp_error( $done ) ) {
-			return $done;
-		}
-		$out = array_combine( array_keys( $short ), $done );
-	}
+	$short  = array_diff_key( $fields, array( 'content' => 1 ) );
+	$chunks = array();
+	$seps   = array();
 	if ( isset( $fields['content'] ) ) {
 		list( $chunks, $seps ) = ilt_split( $fields['content'] );
-		$done                  = ilt_ai_translate( $chunks, $lang );
-		if ( is_wp_error( $done ) ) {
-			return $done;
-		}
-		$out['content'] = ilt_join( $done, $seps );
+	}
+	$done = ilt_ai_translate( array_merge( array_values( $short ), $chunks ), $lang );
+	if ( is_wp_error( $done ) ) {
+		return $done;
+	}
+	$out = $short ? array_combine( array_keys( $short ), array_slice( $done, 0, count( $short ) ) ) : array();
+	if ( isset( $fields['content'] ) ) {
+		$out['content'] = ilt_join( array_slice( $done, count( $short ) ), $seps );
 	}
 	return $out;
 }

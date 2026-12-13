@@ -39,26 +39,48 @@
       let step = 0;
       const tick = () => bar.style.setProperty("--p", total ? ++step / total : 1);
       log(`Страниц и записей к переводу: ${posts.length}, текстов сайта: ${pending}.`);
+      // three errors in a row mostly mean the daily allowance is over: the server waits for the next day
+      let fails = 0, errors = 0;
+      const failed = async (text, message) => {
+        log(text, true);
+        errors++;
+        if (++fails < 3) return false;
+        const r = await call("ilt_pause", { message });
+        log(`Сервис трижды подряд ответил ошибкой. Скорее всего, закончился дневной лимит. Перевод продолжится сам после ${r.until}; вкладку можно закрыть.`, true);
+        return true;
+      };
+      let stopped = false, guard = 100;
+      while (pending > 0 && guard-- > 0 && !stopped) {
+        try {
+          const r = await call("ilt_texts");
+          pending = r.pending || 0;
+          fails = 0;
+          $("#ilt-pending").textContent = pending;
+          log(`Тексты сайта: осталось ${pending}.`);
+        } catch (e) { stopped = await failed(`Тексты сайта: ${e.message}`, e.message); }
+        tick();
+      }
       for (const p of posts) {
-        try { await call("ilt_post", { id: p.id }); log(`Готово: ${p.title}`); }
-        catch (e) { log(`${p.title}: ${e.message}`, true); }
+        if (stopped) break;
+        try { await call("ilt_post", { id: p.id }); fails = 0; log(`Готово: ${p.title}`); }
+        catch (e) { stopped = await failed(`${p.title}: ${e.message}`, e.message); }
         tick();
       }
-      let guard = 100;
-      while (pending > 0 && guard-- > 0) {
-        const r = await call("ilt_texts");
-        pending = r.pending || 0;
-        $("#ilt-pending").textContent = pending;
-        log(`Тексты сайта: осталось ${pending}.`);
-        tick();
+      if (!stopped) {
+        bar.style.setProperty("--p", 1);
+        log(errors ? "Готово, но с ошибками: их видно выше. Нажмите «Перевести всё» ещё раз позже." : "Всё переведено.");
       }
-      bar.style.setProperty("--p", 1);
-      log("Всё переведено.");
     } catch (e) {
       log(e.message, true);
     } finally {
       all.disabled = false;
     }
+  });
+
+  const stop = $("#ilt-stop");
+  if (stop) stop.addEventListener("click", async () => {
+    stop.disabled = true;
+    try { await call("ilt_stop"); stop.closest("p").textContent = "Фоновый перевод остановлен."; } catch (e) { log(e.message, true); }
   });
 
   const test = $("#ilt-test");

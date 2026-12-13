@@ -32,6 +32,19 @@ $check( 'short text stays whole', array( 'короткий' ) === $one );
 $batches = ilt_batches( array_fill( 0, 95, 'слово' ) );
 $check( 'batches hold at most 40 items', 3 === count( $batches ) && 40 === count( $batches[0] ) );
 
+// Background run: the queue order, the pause after errors in a row, the next day.
+$mk = function ( $id, $type, $date ) {
+	return (object) array( 'ID' => $id, 'post_type' => $type, 'post_date_gmt' => $date );
+};
+$order = ilt_bulk_sort( array( $mk( 1, 'post', '2020-01-01' ), $mk( 2, 'portfolio', '2019-01-01' ), $mk( 3, 'post', '2026-01-01' ), $mk( 4, 'page', '2015-01-01' ) ) );
+$check( 'queue: pages, works, then posts from the newest', array( 4, 2, 3, 1 ) === $order );
+$now = gmmktime( 21, 30, 0, 12, 14, 2026 );
+$check( 'next day starts ten minutes after UTC midnight', gmmktime( 0, 10, 0, 12, 15, 2026 ) === ilt_bulk_next_day( $now ) );
+$s = ilt_bulk_failed( ilt_bulk_failed( array( 'fails' => 0, 'skip' => array(), 'until' => 0, 'note' => '' ), 'x', 7 ), 'x', 8 );
+$check( 'two errors skip their posts but do not pause', 0 === $s['until'] && array( 7, 8 ) === $s['skip'] );
+$s = ilt_bulk_failed( $s, 'limit', 9 );
+$check( 'the third error in a row pauses until the next day', $s['until'] > time() && 0 === $s['fails'] && array() === $s['skip'] && 'limit' === $s['note'] );
+
 // Parsing the AI answer.
 $check( 'parse plain json', array( 'a', 'b' ) === ilt_parse_translations( '{"translations":["a","b"]}', 2 ) );
 $check( 'parse fenced json', array( 'a' ) === ilt_parse_translations( "```json\n{\"translations\":[\"a\"]}\n```", 1 ) );

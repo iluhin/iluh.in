@@ -55,17 +55,7 @@ function ilt_admin_url( $tab, $args = array() ) {
 
 /** Published posts of the translated types, newest first. */
 function ilt_admin_post_ids() {
-	$ids = get_posts(
-		array(
-			'post_type'      => ilt_post_types(),
-			'post_status'    => 'publish',
-			'posts_per_page' => -1,
-			'fields'         => 'ids',
-			'orderby'        => 'modified',
-		)
-	);
-	update_postmeta_cache( $ids );
-	return $ids;
+	return ilt_bulk_ids();
 }
 
 function ilt_admin_page() {
@@ -130,7 +120,11 @@ function ilt_tab_status() {
 	$pending = count( (array) get_option( ILT_PENDING, array() ) );
 	$error   = (string) get_option( 'ilt_last_error', '' );
 	echo '<section class="ilt-card ilt-card--wide"><h2>Перевести всё</h2>';
-	echo '<p>Переводит всё, что ещё не переведено или устарело: страницы, записи, работы и тексты темы. Поправленное вручную не трогает. Можно закрыть вкладку: недоделанное продолжится в фоне.</p>';
+	echo '<p>Переводит всё, что ещё не переведено или устарело, по порядку: тексты темы, страницы, работы, затем записи блога от новых к старым. Поправленное вручную не трогает. Вкладку можно закрыть: через 10 минут перевод продолжится в фоне. Если сервис трижды подряд ответит ошибкой (обычно это конец дневного лимита), перевод сам подождёт до следующего дня.</p>';
+	$bulk = ilt_bulk_status_text();
+	if ( $bulk ) {
+		printf( '<p class="ilt-bulk"><strong>%s</strong> <button type="button" class="button-link" id="ilt-stop">Остановить</button></p>', esc_html( $bulk ) );
+	}
 	printf( '<p>Текстов ждут перевода: <strong id="ilt-pending">%d</strong></p>', (int) $pending );
 	if ( $error ) {
 		printf( '<p class="ilt-error">Последняя ошибка: %s</p>', esc_html( $error ) );
@@ -322,6 +316,7 @@ add_action(
 	'wp_ajax_ilt_plan',
 	function () {
 		ilt_ajax_guard();
+		ilt_bulk_start();
 		$todo = array();
 		foreach ( ilt_admin_post_ids() as $id ) {
 			foreach ( array_keys( ilt_targets() ) as $lang ) {
@@ -347,6 +342,7 @@ add_action(
 	'wp_ajax_ilt_post',
 	function () {
 		ilt_ajax_guard();
+		ilt_bulk_seen();
 		$id   = isset( $_POST['id'] ) ? absint( $_POST['id'] ) : 0;
 		$done = $id ? ilt_translate_post( $id ) : new WP_Error( 'ilt_id', 'Нет такой записи.' );
 		if ( is_wp_error( $done ) ) {
@@ -360,11 +356,38 @@ add_action(
 	'wp_ajax_ilt_texts',
 	function () {
 		ilt_ajax_guard();
+		ilt_bulk_seen();
 		$left = ilt_translate_strings( 60 );
 		if ( is_wp_error( $left ) ) {
 			wp_send_json_error( array( 'message' => $left->get_error_message() ) );
 		}
 		wp_send_json_success( array( 'pending' => $left ) );
+	}
+);
+
+/** The tab gave up after errors in a row: the background run waits for the next day. */
+add_action(
+	'wp_ajax_ilt_pause',
+	function () {
+		ilt_ajax_guard();
+		$s          = ilt_bulk_state();
+		$s['on']    = true;
+		$s['until'] = ilt_bulk_next_day();
+		$s['fails'] = 0;
+		$s['skip']  = array();
+		$s['note']  = isset( $_POST['message'] ) ? sanitize_text_field( wp_unslash( $_POST['message'] ) ) : '';
+		ilt_bulk_save( $s );
+		ilt_bulk_schedule( $s['until'] );
+		wp_send_json_success( array( 'until' => wp_date( 'j F, H:i', $s['until'] ) ) );
+	}
+);
+
+add_action(
+	'wp_ajax_ilt_stop',
+	function () {
+		ilt_ajax_guard();
+		ilt_bulk_stop();
+		wp_send_json_success();
 	}
 );
 

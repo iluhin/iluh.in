@@ -24,6 +24,7 @@ require ILT_DIR . '/inc/store.php';
 require ILT_DIR . '/inc/html.php';
 require ILT_DIR . '/inc/ai.php';
 require ILT_DIR . '/inc/jobs.php';
+require ILT_DIR . '/inc/bulk.php';
 require ILT_DIR . '/inc/flags.php';
 require ILT_DIR . '/inc/front.php';
 require ILT_DIR . '/inc/sitemap.php';

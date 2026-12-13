@@ -220,28 +220,34 @@ function ilt_openai_request( array $texts, $lang ) {
 	if ( '' === $key ) {
 		return new WP_Error( 'ilt_key', 'Не задан ключ API.' );
 	}
-	$url  = ilt_base_url() . '/chat/completions';
-	$data = ilt_post_json(
-		$url,
-		array(
-			'content-type'  => 'application/json',
-			'authorization' => 'Bearer ' . $key,
-		),
-		array(
-			'model'           => (string) ilt_opt( 'model' ),
-			'messages'        => array(
-				array(
-					'role'    => 'system',
-					'content' => ilt_system_prompt( $lang ),
-				),
-				array(
-					'role'    => 'user',
-					'content' => ilt_user_prompt( $texts ),
-				),
-			),
-			'response_format' => array( 'type' => 'json_object' ),
-		)
+	$url     = ilt_base_url() . '/chat/completions';
+	$headers = array(
+		'content-type'  => 'application/json',
+		'authorization' => 'Bearer ' . $key,
 	);
+	$body    = array(
+		'model'           => (string) ilt_opt( 'model' ),
+		'messages'        => array(
+			array(
+				'role'    => 'system',
+				'content' => ilt_system_prompt( $lang ),
+			),
+			array(
+				'role'    => 'user',
+				'content' => ilt_user_prompt( $texts ),
+			),
+		),
+		'response_format' => array( 'type' => 'json_object' ),
+	);
+	// Translation needs little thinking, and thinking is paid like output: gpt-oss is asked to keep it short.
+	if ( false !== stripos( $body['model'], 'gpt-oss' ) ) {
+		$body['reasoning_effort'] = 'low';
+	}
+	$data = ilt_post_json( $url, $headers, $body );
+	if ( is_wp_error( $data ) && isset( $body['reasoning_effort'] ) && 0 === strpos( $data->get_error_message(), 'Сервис ответил 400' ) ) {
+		unset( $body['reasoning_effort'] ); // a service that does not know the option
+		$data = ilt_post_json( $url, $headers, $body );
+	}
 	if ( is_wp_error( $data ) ) {
 		return $data;
 	}
