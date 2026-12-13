@@ -439,7 +439,7 @@ add_action(
 		$id   = isset( $_POST['id'] ) ? absint( $_POST['id'] ) : 0;
 		$done = $id ? ilt_translate_post( $id ) : new WP_Error( 'ilt_id', 'Нет такой записи.' );
 		if ( is_wp_error( $done ) ) {
-			wp_send_json_error( array( 'message' => $done->get_error_message() ) );
+			wp_send_json_error( array( 'message' => $done->get_error_message(), 'service' => ilt_is_service_error( $done ) ) );
 		}
 		wp_send_json_success();
 	}
@@ -452,7 +452,7 @@ add_action(
 		ilt_bulk_seen();
 		$left = ilt_translate_strings( 60 );
 		if ( is_wp_error( $left ) ) {
-			wp_send_json_error( array( 'message' => $left->get_error_message() ) );
+			wp_send_json_error( array( 'message' => $left->get_error_message(), 'service' => ilt_is_service_error( $left ) ) );
 		}
 		wp_send_json_success( array( 'pending' => $left ) );
 	}

@@ -159,9 +159,14 @@ function ilt_bulk_run() {
 		set_time_limit( 600 ); // phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged
 	}
 	$start = time();
+	$texts = true;
 	while ( time() - $start < 180 ) {
-		if ( get_option( ILT_PENDING, array() ) ) {
+		if ( $texts && get_option( ILT_PENDING, array() ) ) {
 			$left = ilt_translate_strings( 60 );
+			if ( is_wp_error( $left ) && ! ilt_is_service_error( $left ) ) {
+				$texts = false; // these texts keep failing: go on with the pages, try them again next run
+				continue;
+			}
 			if ( is_wp_error( $left ) ) {
 				$s = ilt_bulk_failed( $s, $left->get_error_message() );
 				break;
@@ -180,6 +185,10 @@ function ilt_bulk_run() {
 		$done = ilt_translate_post( $id );
 		if ( is_wp_error( $done ) ) {
 			update_option( 'ilt_last_error', $done->get_error_message(), false );
+			if ( ! ilt_is_service_error( $done ) ) {
+				$s['skip'][] = (int) $id; // a problem with this post's text, not with the service
+				continue;
+			}
 			$s = ilt_bulk_failed( $s, $done->get_error_message(), $id );
 			if ( $s['until'] ) {
 				break;
@@ -201,7 +210,7 @@ function ilt_bulk_status_text() {
 	}
 	if ( $s['until'] > time() ) {
 		return sprintf(
-			'Перевод на паузе до %s: сервис несколько раз подряд ответил ошибкой («%s»). Обычно это значит, что дневной лимит закончился. Дальше продолжится само.',
+			'Перевод на паузе до %s: сервис трижды подряд ответил ошибкой («%s»). Если это дневной лимит, дальше продолжится само; если другая причина, исправьте её и нажмите «Перевести всё».',
 			wp_date( 'j F, H:i', $s['until'] ),
 			$s['note']
 		);

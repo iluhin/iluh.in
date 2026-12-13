@@ -19,8 +19,8 @@ function ilt_ai_translate( array $texts, $lang ) {
 	$out   = array();
 	foreach ( ilt_batches( $texts ) as $batch ) {
 		$done = ilt_ai_request( $batch, $lang );
-		// A model sometimes merges or drops items in a long list: retry them one by one.
-		if ( is_wp_error( $done ) && 'ilt_shape' === $done->get_error_code() && count( $batch ) > 1 ) {
+		// A model sometimes merges, drops or runs out of room in a long list: retry the items one by one.
+		if ( is_wp_error( $done ) && ! ilt_is_service_error( $done ) && count( $batch ) > 1 ) {
 			$done = array();
 			foreach ( $batch as $one ) {
 				$single = ilt_ai_request( array( $one ), $lang );
@@ -36,6 +36,14 @@ function ilt_ai_translate( array $texts, $lang ) {
 		$out = array_merge( $out, $done );
 	}
 	return $out;
+}
+
+/**
+ * True when the service itself failed (no connection, an HTTP error such as a used-up limit or a bad key),
+ * false when it answered but the translation came out wrong: that is about one text, not the service.
+ */
+function ilt_is_service_error( WP_Error $error ) {
+	return in_array( $error->get_error_code(), array( 'ilt_http', 'ilt_api', 'ilt_key' ), true );
 }
 
 /** Groups texts so one request stays small: at most 40 items and ILT_CHUNK bytes. */
@@ -233,6 +241,10 @@ function ilt_openai_request( array $texts, $lang ) {
 		),
 		'response_format' => array( 'type' => 'json_object' ),
 	);
+	// Workers AI cuts every answer at 256 tokens unless told otherwise; 8192 fits a whole ILT_CHUNK with room to spare.
+	if ( 'cloudflare' === ilt_opt( 'provider' ) ) {
+		$body['max_tokens'] = 8192;
+	}
 	// Translation needs little thinking, and thinking is paid like output: gpt-oss is asked to keep it short and literal.
 	if ( false !== stripos( $body['model'], 'gpt-oss' ) ) {
 		$body['reasoning_effort'] = 'low';

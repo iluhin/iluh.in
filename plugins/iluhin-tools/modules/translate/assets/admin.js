@@ -13,7 +13,7 @@
     Object.entries(data).forEach(([k, v]) => body.append(k, v));
     const res = await fetch(cfg.ajax, { method: "POST", body, credentials: "same-origin" });
     const json = await res.json().catch(() => ({ success: false, data: { message: `Ошибка сервера (${res.status})` } }));
-    if (!json.success) throw new Error(json.data?.message || "Не получилось.");
+    if (!json.success) throw Object.assign(new Error(json.data?.message || "Не получилось."), { service: json.data?.service !== false });
     return json.data || {};
   };
 
@@ -39,14 +39,14 @@
       let step = 0;
       const tick = () => bar.style.setProperty("--p", total ? ++step / total : 1);
       log(`Страниц и записей к переводу: ${posts.length}, текстов сайта: ${pending}.`);
-      // three errors in a row mostly mean the daily allowance is over: the server waits for the next day
+      // three service errors in a row mostly mean the daily allowance is over: the server waits for the next day
       let fails = 0, errors = 0;
-      const failed = async (text, message) => {
+      const failed = async (text, e) => {
         log(text, true);
         errors++;
-        if (++fails < 3) return false;
-        const r = await call("ilt_pause", { message });
-        log(`Сервис трижды подряд ответил ошибкой. Скорее всего, закончился дневной лимит. Перевод продолжится сам после ${r.until}; вкладку можно закрыть.`, true);
+        if (!e.service || ++fails < 3) return false;
+        const r = await call("ilt_pause", { message: e.message });
+        log(`Сервис трижды подряд ответил ошибкой. Если это дневной лимит, перевод продолжится сам после ${r.until}, вкладку можно закрыть. Если причина другая (например, неверный ключ), исправьте настройки и нажмите «Перевести всё» снова.`, true);
         return true;
       };
       let stopped = false, guard = 100;
@@ -57,13 +57,16 @@
           fails = 0;
           $("#ilt-pending").textContent = pending;
           log(`Тексты сайта: осталось ${pending}.`);
-        } catch (e) { stopped = await failed(`Тексты сайта: ${e.message}`, e.message); }
+        } catch (e) {
+          stopped = await failed(`Тексты сайта: ${e.message}`, e);
+          if (!e.service) break; // the same texts would fail again: go on with the pages
+        }
         tick();
       }
       for (const p of posts) {
         if (stopped) break;
         try { await call("ilt_post", { id: p.id }); fails = 0; log(`Готово: ${p.title}`); }
-        catch (e) { stopped = await failed(`${p.title}: ${e.message}`, e.message); }
+        catch (e) { stopped = await failed(`${p.title}: ${e.message}`, e); }
         tick();
       }
       if (!stopped) {

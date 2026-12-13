@@ -108,6 +108,12 @@ add_filter( 'pre_http_request', $spy = function ( $pre, $args, $url ) use ( &$se
 ilt_ai_request( array( 'x' ), 'en' );
 remove_filter( 'pre_http_request', $spy, 10 );
 $check( 'cloudflare goes to its own chat address', 'https://api.cloudflare.com/client/v4/accounts/abc/ai/v1/chat/completions' === $sent );
+$body = null;
+add_filter( 'pre_http_request', $spy = function ( $pre, $args ) use ( &$body ) { $body = json_decode( $args['body'], true ); return new WP_Error( 'spy', 'stopped' ); }, 10, 2 );
+ilt_ai_request( array( 'x' ), 'en' );
+remove_filter( 'pre_http_request', $spy, 10 );
+$check( 'cloudflare is asked for long answers, not its 256-token default', 8192 === $body['max_tokens'] );
+$check( 'a cut answer is about the text, a refused request about the service', ! ilt_is_service_error( new WP_Error( 'ilt_long', 'x' ) ) && ilt_is_service_error( new WP_Error( 'ilt_api', 'x' ) ) );
 $check( 'help links are escaped', '<a href="https://x.test/a" target="_blank" rel="noopener noreferrer">X &amp; Y</a> &lt;b&gt;' === ilt_rich( '[X & Y](https://x.test/a) <b>' ) );
 
 // Test provider keeps markup.
