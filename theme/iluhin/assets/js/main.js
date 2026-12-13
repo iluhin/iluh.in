@@ -342,6 +342,20 @@
     if (/^#discuss(:|$)/.test(location.hash)) ask(topicOf(location.hash));
   }
 
+  // experience: long task texts show one line, the button opens the rest
+  $$(".roles__more").forEach((btn) => {
+    const text = btn.previousElementSibling;
+    const fit = () => { btn.hidden = !text.classList.contains("is-open") && text.scrollHeight <= text.clientHeight + 2; };
+    btn.addEventListener("click", () => {
+      const open = text.classList.toggle("is-open");
+      btn.setAttribute("aria-expanded", String(open));
+      btn.textContent = open ? "Свернуть" : "Развернуть";
+    });
+    fit();
+    addEventListener("resize", fit, { passive: true });
+  });
+  $$("[data-print]").forEach((b) => b.addEventListener("click", () => print()));
+
   // footer: the "©" chip opens the full line on a tap or click (hover and focus are handled in CSS)
   const foot = $("#siteFoot");
   if (foot) {

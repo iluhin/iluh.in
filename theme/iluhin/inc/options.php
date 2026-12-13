@@ -189,6 +189,27 @@ function iluhin_upgrade_facts() {
 }
 add_action( 'init', 'iluhin_upgrade_facts' );
 
+/** The /resume/ page for the full CV, made once if the site has none (an existing one keeps its content). */
+function iluhin_upgrade_resume_page() {
+	if ( get_option( 'iluhin_resume_v1' ) || ! current_user_can( 'publish_pages' ) ) {
+		return;
+	}
+	update_option( 'iluhin_resume_v1', 1, true );
+	if ( get_page_by_path( 'resume' ) ) {
+		return;
+	}
+	wp_insert_post(
+		array(
+			'post_type'     => 'page',
+			'post_status'   => 'publish',
+			'post_title'    => 'Резюме',
+			'post_name'     => 'resume',
+			'page_template' => 'page-resume.php',
+		)
+	);
+}
+add_action( 'admin_init', 'iluhin_upgrade_resume_page' );
+
 /** Read one value: iluhin_get( 'hero', 'role' ). */
 function iluhin_get( $sec, $key = null ) {
 	$all = iluhin_settings();

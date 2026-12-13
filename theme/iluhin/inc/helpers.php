@@ -156,6 +156,33 @@ function iluhin_panel_close() {
 }
 
 /** "© 2026 Name" line used in footers. */
+/** Up to two capital letters of a company for a logo stand-in: the name in «quotes», after the last comma, or the title itself. */
+function iluhin_monogram( $title ) {
+	$name  = preg_match( '/«([^»]+)»/u', (string) $title, $m ) ? $m[1] : trim( (string) preg_replace( '/^.*,/u', '', (string) $title ) );
+	$out   = '';
+	foreach ( array_slice( preg_split( '/[\s\-]+/u', $name, -1, PREG_SPLIT_NO_EMPTY ), 0, 2 ) as $word ) {
+		$out .= mb_strtoupper( mb_substr( $word, 0, 1 ) );
+	}
+	return $out;
+}
+
+/** About facts ready to print: {age} filled from the birth date, rows without a date dropped. */
+function iluhin_about_facts() {
+	$s   = iluhin_get( 'about' );
+	$out = array();
+	foreach ( (array) $s['facts'] as $f ) {
+		if ( false !== strpos( $f['value'], '{age}' ) ) {
+			$age = iluhin_age( isset( $s['birth'] ) ? $s['birth'] : '' );
+			if ( '' === $age ) {
+				continue;
+			}
+			$f['value'] = str_replace( '{age}', $age, $f['value'] );
+		}
+		$out[] = $f;
+	}
+	return $out;
+}
+
 /** Russian plural: iluhin_plural( 3, 'год', 'года', 'лет' ) gives "года". */
 function iluhin_plural( $n, $one, $few, $many ) {
 	$n  = abs( (int) $n ) % 100;

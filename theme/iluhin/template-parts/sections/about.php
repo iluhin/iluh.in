@@ -11,18 +11,10 @@ defined( 'ABSPATH' ) || exit;
 $s = iluhin_get( 'about' );
 iluhin_panel_open( 'about' );
 ?>
-<?php if ( $s['facts'] ) : ?>
+<?php $facts = iluhin_about_facts(); ?>
+<?php if ( $facts ) : ?>
 	<dl class="facts" data-r>
-		<?php foreach ( $s['facts'] as $f ) : ?>
-			<?php
-			if ( false !== strpos( $f['value'], '{age}' ) ) {
-				$age = iluhin_age( isset( $s['birth'] ) ? $s['birth'] : '' );
-				if ( '' === $age ) {
-					continue;
-				}
-				$f['value'] = str_replace( '{age}', $age, $f['value'] );
-			}
-			?>
+		<?php foreach ( $facts as $f ) : ?>
 			<dt><?php echo esc_html( $f['label'] ); ?></dt>
 			<dd>
 				<?php if ( is_email( $f['value'] ) ) : ?>

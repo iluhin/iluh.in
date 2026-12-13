@@ -18,10 +18,7 @@ iluhin_panel_open( 'path' );
 <?php endif; ?>
 <ol class="roles">
 	<?php foreach ( $s['roles'] as $r ) : ?>
-		<li data-r>
-			<span class="num"><?php echo esc_html( $r['year'] ); ?></span>
-			<div><h4><?php echo esc_html( $r['title'] ); ?></h4><?php if ( $r['text'] ) : ?><p><?php echo esc_html( $r['text'] ); ?></p><?php endif; ?></div>
-		</li>
+		<?php get_template_part( 'template-parts/cv-role', null, array( 'role' => $r ) ); ?>
 	<?php endforeach; ?>
 </ol>
 </div>

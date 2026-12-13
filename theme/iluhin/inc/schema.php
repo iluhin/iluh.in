@@ -165,7 +165,8 @@ function iluhin_schema() {
 					'fields'  => array(
 						'year'  => array( 'type' => 'text', 'label' => 'Год' ),
 						'title' => array( 'type' => 'text', 'label' => 'Должность и компания' ),
-						'text'  => array( 'type' => 'text', 'label' => 'Что делал' ),
+						'logo'  => array( 'type' => 'image', 'label' => 'Логотип компании', 'help' => 'Квадратный, от 120 px. Без логотипа покажутся буквы названия.' ),
+						'text'  => array( 'type' => 'textarea', 'label' => 'Что делал', 'help' => 'Можно подробно, с абзацами. На главной видна первая строка и кнопка «Развернуть», в полном резюме текст целиком.' ),
 					),
 					'default' => array(
 						array( 'year' => '2026', 'title' => 'Цифровые решения, пивоварня «Пилигрим»', 'text' => 'Сайт с доставкой, почта на домене, Bitrix24 и автоматизация.' ),
@@ -197,7 +198,8 @@ function iluhin_schema() {
 						array( 'year' => '2001', 'title' => 'УКЦ ComLine', 'text' => 'Графический дизайн в Photoshop, основы веб-дизайна.', 'doc' => 0 ),
 					),
 				),
-				'link_label' => array( 'type' => 'text', 'label' => 'Ссылка под списком', 'default' => 'Полное резюме' ),
+				'skills'     => array( 'type' => 'textarea', 'label' => 'Навыки (по строке)', 'default' => "Сайты на WordPress\nHTML, CSS, JavaScript\nBitrix24 и 1С\nАвтоматизация процессов\nУправление командой\nОбучение персонала\nФото, видео и монтаж\nТексты и SEO", 'help' => 'Показываются на странице полного резюме.' ),
+				'link_label' => array( 'type' => 'text', 'label' => 'Ссылка под списком', 'default' => 'Полное резюме', 'help' => 'Страница /resume/ с шаблоном «Полное резюме» собирается сама из этих настроек: опыт, образование, навыки, факты и контакты. Её можно распечатать или сохранить в PDF.' ),
 				'link_url'   => array( 'type' => 'url', 'label' => 'Адрес ссылки', 'default' => '/resume/' ),
 			),
 		),
