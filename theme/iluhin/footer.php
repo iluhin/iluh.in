@@ -46,7 +46,7 @@ if ( 'off' === $wip && isset( $_GET['wip'] ) ) { // phpcs:ignore WordPress.Secur
 <?php if ( 'off' !== $wip ) : // main.js lands the stamp mid-screen on the first visit of a session ?>
 	<div class="wip" id="wip" data-state="seal">
 		<button type="button" class="wip__stamp" aria-expanded="false" aria-controls="wipNote"><span>Сайт</span><b><?php echo 'updating' === $wip ? 'обновляется' : 'в разработке'; ?></b></button>
-		<p class="wip__note glass" id="wipNote"><?php echo esc_html( iluhin_get( 'look', 'wip_text' ) ); ?></p>
+		<p class="wip__note glass" id="wipNote"><?php echo iluhin_kses_inline( iluhin_get( 'look', 'wip_text' ) ); ?></p>
 	</div>
 <?php endif; ?>
 <?php if ( iluhin_work_dialog_needed() ) : // filled from the clicked card by main.js ?>

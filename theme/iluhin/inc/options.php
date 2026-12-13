@@ -242,7 +242,29 @@ function iluhin_get( $sec, $key = null ) {
 	return isset( $all[ $sec ][ $key ] ) ? $all[ $sec ][ $key ] : '';
 }
 
+/** Text with the inline HTML of iluhin_inline_html(); #discuss:Topic links survive (kses reads "#discuss:" as a scheme). */
+function iluhin_kses_inline( $html ) {
+	return wp_kses( (string) $html, iluhin_inline_html(), array_merge( wp_allowed_protocols(), array( '#discuss' ) ) );
+}
+
+/** Tags allowed in text fields marked 'html'. */
+function iluhin_inline_html() {
+	return array(
+		'a'      => array( 'href' => true, 'target' => true, 'rel' => true, 'title' => true, 'data-discuss' => true ),
+		'strong' => array(),
+		'b'      => array(),
+		'em'     => array(),
+		'i'      => array(),
+		'br'     => array(),
+	);
+}
+
 function iluhin_sanitize_field( $field, $raw ) {
+	if ( ! empty( $field['html'] ) ) {
+		// a bare <a> after a link is a mistyped </a>
+		$html = preg_replace( '~(<a\s[^>]*>[^<]*)<a>~i', '$1</a>', trim( (string) $raw ) );
+		return force_balance_tags( iluhin_kses_inline( $html ) );
+	}
 	switch ( $field['type'] ) {
 		case 'checkbox':
 			return ! empty( $raw );

@@ -1006,6 +1006,7 @@ html[data-bg="rays"] .ambient::before { width: 220vmax; height: 220vmax; left: c
 .wip__stamp span { font-size: .8em; opacity: .85; }
 .wip__stamp b { margin-top: 3px; font-size: 1.4em; font-weight: 600; }
 .wip__note { position: absolute; left: 0; bottom: calc(100% + 16px); width: min(320px, calc(100vw - 2 * var(--f) - 36px)); padding: 12px 16px; border-radius: 16px; font-size: 13.5px; line-height: 1.45; color: var(--soft); opacity: 0; translate: 0 8px; pointer-events: none; transition: opacity .3s, translate .3s var(--ease); }
+.wip__note a { color: var(--acc-ink); text-underline-offset: 3px; }
 .wip[data-state="open"] .wip__note { opacity: 1; translate: 0; pointer-events: auto; }
 .wip[data-state="big"] { inset: 0; display: grid; place-content: center; justify-items: center; gap: 28px; background: color-mix(in oklab, var(--bg) 45%, transparent); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); cursor: pointer; }
 .wip[data-state="big"] .wip__stamp { font-size: clamp(20px, 3.4vw, 34px); padding: .45em .8em .55em; border-width: 5px; outline-width: 2px; outline-offset: 5px; animation: wip-thud .6s cubic-bezier(.2, 1.5, .4, 1) both; }
