@@ -27,14 +27,14 @@ defined( 'ABSPATH' ) || exit;
 </footer>
 <?php $c = iluhin_get( 'contact' ); ?>
 <?php if ( $c['cookie_on'] && $c['cookie_text'] ) : // shown by main.js until the visitor accepts ?>
-	<div class="cookie glass" id="cookie" role="region" aria-label="Уведомление о cookie" hidden>
+	<div class="cnote glass" id="cnote" role="region" aria-label="Уведомление о файлах" hidden>
 		<p>
 			<?php echo esc_html( $c['cookie_text'] ); ?>
 			<?php if ( $c['cookie_link'] && $c['privacy_url'] ) : ?>
 				<a href="<?php echo esc_url( iluhin_url( $c['privacy_url'] ) ); ?>"><?php echo esc_html( $c['cookie_link'] ); ?></a>
 			<?php endif; ?>
 		</p>
-		<button type="button" class="btn btn--acc" id="cookieOk"><?php echo esc_html( $c['cookie_btn'] ? $c['cookie_btn'] : 'OK' ); ?></button>
+		<button type="button" class="btn btn--acc" id="cnoteOk"><?php echo esc_html( $c['cookie_btn'] ? $c['cookie_btn'] : 'OK' ); ?></button>
 	</div>
 <?php endif; ?>
 <?php

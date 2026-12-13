@@ -454,6 +454,17 @@
     addEventListener("keydown", (e) => { if (e.key === "Escape" && foot.classList.contains("is-on")) { setFoot(false); chip.focus(); } });
   }
 
+  // cookie notice on every page: shown until accepted, the choice is kept for a year. Neutral names
+  // (cnote, not "cookie"), because some ad blockers hide buttons whose id mentions cookies.
+  const cnote = $("#cnote");
+  if (cnote && !document.cookie.split("; ").includes("iluhin_cookie=1")) {
+    cnote.hidden = false;
+    $("#cnoteOk").addEventListener("click", () => {
+      document.cookie = "iluhin_cookie=1; max-age=31536000; path=/; SameSite=Lax";
+      cnote.hidden = true;
+    });
+  }
+
   // "always fresh": a copy of the page from the browser's cache that is older than the deployed
   // build reloads itself once, past any page cache (the _v mark is taken off the address again)
   const build = cfg.build;
@@ -627,15 +638,6 @@
     requestAnimationFrame(tick);
   };
 
-  // cookie notice: shown until accepted, the choice is kept for a year
-  const cookie = $("#cookie");
-  if (cookie && !document.cookie.split("; ").includes("iluhin_cookie=1")) {
-    cookie.hidden = false;
-    $("#cookieOk").addEventListener("click", () => {
-      document.cookie = "iluhin_cookie=1; max-age=31536000; path=/; SameSite=Lax";
-      cookie.hidden = true;
-    });
-  }
 
 
   // reviews grid: long reviews are clamped, the button shows the rest

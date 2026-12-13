@@ -633,13 +633,13 @@ html.is-loading .hero__photo, html.is-loading .hero__photo img { animation-play-
 .soc--nowapp { --brand: #111; }
 .socials__note { margin-top: 10px; font-size: 11.5px; line-height: 1.45; color: var(--dim); }
 /* cookie notice above the footer pill */
-.cookie { position: fixed; z-index: 58; left: 50%; bottom: calc(var(--f) + 56px + var(--sb, 0px)); translate: -50% 0; display: flex; align-items: center; gap: 16px; width: min(620px, calc(100vw - 2 * var(--f) - 24px)); padding: 14px 14px 14px 20px; border-radius: 20px; font-size: 13.5px; line-height: 1.45; color: var(--soft); animation: rise .5s var(--ease) both; }
-.cookie[hidden] { display: none; }
-.cookie a { color: var(--acc-ink); text-underline-offset: 3px; }
-.cookie .btn { flex: none; min-height: 40px; padding: 0 18px; font-size: 13px; }
+.cnote { position: fixed; z-index: 71; left: 50%; bottom: calc(var(--f) + 56px + var(--sb, 0px)); translate: -50% 0; display: flex; align-items: center; gap: 16px; width: min(620px, calc(100vw - 2 * var(--f) - 24px)); padding: 14px 14px 14px 20px; border-radius: 20px; font-size: 13.5px; line-height: 1.45; color: var(--soft); animation: rise .5s var(--ease) both; }
+.cnote[hidden] { display: none; }
+.cnote a { color: var(--acc-ink); text-underline-offset: 3px; }
+.cnote .btn { flex: none; min-height: 40px; padding: 0 18px; font-size: 13px; }
 @keyframes rise { from { opacity: 0; translate: -50% 16px; } }
-@media (max-width: 480px) { .cookie { flex-direction: column; align-items: stretch; } .cookie .btn { justify-content: center; } }
-@media (prefers-reduced-motion: reduce) { .cookie { animation: none; } }
+@media (max-width: 480px) { .cnote { flex-direction: column; align-items: stretch; } .cnote .btn { justify-content: center; } }
+@media (prefers-reduced-motion: reduce) { .cnote { animation: none; } }
 .form { display: grid; gap: 14px; margin-top: 22px; padding: 24px; border-radius: 20px; }
 /* contact details beside the form once the panel body is wide enough (about 720px), so the fields stay short.
    Wrapping flex, not a size container: in the horizontal ribbon Chrome left the reveal transitions inside
@@ -1318,7 +1318,7 @@ html.has-modal { overflow: hidden; }
 @media print {
   @page { size: A4; margin: 14mm; }
   html, body { background: #fff !important; color: #111 !important; }
-  .rail, .dock, .site-foot, .cookie, .wip, .toast, .mdl, .loader, .ambient, .frame, .scrim, .skip, .cvhero__acts, #wpadminbar { display: none !important; }
+  .rail, .dock, .site-foot, .cnote, .wip, .toast, .mdl, .loader, .ambient, .frame, .scrim, .skip, .cvhero__acts, #wpadminbar { display: none !important; }
   * { color: #111 !important; box-shadow: none !important; text-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; animation: none !important; transition: none !important; }
   .glass, .glass::before, .glass::after { background: none !important; border-color: #ccc !important; }
   [data-r] { opacity: 1 !important; transform: none !important; translate: none !important; }
