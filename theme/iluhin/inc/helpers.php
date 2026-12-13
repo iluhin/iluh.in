@@ -200,6 +200,13 @@ function iluhin_about_facts() {
 	return $out;
 }
 
+/** Id of the published privacy policy page from Contacts settings, 0 if none. */
+function iluhin_privacy_page() {
+	$url = iluhin_get( 'contact', 'privacy_url' );
+	$id  = $url ? url_to_postid( iluhin_url( $url ) ) : 0;
+	return $id && 'publish' === get_post_status( $id ) ? (int) $id : 0;
+}
+
 /** Freelance status badge: a quiet pill with a live dot when open to projects. */
 function iluhin_freelance_badge() {
 	$s  = iluhin_get( 'about' );

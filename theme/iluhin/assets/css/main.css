@@ -1053,6 +1053,15 @@ html.has-modal { overflow: hidden; }
 .wdlg__acts .btn { flex: 1 1 auto; justify-content: center; min-height: 46px; padding: 0 20px; font-size: 13.5px; }
 /* "discuss" popup */
 .mdl--ask { max-width: min(620px, calc(100vw - 32px)); }
+.mdl--doc { max-width: min(760px, calc(100vw - 32px)); }
+.mdl--doc .mdl__in { padding: 30px 30px 22px; }
+.doc__title { padding-right: 48px; }
+.doc__body { margin-top: 16px; font-size: 15px; line-height: 1.65; color: var(--soft); }
+.doc__body h2, .doc__body h3 { margin: 1.4em 0 .5em; font-size: 17px; color: var(--ink); }
+.doc__wait { color: var(--dim); }
+.doc__foot { margin: 22px 0 0; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13.5px; }
+.doc__foot a { display: inline-flex; align-items: center; gap: 6px; color: var(--acc-ink); text-decoration: none; }
+.doc__foot a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .mdl--ask .mdl__in { padding: 30px 28px 26px; }
 .ask__head { padding-right: 44px; }
 .ask__title { margin: 0; font: 500 clamp(26px, 2.6vw, 34px)/1.1 Oswald, sans-serif; text-transform: uppercase; }

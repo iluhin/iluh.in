@@ -96,6 +96,17 @@ if ( 'off' === $wip && isset( $_GET['wip'] ) ) { // phpcs:ignore WordPress.Secur
 		</div>
 	</div>
 </dialog>
+<?php $iluhin_doc = iluhin_privacy_page(); ?>
+<?php if ( $iluhin_doc ) : // privacy policy links open it here; main.js loads the text on first open ?>
+	<dialog class="mdl mdl--doc" id="docDlg" aria-labelledby="docTitle">
+		<div class="mdl__in glass">
+			<button type="button" class="mdl__x glass" data-close aria-label="Закрыть"><?php echo iluhin_icon( 'x' ); // phpcs:ignore ?></button>
+			<h2 class="ask__title doc__title" id="docTitle"><?php echo esc_html( get_the_title( $iluhin_doc ) ); ?></h2>
+			<div class="doc__body prose" aria-live="polite"><p class="doc__wait">Загружаю текст…</p></div>
+			<p class="doc__foot"><a href="<?php echo esc_url( get_permalink( $iluhin_doc ) ); ?>">Открыть отдельной страницей <?php echo iluhin_icon( 'arrow-up-right' ); // phpcs:ignore ?></a></p>
+		</div>
+	</dialog>
+<?php endif; ?>
 <div class="toast glass" id="toast" role="status"></div>
 <?php wp_footer(); ?>
 </body>

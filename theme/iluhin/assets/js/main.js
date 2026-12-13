@@ -278,6 +278,38 @@
     };
   };
 
+  // privacy policy: its links open the text in a glass popup over the page (and over the form popup),
+  // the page itself stays for direct visits; on any loading error the link works as usual
+  const privDlg = $("#docDlg"), doc = cfg.privacy;
+  if (privDlg && doc) {
+    const path = (u) => new URL(u, location.href).pathname.replace(/\/+$/, "");
+    const body = privDlg.querySelector(".doc__body");
+    let from = null, loaded = false;
+    privDlg.addEventListener("click", (e) => { if (e.target === privDlg || e.target.closest("[data-close]")) privDlg.close(); });
+    privDlg.addEventListener("close", () => {
+      if (!$("dialog.mdl[open]")) d.classList.remove("has-modal");
+      from?.focus?.({ preventScroll: true });
+    });
+    document.addEventListener("click", async (e) => {
+      const a = e.target.closest("a[href]");
+      if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || a.closest("#docDlg")) return;
+      if (path(a.href) !== path(doc.url) || path(location.href) === path(doc.url)) return;
+      e.preventDefault();
+      from = a;
+      d.classList.add("has-modal");
+      privDlg.showModal();
+      if (loaded) return;
+      try {
+        const res = await fetch(doc.rest, { credentials: "same-origin" });
+        if (!res.ok) throw new Error(res.status);
+        body.innerHTML = (await res.json()).content.rendered; // the site's own published page
+        loaded = true;
+      } catch {
+        location.href = a.href;
+      }
+    });
+  }
+
   const wdlg = $("#workDlg");
   if (wdlg) {
     let list = [], at = 0;

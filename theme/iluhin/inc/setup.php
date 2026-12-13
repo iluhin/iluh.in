@@ -107,6 +107,10 @@ add_action(
 				'refract' => (bool) iluhin_get( 'look', 'refract' ),
 				'drag'    => (bool) iluhin_get( 'look', 'drag' ),
 				'i18n'    => iluhin_js_strings(),
+				'privacy' => iluhin_privacy_page() ? array(
+					'url'  => get_permalink( iluhin_privacy_page() ),
+					'rest' => rest_url( 'wp/v2/pages/' . iluhin_privacy_page() . '?_fields=content' ),
+				) : null,
 				)
 			)
 		);
