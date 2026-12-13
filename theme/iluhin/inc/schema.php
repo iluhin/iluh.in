@@ -190,6 +190,14 @@ function iluhin_schema() {
 			'title'  => 'Кейсы',
 			'icon'   => 'format-gallery',
 			'fields' => iluhin_panel_fields( 'Кейсы', 'Сделано руками', 'portrait-hero.webp', 'Кейсы' ) + array(
+				'view'      => array(
+					'type'    => 'select',
+					'label'   => 'Вид кейсов',
+					'default' => 'grid',
+					'pics'    => true,
+					'options' => array( 'grid' => 'Сетка в две колонки', 'featured' => 'Первая крупно', 'mosaic' => 'Мозаика', 'list' => 'Список с миниатюрами' ),
+					'help'    => 'На телефоне все виды выстраиваются в одну колонку.',
+				),
 				'count'     => array( 'type' => 'number', 'label' => 'Сколько работ показать', 'default' => 3, 'min' => 1, 'max' => 6, 'help' => 'Работы берутся из раздела «Работы» в меню слева: заголовок, миниатюра и отрывок.' ),
 				'all_label' => array( 'type' => 'text', 'label' => 'Плитка «все работы»', 'default' => 'Все работы' ),
 				'all_url'   => array( 'type' => 'url', 'label' => 'Ссылка плитки', 'default' => '/portfolio/' ),

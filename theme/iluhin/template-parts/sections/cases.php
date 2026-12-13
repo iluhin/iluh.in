@@ -21,7 +21,7 @@ $total = (int) wp_count_posts( 'portfolio' )->publish;
 
 iluhin_panel_open( 'cases' );
 ?>
-<div class="works">
+<div class="works works--<?php echo esc_attr( $s['view'] ); ?>">
 	<?php
 	while ( $works->have_posts() ) {
 		$works->the_post();

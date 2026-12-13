@@ -16,47 +16,24 @@ iluhin_panel_open( 'contact', 'panel--contact' );
 $digits = static function ( $number ) {
 	return preg_replace( '/\D+/', '', (string) $number );
 };
-$lines  = array();
-if ( $s['phone'] && $digits( $s['phone'] ) ) {
-	$lines[] = array( 'Телефон', $s['phone'], 'tel:+' . $digits( $s['phone'] ) );
+$phone  = $digits( $s['phone'] );
+$wa     = $digits( $s['whatsapp'] );
+$ways   = array();
+if ( $s['phone'] && $phone ) {
+	$ways[] = array( 'phone', 'Позвонить', $s['phone'], 'tel:+' . $phone );
 }
-if ( $s['whatsapp'] && $digits( $s['whatsapp'] ) ) {
-	$lines[] = array( 'WhatsApp', $s['whatsapp'], 'https://wa.me/' . $digits( $s['whatsapp'] ) );
+if ( $s['whatsapp'] && $wa ) {
+	// the same number twice reads as a typo, so the chat tile then says what it does instead
+	$ways[] = array( 'whatsapp', 'WhatsApp', $wa === $phone ? 'Написать в чат' : $s['whatsapp'], 'https://wa.me/' . $wa );
+}
+if ( $s['telegram'] ) {
+	$ways[] = array( 'telegram', 'Telegram', 'Открыть канал', $s['telegram'] );
 }
 if ( $s['teams'] ) {
-	$lines[] = array( 'Microsoft Teams', $s['teams'], '' );
+	$ways[] = array( 'teams', 'Microsoft Teams', $s['teams'], '' );
 }
-?>
-<div class="cwrap"><div class="cwrap__grid">
-<div class="cinfo">
-<?php if ( $s['lead'] ) : ?>
-	<p class="lead" data-r><?php echo esc_html( $s['lead'] ); ?></p>
-<?php endif; ?>
-<?php if ( $s['email'] ) : ?>
-	<button class="mail" id="mail" type="button" data-r data-email="<?php echo esc_attr( $s['email'] ); ?>" aria-label="Скопировать почту <?php echo esc_attr( $s['email'] ); ?>"><?php echo esc_html( $s['email'] ); ?> <?php echo iluhin_icon( 'copy' ); // phpcs:ignore ?></button>
-<?php endif; ?>
-<?php if ( $lines ) : ?>
-	<dl class="clist" data-r>
-		<?php foreach ( $lines as $line ) : ?>
-			<div>
-				<dt><?php echo esc_html( $line[0] ); ?></dt>
-				<dd>
-					<?php if ( $line[2] ) : ?>
-						<a href="<?php echo esc_url( $line[2], array( 'tel', 'https' ) ); ?>"<?php echo 0 === strpos( $line[2], 'https' ) ? ' target="_blank" rel="noopener"' : ''; ?>><?php echo esc_html( $line[1] ); ?></a>
-					<?php else : ?>
-						<?php echo esc_html( $line[1] ); ?>
-					<?php endif; ?>
-				</dd>
-			</div>
-		<?php endforeach; ?>
-	</dl>
-<?php endif; ?>
-</div>
-<?php get_template_part( 'template-parts/contact-form' ); ?>
-</div></div>
-<?php
+
 $networks = array(
-	'telegram'  => 'Telegram',
 	'vk'        => 'ВКонтакте',
 	'youtube'   => 'YouTube',
 	'instagram' => 'Instagram',
@@ -71,6 +48,27 @@ $networks = array_filter(
 );
 $meta     = array_intersect_key( $networks, array( 'instagram' => 1, 'facebook' => 1 ) );
 ?>
+<div class="cwrap"><div class="cwrap__grid">
+<div class="cinfo">
+<?php if ( $s['lead'] ) : ?>
+	<p class="lead" data-r><?php echo esc_html( $s['lead'] ); ?></p>
+<?php endif; ?>
+<?php if ( $s['email'] ) : ?>
+	<button class="mail" id="mail" type="button" data-r data-email="<?php echo esc_attr( $s['email'] ); ?>" aria-label="Скопировать почту <?php echo esc_attr( $s['email'] ); ?>"><?php echo esc_html( $s['email'] ); ?> <?php echo iluhin_icon( 'copy' ); // phpcs:ignore ?></button>
+<?php endif; ?>
+<?php if ( $ways ) : ?>
+	<ul class="cways" data-r>
+		<?php foreach ( $ways as $way ) : ?>
+			<li>
+				<?php $tag = $way[3] ? 'a' : 'div'; ?>
+				<<?php echo $tag; // phpcs:ignore ?> class="cway cway--<?php echo esc_attr( $way[0] ); ?>"<?php if ( $way[3] ) : ?> href="<?php echo esc_url( $way[3], array( 'tel', 'https' ) ); ?>"<?php echo 0 === strpos( $way[3], 'https' ) ? ' target="_blank" rel="noopener"' : ''; ?><?php endif; ?>>
+					<?php echo iluhin_icon( $way[0] ); // phpcs:ignore ?>
+					<span><small><?php echo esc_html( $way[1] ); ?></small><b><?php echo esc_html( $way[2] ); ?></b></span>
+				</<?php echo $tag; // phpcs:ignore ?>>
+			</li>
+		<?php endforeach; ?>
+	</ul>
+<?php endif; ?>
 <?php if ( $networks ) : ?>
 	<div class="socials" data-r>
 		<?php if ( $s['social_title'] ) : ?>
@@ -78,10 +76,7 @@ $meta     = array_intersect_key( $networks, array( 'instagram' => 1, 'facebook' 
 		<?php endif; ?>
 		<div class="socials__list">
 			<?php foreach ( $networks as $key => $label ) : ?>
-				<a class="soc soc--<?php echo esc_attr( $key ); ?>" href="<?php echo esc_url( $s[ $key ] ); ?>" target="_blank" rel="noopener me">
-					<?php echo iluhin_icon( $key ); // phpcs:ignore ?>
-					<span><b><?php echo esc_html( $label ); ?><?php echo isset( $meta[ $key ] ) ? '*' : ''; ?></b><small><?php echo 'youtube' === $key ? 'Смотреть' : 'Подписаться'; ?></small></span>
-				</a>
+				<a class="soc soc--<?php echo esc_attr( $key ); ?>" href="<?php echo esc_url( $s[ $key ] ); ?>" target="_blank" rel="noopener me" aria-label="<?php echo esc_attr( $label ); ?>" title="<?php echo esc_attr( $label ); ?>"><?php echo iluhin_icon( $key ); // phpcs:ignore ?><?php echo isset( $meta[ $key ] ) ? '<sup aria-hidden="true">*</sup>' : ''; ?></a>
 			<?php endforeach; ?>
 		</div>
 		<?php if ( $meta ) : ?>
@@ -89,5 +84,8 @@ $meta     = array_intersect_key( $networks, array( 'instagram' => 1, 'facebook' 
 		<?php endif; ?>
 	</div>
 <?php endif; ?>
+</div>
+<?php get_template_part( 'template-parts/contact-form' ); ?>
+</div></div>
 <?php
 iluhin_panel_close();

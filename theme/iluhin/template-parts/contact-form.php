@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
 
 $privacy = iluhin_get( 'contact', 'privacy_url' );
 ?>
-<form class="form" id="form" novalidate data-r>
+<form class="form glass" id="form" novalidate data-r>
 	<div class="form__row">
 		<label>Имя<input name="name" autocomplete="name" required maxlength="200"></label>
 		<label>Почта или телефон<input name="contact" autocomplete="email" required maxlength="200"></label>
