@@ -21,7 +21,7 @@ $posts = new WP_Query(
 iluhin_panel_open( 'blog' );
 ?>
 <?php if ( 'list' === $s['view'] ) : ?>
-	<ul class="posts">
+	<ul class="posts posts--2">
 		<?php
 		while ( $posts->have_posts() ) :
 			$posts->the_post();
@@ -37,7 +37,7 @@ iluhin_panel_open( 'blog' );
 		$posts->the_post();
 		get_template_part( 'template-parts/post-card', null, array( 'tag' => 'h3' ) );
 		?>
-		<ul class="posts">
+		<ul class="posts posts--2">
 			<?php
 			while ( $posts->have_posts() ) :
 				$posts->the_post();

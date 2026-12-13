@@ -423,6 +423,11 @@ html.is-loading .up { animation-play-state: paused; }
 .post-row time { display: block; font-size: 13px; color: var(--dim); }
 .post-row b { font-weight: 600; line-height: 1.35; }
 .post-row__go { font-size: 18px; color: var(--acc-ink); }
+/* front-page blog panel: the list runs in two columns on desktop; a lone last row takes the full width */
+@media (min-width: 1024px) {
+  .posts--2 { grid-template-columns: 1fr 1fr; }
+  .posts--2 > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
 
 /* contact */
 .mail { display: inline-flex; align-items: center; gap: 12px; margin: 4px 0 6px; padding: 0; border: 0; background: none; cursor: pointer; font: 500 clamp(30px, 3vw, 46px)/1.1 Oswald, sans-serif; color: var(--ink); }
