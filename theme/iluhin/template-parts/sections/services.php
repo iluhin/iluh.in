@@ -29,7 +29,7 @@ iluhin_panel_open( 'services' );
 	<?php endif; ?>
 	<div class="stats" data-r>
 		<?php foreach ( $s['stats'] as $st ) : ?>
-			<div><b data-count="<?php echo (int) $st['number']; ?>">0</b><span><?php echo esc_html( $st['label'] ); ?></span></div>
+			<div><b><?php echo esc_html( isset( $st['prefix'] ) ? $st['prefix'] : '' ); ?><span data-count="<?php echo (int) $st['number']; ?>">0</span><?php echo esc_html( isset( $st['suffix'] ) ? $st['suffix'] : '' ); ?></b><span><?php echo esc_html( $st['label'] ); ?></span></div>
 		<?php endforeach; ?>
 	</div>
 <?php endif; ?>

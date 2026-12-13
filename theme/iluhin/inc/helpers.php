@@ -155,6 +155,29 @@ function iluhin_panel_close() {
 }
 
 /** "© 2026 Name" line used in footers. */
+/** Russian plural: iluhin_plural( 3, 'год', 'года', 'лет' ) gives "года". */
+function iluhin_plural( $n, $one, $few, $many ) {
+	$n  = abs( (int) $n ) % 100;
+	$n1 = $n % 10;
+	if ( $n > 10 && $n < 20 ) {
+		return $many;
+	}
+	if ( 1 === $n1 ) {
+		return $one;
+	}
+	return ( $n1 > 1 && $n1 < 5 ) ? $few : $many;
+}
+
+/** Full years since a Y-m-d date in the site's time zone, as "34 года"; empty for a missing date. */
+function iluhin_age( $birth ) {
+	if ( ! preg_match( '/^(\d{4})-(\d{2})-(\d{2})$/', (string) $birth, $m ) ) {
+		return '';
+	}
+	$now = current_datetime();
+	$age = (int) $now->format( 'Y' ) - (int) $m[1] - ( $now->format( 'md' ) < $m[2] . $m[3] ? 1 : 0 );
+	return $age >= 0 ? $age . ' ' . iluhin_plural( $age, 'год', 'года', 'лет' ) : '';
+}
+
 function iluhin_copyright() {
 	return '© ' . gmdate( 'Y' ) . ' ' . iluhin_get( 'contact', 'copyright' );
 }

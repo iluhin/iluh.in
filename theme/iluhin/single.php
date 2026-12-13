@@ -35,7 +35,7 @@ while ( have_posts() ) :
 			?>
 		</div>
 		<?php if ( ! $is_work ) : ?>
-			<?php the_tags( '<p class="tags">', '', '</p>' ); ?>
+			<?php the_tags( '<p class="tags"><span class="tags__label">Теги</span>', '', '</p>' ); ?>
 			<nav class="post-nav" aria-label="Соседние записи">
 				<?php previous_post_link( '<div class="post-nav__prev">%link</div>', '<small>Раньше</small>%title' ); ?>
 				<?php next_post_link( '<div class="post-nav__next">%link</div>', '<small>Позже</small>%title' ); ?>

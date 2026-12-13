@@ -141,6 +141,54 @@ function iluhin_upgrade_education() {
 }
 add_action( 'init', 'iluhin_upgrade_education' );
 
+/**
+ * One-time additions for version 1.0 to lists the owner has already saved: the facts from the old
+ * "About" block (age, education, family, children, freelance) and the ">" before the posts count.
+ */
+function iluhin_upgrade_facts() {
+	if ( get_option( 'iluhin_facts_v2' ) ) {
+		return;
+	}
+	update_option( 'iluhin_facts_v2', 1, true );
+	$saved = get_option( ILUHIN_OPTION, array() );
+	if ( ! is_array( $saved ) ) {
+		return;
+	}
+	$changed = false;
+	if ( ! empty( $saved['about']['facts'] ) && is_array( $saved['about']['facts'] ) ) {
+		$have = wp_list_pluck( $saved['about']['facts'], 'label' );
+		$add  = array();
+		foreach ( array( 'Возраст' => '{age}', 'Образование' => 'Высшее', 'Семья' => 'Холост', 'Дети' => 'Нет', 'Фриланс' => 'Доступен' ) as $label => $value ) {
+			if ( ! in_array( $label, $have, true ) ) {
+				$add[] = array( 'label' => $label, 'value' => $value );
+			}
+		}
+		if ( $add ) {
+			// right after the name and the city, where the old site had them
+			$at = 0;
+			foreach ( $have as $i => $label ) {
+				if ( in_array( $label, array( 'Имя', 'Город' ), true ) ) {
+					$at = $i + 1;
+				}
+			}
+			array_splice( $saved['about']['facts'], $at, 0, $add );
+			$changed = true;
+		}
+	}
+	if ( ! empty( $saved['services']['stats'] ) && is_array( $saved['services']['stats'] ) ) {
+		foreach ( $saved['services']['stats'] as $i => $st ) {
+			if ( isset( $st['number'] ) && 7000 === (int) $st['number'] && empty( $st['prefix'] ) ) {
+				$saved['services']['stats'][ $i ]['prefix'] = '>';
+				$changed = true;
+			}
+		}
+	}
+	if ( $changed ) {
+		update_option( ILUHIN_OPTION, $saved );
+	}
+}
+add_action( 'init', 'iluhin_upgrade_facts' );
+
 /** Read one value: iluhin_get( 'hero', 'role' ). */
 function iluhin_get( $sec, $key = null ) {
 	$all = iluhin_settings();
@@ -167,6 +215,8 @@ function iluhin_sanitize_field( $field, $raw ) {
 			return sanitize_email( (string) $raw );
 		case 'image':
 			return absint( $raw );
+		case 'date':
+			return preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) $raw ) ? (string) $raw : '';
 		case 'number':
 			$n = (int) $raw;
 			if ( isset( $field['min'] ) ) {

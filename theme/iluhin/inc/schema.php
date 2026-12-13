@@ -2,7 +2,7 @@
 /**
  * Settings schema: one place that drives the admin form, defaults and sanitizing.
  *
- * Field types: text, textarea, url, email, image, select, checkbox, color, number, icon, repeater.
+ * Field types: text, textarea, url, email, image, select, checkbox, color, number, date, icon, repeater.
  *
  * @package   Iluhin
  * @copyright 2026 Ilya Anisimov. All rights reserved.
@@ -92,12 +92,18 @@ function iluhin_schema() {
 					),
 					'default' => array(
 						array( 'label' => 'Имя', 'value' => 'Илья Анисимов' ),
+						array( 'label' => 'Возраст', 'value' => '{age}' ),
 						array( 'label' => 'Город', 'value' => 'Мурманск' ),
+						array( 'label' => 'Образование', 'value' => 'Высшее' ),
+						array( 'label' => 'Семья', 'value' => 'Холост' ),
+						array( 'label' => 'Дети', 'value' => 'Нет' ),
+						array( 'label' => 'Фриланс', 'value' => 'Доступен' ),
 						array( 'label' => 'Опыт', 'value' => '16 лет в управлении и цифре' ),
 						array( 'label' => 'Почта', 'value' => 'web@iluh.in' ),
 						array( 'label' => 'Формат', 'value' => 'Встреча в Мурманске или видеозвонок' ),
 					),
 				),
+				'birth'      => array( 'type' => 'date', 'label' => 'Дата рождения', 'default' => '', 'help' => 'Нужна для возраста: впишите {age} в значение факта, и там будет, например, «34 года». Возраст пересчитывается сам. Пока дата пуста, такой факт скрыт.' ),
 				'lead_title' => array( 'type' => 'text', 'label' => 'Подзаголовок', 'default' => 'Коротко' ),
 				'lead'       => array( 'type' => 'textarea', 'label' => 'Текст о себе', 'default' => 'Начинал в рознице, руководил сетью офисов, запускал сервисный центр с нуля и обучал команды. Сейчас делаю сайты и автоматизацию для бизнеса: беру задачу целиком и сам отвечаю за результат.' ),
 				'btn_label'  => array( 'type' => 'text', 'label' => 'Кнопка', 'default' => 'Полное резюме' ),
@@ -133,14 +139,16 @@ function iluhin_schema() {
 					'add'     => 'Добавить цифру',
 					'max'     => 4,
 					'fields'  => array(
+						'prefix' => array( 'type' => 'text', 'label' => 'Перед числом', 'help' => 'Например > или ~. Можно оставить пустым.' ),
 						'number' => array( 'type' => 'number', 'label' => 'Число' ),
+						'suffix' => array( 'type' => 'text', 'label' => 'После числа', 'help' => 'Например + или %.' ),
 						'label'  => array( 'type' => 'text', 'label' => 'Подпись' ),
 					),
 					'default' => array(
 						array( 'number' => 16, 'label' => 'лет практики' ),
 						array( 'number' => 53, 'label' => 'завершённых проекта' ),
 						array( 'number' => 34, 'label' => 'довольных клиента' ),
-						array( 'number' => 7000, 'label' => 'публикаций в блоге' ),
+						array( 'prefix' => '>', 'number' => 7000, 'label' => 'публикаций в блоге' ),
 					),
 				),
 			),
@@ -318,6 +326,8 @@ function iluhin_schema() {
 				'youtube'      => array( 'type' => 'url', 'label' => 'YouTube', 'default' => 'https://youtube.com/iluhin' ),
 				'instagram'    => array( 'type' => 'url', 'label' => 'Instagram', 'default' => 'https://instagram.com/iluhin', 'help' => 'Для Instagram и Facebook под кнопками появится обязательная пометка о Meta.' ),
 				'facebook'     => array( 'type' => 'url', 'label' => 'Facebook', 'default' => 'https://facebook.com/iluhin' ),
+				'twitter'      => array( 'type' => 'url', 'label' => 'X (Twitter)', 'default' => '', 'help' => 'Ссылка вида https://x.com/имя. Пустое поле скрывает кнопку.' ),
+				'nowapp'       => array( 'type' => 'url', 'label' => 'Now', 'default' => 'https://nowapp.me/iluhin' ),
 				'privacy_url' => array( 'type' => 'url', 'label' => 'Политика конфиденциальности', 'default' => '/privacy-policy/' ),
 				'copyright'   => array( 'type' => 'text', 'label' => 'Подпись в подвале', 'default' => 'Илья Анисимов', 'help' => 'На сайте будет: © год и эта подпись.' ),
 				'cookie_on'   => array( 'type' => 'checkbox', 'label' => 'Показывать плашку про cookie', 'default' => true, 'help' => 'Появляется при первом визите и скрывается после нажатия кнопки.' ),

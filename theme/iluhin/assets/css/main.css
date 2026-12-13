@@ -85,6 +85,14 @@ html.refract .lens.glass { backdrop-filter: url(#lg-refract) blur(14px) saturate
   cursor: pointer; white-space: nowrap; transition: transform .25s var(--ease), background-color .3s, color .3s;
 }
 .btn:active { transform: translateY(1px) scale(.98); }
+/* under the pointer a button gives a little, as if lightly pressed: it sinks, squashes and its shadow tightens */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .btn { transition: transform .35s cubic-bezier(.3,1.6,.5,1), box-shadow .35s var(--ease), background-color .3s, color .3s; }
+  .btn:hover { transform: translateY(1px) scale(.97, .94); }
+  .btn:active { transform: translateY(2px) scale(.94, .9); transition-duration: .12s; }
+  .btn--acc:hover { box-shadow: inset 0 1px 0 rgba(255,255,255,.5), inset 0 -3px 8px rgba(0,0,0,.14), 0 8px 18px -12px var(--acc); }
+  .btn--glass:hover { box-shadow: inset 0 1px 0 var(--glass-hi), inset 0 -3px 8px rgba(0,0,0,.12), 0 10px 26px -18px var(--shadow); }
+}
 .btn .i { font-size: 18px; transition: transform .3s var(--ease); }
 .btn:hover .i { transform: translateX(4px); }
 .btn--acc { background: var(--acc); color: var(--on-acc); border: 0; box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 14px 30px -14px var(--acc); }
@@ -406,6 +414,7 @@ html.is-loading .hero__photo, html.is-loading .hero__photo img { animation-play-
 .facts dt { color: var(--dim); font-size: 14px; }
 .facts dd { font-weight: 500; }
 .facts a { color: var(--acc-ink); text-decoration: none; }
+@media (min-width: 1200px) { .facts { grid-template-columns: max-content 1fr max-content 1fr; } }
 .about__cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 
 /* services */
@@ -417,7 +426,8 @@ html.is-loading .hero__photo, html.is-loading .hero__photo img { animation-play-
 .svc small { display: inline-block; margin-top: 6px; font-size: 12.5px; color: var(--acc-ink); font-weight: 500; }
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
 .stats b { display: block; font-family: Oswald, sans-serif; font-weight: 500; font-size: clamp(36px, 3.4vw, 54px); line-height: 1; color: var(--acc-ink); font-variant-numeric: tabular-nums; }
-.stats span { display: block; margin-top: 8px; font-size: 13.5px; color: var(--soft); line-height: 1.35; }
+.stats b span { display: inline; }
+.stats > div > span { display: block; margin-top: 8px; font-size: 13.5px; color: var(--soft); line-height: 1.35; }
 
 /* path */
 .roles { list-style: none; }
@@ -620,6 +630,8 @@ html.is-loading .hero__photo, html.is-loading .hero__photo img { animation-play-
 .soc--instagram { --brand: #D6249F; }
 .soc--instagram:hover, .soc--instagram:focus-visible { background: radial-gradient(circle at 20% 110%, #fdcb52 0%, #fd5949 30%, #d6249f 60%, #285AEB 100%); }
 .soc--facebook { --brand: #0866FF; }
+.soc--twitter { --brand: #000; }
+.soc--nowapp { --brand: #6d5dfc; }
 .socials__note { margin-top: 10px; max-width: 46ch; font-size: 11.5px; line-height: 1.45; color: var(--dim); }
 /* cookie notice above the footer pill */
 .cookie { position: fixed; z-index: 58; left: 50%; bottom: calc(var(--f) + 56px + var(--sb, 0px)); translate: -50% 0; display: flex; align-items: center; gap: 16px; width: min(620px, calc(100vw - 2 * var(--f) - 24px)); padding: 14px 14px 14px 20px; border-radius: 20px; font-size: 13.5px; line-height: 1.45; color: var(--soft); animation: rise .5s var(--ease) both; }
@@ -755,6 +767,7 @@ html.is-dragging, html.is-dragging * { cursor: grabbing !important; user-select:
 .prose th, .prose td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; }
 .prose .alignwide { max-width: none; }
 .tags { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 8px; }
+.tags__label { align-self: center; margin-right: 4px; font: 500 13px Oswald, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
 .tags a { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); text-decoration: none; font-size: 14px; color: var(--soft); }
 .post-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 48px; }
 .post-nav a { display: block; height: 100%; padding: 18px 20px; border-radius: 16px; border: 1px solid var(--line); text-decoration: none; font-weight: 600; line-height: 1.35; transition: border-color .3s; }

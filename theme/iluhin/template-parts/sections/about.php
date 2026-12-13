@@ -14,6 +14,15 @@ iluhin_panel_open( 'about' );
 <?php if ( $s['facts'] ) : ?>
 	<dl class="facts" data-r>
 		<?php foreach ( $s['facts'] as $f ) : ?>
+			<?php
+			if ( false !== strpos( $f['value'], '{age}' ) ) {
+				$age = iluhin_age( isset( $s['birth'] ) ? $s['birth'] : '' );
+				if ( '' === $age ) {
+					continue;
+				}
+				$f['value'] = str_replace( '{age}', $age, $f['value'] );
+			}
+			?>
 			<dt><?php echo esc_html( $f['label'] ); ?></dt>
 			<dd>
 				<?php if ( is_email( $f['value'] ) ) : ?>

@@ -42,6 +42,8 @@ $networks = array(
 	'youtube'   => 'YouTube',
 	'instagram' => 'Instagram',
 	'facebook'  => 'Facebook',
+	'twitter'   => 'X',
+	'nowapp'    => 'Now',
 );
 $networks = array_filter(
 	$networks,

@@ -336,6 +336,7 @@ function iluhin_admin_field( $name, $field, $value, $id ) {
 				'email'  => 'email',
 				'number' => 'number',
 				'color'  => 'color',
+				'date'   => 'date',
 			);
 			$extra = '';
 			if ( 'number' === $type ) {
