@@ -89,17 +89,26 @@ $shown = "<p>a</p>\n<p>b</p>";
 $check( 'untouched textarea is not an edit', ! ilt_box_changed( ilt_box_value( "<p>a</p>\r\n<p>b</p>" ), md5( $shown ), $shown ) );
 $check( 'real change is an edit', ilt_box_changed( ilt_box_value( '<p>c</p>' ), md5( $shown ), $shown ) );
 
-// Providers: ChatGPT and Gemini use fixed OpenAI-format addresses; a service switch replaces an untouched model.
-update_option( ILT_OPTION, array_merge( ilt_defaults(), array( 'provider' => 'gemini' ) ) );
+// Services: fixed addresses, own fields per service, old flat settings moved to their service.
+update_option( ILT_OPTION, array( 'provider' => 'gemini', 'services' => array() ) );
 $check( 'gemini address is fixed', 'https://generativelanguage.googleapis.com/v1beta/openai' === ilt_base_url() );
-update_option( ILT_OPTION, array_merge( ilt_defaults(), array( 'provider' => 'openai', 'base_url' => 'https://openrouter.ai/api/v1/' ) ) );
-$check( 'custom address comes from settings', 'https://openrouter.ai/api/v1' === ilt_base_url() );
-update_option( ILT_OPTION, array_merge( ilt_defaults(), array( 'provider' => 'anthropic', 'model' => 'claude-opus-5-5' ) ) );
-$switched = ilt_sanitize_settings( array( 'provider' => 'chatgpt', 'model' => 'claude-opus-5-5', 'languages' => 'en English' ) );
-$check( 'switch to chatgpt replaces claude model', 'chatgpt' === $switched['provider'] && 0 === strpos( $switched['model'], 'gpt-' ) );
-$kept = ilt_sanitize_settings( array( 'provider' => 'gemini', 'model' => 'gemini-custom', 'languages' => 'en English' ) );
-$check( 'model typed with the switch is kept', 'gemini-custom' === $kept['model'] );
-$check( 'all three chat-format services share one request', ilt_is_openai_style( 'chatgpt' ) && ilt_is_openai_style( 'gemini' ) && ! ilt_is_openai_style( 'anthropic' ) );
+update_option( ILT_OPTION, array( 'provider' => 'openai', 'services' => array( 'openai' => array( 'url' => 'https://api.deepseek.com/v1/' ) ) ) );
+$check( 'custom address comes from its tab', 'https://api.deepseek.com/v1' === ilt_base_url() );
+update_option( ILT_OPTION, array( 'provider' => 'openai', 'api_key' => 'k1', 'model' => '@cf/openai/gpt-oss-120b', 'base_url' => 'https://api.cloudflare.com/client/v4/accounts/abc123/ai/v1' ) );
+$check( 'old cloudflare settings become the cloudflare tab', 'cloudflare' === ilt_opt( 'provider' ) && 'k1' === ilt_api_key() && 'https://api.cloudflare.com/client/v4/accounts/abc123/ai/v1' === ilt_base_url() );
+$two = ilt_sanitize_settings( array( 'provider' => 'anthropic', 'services' => array( 'anthropic' => array( 'key' => 'k2', 'model' => '' ) ), 'languages' => 'en English' ) );
+$check( 'other service keeps its key', 'k1' === $two['services']['cloudflare']['key'] && 'abc123' === $two['services']['cloudflare']['account'] );
+$check( 'new service gets its key and starting model', 'k2' === $two['services']['anthropic']['key'] && 'claude-opus-5-5' === $two['services']['anthropic']['model'] );
+$forgot = ilt_sanitize_settings( array( 'provider' => 'cloudflare', 'services' => array( 'cloudflare' => array( 'forget' => '1' ) ), 'languages' => 'en English' ) );
+$check( 'forget removes only that key', '' === $forgot['services']['cloudflare']['key'] );
+$check( 'chat-format services share one request', ilt_is_openai_style( 'cloudflare' ) && ilt_is_openai_style( 'gemini' ) && ! ilt_is_openai_style( 'anthropic' ) && ! ilt_is_openai_style( 'test' ) );
+update_option( ILT_OPTION, array( 'provider' => 'cloudflare', 'services' => array( 'cloudflare' => array( 'key' => 'k', 'account' => 'abc' ) ) ) );
+$sent = null;
+add_filter( 'pre_http_request', $spy = function ( $pre, $args, $url ) use ( &$sent ) { $sent = $url; return new WP_Error( 'spy', 'stopped' ); }, 10, 3 );
+ilt_ai_request( array( 'x' ), 'en' );
+remove_filter( 'pre_http_request', $spy, 10 );
+$check( 'cloudflare goes to its own chat address', 'https://api.cloudflare.com/client/v4/accounts/abc/ai/v1/chat/completions' === $sent );
+$check( 'help links are escaped', '<a href="https://x.test/a" target="_blank" rel="noopener noreferrer">X &amp; Y</a> &lt;b&gt;' === ilt_rich( '[X & Y](https://x.test/a) <b>' ) );
 
 // Test provider keeps markup.
 $check( 'fake translation keeps tags', '<p>[EN] Текст</p>' === ilt_fake_translation( '<p>Текст</p>', 'en' ) );

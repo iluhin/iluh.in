@@ -124,23 +124,17 @@ function ilt_user_prompt( array $texts ) {
 }
 
 function ilt_ai_request( array $texts, $lang ) {
-	switch ( ilt_opt( 'provider' ) ) {
-		case 'test':
-			return array_map(
-				function ( $t ) use ( $lang ) {
-					return ilt_fake_translation( $t, $lang );
-				},
-				$texts
-			);
-		case 'openai':
-		case 'chatgpt':
-		case 'gemini':
-		case 'openrouter':
-		case 'groq':
-			return ilt_openai_request( $texts, $lang );
-		default:
-			return ilt_anthropic_request( $texts, $lang );
+	$provider = ilt_opt( 'provider' );
+	if ( 'test' === $provider ) {
+		return array_map(
+			function ( $t ) use ( $lang ) {
+				return ilt_fake_translation( $t, $lang );
+			},
+			$texts
+		);
 	}
+	// The request format comes from the service list, so a new chat-format service needs no change here.
+	return ilt_is_openai_style( $provider ) ? ilt_openai_request( $texts, $lang ) : ilt_anthropic_request( $texts, $lang );
 }
 
 /** Test mode: marks text as "translated" without calling any service. */
@@ -239,13 +233,14 @@ function ilt_openai_request( array $texts, $lang ) {
 		),
 		'response_format' => array( 'type' => 'json_object' ),
 	);
-	// Translation needs little thinking, and thinking is paid like output: gpt-oss is asked to keep it short.
+	// Translation needs little thinking, and thinking is paid like output: gpt-oss is asked to keep it short and literal.
 	if ( false !== stripos( $body['model'], 'gpt-oss' ) ) {
 		$body['reasoning_effort'] = 'low';
+		$body['temperature']      = 0.2;
 	}
 	$data = ilt_post_json( $url, $headers, $body );
 	if ( is_wp_error( $data ) && isset( $body['reasoning_effort'] ) && 0 === strpos( $data->get_error_message(), 'Сервис ответил 400' ) ) {
-		unset( $body['reasoning_effort'] ); // a service that does not know the option
+		unset( $body['reasoning_effort'], $body['temperature'] ); // a service that does not know the options
 		$data = ilt_post_json( $url, $headers, $body );
 	}
 	if ( is_wp_error( $data ) ) {
@@ -275,7 +270,7 @@ function ilt_post_json( $url, array $headers, array $body ) {
 	$raw  = (string) wp_remote_retrieve_body( $res );
 	$data = json_decode( $raw, true );
 	if ( 200 !== $code ) {
-		$msg = isset( $data['error']['message'] ) ? $data['error']['message'] : wp_strip_all_tags( substr( $raw, 0, 300 ) );
+		$msg = isset( $data['error']['message'] ) ? $data['error']['message'] : ( isset( $data['errors'][0]['message'] ) ? $data['errors'][0]['message'] : wp_strip_all_tags( substr( $raw, 0, 300 ) ) ); // errors[] is Cloudflare's shape
 		return new WP_Error( 'ilt_api', sprintf( 'Сервис ответил %d: %s', $code, $msg ) );
 	}
 	return is_array( $data ) ? $data : new WP_Error( 'ilt_api', 'Сервис прислал непонятный ответ.' );

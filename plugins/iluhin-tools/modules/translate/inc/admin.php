@@ -75,7 +75,7 @@ function ilt_admin_page() {
 	foreach ( $tabs as $key => $label ) {
 		printf( '<a href="%s" class="%s">%s</a>', esc_url( ilt_admin_url( $key ) ), $key === $tab ? 'is-on' : '', esc_html( $label ) );
 	}
-	echo '</nav>';
+	echo '</nav><hr class="wp-header-end">'; // WordPress puts notices here instead of into the dark header
 	if ( isset( $_GET['saved'] ) || isset( $_GET['settings-updated'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		echo '<div class="notice notice-success is-dismissible"><p>Сохранено.</p></div>';
 	}
@@ -142,70 +142,163 @@ function ilt_tab_status() {
 
 function ilt_tab_settings() {
 	$s = ilt_settings();
-	echo '<form method="post" action="options.php" class="ilt-card ilt-form">';
-	settings_fields( 'ilt' );
 	$n = ILT_OPTION;
+	echo '<form method="post" action="options.php" class="ilt-form">';
+	settings_fields( 'ilt' );
 
-	echo '<h2>Сервис перевода</h2><div class="ilt-seg">';
-	foreach ( ilt_providers() as $key => $label ) {
-		printf( '<label><input type="radio" name="%s[provider]" value="%s"%s> <span>%s</span></label>', esc_attr( $n ), esc_attr( $key ), checked( $s['provider'], $key, false ), esc_html( $label ) );
-	}
-	echo '</div>';
-
-	if ( ilt_key_in_config() ) {
-		echo '<p class="ilt-field"><strong>Ключ API</strong><br>Задан в wp-config.php (ILT_API_KEY).</p>';
-	} else {
-		$has = '' !== $s['api_key'];
+	echo '<section class="ilt-card ilt-svc"><header class="ilt-svc__head"><h2>Сервис перевода</h2><p>Выберите сервис и нажмите «Сохранить»: переводить будет он. У каждого сервиса свои ключ и модель, при переключении они не теряются.</p></header>';
+	echo '<div class="ilt-svc__tabs" role="radiogroup" aria-label="Сервис перевода">';
+	foreach ( ilt_services() as $id => $svc ) {
+		$mark = $id === $s['provider'] ? '<em>сейчас</em>' : ( '' !== $s['services'][ $id ]['key'] ? '<i title="Ключ сохранён"></i>' : '' );
 		printf(
-			'<p class="ilt-field"><label><strong>Ключ API</strong><br><input type="password" class="regular-text" name="%s[api_key]" autocomplete="new-password" placeholder="%s"></label><br><small>Хранится в базе сайта и в браузер не отдаётся. Можно задать в wp-config.php: define( \'ILT_API_KEY\', \'...\' );</small>%s</p>',
+			'<label class="ilt-svc__tab"><input type="radio" name="%s[provider]" value="%s"%s><span>%s</span>%s</label>',
 			esc_attr( $n ),
-			esc_attr( $has ? 'Ключ сохранён. Чтобы заменить, вставьте новый' : 'Вставьте ключ' ),
-			$has ? sprintf( '<br><label><input type="checkbox" name="%s[forget_key]" value="1"> Удалить сохранённый ключ</label>', esc_attr( $n ) ) : ''
+			esc_attr( $id ),
+			checked( $s['provider'], $id, false ),
+			esc_html( $svc['name'] ),
+			$mark // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed markup
 		);
 	}
-	ilt_key_help( $s['provider'] );
-	printf(
-		'<p class="ilt-field"><label><strong>Модель</strong><br><input type="text" class="regular-text" name="%s[model]" value="%s" list="ilt-models"></label><br><small>Для Claude: claude-opus-5-5 (лучшее качество), claude-sonnet-5-5 (дешевле), claude-haiku-5-5 (самая дешёвая). Для ChatGPT, Gemini, OpenRouter и Groq, когда ключ сохранён, в подсказке поля появятся модели, доступные вашему ключу. При смене сервиса модель подставится сама.</small></p>',
-		esc_attr( $n ),
-		esc_attr( $s['model'] )
-	);
-	$models = 'anthropic' === $s['provider'] ? array( 'claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5' ) : ilt_remote_models();
-	echo '<datalist id="ilt-models">';
-	foreach ( $models as $model ) {
-		printf( '<option value="%s">', esc_attr( $model ) );
+	echo '</div>';
+	foreach ( ilt_services() as $id => $svc ) {
+		ilt_service_panel( $id, $svc, $s['services'][ $id ], $id === $s['provider'] );
 	}
-	echo '</datalist>';
-	printf(
-		'<p class="ilt-field"><label><strong>Адрес API</strong> (только для «Другой OpenAI-совместимый»; у остальных сервисов он задан сам)<br><input type="url" class="regular-text" name="%s[base_url]" value="%s"></label><br><small>OpenRouter: https://openrouter.ai/api/v1 · OpenAI: https://api.openai.com/v1 · DeepSeek: https://api.deepseek.com/v1</small></p>',
-		esc_attr( $n ),
-		esc_attr( $s['base_url'] )
-	);
+	echo '</section>';
 
-	echo '<h2>Языки</h2>';
+	echo '<div class="ilt-cols">';
+	echo '<section class="ilt-card"><h2>Языки</h2>';
 	printf(
-		'<p class="ilt-field"><label><strong>На какие языки переводить</strong><br><textarea class="large-text" rows="4" name="%s[languages]">%s</textarea></label><br><small>По строке на язык: код и название, например «en English» или «de Deutsch». Код станет началом адреса: iluh.in/en/. Русский — основной язык, его указывать не нужно.</small></p>',
+		'<p class="ilt-field"><label for="ilt-langs"><strong>На какие языки переводить</strong></label><textarea id="ilt-langs" class="large-text" rows="4" name="%s[languages]">%s</textarea><small>По строке на язык: код и название, например «en English» или «de Deutsch». Код станет началом адреса: iluh.in/en/. Русский основной, его указывать не нужно.</small></p>',
 		esc_attr( $n ),
 		esc_textarea( $s['languages'] )
 	);
 	printf(
-		'<p class="ilt-field"><label><input type="checkbox" name="%s[auto]" value="1"%s> Переводить автоматически, когда страница или запись публикуется или обновляется</label></p>',
+		'<p class="ilt-field"><label class="ilt-check"><input type="checkbox" name="%s[auto]" value="1"%s> Переводить сразу, когда страница или запись публикуется или обновляется</label></p>',
 		esc_attr( $n ),
 		checked( $s['auto'], true, false )
 	);
+	echo '</section>';
 
-	echo '<h2>Как переводить</h2>';
+	echo '<section class="ilt-card"><h2>Как переводить</h2>';
 	printf(
-		'<p class="ilt-field"><label><strong>Словарь терминов</strong><br><textarea class="large-text" rows="5" name="%s[glossary]" placeholder="кейс = case study&#10;Илюхин">%s</textarea></label><br><small>По строке: «русский = перевод». Слово без перевода останется как есть.</small></p>',
+		'<p class="ilt-field"><label for="ilt-gloss"><strong>Словарь терминов</strong></label><textarea id="ilt-gloss" class="large-text" rows="4" name="%s[glossary]" placeholder="кейс = case study&#10;Илюхин">%s</textarea><small>По строке: «русский = перевод». Слово без перевода останется как есть.</small></p>',
 		esc_attr( $n ),
 		esc_textarea( $s['glossary'] )
 	);
 	printf(
-		'<p class="ilt-field"><label><strong>Пожелания к стилю</strong><br><textarea class="large-text" rows="3" name="%s[style]" placeholder="Обращаться на you, без канцелярита.">%s</textarea></label></p>',
+		'<p class="ilt-field"><label for="ilt-style"><strong>Пожелания к стилю</strong></label><textarea id="ilt-style" class="large-text" rows="3" name="%s[style]" placeholder="Обращаться на you, без канцелярита.">%s</textarea></p>',
 		esc_attr( $n ),
 		esc_textarea( $s['style'] )
 	);
-	submit_button( 'Сохранить настройки' );
+	echo '</section></div>';
+
+	ilt_settings_info();
+	echo '<div class="ilt-save">';
+	submit_button( 'Сохранить', 'primary large', 'submit', false );
+	echo '<span>Ключи хранятся в базе сайта и в браузер не отдаются.</span></div>';
 	echo '</form>';
+}
+
+/** One service tab: what it is, its own fields and how to connect it. */
+function ilt_service_panel( $id, array $svc, array $own, $active ) {
+	$name = ILT_OPTION . '[services][' . $id . ']';
+	printf( '<div class="ilt-svc__panel" data-svc="%s"%s>', esc_attr( $id ), $active ? '' : ' hidden' );
+	echo '<div class="ilt-svc__intro"><h3>' . esc_html( $svc['title'] ) . '</h3><p>' . esc_html( $svc['about'] ) . '</p><ul class="ilt-tags">';
+	foreach ( $svc['tags'] as $tag ) {
+		printf( '<li class="ilt-tag ilt-tag--%s">%s</li>', esc_attr( $tag[0] ), esc_html( $tag[1] ) );
+	}
+	echo '</ul></div><div class="ilt-svc__body"><div class="ilt-svc__fields">';
+
+	if ( false !== strpos( $svc['url'], '%s' ) ) {
+		printf(
+			'<p class="ilt-field"><label for="ilt-%1$s-account"><strong>ID аккаунта</strong></label><input id="ilt-%1$s-account" type="text" class="regular-text ilt-code" name="%2$s[account]" value="%3$s" placeholder="32 символа из адреса панели" autocomplete="off" spellcheck="false"></p>',
+			esc_attr( $id ),
+			esc_attr( $name ),
+			esc_attr( $own['account'] )
+		);
+	} elseif ( 'openai' === $id ) {
+		printf(
+			'<p class="ilt-field"><label for="ilt-%1$s-url"><strong>Адрес API</strong></label><input id="ilt-%1$s-url" type="url" class="regular-text ilt-code" name="%2$s[url]" value="%3$s" placeholder="https://api.deepseek.com/v1"></p>',
+			esc_attr( $id ),
+			esc_attr( $name ),
+			esc_attr( $own['url'] )
+		);
+	}
+	if ( '' !== $svc['key'] ) {
+		ilt_key_field( $id, $svc, $own, $active, $name );
+		ilt_model_field( $id, $svc, $own, $name );
+	}
+	if ( $active ) {
+		$ready = 'test' === $id || '' !== ilt_api_key();
+		printf( '<p class="ilt-svc__check"><button type="button" class="button" data-ilt-test%s>Проверить подключение</button> <span class="ilt-svc__result" aria-live="polite"></span></p>', $ready ? '' : ' disabled' );
+	} else {
+		echo '<p class="ilt-svc__hint">Чтобы переводить через этот сервис, заполните поля и нажмите «Сохранить».</p>';
+	}
+	echo '</div>';
+	if ( $svc['help'] ) {
+		echo '<aside class="ilt-svc__help"><h4>Как подключить</h4><ol>';
+		foreach ( $svc['help'] as $step ) {
+			echo '<li>' . ilt_rich( $step ) . '</li>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by ilt_rich
+		}
+		echo '</ol></aside>';
+	}
+	echo '</div></div>';
+}
+
+function ilt_key_field( $id, array $svc, array $own, $active, $name ) {
+	if ( $active && ilt_key_in_config() ) {
+		echo '<p class="ilt-field"><strong>' . esc_html( $svc['key'] ) . '</strong><span class="ilt-saved">Задан в wp-config.php (ILT_API_KEY)</span></p>';
+		return;
+	}
+	$has = '' !== $own['key'];
+	printf(
+		'<p class="ilt-field"><label for="ilt-%1$s-key"><strong>%2$s</strong>%3$s</label><input id="ilt-%1$s-key" type="password" class="regular-text" name="%4$s[key]" autocomplete="new-password" placeholder="%5$s">%6$s</p>',
+		esc_attr( $id ),
+		esc_html( $svc['key'] ),
+		$has ? ' <span class="ilt-saved">сохранён</span>' : '',
+		esc_attr( $name ),
+		esc_attr( $has ? 'Чтобы заменить, вставьте новый' : 'Вставьте сюда' ),
+		$has ? sprintf( '<label class="ilt-check ilt-check--small"><input type="checkbox" name="%s[forget]" value="1"> Удалить сохранённый</label>', esc_attr( $name ) ) : ''
+	);
+}
+
+function ilt_model_field( $id, array $svc, array $own, $name ) {
+	$list = $svc['models'] ? array_keys( $svc['models'] ) : ilt_remote_models( $id );
+	printf(
+		'<p class="ilt-field"><label for="ilt-%1$s-model"><strong>Модель</strong></label><input id="ilt-%1$s-model" type="text" class="regular-text ilt-code" name="%2$s[model]" value="%3$s" list="ilt-%1$s-models" placeholder="%4$s" spellcheck="false">',
+		esc_attr( $id ),
+		esc_attr( $name ),
+		esc_attr( $own['model'] ),
+		esc_attr( $svc['model'] )
+	);
+	printf( '<datalist id="ilt-%s-models">', esc_attr( $id ) );
+	foreach ( $list as $model ) {
+		printf( '<option value="%s">', esc_attr( $model ) );
+	}
+	echo '</datalist>';
+	if ( $svc['models'] ) {
+		echo '<span class="ilt-models">';
+		foreach ( $svc['models'] as $model => $note ) {
+			printf( '<button type="button" class="ilt-model%s" data-model="%s"><code>%s</code><span>%s</span></button>', $model === $own['model'] ? ' is-on' : '', esc_attr( $model ), esc_html( $model ), esc_html( $note ) );
+		}
+		echo '</span>';
+	} elseif ( $list ) {
+		echo '<small>Начните вводить, и появится список моделей, доступных вашему ключу.</small>';
+	} else {
+		echo '<small>Список моделей появится, когда ключ будет сохранён.</small>';
+	}
+	echo '</p>';
+}
+
+/** Things worth knowing whatever the service. */
+function ilt_settings_info() {
+	echo '<section class="ilt-card ilt-info"><h2>Полезно знать</h2><ul>';
+	echo '<li><strong>Хостинг в России.</strong> Claude, ChatGPT, Gemini, OpenRouter и Groq отказывают запросам с российских серверов, а запросы идут именно с сервера сайта. Работают Cloudflare и DeepSeek (вкладка «Другой»).</li>';
+	echo '<li><strong>Дневные лимиты.</strong> Когда бесплатный лимит кончается, сервис отвечает ошибкой. «Перевести всё» замечает это после трёх ошибок подряд и само продолжает на следующий день.</li>';
+	echo '<li><strong>Порядок перевода.</strong> Сначала тексты темы, потом страницы, работы и записи блога от новых к старым: главное появляется на других языках в первый же день.</li>';
+	echo '<li><strong>Ключ вне базы.</strong> Ключ активного сервиса можно задать в wp-config.php строкой define( \'ILT_API_KEY\', \'...\' ); тогда в базе он не хранится.</li>';
+	echo '<li><strong>Бесплатные тарифы</strong> сервисы меняют без предупреждения, а тексты с них могут использовать для обучения моделей. Для своего сайта это обычно не важно.</li>';
+	echo '</ul></section>';
 }
 
 // ---------- tab: texts ----------
@@ -404,79 +497,28 @@ add_action(
 	}
 );
 
-/** Where to get an API key: short steps per service, opened by default while no key is set. */
-function ilt_key_help( $provider ) {
-	$link = static function ( $url, $text ) {
-		return sprintf( '<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>', esc_url( $url ), esc_html( $text ) );
-	};
-	printf(
-		'<details class="ilt-keyhelp"%s><summary>Где взять ключ API</summary>
-		<h4>Claude (Anthropic)</h4>
-		<ol>
-			<li>Зарегистрируйтесь в %s. Это отдельный кабинет для разработчиков, подписка claude.ai для него не нужна.</li>
-			<li>Пополните баланс в разделе %s. Оплата по факту: списываются только переведённые слова.</li>
-			<li>Откройте %s, нажмите «Create Key», скопируйте ключ (начинается с sk-ant-) и вставьте его выше. Ключ показывается один раз.</li>
-		</ol>
-		<h4>OpenRouter (Claude и другие модели через один ключ, есть бесплатные)</h4>
-		<ol>
-			<li>Зарегистрируйтесь на %s. Для платных моделей пополните баланс в разделе %s.</li>
-			<li>Создайте ключ в %s (начинается с sk-or-).</li>
-			<li>Выше выберите «OpenRouter» и модель из подсказки поля. Бесплатные модели оканчиваются на «:free»: у них дневной лимит запросов, на большой сайт его может не хватить, тогда перевод продолжится на следующий день.</li>
-		</ol>
-		<h4>Groq (бесплатно, с дневным лимитом)</h4>
-		<ol>
-			<li>Войдите на %s.</li>
-			<li>Создайте ключ на странице %s (начинается с gsk_) и вставьте его выше, выбрав «Groq». Модель подставится сама, другие видны в подсказке поля.</li>
-		</ol>
-		<h4>ChatGPT (OpenAI)</h4>
-		<ol>
-			<li>Войдите на %s и пополните баланс в разделе %s. Подписка ChatGPT Plus для API не подходит, это отдельная оплата.</li>
-			<li>Создайте ключ в %s (начинается с sk-) и вставьте его выше, выбрав «ChatGPT (OpenAI)».</li>
-		</ol>
-		<h4>Google Gemini</h4>
-		<ol>
-			<li>Войдите в %s своим аккаунтом Google.</li>
-			<li>Нажмите «Create API key» на странице %s и вставьте ключ выше, выбрав «Google Gemini». У Gemini есть бесплатный лимит, для большого сайта подключите оплату в Google Cloud.</li>
-		</ol>
-		<p><strong>Бесплатные лимиты</strong> у Groq, OpenRouter (модели «:free») и Gemini меняются сервисами без предупреждения; тексты на бесплатных тарифах сервис может использовать для обучения моделей. Для перевода личного сайта это обычно не важно, для чужих данных лучше платный тариф.</p>
-		<p><strong>Важно для России.</strong> Anthropic, OpenAI и Google не работают с российскими аккаунтами и не отвечают на запросы с российских IP-адресов. Запросы к ним идут с сервера сайта, поэтому значение имеет, где стоит хостинг. Если хостинг в России, используйте OpenRouter.</p>
-		<p>Если регистрация или оплата недоступны в вашей стране, используйте OpenRouter. Ключ никому не передавайте; если он попал в чужие руки, удалите его в том же кабинете и создайте новый.</p>
-		</details>',
-		'' === ilt_api_key() && 'test' !== $provider ? ' open' : '', // phpcs:ignore
-		$link( 'https://platform.claude.com/', 'Claude Console' ), // phpcs:ignore
-		$link( 'https://platform.claude.com/settings/billing', 'Billing' ), // phpcs:ignore
-		$link( 'https://platform.claude.com/settings/keys', 'API Keys' ), // phpcs:ignore
-		$link( 'https://openrouter.ai/', 'openrouter.ai' ), // phpcs:ignore
-		$link( 'https://openrouter.ai/settings/credits', 'Credits' ), // phpcs:ignore
-		$link( 'https://openrouter.ai/settings/keys', 'Keys' ), // phpcs:ignore
-		$link( 'https://console.groq.com/', 'console.groq.com' ), // phpcs:ignore
-		$link( 'https://console.groq.com/keys', 'API Keys' ), // phpcs:ignore
-		$link( 'https://platform.openai.com/', 'platform.openai.com' ), // phpcs:ignore
-		$link( 'https://platform.openai.com/settings/organization/billing/overview', 'Billing' ), // phpcs:ignore
-		$link( 'https://platform.openai.com/api-keys', 'API keys' ), // phpcs:ignore
-		$link( 'https://aistudio.google.com/', 'Google AI Studio' ), // phpcs:ignore
-		$link( 'https://aistudio.google.com/apikey', 'Get API key' ) // phpcs:ignore
-	);
-}
-
 /**
  * Models the saved key can use, from the service's own /models list (OpenAI format).
  * Cached for 12 hours; a failed request is retried after 10 minutes.
  */
-function ilt_remote_models() {
-	if ( ! ilt_is_openai_style( ilt_opt( 'provider' ) ) || '' === ilt_api_key() || '' === ilt_base_url() ) {
+function ilt_remote_models( $id ) {
+	$svc = ilt_service( $id );
+	$own = ilt_settings()['services'][ $id ];
+	$url = untrailingslashit( '' !== $svc['url'] ? $svc['url'] : $own['url'] );
+	$key = $own['key'];
+	if ( ! ilt_is_openai_style( $id ) || '' === $key || '' === $url || false !== strpos( $url, '%s' ) ) {
 		return array();
 	}
-	$cache  = 'ilt_models_' . md5( ilt_base_url() . ilt_api_key() );
+	$cache  = 'ilt_models_' . md5( $url . $key );
 	$models = get_transient( $cache );
 	if ( is_array( $models ) ) {
 		return $models;
 	}
 	$res    = wp_safe_remote_get(
-		ilt_base_url() . '/models',
+		$url . '/models',
 		array(
 			'timeout' => 8,
-			'headers' => array( 'authorization' => 'Bearer ' . ilt_api_key() ),
+			'headers' => array( 'authorization' => 'Bearer ' . $key ),
 		)
 	);
 	$data   = is_wp_error( $res ) ? null : json_decode( wp_remote_retrieve_body( $res ), true );

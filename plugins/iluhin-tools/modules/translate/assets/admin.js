@@ -92,6 +92,36 @@
     test.disabled = false;
   });
 
+  // Settings: a tab per service; the chosen one is shown and becomes active on save.
+  const svc = $(".ilt-svc");
+  if (svc) {
+    const show = () => {
+      const on = svc.querySelector(".ilt-svc__tab input:checked")?.value;
+      svc.querySelectorAll(".ilt-svc__panel").forEach((p) => { p.hidden = p.dataset.svc !== on; });
+    };
+    svc.addEventListener("change", (e) => { if (e.target.name?.endsWith("[provider]")) show(); });
+    svc.addEventListener("click", (e) => {
+      const pick = e.target.closest(".ilt-model");
+      if (!pick) return;
+      const panel = pick.closest(".ilt-svc__panel");
+      panel.querySelector("input[list]").value = pick.dataset.model;
+      panel.querySelectorAll(".ilt-model").forEach((b) => b.classList.toggle("is-on", b === pick));
+    });
+    svc.addEventListener("input", (e) => {
+      if (!e.target.matches("input[list]")) return;
+      e.target.closest(".ilt-svc__panel").querySelectorAll(".ilt-model").forEach((b) => b.classList.toggle("is-on", b.dataset.model === e.target.value.trim()));
+    });
+    svc.querySelectorAll("[data-ilt-test]").forEach((btn) => btn.addEventListener("click", async () => {
+      const out = btn.nextElementSibling;
+      btn.disabled = true;
+      out.className = "ilt-svc__result";
+      out.textContent = "Проверяю…";
+      try { out.textContent = (await call("ilt_test")).message; out.classList.add("is-ok"); }
+      catch (err) { out.textContent = err.message; out.classList.add("is-bad"); }
+      btn.disabled = false;
+    }));
+  }
+
   const filter = $("#ilt-filter");
   if (filter) filter.addEventListener("input", () => {
     const q = filter.value.trim().toLowerCase();

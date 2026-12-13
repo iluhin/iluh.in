@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin settings: provider, key, model, languages, glossary.
+ * Plugin settings: active service, each service's own key and model, languages, glossary.
  *
  * @package   IluhinTranslate
  * @copyright 2026 Ilya Anisimov. All rights reserved.
@@ -10,49 +10,21 @@ defined( 'ABSPATH' ) || exit;
 
 const ILT_OPTION = 'ilt_settings';
 
-function ilt_providers() {
-	return array(
-		'anthropic' => 'Claude (Anthropic)',
-		'chatgpt'   => 'ChatGPT (OpenAI)',
-		'gemini'    => 'Google Gemini',
-		'openrouter' => 'OpenRouter (сотни моделей, есть бесплатные)',
-		'groq'      => 'Groq (бесплатный дневной лимит)',
-		'openai'    => 'Другой OpenAI-совместимый (DeepSeek…)',
-		'test'      => 'Тестовый режим, без ИИ',
-	);
-}
-
-/**
- * Fixed API address and starting model of each service; '' means "take it from the settings".
- * ChatGPT and Gemini both answer the OpenAI chat format, so they share one request function.
- */
-function ilt_provider_info( $provider ) {
-	$info = array(
-		'anthropic' => array( '', 'claude-opus-5-5' ),
-		'chatgpt'   => array( 'https://api.openai.com/v1', 'gpt-6.3-astra' ),
-		'gemini'    => array( 'https://generativelanguage.googleapis.com/v1beta/openai', 'gemini-3.8-flash' ),
-		'openrouter' => array( 'https://openrouter.ai/api/v1', 'openrouter/auto' ),
-		'groq'      => array( 'https://api.groq.com/openai/v1', 'openai/gpt-oss-120b' ),
-	);
-	return isset( $info[ $provider ] ) ? $info[ $provider ] : array( '', '' );
-}
-
-/** Services that speak the OpenAI chat format. */
-function ilt_is_openai_style( $provider ) {
-	return in_array( $provider, array( 'openai', 'chatgpt', 'gemini', 'openrouter', 'groq' ), true );
-}
-
+/** API address of the active service: fixed, built from the Cloudflare account id, or typed by the user. */
 function ilt_base_url() {
-	list( $fixed ) = ilt_provider_info( ilt_opt( 'provider' ) );
-	return untrailingslashit( '' !== $fixed ? $fixed : (string) ilt_opt( 'base_url' ) );
+	$all  = ilt_settings();
+	$svc  = ilt_service( $all['provider'] );
+	$mine = $all['services'][ $all['provider'] ];
+	if ( false !== strpos( $svc['url'], '%s' ) ) {
+		return '' !== $mine['account'] ? sprintf( $svc['url'], $mine['account'] ) : '';
+	}
+	return untrailingslashit( '' !== $svc['url'] ? $svc['url'] : $mine['url'] );
 }
 
 function ilt_defaults() {
 	return array(
-		'provider'  => 'anthropic',
-		'api_key'   => '',
-		'model'     => 'claude-opus-5-5',
-		'base_url'  => 'https://openrouter.ai/api/v1',
+		'provider'  => 'cloudflare',
+		'services'  => array(),
 		'languages' => 'en English',
 		'auto'      => true,
 		'glossary'  => '',
@@ -60,9 +32,57 @@ function ilt_defaults() {
 	);
 }
 
+/** One service's own fields, with its starting model. */
+function ilt_service_defaults( $id ) {
+	return array(
+		'key'     => '',
+		'model'   => ilt_service( $id )['model'],
+		'url'     => '',
+		'account' => '',
+	);
+}
+
+/**
+ * Saved settings plus, for the active service, the flat api_key, model and base_url the requests use.
+ * Settings saved before services had their own fields (one key for all) move to the service they were for.
+ */
 function ilt_settings() {
 	$saved = get_option( ILT_OPTION, array() );
-	return array_merge( ilt_defaults(), is_array( $saved ) ? $saved : array() );
+	$saved = is_array( $saved ) ? $saved : array();
+	$all   = array_merge( ilt_defaults(), $saved );
+	if ( ! isset( $saved['services'] ) && isset( $saved['provider'] ) ) {
+		$all['services'] = array( $saved['provider'] => ilt_legacy_service( $saved ) );
+		if ( 'openai' === $saved['provider'] && preg_match( '#api\.cloudflare\.com/client/v4/accounts/([a-f0-9]+)/ai#i', (string) ( isset( $saved['base_url'] ) ? $saved['base_url'] : '' ), $m ) ) {
+			$all['provider']                 = 'cloudflare';
+			$all['services']['cloudflare']   = $all['services']['openai'];
+			$all['services']['cloudflare']['account'] = $m[1];
+			$all['services']['cloudflare']['url']     = '';
+			unset( $all['services']['openai'] );
+		}
+	}
+	if ( ! isset( ilt_services()[ $all['provider'] ] ) ) {
+		$all['provider'] = 'cloudflare';
+	}
+	$services = array();
+	foreach ( array_keys( ilt_services() ) as $id ) {
+		$own             = isset( $all['services'][ $id ] ) && is_array( $all['services'][ $id ] ) ? $all['services'][ $id ] : array();
+		$services[ $id ] = array_merge( ilt_service_defaults( $id ), array_intersect_key( $own, ilt_service_defaults( $id ) ) );
+	}
+	$all['services'] = $services;
+	$mine            = $services[ $all['provider'] ];
+	$all['api_key']  = $mine['key'];
+	$all['model']    = '' !== $mine['model'] ? $mine['model'] : ilt_service( $all['provider'] )['model'];
+	return $all;
+}
+
+/** Flat settings of the old format -> fields of the service they were for. */
+function ilt_legacy_service( array $saved ) {
+	return array(
+		'key'     => isset( $saved['api_key'] ) ? (string) $saved['api_key'] : '',
+		'model'   => isset( $saved['model'] ) ? (string) $saved['model'] : '',
+		'url'     => isset( $saved['base_url'] ) ? (string) $saved['base_url'] : '',
+		'account' => '',
+	);
 }
 
 function ilt_opt( $key ) {
@@ -83,7 +103,9 @@ function ilt_key_in_config() {
 }
 
 function ilt_ready() {
-	return 'test' === ilt_opt( 'provider' ) || '' !== ilt_api_key();
+	$provider = ilt_opt( 'provider' );
+	// A chat-format service also needs its address: Cloudflare's is built from the account id.
+	return 'test' === $provider || ( '' !== ilt_api_key() && ( ! ilt_is_openai_style( $provider ) || '' !== ilt_base_url() ) );
 }
 
 function ilt_post_types() {
@@ -110,17 +132,11 @@ function ilt_sanitize_settings( $in ) {
 	$out  = ilt_defaults();
 	$prov = isset( $in['provider'] ) ? sanitize_key( $in['provider'] ) : $old['provider'];
 
-	$out['provider'] = isset( ilt_providers()[ $prov ] ) ? $prov : 'anthropic';
-	// An empty key field keeps the saved key; the checkbox removes it.
-	$key            = isset( $in['api_key'] ) ? trim( sanitize_text_field( $in['api_key'] ) ) : '';
-	$out['api_key'] = ! empty( $in['forget_key'] ) ? '' : ( '' !== $key ? $key : $old['api_key'] );
-	$out['model']   = isset( $in['model'] ) && '' !== trim( $in['model'] ) ? sanitize_text_field( $in['model'] ) : $old['model'];
-	// Switching the service without touching the model would send e.g. a Claude model name to Gemini.
-	list( , $start ) = ilt_provider_info( $out['provider'] );
-	if ( $out['provider'] !== $old['provider'] && $out['model'] === $old['model'] && '' !== $start ) {
-		$out['model'] = $start;
+	$out['provider'] = isset( ilt_services()[ $prov ] ) ? $prov : $old['provider'];
+	$sent            = isset( $in['services'] ) && is_array( $in['services'] ) ? $in['services'] : array();
+	foreach ( $old['services'] as $id => $was ) {
+		$out['services'][ $id ] = ilt_sanitize_service( isset( $sent[ $id ] ) && is_array( $sent[ $id ] ) ? $sent[ $id ] : array(), $was, $id );
 	}
-	$out['base_url'] = isset( $in['base_url'] ) ? esc_url_raw( trim( $in['base_url'] ) ) : $old['base_url'];
 
 	$langs = ilt_clean_languages( isset( $in['languages'] ) ? $in['languages'] : '' );
 	$lines = array();
@@ -132,4 +148,16 @@ function ilt_sanitize_settings( $in ) {
 	$out['glossary']  = isset( $in['glossary'] ) ? sanitize_textarea_field( $in['glossary'] ) : '';
 	$out['style']     = isset( $in['style'] ) ? sanitize_textarea_field( $in['style'] ) : '';
 	return $out;
+}
+
+/** One service's fields: an empty key field keeps the saved key, the checkbox removes it, an empty model means the starting one. */
+function ilt_sanitize_service( array $in, array $was, $id ) {
+	$key   = isset( $in['key'] ) ? trim( sanitize_text_field( $in['key'] ) ) : '';
+	$model = isset( $in['model'] ) ? trim( sanitize_text_field( $in['model'] ) ) : $was['model'];
+	return array(
+		'key'     => ! empty( $in['forget'] ) ? '' : ( '' !== $key ? $key : $was['key'] ),
+		'model'   => '' !== $model ? $model : ilt_service( $id )['model'],
+		'url'     => isset( $in['url'] ) ? esc_url_raw( trim( $in['url'] ) ) : $was['url'],
+		'account' => isset( $in['account'] ) ? strtolower( preg_replace( '/[^a-f0-9]/i', '', $in['account'] ) ) : $was['account'],
+	);
 }
