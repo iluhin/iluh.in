@@ -1,6 +1,6 @@
 <?php
 /**
- * Cases panel: latest works plus a tile to the full list.
+ * Cases panel: random works plus a tile to the full list.
  *
  * @package   Iluhin
  * @copyright 2026 Ilya Anisimov. All rights reserved.
@@ -13,6 +13,7 @@ $works = new WP_Query(
 	array(
 		'post_type'           => 'portfolio',
 		'posts_per_page'      => (int) $s['count'],
+		'orderby'             => 'rand', // a different selection on every visit
 		'ignore_sticky_posts' => true,
 		'no_found_rows'       => true,
 	)

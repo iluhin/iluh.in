@@ -14,11 +14,12 @@ const ILUHIN_WORK_META = '_iluhin_work';
 /** Detail fields: key => array( label, placeholder ). */
 function iluhin_work_fields() {
 	return array(
-		'release' => array( 'Релиз', '16 марта 2016 г.' ),
-		'tariff'  => array( 'Тариф', 'Индивидуальный' ),
-		'client'  => array( 'Клиент', 'Курыпова Т. В.' ),
-		'state'   => array( 'Состояние', 'Работает' ),
-		'link'    => array( 'Ссылка', 'https://…' ),
+		// placeholders say "например" so an empty field is never mistaken for a filled one
+		'release' => array( 'Релиз', 'например: март 2016' ),
+		'tariff'  => array( 'Тариф', 'например: Базовый' ),
+		'client'  => array( 'Клиент', 'например: ООО «Ромашка»' ),
+		'state'   => array( 'Состояние', 'например: Работает' ),
+		'link'    => array( 'Ссылка', 'https://' ),
 	);
 }
 
@@ -169,3 +170,33 @@ function iluhin_upgrade_work_meta() {
 	}
 }
 add_action( 'admin_init', 'iluhin_upgrade_work_meta' );
+
+/**
+ * One-time fill of empty details from the old site's work pages (inc/work-legacy.json, slug => details,
+ * collected from web archive copies). Fields already filled in the editor are kept.
+ * shortcut: data bundled with the theme, delete the file and this function once it has run on the live site.
+ */
+function iluhin_upgrade_work_archive() {
+	if ( get_option( 'iluhin_work_archive_v1' ) ) {
+		return;
+	}
+	update_option( 'iluhin_work_archive_v1', 1, true );
+	$data = json_decode( (string) file_get_contents( ILUHIN_DIR . '/inc/work-legacy.json' ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+	if ( ! is_array( $data ) ) {
+		return;
+	}
+	foreach ( $data as $slug => $details ) {
+		$post = get_page_by_path( (string) $slug, OBJECT, 'portfolio' );
+		if ( ! $post || ! is_array( $details ) ) {
+			continue;
+		}
+		$meta = iluhin_work_meta( $post->ID );
+		foreach ( array_keys( iluhin_work_fields() ) as $key ) {
+			if ( '' === $meta[ $key ] && ! empty( $details[ $key ] ) ) {
+				$meta[ $key ] = 'link' === $key ? esc_url_raw( $details[ $key ], array( 'http', 'https' ) ) : sanitize_text_field( $details[ $key ] );
+			}
+		}
+		update_post_meta( $post->ID, ILUHIN_WORK_META, array_filter( $meta, 'strlen' ) );
+	}
+}
+add_action( 'init', 'iluhin_upgrade_work_archive' );

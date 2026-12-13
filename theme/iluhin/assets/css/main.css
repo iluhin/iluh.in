@@ -262,10 +262,16 @@ html.mm-vt::view-transition-old(root), html.mm-vt::view-transition-new(root) { a
 }
 /* view settings: a gear that turns now and then opens a glass panel with the scheme and layout switches */
 .dock .dock__gear { color: var(--ink); }
-.dock__gear .i { animation: gear-nudge 9s 2.5s cubic-bezier(.55, 0, .2, 1) infinite; }
+.dock__gear .i { animation: gear-nudge 14s 2.5s ease-in-out infinite; }
 .dock__view:has(:popover-open) .dock__gear { background: color-mix(in oklab, var(--ink) 10%, transparent); }
 .dock__view:has(:popover-open) .dock__gear .i, .dock__gear:hover .i { animation-play-state: paused; }
-@keyframes gear-nudge { 0%, 86% { rotate: 0deg; } 100% { rotate: 120deg; } } /* six teeth: a third of a turn ends where it began */
+/* ~10 s at rest, the accent glow fades in, a third of a turn (six teeth: ends where it began), the glow fades out */
+@keyframes gear-nudge {
+  0%, 70% { rotate: 0deg; color: var(--ink); filter: drop-shadow(0 0 0 transparent); }
+  78% { rotate: 0deg; color: var(--acc-ink); filter: drop-shadow(0 0 6px var(--acc)); }
+  87% { rotate: 120deg; color: var(--acc-ink); filter: drop-shadow(0 0 6px var(--acc)); }
+  100% { rotate: 120deg; color: var(--ink); filter: drop-shadow(0 0 0 transparent); }
+}
 .dock__panel { position: fixed; inset: auto; top: calc(var(--f) + var(--g) + var(--ab, 0px) + 60px); right: calc(var(--f) + var(--g)); margin: 0; padding: 12px; border-radius: 22px; color: var(--ink); overflow: visible; }
 .dock__panel:popover-open { display: grid; gap: 8px; animation: menuIn .25s var(--ease); }
 .dock__panel-t { margin: 2px 8px 0; font: 500 11px/1 Oswald, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
@@ -1193,6 +1199,37 @@ html.has-modal { overflow: hidden; }
   .thero { grid-template-columns: 1fr; }
   .thero__shot { rotate: 0deg; }
   .tcta { padding: 24px 20px; }
+}
+
+/* freelance status: a quiet glass pill, the dot breathes only while open to projects */
+.avail { display: inline-flex; width: max-content; max-width: 100%; align-items: center; gap: 10px; margin: 0 0 22px; padding: 7px 16px 7px 14px; border-radius: 999px; font-size: 14px; line-height: 1.2; }
+.avail small { font: 500 11.5px Oswald, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
+.avail b { font-weight: 500; color: var(--ink); }
+.avail__dot { position: relative; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--dim); }
+.avail--on .avail__dot { background: #4cc38a; box-shadow: 0 0 10px #4cc38a; }
+.avail--off b { color: var(--soft); }
+@media (prefers-reduced-motion: no-preference) {
+  .avail--on .avail__dot::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: #4cc38a; animation: avail-pulse 2.4s ease-out infinite; }
+}
+@keyframes avail-pulse { from { opacity: .6; scale: 1; } to { opacity: 0; scale: 3; } }
+.cvhero .avail { margin: 22px 0 0; }
+
+/* ---------- services page: header with numbers, quick links, a numbered block per service ---------- */
+.spage { max-width: 1180px; }
+.shero { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 32px 56px; align-items: end; padding-bottom: 40px; }
+.shero h1 { margin: 0; font: 600 clamp(48px, 6.4vw, 96px)/.92 Oswald, sans-serif; text-transform: uppercase; }
+.shero__stats { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 28px; padding: 26px 28px; border-radius: 20px; border: 1px solid var(--line); background: color-mix(in oklab, var(--bg2) 55%, transparent); }
+.snav { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 40px; }
+.snav a { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 16px 0 12px; border-radius: 999px; font-size: 14px; color: var(--ink); text-decoration: none; transition: color .25s; }
+.snav a .i { color: var(--acc-ink); }
+.snav a:hover { color: var(--acc-ink); }
+.spage .cvs { scroll-margin-top: calc(var(--f) + var(--g) + 20px); }
+.spage .cvs__head .svc__i { display: grid; margin-top: 16px; }
+.ssvc__list { margin-top: 22px; }
+.ssvc__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 26px; }
+.ssvc__foot .thero__price { margin: 0 8px 0 0; font-size: 20px; }
+@media (max-width: 900px) {
+  .shero { grid-template-columns: 1fr; }
 }
 
 /* ---------- print: the resume (and any page) on white A4, no chrome ---------- */

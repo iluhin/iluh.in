@@ -31,6 +31,17 @@ function iluhin_service_icons() {
 	);
 }
 
+/** Default services; also the source for filling "more" and "link" into services saved before those fields. */
+function iluhin_default_services() {
+	return array(
+		array( 'icon' => 'globe', 'title' => 'Сайты под ключ', 'text' => 'Структура, дизайн, тексты, SEO и поддержка.', 'price' => 'от 5 000 ₽', 'more' => "Структура и прототип\nДизайн под бренд\nСайт на WordPress или HTML\nТексты и SEO-основа\nХостинг, домен и почта\nПоддержка после запуска", 'link' => '/#prices', 'link_label' => 'Тарифы на сайты' ),
+		array( 'icon' => 'gear-six', 'title' => 'Автоматизация', 'text' => 'Bitrix24, 1С и веб-сервисы без ручной рутины.', 'price' => 'по задаче', 'more' => "Bitrix24: воронки, задачи, роботы\nОбмен с 1С\nЗаявки и запись с сайта\nУведомления в Telegram\nОтчёты без ручного сбора", 'link' => '', 'link_label' => 'Подробнее' ),
+		array( 'icon' => 'graduation-cap', 'title' => 'Обучение команд', 'text' => 'Курсы и видеоинструкции для сотрудников.', 'price' => 'по задаче', 'more' => "Курсы для новых сотрудников\nВидеоинструкции по процессам\nАдаптация и наставничество\nHR-бренд", 'link' => '', 'link_label' => 'Подробнее' ),
+		array( 'icon' => 'briefcase', 'title' => 'Операционное управление', 'text' => 'Запуск точек, люди, инвентаризации, аналитика.', 'price' => 'консультации', 'more' => "Запуск точек продаж\nПодбор и обучение команды\nИнвентаризации и учёт\nАналитика и планы продаж", 'link' => '', 'link_label' => 'Подробнее' ),
+		array( 'icon' => 'camera', 'title' => 'Медиа и тексты', 'text' => 'Съёмка, монтаж, ретушь и посты живым языком.', 'price' => 'по задаче', 'more' => "Фото- и видеосъёмка\nМонтаж и ретушь\nПосты и статьи\nТексты для сайта", 'link' => '', 'link_label' => 'Подробнее' ),
+	);
+}
+
 /** Fields every photo-card panel shares. */
 function iluhin_panel_fields( $nav, $card_title, $image, $heading ) {
 	return array(
@@ -97,12 +108,20 @@ function iluhin_schema() {
 						array( 'label' => 'Образование', 'value' => 'Высшее' ),
 						array( 'label' => 'Семья', 'value' => 'Холост' ),
 						array( 'label' => 'Дети', 'value' => 'Нет' ),
-						array( 'label' => 'Фриланс', 'value' => 'Доступен' ),
 						array( 'label' => 'Опыт', 'value' => '16 лет в управлении и цифре' ),
 						array( 'label' => 'Почта', 'value' => 'web@iluh.in' ),
 						array( 'label' => 'Формат', 'value' => 'Встреча в Мурманске или видеозвонок' ),
 					),
 				),
+				'freelance'     => array(
+					'type'    => 'select',
+					'label'   => 'Фриланс',
+					'default' => 'on',
+					'options' => array( 'on' => 'Доступен', 'off' => 'Недоступен' ),
+					'help'    => 'Плашка со статусом в «Обо мне» и в резюме. Факт «Фриланс» больше не нужен: он скрыт.',
+				),
+				'freelance_on'  => array( 'type' => 'text', 'label' => 'Текст, когда доступен', 'default' => 'Беру новые проекты' ),
+				'freelance_off' => array( 'type' => 'text', 'label' => 'Текст, когда недоступен', 'default' => 'Сейчас без новых проектов' ),
 				'birth'      => array( 'type' => 'date', 'label' => 'Дата рождения', 'default' => '', 'help' => 'Нужна для возраста: впишите {age} в значение факта, и там будет, например, «34 года». Возраст пересчитывается сам. Пока дата пуста, такой факт скрыт.' ),
 				'lead_title' => array( 'type' => 'text', 'label' => 'Подзаголовок', 'default' => 'Коротко' ),
 				'lead'       => array( 'type' => 'textarea', 'label' => 'Текст о себе', 'default' => 'Начинал в рознице, руководил сетью офисов, запускал сервисный центр с нуля и обучал команды. Сейчас делаю сайты и автоматизацию для бизнеса: беру задачу целиком и сам отвечаю за результат.' ),
@@ -123,15 +142,15 @@ function iluhin_schema() {
 						'title' => array( 'type' => 'text', 'label' => 'Название' ),
 						'text'  => array( 'type' => 'text', 'label' => 'Одна строка описания' ),
 						'price' => array( 'type' => 'text', 'label' => 'Цена' ),
+						'more'  => array( 'type' => 'textarea', 'label' => 'Что входит (по строке на пункт)', 'help' => 'Показывается на странице «Услуги».' ),
+						'link'  => array( 'type' => 'url', 'label' => 'Ссылка «Подробнее»', 'help' => 'Необязательно. Например /#prices для тарифов на сайты.' ),
+						'link_label' => array( 'type' => 'text', 'label' => 'Текст ссылки', 'default' => 'Подробнее' ),
 					),
-					'default' => array(
-						array( 'icon' => 'globe', 'title' => 'Сайты под ключ', 'text' => 'Структура, дизайн, тексты, SEO и поддержка.', 'price' => 'от 5 000 ₽' ),
-						array( 'icon' => 'gear-six', 'title' => 'Автоматизация', 'text' => 'Bitrix24, 1С и веб-сервисы без ручной рутины.', 'price' => 'по задаче' ),
-						array( 'icon' => 'graduation-cap', 'title' => 'Обучение команд', 'text' => 'Курсы и видеоинструкции для сотрудников.', 'price' => 'по задаче' ),
-						array( 'icon' => 'briefcase', 'title' => 'Операционное управление', 'text' => 'Запуск точек, люди, инвентаризации, аналитика.', 'price' => 'консультации' ),
-						array( 'icon' => 'camera', 'title' => 'Медиа и тексты', 'text' => 'Съёмка, монтаж, ретушь и посты живым языком.', 'price' => 'по задаче' ),
-					),
+					'default' => iluhin_default_services(),
 				),
+				'btn_label'   => array( 'type' => 'text', 'label' => 'Кнопка под услугами', 'default' => 'Все услуги', 'help' => 'Пустой текст скрывает кнопку.' ),
+				'btn_url'     => array( 'type' => 'url', 'label' => 'Ссылка кнопки', 'default' => '/services/' ),
+				'page_lead'   => array( 'type' => 'textarea', 'label' => 'Вступление на странице «Услуги»', 'default' => 'От идеи и структуры до запуска, обучения людей и поддержки. Ниже то, с чем приходят чаще всего. Не нашли своего? Напишите, соберу решение под задачу.' ),
 				'stats_title' => array( 'type' => 'text', 'label' => 'Подзаголовок цифр', 'default' => 'В цифрах' ),
 				'stats'       => array(
 					'type'    => 'repeater',

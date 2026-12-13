@@ -158,7 +158,7 @@ function iluhin_upgrade_facts() {
 	if ( ! empty( $saved['about']['facts'] ) && is_array( $saved['about']['facts'] ) ) {
 		$have = wp_list_pluck( $saved['about']['facts'], 'label' );
 		$add  = array();
-		foreach ( array( 'Возраст' => '{age}', 'Образование' => 'Высшее', 'Семья' => 'Холост', 'Дети' => 'Нет', 'Фриланс' => 'Доступен' ) as $label => $value ) {
+		foreach ( array( 'Возраст' => '{age}', 'Образование' => 'Высшее', 'Семья' => 'Холост', 'Дети' => 'Нет' ) as $label => $value ) {
 			if ( ! in_array( $label, $have, true ) ) {
 				$add[] = array( 'label' => $label, 'value' => $value );
 			}
@@ -188,6 +188,29 @@ function iluhin_upgrade_facts() {
 	}
 }
 add_action( 'init', 'iluhin_upgrade_facts' );
+
+/** Services saved before the services page get its "what is included" lists and links, matched by title. */
+function iluhin_upgrade_services() {
+	if ( get_option( 'iluhin_services_v1' ) ) {
+		return;
+	}
+	update_option( 'iluhin_services_v1', 1, true );
+	$saved = get_option( ILUHIN_OPTION, array() );
+	if ( empty( $saved['services']['items'] ) || ! is_array( $saved['services']['items'] ) ) {
+		return;
+	}
+	$defaults = array_column( iluhin_default_services(), null, 'title' );
+	foreach ( $saved['services']['items'] as $i => $it ) {
+		$d = isset( $it['title'], $defaults[ $it['title'] ] ) ? $defaults[ $it['title'] ] : null;
+		if ( $d && empty( $it['more'] ) && empty( $it['link'] ) ) {
+			$saved['services']['items'][ $i ]['more'] = $d['more'];
+			$saved['services']['items'][ $i ]['link'] = $d['link'];
+			$saved['services']['items'][ $i ]['link_label'] = $d['link_label'];
+		}
+	}
+	update_option( ILUHIN_OPTION, $saved );
+}
+add_action( 'init', 'iluhin_upgrade_services' );
 
 /** The /resume/ page for the full CV, made once if the site has none (an existing one keeps its content). */
 function iluhin_upgrade_resume_page() {

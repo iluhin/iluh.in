@@ -11,6 +11,7 @@ defined( 'ABSPATH' ) || exit;
 $s = iluhin_get( 'about' );
 iluhin_panel_open( 'about' );
 ?>
+<?php echo iluhin_freelance_badge(); // phpcs:ignore -- escaped inside ?>
 <?php $facts = iluhin_about_facts(); ?>
 <?php if ( $facts ) : ?>
 	<dl class="facts" data-r>

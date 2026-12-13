@@ -33,5 +33,10 @@ iluhin_panel_open( 'services' );
 		<?php endforeach; ?>
 	</div>
 <?php endif; ?>
+<?php if ( $s['btn_label'] && $s['btn_url'] ) : ?>
+	<div class="about__cta" data-r>
+		<a class="btn btn--glass glass" href="<?php echo esc_url( iluhin_url( $s['btn_url'] ) ); ?>"><?php echo esc_html( $s['btn_label'] ); ?> <?php echo iluhin_icon( 'arrow-right' ); // phpcs:ignore ?></a>
+	</div>
+<?php endif; ?>
 <?php
 iluhin_panel_close();

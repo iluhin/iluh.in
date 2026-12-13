@@ -68,6 +68,7 @@ $head = static function ( $key, $title ) use ( $num ) {
 			<?php if ( $hero['role'] ) : ?>
 				<p class="cvhero__role"><?php echo esc_html( $hero['role'] ); ?></p>
 			<?php endif; ?>
+			<?php echo iluhin_freelance_badge(); // phpcs:ignore -- escaped inside ?>
 			<div class="cvhero__acts">
 				<a class="btn btn--acc" href="#discuss" data-discuss="Резюме: предложение о работе">Предложить задачу <?php echo iluhin_icon( 'arrow-right' ); // phpcs:ignore ?></a>
 				<button type="button" class="btn btn--glass glass" data-print>Сохранить в PDF</button>

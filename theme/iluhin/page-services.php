@@ -1,0 +1,99 @@
+<?php
+/**
+ * The /services/ page: header with the numbers, a row of quick links, then a numbered block
+ * per service (what is included, price, discuss) and a closing call to action. All from the
+ * "Услуги и цифры" settings; the page text, if any, goes before the call to action.
+ *
+ * @package   Iluhin
+ * @copyright 2026 Ilya Anisimov. All rights reserved.
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+get_header();
+
+$s     = iluhin_get( 'services' );
+$items = array_values( (array) $s['items'] );
+?>
+<article class="ilu-page spage">
+	<header class="shero">
+		<div>
+			<p class="page-head__kicker"><?php echo esc_html( get_the_title() ); ?></p>
+			<h1><?php echo esc_html( $s['card_title'] ); ?></h1>
+			<?php if ( $s['page_lead'] ) : ?>
+				<p class="thero__lead"><?php echo esc_html( $s['page_lead'] ); ?></p>
+			<?php endif; ?>
+			<div class="cvhero__acts">
+				<a class="btn btn--acc" href="#discuss" data-discuss="Задача">Обсудить задачу <?php echo iluhin_icon( 'arrow-right' ); // phpcs:ignore ?></a>
+			</div>
+		</div>
+		<?php if ( $s['stats'] ) : ?>
+			<div class="shero__stats stats" data-r>
+				<?php foreach ( $s['stats'] as $st ) : ?>
+					<div><b><?php echo esc_html( isset( $st['prefix'] ) ? $st['prefix'] : '' ); ?><span data-count="<?php echo (int) $st['number']; ?>"><?php echo (int) $st['number']; ?></span><?php echo esc_html( isset( $st['suffix'] ) ? $st['suffix'] : '' ); ?></b><span><?php echo esc_html( $st['label'] ); ?></span></div>
+				<?php endforeach; ?>
+			</div>
+		<?php endif; ?>
+	</header>
+
+	<?php if ( count( $items ) > 1 ) : ?>
+		<nav class="snav" aria-label="Услуги на странице">
+			<?php foreach ( $items as $i => $it ) : ?>
+				<a class="glass" href="#svc-<?php echo (int) $i + 1; ?>"><?php echo iluhin_icon( $it['icon'] ); // phpcs:ignore ?><?php echo esc_html( $it['title'] ); ?></a>
+			<?php endforeach; ?>
+		</nav>
+	<?php endif; ?>
+
+	<?php foreach ( $items as $i => $it ) : ?>
+		<?php $more = array_values( array_filter( array_map( 'trim', preg_split( '/\R/u', (string) ( isset( $it['more'] ) ? $it['more'] : '' ) ) ) ) ); ?>
+		<section class="cvs" id="svc-<?php echo (int) $i + 1; ?>">
+			<header class="cvs__head">
+				<span class="cvs__n"><?php echo esc_html( sprintf( '%02d', $i + 1 ) ); ?></span>
+				<span class="svc__i"><?php echo iluhin_icon( $it['icon'] ); // phpcs:ignore ?></span>
+				<h2><?php echo esc_html( $it['title'] ); ?></h2>
+			</header>
+			<div class="cvs__body">
+				<?php if ( $it['text'] ) : ?>
+					<p class="cvs__lead"><?php echo esc_html( $it['text'] ); ?></p>
+				<?php endif; ?>
+				<?php if ( $more ) : ?>
+					<ul class="tinc ssvc__list">
+						<?php foreach ( $more as $line ) : ?>
+							<li data-r><?php echo iluhin_icon( 'check' ); // phpcs:ignore ?><?php echo esc_html( $line ); ?></li>
+						<?php endforeach; ?>
+					</ul>
+				<?php endif; ?>
+				<div class="ssvc__foot">
+					<?php if ( $it['price'] ) : ?>
+						<span class="thero__price"><?php echo esc_html( $it['price'] ); ?></span>
+					<?php endif; ?>
+					<a class="btn btn--acc" href="#discuss" data-discuss="<?php echo esc_attr( $it['title'] ); ?>">Обсудить <?php echo iluhin_icon( 'arrow-right' ); // phpcs:ignore ?></a>
+					<?php if ( ! empty( $it['link'] ) ) : ?>
+						<a class="btn btn--glass glass" href="<?php echo esc_url( iluhin_url( $it['link'] ) ); ?>"><?php echo esc_html( ! empty( $it['link_label'] ) ? $it['link_label'] : 'Подробнее' ); ?></a>
+					<?php endif; ?>
+				</div>
+			</div>
+		</section>
+	<?php endforeach; ?>
+
+	<?php
+	while ( have_posts() ) {
+		the_post();
+		if ( '' !== trim( get_the_content() ) ) {
+			echo '<section class="cvs cvs--free"><div class="cvs__body prose">';
+			the_content();
+			echo '</div></section>';
+		}
+	}
+	?>
+
+	<section class="tcta glass" data-r>
+		<div>
+			<h2>Не нашли своей задачи?</h2>
+			<p>Опишите, что нужно, предложу решение и сроки. Отвечаю сам, обычно в тот же день.</p>
+		</div>
+		<a class="btn btn--acc" href="#discuss" data-discuss="Задача">Обсудить задачу <?php echo iluhin_icon( 'arrow-right' ); // phpcs:ignore ?></a>
+	</section>
+</article>
+<?php
+get_footer();

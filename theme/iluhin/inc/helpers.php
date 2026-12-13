@@ -185,6 +185,9 @@ function iluhin_about_facts() {
 	$s   = iluhin_get( 'about' );
 	$out = array();
 	foreach ( (array) $s['facts'] as $f ) {
+		if ( 'фриланс' === mb_strtolower( trim( $f['label'] ) ) ) {
+			continue; // shown as the status badge, iluhin_freelance_badge()
+		}
 		if ( false !== strpos( $f['value'], '{age}' ) ) {
 			$age = iluhin_age( isset( $s['birth'] ) ? $s['birth'] : '' );
 			if ( '' === $age ) {
@@ -195,6 +198,17 @@ function iluhin_about_facts() {
 		$out[] = $f;
 	}
 	return $out;
+}
+
+/** Freelance status badge: a quiet pill with a live dot when open to projects. */
+function iluhin_freelance_badge() {
+	$s  = iluhin_get( 'about' );
+	$on = 'off' !== ( isset( $s['freelance'] ) ? $s['freelance'] : 'on' );
+	return sprintf(
+		'<p class="avail avail--%s glass"><span class="avail__dot" aria-hidden="true"></span><small>Фриланс</small><b>%s</b></p>',
+		$on ? 'on' : 'off',
+		esc_html( $on ? $s['freelance_on'] : $s['freelance_off'] )
+	);
 }
 
 /** Russian plural: iluhin_plural( 3, 'год', 'года', 'лет' ) gives "года". */

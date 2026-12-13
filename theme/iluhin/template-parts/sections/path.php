@@ -52,7 +52,9 @@ iluhin_panel_open( 'path' );
 <?php endif; ?>
 </div></div>
 <?php if ( $s['link_label'] && $s['link_url'] ) : ?>
-	<p class="more" data-r><a class="link" href="<?php echo esc_url( iluhin_url( $s['link_url'] ) ); ?>"><?php echo esc_html( $s['link_label'] ); ?> <?php echo iluhin_icon( 'arrow-right' ); // phpcs:ignore ?></a></p>
+	<div class="about__cta" data-r>
+		<a class="btn btn--glass glass" href="<?php echo esc_url( iluhin_url( $s['link_url'] ) ); ?>"><?php echo esc_html( $s['link_label'] ); ?> <?php echo iluhin_icon( 'arrow-right' ); // phpcs:ignore ?></a>
+	</div>
 <?php endif; ?>
 <?php
 iluhin_panel_close();
