@@ -124,7 +124,11 @@ add_action(
 				'menu_icon'       => 'dashicons-email-alt2',
 				'supports'        => array( 'title', 'editor' ),
 				'capability_type' => 'post',
-				'capabilities'    => array( 'create_posts' => 'do_not_allow' ), // they come only from the site
+				// personal data: only administrators see the list; new ones come only from the site
+				'capabilities'    => array_merge(
+					array_fill_keys( array( 'edit_posts', 'edit_others_posts', 'edit_private_posts', 'edit_published_posts', 'read_private_posts', 'delete_posts', 'delete_others_posts', 'delete_private_posts', 'delete_published_posts', 'publish_posts' ), 'manage_options' ),
+					array( 'create_posts' => 'do_not_allow' )
+				),
 				'map_meta_cap'    => true,
 				'show_in_rest'    => false,
 			)
