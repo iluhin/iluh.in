@@ -212,6 +212,25 @@ function iluhin_upgrade_services() {
 }
 add_action( 'init', 'iluhin_upgrade_services' );
 
+/**
+ * 1.1 brought "always fresh" and load-on-scroll for works; a settings form opened before the update
+ * saved both as off, so they are switched on once.
+ */
+function iluhin_upgrade_v11_checks() {
+	if ( get_option( 'iluhin_v11_checks' ) ) {
+		return;
+	}
+	update_option( 'iluhin_v11_checks', 1 );
+	$saved = get_option( ILUHIN_OPTION, array() );
+	if ( ! is_array( $saved ) || ! $saved ) {
+		return;
+	}
+	$saved['look']['fresh']     = true;
+	$saved['cases']['infinite'] = true;
+	update_option( ILUHIN_OPTION, $saved );
+}
+add_action( 'init', 'iluhin_upgrade_v11_checks' );
+
 /** The /resume/ page for the full CV, made once if the site has none (an existing one keeps its content). */
 function iluhin_upgrade_resume_page() {
 	if ( get_option( 'iluhin_resume_v1' ) || ! current_user_can( 'publish_pages' ) ) {
@@ -335,6 +354,11 @@ function iluhin_sanitize_settings( $input ) {
 	foreach ( iluhin_schema() as $sec => $def ) {
 		$in = isset( $input[ $sec ] ) && is_array( $input[ $sec ] ) ? $input[ $sec ] : array();
 		foreach ( $def['fields'] as $key => $field ) {
+			if ( 'checkbox' === $field['type'] && ! array_key_exists( $key, $in ) ) {
+				// every checkbox the form shows posts 0 or 1; one it lacks (a page opened before an update) keeps its value
+				$out[ $sec ][ $key ] = (bool) iluhin_get( $sec, $key );
+				continue;
+			}
 			$out[ $sec ][ $key ] = iluhin_sanitize_field( $field, isset( $in[ $key ] ) ? $in[ $key ] : null );
 		}
 	}

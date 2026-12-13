@@ -114,7 +114,7 @@ function iluhin_admin_page() {
 								<?php endif; ?>
 								<?php if ( isset( $def['fields']['enabled'] ) ) : ?>
 									<label class="ilu-switch">
-										<input type="checkbox" name="<?php echo esc_attr( ILUHIN_OPTION . "[$sec][enabled]" ); ?>" value="1" <?php checked( ! empty( $values[ $sec ]['enabled'] ) ); ?> data-toggle="<?php echo esc_attr( $sec ); ?>">
+										<input type="hidden" name="<?php echo esc_attr( ILUHIN_OPTION . "[$sec][enabled]" ); ?>" value="0"><input type="checkbox" name="<?php echo esc_attr( ILUHIN_OPTION . "[$sec][enabled]" ); ?>" value="1" <?php checked( ! empty( $values[ $sec ]['enabled'] ) ); ?> data-toggle="<?php echo esc_attr( $sec ); ?>">
 										<span class="ilu-switch__ui" aria-hidden="true"></span>
 										<span>Показывать на главной</span>
 									</label>
@@ -257,7 +257,7 @@ function iluhin_admin_field( $name, $field, $value, $id ) {
 	switch ( $type ) {
 		case 'checkbox':
 			printf(
-				'<label class="ilu-check"><input type="checkbox" name="%s" value="1" %s><span>%s</span></label>%s',
+				'<label class="ilu-check"><input type="hidden" name="%1$s" value="0"><input type="checkbox" name="%1$s" value="1" %2$s><span>%3$s</span></label>%4$s',
 				esc_attr( $name ),
 				checked( ! empty( $value ), true, false ),
 				esc_html( $label ),
