@@ -454,6 +454,29 @@
     addEventListener("keydown", (e) => { if (e.key === "Escape" && foot.classList.contains("is-on")) { setFoot(false); chip.focus(); } });
   }
 
+  // "always fresh": a copy of the page from the browser's cache that is older than the deployed
+  // build reloads itself once, past any page cache (the _v mark is taken off the address again)
+  const build = cfg.build;
+  const url = new URL(location.href);
+  if (url.searchParams.has("_v")) {
+    url.searchParams.delete("_v");
+    history.replaceState(history.state, "", url);
+  }
+  const checkBuild = async () => {
+    try {
+      const res = await fetch(`${build.url}?t=${Date.now()}`, { cache: "no-store" });
+      const live = res.ok ? (await res.text()).trim() : "";
+      if (!live || live === build.id || sessionStorage.getItem("iluhin_build") === live) return;
+      sessionStorage.setItem("iluhin_build", live); // one try per build, so a stale page cache cannot loop
+      url.searchParams.set("_v", live);
+      location.replace(url);
+    } catch { /* offline: keep the copy */ }
+  };
+  if (build) {
+    checkBuild();
+    addEventListener("pageshow", (e) => e.persisted && checkBuild());
+  }
+
   // card videos rest on their first frame: they play while the mouse is over the card, on touch
   // screens a tap starts and stops them, and they stop once scrolled away
   $$("video[data-card-video]").forEach((v) => {

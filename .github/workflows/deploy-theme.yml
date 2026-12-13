@@ -57,6 +57,8 @@ jobs:
       - name: Upload theme
         # --delete only touches files inside wp-content/themes/iluhin
         run: |
+          # the build id lets open pages notice a newer deploy (theme setting "Всегда показывать свежую версию")
+          echo "${GITHUB_SHA::7}" > theme/iluhin/build.txt
           lftp --env-password -u "$FTP_USER" "$FTP_HOST" -e "set ftp:ssl-allow yes; set net:max-retries 2; mirror --reverse --delete --verbose theme/iluhin ${{ steps.root.outputs.dir }}/wp-content/themes/iluhin; bye"
           echo "Uploaded. Activate it in WP admin: Appearance > Themes > Iluhin"
 

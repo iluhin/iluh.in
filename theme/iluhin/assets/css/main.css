@@ -778,9 +778,9 @@ html.is-dragging, html.is-dragging * { cursor: grabbing !important; user-select:
 .bside__box ul { list-style: none; margin: 0; padding: 0; }
 .bside__box a { color: var(--ink); text-decoration: none; }
 .bside__box a:hover { color: var(--acc-ink); }
-.bside__me img { width: 64px; height: 64px; margin-bottom: 12px; border-radius: 50%; object-fit: cover; }
-.bside__me p { margin: 0 0 16px; color: var(--soft); }
-.bside__me .btn { width: 100%; justify-content: center; }
+.bside__about img { width: 64px; height: 64px; margin-bottom: 12px; border-radius: 50%; object-fit: cover; }
+.bside__about p { margin: 0 0 16px; color: var(--soft); }
+.bside__about .btn { width: 100%; justify-content: center; }
 .bside__cats li + li { border-top: 1px solid var(--line); }
 .bside__cats a { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; }
 .bside__cats a[aria-current] { color: var(--acc-ink); }
@@ -790,6 +790,8 @@ html.is-dragging, html.is-dragging * { cursor: grabbing !important; user-select:
 .bside__posts a:not(:has(img)) { grid-template-columns: 1fr; }
 .bside__posts img { width: 56px; height: 56px; border-radius: 12px; object-fit: cover; }
 .bside__posts small { display: block; margin-bottom: 2px; color: var(--dim); font-size: 12px; }
+.bside__search { padding: 10px; }
+.bside .bsearch { max-width: none; margin: 0; padding-left: 12px; border: 1px solid var(--line); border-radius: 999px; }
 .bside__tags { display: flex; flex-wrap: wrap; gap: 6px 10px; margin: 0; }
 .bside__tags a { color: var(--soft); }
 /* widgets added by hand: core blocks inherit the quiet look */

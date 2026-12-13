@@ -23,6 +23,16 @@ add_action(
 	}
 );
 
+/** "Always fresh": pages are revalidated on every visit instead of being taken from the browser cache. */
+add_action(
+	'send_headers',
+	function () {
+		if ( ! is_admin() && iluhin_get( 'look', 'fresh' ) ) {
+			header( 'Cache-Control: no-cache, must-revalidate' );
+		}
+	}
+);
+
 /** Widget area next to the blog; empty, the theme fills it with its own set (template-parts/blog-sidebar.php). */
 add_action(
 	'widgets_init',
@@ -31,7 +41,7 @@ add_action(
 			array(
 				'id'            => 'blog',
 				'name'          => 'Сайдбар блога',
-				'description'   => 'Колонка на страницах блога. Включается в «Мой сайт» → «Блог». Пока здесь пусто, показываются блоки темы: об авторе, рубрики, свежие записи, метки.',
+				'description'   => 'Колонка на страницах блога. Включается в «Мой сайт» → «Блог». Пока здесь пусто, показываются блоки темы: поиск, об авторе, рубрики, свежие записи, метки. Их же можно добавить сюда по одному: виджеты «Илюхин: …».',
 				'before_widget' => '<section id="%1$s" class="bside__box glass %2$s">',
 				'after_widget'  => '</section>',
 				'before_title'  => '<h2 class="bside__title">',
@@ -77,6 +87,10 @@ add_action(
 				'refract' => (bool) iluhin_get( 'look', 'refract' ),
 				'drag'    => (bool) iluhin_get( 'look', 'drag' ),
 				'i18n'    => iluhin_js_strings(),
+				'build'   => iluhin_get( 'look', 'fresh' ) ? array(
+					'id'  => iluhin_build(),
+					'url' => ILUHIN_URI . '/build.txt',
+				) : null,
 				'privacy' => iluhin_privacy_page() ? array(
 					'url'   => get_permalink( iluhin_privacy_page() ),
 					'pages' => rest_url( 'wp/v2/pages' ),
