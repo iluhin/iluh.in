@@ -58,6 +58,7 @@ if ( 'off' === $wip && isset( $_GET['wip'] ) ) { // phpcs:ignore WordPress.Secur
 				<span class="wdlg__count glass" aria-live="polite"></span>
 				<button type="button" class="wdlg__step wdlg__step--prev glass" data-step="-1" aria-label="Предыдущая работа"><?php echo iluhin_icon( 'arrow-right' ); // phpcs:ignore ?></button>
 				<button type="button" class="wdlg__step wdlg__step--next glass" data-step="1" aria-label="Следующая работа"><?php echo iluhin_icon( 'arrow-right' ); // phpcs:ignore ?></button>
+				<div class="wdlg__thumbs glass" role="group" aria-label="Фото работы" hidden></div>
 				<a class="wdlg__site glass" href="#" target="_blank" rel="noopener" hidden><?php echo iluhin_icon( 'globe' ); // phpcs:ignore ?><span></span><?php echo iluhin_icon( 'arrow-up-right' ); // phpcs:ignore ?></a>
 			</figure>
 			<div class="wdlg__body">

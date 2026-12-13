@@ -336,6 +336,22 @@
         site.href = link;
         site.querySelector("span").textContent = host === "web.archive.org" ? T.archived : host;
       }
+      // photo reports: thumbnails on the picture switch between the shots
+      const shots = JSON.parse(tpl.dataset.photos || "[]"), thumbs = q(".wdlg__thumbs");
+      thumbs.hidden = shots.length < 2;
+      wdlg.classList.toggle("is-photos", shots.length > 1);
+      thumbs.replaceChildren(...shots.map(([big, small], n) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.setAttribute("aria-label", `${n + 1} / ${shots.length}`);
+        if (!n) b.setAttribute("aria-current", "true");
+        b.append(Object.assign(document.createElement("img"), { src: small || big, alt: "", loading: "lazy" }));
+        b.addEventListener("click", () => {
+          q(".wdlg__pic").replaceChildren(Object.assign(document.createElement("img"), { src: big, alt: "" }));
+          thumbs.querySelectorAll("button").forEach((x) => x.toggleAttribute("aria-current", x === b));
+        });
+        return b;
+      }));
       wdlg.classList.toggle("is-single", list.length < 2);
       q(".wdlg__count").textContent = `${at + 1} / ${list.length}`;
       q(".mdl__in").scrollTop = 0;

@@ -28,7 +28,9 @@ function iluhin_work_meta( $post_id ) {
 	$raw = get_post_meta( $post_id, ILUHIN_WORK_META, true );
 	$out = array();
 	foreach ( array_keys( iluhin_work_fields() ) as $key ) {
-		$out[ $key ] = is_array( $raw ) && isset( $raw[ $key ] ) ? (string) $raw[ $key ] : '';
+		$val         = is_array( $raw ) && isset( $raw[ $key ] ) ? (string) $raw[ $key ] : '';
+		// the first import took the old theme's field references ("field_605b…") for values
+		$out[ $key ] = preg_match( '~^(https?://)?field_[0-9a-f]{6,}/?$~i', $val ) ? '' : $val;
 	}
 	return $out;
 }
@@ -43,6 +45,23 @@ function iluhin_work_info_html( $post_id ) {
 		}
 	}
 	return $rows ? '<dl class="winfo">' . $rows . '</dl>' : '';
+}
+
+/**
+ * Pictures of a work for the popup: the cover, then the other images attached to it (photo
+ * reports keep several). Each is array( large url, thumbnail url ); at most 12.
+ */
+function iluhin_work_photos( $post_id ) {
+	$cover = (int) get_post_thumbnail_id( $post_id );
+	$ids   = array_merge( $cover ? array( $cover ) : array(), array_diff( array_keys( get_attached_media( 'image', $post_id ) ), array( $cover ) ) );
+	$out   = array();
+	foreach ( array_slice( $ids, 0, 12 ) as $id ) {
+		$big = wp_get_attachment_image_url( $id, 'large' );
+		if ( $big ) {
+			$out[] = array( $big, wp_get_attachment_image_url( $id, 'thumbnail' ) );
+		}
+	}
+	return $out;
 }
 
 /** Category names of a work, joined. */
