@@ -28,7 +28,8 @@ $buttons = $s['button'] && iluhin_get( 'contact', 'enabled' );
 iluhin_panel_open( 'prices' );
 ?>
 <?php if ( count( $plans ) > 1 ) : // phones show one plan at a time, the tabs switch between them ?>
-	<div class="ptable__tabs" data-r>
+	<div class="ptable__tabs glass lens" data-r>
+		<span class="ptable__pill" aria-hidden="true"></span>
 		<?php foreach ( $plans as $i => $p ) : ?>
 			<button type="button" class="ptable__tab"<?php echo 0 === $i ? ' aria-current="true"' : ''; ?>><?php echo esc_html( $p['name'] ); ?></button>
 		<?php endforeach; ?>

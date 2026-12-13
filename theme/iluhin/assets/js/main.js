@@ -103,13 +103,42 @@
     io.unobserve(e.target);
   }), { threshold: 0.2 });
 
-  // prices on phones: one plan at a time, the tabs above follow the swipe and jump to a plan
+  // prices on phones: one plan at a time, the tabs above follow the swipe and jump to a plan.
+  // While the table is on screen the plans turn by themselves until the visitor touches it.
   $$(".ptable__tabs").forEach((bar) => {
-    const box = bar.nextElementSibling, tabs = [...bar.children], cols = [...box.querySelectorAll("thead th")];
+    const box = bar.nextElementSibling, pill = bar.querySelector(".ptable__pill");
+    const tabs = [...bar.querySelectorAll(".ptable__tab")], cols = [...box.querySelectorAll("thead th")];
     const step = () => (cols[1] ? cols[1].offsetLeft - cols[0].offsetLeft : box.clientWidth) || 1;
-    const sync = () => { const i = Math.round(box.scrollLeft / step()); tabs.forEach((t, k) => t.setAttribute("aria-current", String(k === i))); };
-    tabs.forEach((t, k) => t.addEventListener("click", () => box.scrollTo({ left: step() * k, behavior: reduced ? "auto" : "smooth" })));
-    box.addEventListener("scroll", sync, { passive: true });
+    const cur = () => Math.min(tabs.length - 1, Math.round(box.scrollLeft / step()));
+    const go = (k) => box.scrollTo({ left: step() * k, behavior: reduced ? "auto" : "smooth" });
+    let on = -1;
+    const sync = () => {
+      const i = cur();
+      if (i === on) return;
+      on = i;
+      tabs.forEach((t, k) => t.setAttribute("aria-current", String(k === i)));
+      flow(pill, tabs[i]);
+      // keep the active tab in view inside the bar without moving the page
+      bar.scrollTo({ left: tabs[i].offsetLeft - (bar.clientWidth - tabs[i].offsetWidth) / 2, behavior: reduced ? "auto" : "smooth" });
+    };
+    const replace = () => { pill.box = null; on = -1; sync(); };
+    tabs.forEach((t, k) => t.addEventListener("click", () => go(k)));
+    addEventListener("resize", replace);
+    document.fonts?.ready.then(replace);
+    replace();
+
+    // a sideways scroll we did not start (a swipe) or a tap on the tabs hands control to the visitor;
+    // scrolling the page over the table does not
+    let timer = 0, user = false, auto = 0;
+    const stop = () => { clearInterval(timer); timer = 0; };
+    const yield_ = () => { user = true; stop(); };
+    const play = () => {
+      if (user || reduced || timer || !bar.offsetWidth) return;
+      timer = setInterval(() => { auto = Date.now(); go((cur() + 1) % tabs.length); }, 4000);
+    };
+    box.addEventListener("scroll", () => { if (Date.now() - auto > 1200) yield_(); sync(); }, { passive: true });
+    ["pointerdown", "keydown"].forEach((ev) => bar.addEventListener(ev, yield_, { passive: true }));
+    new IntersectionObserver(([e]) => (e.isIntersecting ? play() : stop()), { threshold: 0.6 }).observe(box);
   });
 
   // work-in-progress stamp: lands big once per session, then flies to the corner and stays as a seal
