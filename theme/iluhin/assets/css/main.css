@@ -298,6 +298,63 @@ html.is-loading .up { animation-play-state: paused; }
   .hero__dots { display: none; }
 }
 
+/* hero effects (assets/js/hero-fx.js; develop is CSS only). --fade is the photo's own edge fade, so extra masks can stack on it */
+.hero__photo { --fade: linear-gradient(to right, transparent, #000 38%); }
+@media (max-width: 1023px) { .hero__photo { --fade: linear-gradient(to bottom, #000 55%, transparent); } }
+.hero__svg { position: absolute; width: 0; height: 0; }
+html.is-loading .hero__photo, html.is-loading .hero__photo img { animation-play-state: paused; }
+
+/* liquid glass: ripples calm down, then a glass lens with a little magnification follows the cursor */
+.hero--fx-liquid .hero__photo img { animation: fx-surface 1.8s var(--ease) both; }
+.hero--fx-liquid .hero__photo img.is-rippling { filter: url(#heroRipple) contrast(1.05) brightness(.9); }
+.hero--mono.hero--fx-liquid .hero__photo img.is-rippling { filter: url(#heroRipple) grayscale(1) contrast(1.08) brightness(.86); }
+@keyframes fx-surface { from { opacity: 0; scale: 1.03; } }
+.hero__lens { position: absolute; inset: 0; pointer-events: none; clip-path: circle(var(--lr, 0px) at var(--lx, 50%) var(--ly, 50%)); -webkit-mask-image: var(--fade); mask-image: var(--fade); }
+.hero__lens img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; filter: contrast(1.1) brightness(1); transform: scale(1.16); transform-origin: var(--lx, 50%) var(--ly, 50%); }
+.hero--mono .hero__lens img { filter: grayscale(1) contrast(1.12) brightness(.95); }
+.hero__lens::after { content: ""; position: absolute; left: var(--lx, 50%); top: var(--ly, 50%); width: calc(var(--lr, 0px) * 2); height: calc(var(--lr, 0px) * 2); translate: -50% -50%; border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.35), inset 0 14px 26px -10px rgba(255,255,255,.35), inset 0 -16px 28px -12px rgba(0,0,0,.45); }
+
+/* develop: the print comes up out of the dark, warm and soft at first, like in a darkroom tray */
+@property --dev { syntax: "<number>"; inherits: true; initial-value: 1; }
+.hero--fx-develop .hero__photo img { scale: calc(1.05 - .05 * var(--dev)); animation: fx-develop 3.2s .2s cubic-bezier(.35, .6, .2, 1) both;
+  filter: contrast(1.05) brightness(calc(.9 * var(--dev))) blur(calc((1 - var(--dev)) * 18px)) sepia(calc((1 - var(--dev)) * .9)); }
+.hero--mono.hero--fx-develop .hero__photo img { filter: grayscale(1) contrast(1.08) brightness(calc(.86 * var(--dev))) blur(calc((1 - var(--dev)) * 18px)) sepia(calc((1 - var(--dev)) * .9)); }
+@keyframes fx-develop { from { --dev: 0; } }
+
+/* blinds: strips slide in from both sides; with a mouse the ones near it lean after the cursor */
+.hero--fx-slices.is-slicing .hero__photo img { opacity: 0; }
+.hero__slices { position: absolute; inset: 0; pointer-events: none; -webkit-mask-image: var(--fade); mask-image: var(--fade); }
+.hero__slices span { position: absolute; inset: 0; background: var(--src) 50% 30% / cover no-repeat; filter: contrast(1.05) brightness(.9);
+  clip-path: inset(calc(var(--k) * 100% / var(--n) - .5px) 0 calc((var(--n) - var(--k) - 1) * 100% / var(--n) - .5px) 0);
+  transform: translateX(var(--sx, 0px)); transition: transform .6s cubic-bezier(.2, .8, .2, 1);
+  animation: fx-slice 1.2s cubic-bezier(.16, 1, .3, 1) both; animation-delay: calc(var(--k) * 55ms); }
+.hero__slices span:nth-child(even) { animation-name: fx-slice-r; }
+.hero__slices.is-waiting span { animation-play-state: paused; }
+.hero--mono .hero__slices span { filter: grayscale(1) contrast(1.08) brightness(.86); }
+@keyframes fx-slice { from { opacity: 0; translate: -18% 0; } }
+@keyframes fx-slice-r { from { opacity: 0; translate: 18% 0; } }
+
+/* spotlight: a warm light picks the face out of the dark; it follows the cursor, or roams slowly without one */
+@property --spx { syntax: "<percentage>"; inherits: true; initial-value: 60%; }
+@property --spy { syntax: "<percentage>"; inherits: true; initial-value: 34%; }
+@property --lit { syntax: "<percentage>"; inherits: true; initial-value: 22%; }
+.hero--fx-spot .hero__photo { animation: fx-lit 1.8s .3s cubic-bezier(.3, .7, .2, 1) both, fx-roam 18s 2.2s ease-in-out infinite; }
+.hero--fx-spot .hero__photo.is-follow { animation: fx-lit 1.8s .3s cubic-bezier(.3, .7, .2, 1) both; }
+.hero--fx-spot .hero__photo img {
+  -webkit-mask-image: var(--fade), radial-gradient(circle at var(--spx) var(--spy), #000 0, #000 var(--lit), rgba(0,0,0,.14) calc(var(--lit) + 26%));
+  mask-image: var(--fade), radial-gradient(circle at var(--spx) var(--spy), #000 0, #000 var(--lit), rgba(0,0,0,.14) calc(var(--lit) + 26%));
+  -webkit-mask-composite: source-in; mask-composite: intersect; }
+.hero--fx-spot .hero__photo::after { content: ""; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light; -webkit-mask-image: var(--fade); mask-image: var(--fade);
+  background: radial-gradient(circle at var(--spx) var(--spy), color-mix(in oklab, var(--acc) 45%, transparent), transparent calc(var(--lit) + 16%)); }
+@keyframes fx-lit { from { --lit: 0%; } }
+@keyframes fx-roam { 0%, 100% { --spx: 60%; --spy: 34%; } 30% { --spx: 72%; --spy: 27%; } 65% { --spx: 50%; --spy: 44%; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__photo, .hero__photo img, .hero__slices span { animation: none !important; }
+  .hero__lens { display: none; }
+}
+
 /* about */
 .facts { display: grid; grid-template-columns: max-content 1fr; gap: 0 28px; }
 .facts dt, .facts dd { padding: 11px 0; border-bottom: 1px solid var(--line); }
@@ -579,6 +636,51 @@ html.is-dragging, html.is-dragging * { cursor: grabbing !important; user-select:
 .post-feature { display: grid; gap: 18px; }
 .post-feature .post-card figure { aspect-ratio: 21 / 9; }
 @media (max-width: 640px) { .post-grid { grid-template-columns: 1fr; } .post-grid > :first-child:nth-last-child(odd) figure { aspect-ratio: 16 / 10; } }
+/* blog page layouts other than the plain grid (template-parts/post-list.php, Blog > page_view) */
+.post-wall { display: grid; gap: 34px 22px; }
+.post-wall p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+/* magazine: the newest post across the page with its title over the photo, the rest in three columns */
+.post-wall--magazine { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.post-wall--magazine > :first-child { grid-column: 1 / -1; }
+.post-wall--magazine > :first-child a { display: grid; grid-template-rows: 1fr auto auto auto; border-radius: 22px; overflow: hidden; isolation: isolate; }
+.post-wall--magazine > :first-child figure { grid-area: 1 / 1 / -1 / -1; aspect-ratio: 21 / 9; margin: 0; border-radius: 0; position: relative; z-index: -1; }
+.post-wall--magazine > :first-child figure::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(10,10,12,.88), rgba(10,10,12,.35) 45%, transparent 70%); }
+.post-wall--magazine > :first-child :is(time, h2, p) { grid-column: 1; margin-inline: clamp(20px, 3vw, 40px); max-width: 60ch; color: #f4f2ee; }
+.post-wall--magazine > :first-child time { grid-row: 2; color: rgba(244,242,238,.7); }
+.post-wall--magazine > :first-child h2 { grid-row: 3; font-size: clamp(28px, 3.4vw, 48px); line-height: 1.05; margin-block: 6px 10px; }
+.post-wall--magazine > :first-child p { grid-row: 4; margin-bottom: clamp(20px, 3vw, 36px); color: rgba(244,242,238,.82); }
+.post-wall--magazine > :first-child a:hover h2 { color: var(--acc); }
+/* mosaic: tiles of different sizes; a big square opens every six posts, then a wide one */
+.post-wall--mosaic { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: dense; }
+.post-wall--mosaic .post-card a { display: flex; flex-direction: column; height: 100%; }
+.post-wall--mosaic > :nth-child(6n+1) { grid-column: span 2; grid-row: span 2; }
+.post-wall--mosaic > :nth-child(6n+1) figure { flex: 1 1 auto; aspect-ratio: auto; min-height: 260px; }
+.post-wall--mosaic > :nth-child(6n+1) h2 { font-size: clamp(26px, 2.6vw, 36px); }
+.post-wall--mosaic > :nth-child(6n+5) { grid-column: span 2; }
+.post-wall--mosaic > :nth-child(6n+5) figure { flex: 1 1 auto; aspect-ratio: auto; min-height: 180px; }
+/* feed: one post per line, photo on the left and the text beside it */
+.post-wall--feed { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.post-wall--feed .post-card a { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: 1fr auto auto auto 1fr; column-gap: clamp(20px, 3vw, 40px); padding: 28px 0; border-top: 1px solid var(--line); }
+.post-wall--feed > :first-child a { border-top: 0; padding-top: 0; }
+.post-wall--feed figure { grid-area: 1 / 1 / -1 / 2; margin: 0; }
+.post-wall--feed :is(time, h2, p) { grid-column: 2; }
+.post-wall--feed time { grid-row: 2; }
+.post-wall--feed h2 { grid-row: 3; font-size: clamp(24px, 2.4vw, 32px); }
+.post-wall--feed p { grid-row: 4; -webkit-line-clamp: 3; }
+@media (max-width: 1023px) {
+  .post-wall--magazine, .post-wall--mosaic { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .post-wall--mosaic > :nth-child(6n+1) { grid-row: auto; }
+  .post-wall--mosaic > :nth-child(6n+1) figure { flex: none; aspect-ratio: 21 / 10; min-height: 0; }
+}
+@media (max-width: 640px) {
+  .post-wall--magazine, .post-wall--mosaic { grid-template-columns: minmax(0, 1fr); }
+  .post-wall--magazine > :first-child figure { aspect-ratio: 4 / 5; }
+  .post-wall--mosaic > * { grid-column: auto !important; }
+  .post-wall--mosaic > * figure { flex: none !important; aspect-ratio: 16 / 10 !important; min-height: 0 !important; }
+  .post-wall--feed .post-card a { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .post-wall--feed :is(figure, time, h2, p) { grid-area: auto; grid-column: 1; }
+  .post-wall--feed figure { margin-bottom: 14px; }
+}
 .empty { color: var(--soft); font-size: 18px; }
 .pager { margin-top: 48px; }
 .pager ul { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }

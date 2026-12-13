@@ -114,6 +114,9 @@ add_action(
 		if ( is_front_page() && 'particles' === iluhin_get( 'hero', 'effect' ) ) {
 			wp_enqueue_script( 'iluhin-particles', ILUHIN_URI . '/assets/js/particles.js', array(), iluhin_ver( '/assets/js/particles.js' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
 		}
+		if ( is_front_page() && in_array( iluhin_get( 'hero', 'effect' ), array( 'liquid', 'slices', 'spot' ), true ) ) {
+			wp_enqueue_script( 'iluhin-hero-fx', ILUHIN_URI . '/assets/js/hero-fx.js', array(), iluhin_ver( '/assets/js/hero-fx.js' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
+		}
 
 		$accent = iluhin_get( 'look', 'accent' );
 		$accent = sanitize_hex_color( (string) $accent );

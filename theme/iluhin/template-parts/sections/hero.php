@@ -12,8 +12,14 @@ $h     = iluhin_get( 'hero' );
 $photo = iluhin_field_image( 'hero', 'photo' );
 $name  = trim( $h['first_name'] . ' ' . $h['last_name'] );
 ?>
-<?php $dots = 'particles' === $h['effect']; ?>
-<section class="panel hero<?php echo $h['grayscale'] ? ' hero--mono' : ''; ?><?php echo $dots ? ' hero--assemble' : ''; ?>" id="home"<?php echo $dots ? ' data-effect="particles"' : ''; ?> aria-label="<?php echo esc_attr( $name ); ?>">
+<?php
+$fx   = 'none' === $h['effect'] ? '' : $h['effect'];
+$dots = 'particles' === $fx;
+?>
+<section class="panel hero<?php echo $h['grayscale'] ? ' hero--mono' : ''; ?><?php echo $dots ? ' hero--assemble' : ''; ?><?php echo $fx ? ' hero--fx-' . esc_attr( $fx ) : ''; ?>" id="home"<?php echo $fx ? ' data-effect="' . esc_attr( $fx ) . '"' : ''; ?> aria-label="<?php echo esc_attr( $name ); ?>">
+<?php if ( 'liquid' === $fx ) : // ripples the portrait surfaces through (assets/js/hero-fx.js calms them down) ?>
+	<svg class="hero__svg" width="0" height="0" aria-hidden="true" focusable="false"><filter id="heroRipple" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feTurbulence id="heroRippleNoise" type="fractalNoise" baseFrequency="0.016 0.028" numOctaves="2" seed="7" result="n"/><feDisplacementMap id="heroRippleMap" in="SourceGraphic" in2="n" scale="70" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+<?php endif; ?>
 	<div class="hero__photo"><img src="<?php echo esc_url( $photo ); ?>" alt="<?php echo esc_attr( $name ); ?>" fetchpriority="high"></div>
 	<div class="hero__text">
 		<?php if ( $h['hi'] ) : ?>
