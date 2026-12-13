@@ -30,6 +30,18 @@ defined( 'ABSPATH' ) || exit;
 		<button type="button" class="btn btn--acc" id="cookieOk"><?php echo esc_html( $c['cookie_btn'] ? $c['cookie_btn'] : 'OK' ); ?></button>
 	</div>
 <?php endif; ?>
+<?php
+$wip = iluhin_get( 'look', 'wip' );
+if ( 'off' === $wip && isset( $_GET['wip'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification -- read-only preview switch
+	$wip = 'dev';
+}
+?>
+<?php if ( 'off' !== $wip ) : // main.js lands the stamp mid-screen on the first visit of a session ?>
+	<div class="wip" id="wip" data-state="seal">
+		<button type="button" class="wip__stamp" aria-expanded="false" aria-controls="wipNote"><span>Сайт</span><b><?php echo 'updating' === $wip ? 'обновляется' : 'в разработке'; ?></b></button>
+		<p class="wip__note glass" id="wipNote"><?php echo esc_html( iluhin_get( 'look', 'wip_text' ) ); ?></p>
+	</div>
+<?php endif; ?>
 <div class="toast glass" id="toast" role="status"></div>
 <?php wp_footer(); ?>
 </body>

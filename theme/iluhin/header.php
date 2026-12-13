@@ -13,7 +13,7 @@ $front = is_front_page();
 $html_class = $look['loader'] ? 'is-loading' : '';
 ?>
 <!DOCTYPE html>
-<html <?php language_attributes(); ?> class="<?php echo esc_attr( $html_class ); ?>" data-scheme="dark" data-layout="v" data-menu="<?php echo esc_attr( $look['menu'] ); ?>">
+<html <?php language_attributes(); ?> class="<?php echo esc_attr( $html_class ); ?>" data-scheme="dark" data-layout="v" data-menu="<?php echo esc_attr( $look['menu'] ); ?>" data-bg="<?php echo esc_attr( $look['bg'] ); ?>">
 <head>
 <meta charset="<?php bloginfo( 'charset' ); ?>">
 <meta name="viewport" content="width=device-width, initial-scale=1">

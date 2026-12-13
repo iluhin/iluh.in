@@ -27,7 +27,11 @@ if ( $s['whatsapp'] && $wa ) {
 	$ways[] = array( 'whatsapp', 'WhatsApp', $wa === $phone ? 'Написать в чат' : $s['whatsapp'], 'https://wa.me/' . $wa );
 }
 if ( $s['telegram'] ) {
-	$ways[] = array( 'telegram', 'Telegram', 'Открыть канал', $s['telegram'] );
+	$tg     = preg_match( '~t(?:elegram)?\.me/([A-Za-z0-9_]{3,})~', $s['telegram'], $m ) ? '@' . $m[1] : 'Написать';
+	$ways[] = array( 'telegram', 'Telegram', $tg, $s['telegram'] );
+}
+if ( $s['zoom'] ) {
+	$ways[] = array( 'video-camera', 'Zoom', 'Войти в комнату', $s['zoom'] );
 }
 if ( $s['teams'] ) {
 	$ways[] = array( 'teams', 'Microsoft Teams', $s['teams'], '' );
@@ -53,11 +57,16 @@ $meta     = array_intersect_key( $networks, array( 'instagram' => 1, 'facebook' 
 <?php if ( $s['lead'] ) : ?>
 	<p class="lead" data-r><?php echo esc_html( $s['lead'] ); ?></p>
 <?php endif; ?>
-<?php if ( $s['email'] ) : ?>
-	<button class="mail" id="mail" type="button" data-r data-email="<?php echo esc_attr( $s['email'] ); ?>" aria-label="Скопировать почту <?php echo esc_attr( $s['email'] ); ?>"><?php echo esc_html( $s['email'] ); ?> <?php echo iluhin_icon( 'copy' ); // phpcs:ignore ?></button>
-<?php endif; ?>
-<?php if ( $ways ) : ?>
+<?php if ( $ways || $s['email'] ) : ?>
 	<ul class="cways" data-r>
+		<?php if ( $s['email'] ) : ?>
+			<li>
+				<button class="cway cway--mail" id="mail" type="button" data-email="<?php echo esc_attr( $s['email'] ); ?>" aria-label="Скопировать почту <?php echo esc_attr( $s['email'] ); ?>">
+					<?php echo iluhin_icon( 'envelope' ); // phpcs:ignore ?>
+					<span><small>Скопировать почту</small><b><?php echo esc_html( $s['email'] ); ?></b></span>
+				</button>
+			</li>
+		<?php endif; ?>
 		<?php foreach ( $ways as $way ) : ?>
 			<li>
 				<?php $tag = $way[3] ? 'a' : 'div'; ?>

@@ -116,8 +116,12 @@ add_action(
 		}
 
 		$accent = iluhin_get( 'look', 'accent' );
+		$accent = sanitize_hex_color( (string) $accent );
 		if ( $accent && '#ffb627' !== strtolower( $accent ) ) {
-			wp_add_inline_style( 'iluhin', ':root{--acc-custom:' . sanitize_hex_color( $accent ) . '}' );
+			// darker accents (blue, violet, red) need white text on buttons
+			list( $r, $g, $b ) = sscanf( $accent, '#%02x%02x%02x' );
+			$light = ( 0.2126 * $r + 0.7152 * $g + 0.0722 * $b ) / 255 >= 0.5;
+			wp_add_inline_style( 'iluhin', ':root{--acc-custom:' . $accent . '}' . ( $light ? '' : 'html[data-scheme]{--on-acc:#fff}' ) );
 		}
 	}
 );

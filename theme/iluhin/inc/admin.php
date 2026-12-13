@@ -167,14 +167,15 @@ function iluhin_admin_field( $name, $field, $value, $id ) {
 			break;
 
 		case 'select':
-			printf( '<span class="ilu-label">%s</span><div class="ilu-seg%s" role="radiogroup" aria-label="%s">', esc_html( $label ), empty( $field['pics'] ) ? '' : ' ilu-seg--pics', esc_attr( $label ) );
+			printf( '<span class="ilu-label">%s</span><div class="ilu-seg%s" role="radiogroup" aria-label="%s">', esc_html( $label ), ( empty( $field['pics'] ) ? '' : ' ilu-seg--pics' ) . ( empty( $field['swatch'] ) ? '' : ' ilu-seg--swatch' ), esc_attr( $label ) );
 			foreach ( $field['options'] as $opt => $text ) {
 				printf(
-					'<label class="ilu-seg__o" data-v="%1$s"><input type="radio" name="%2$s" value="%1$s" %3$s><span>%4$s</span></label>',
+					'<label class="ilu-seg__o" data-v="%1$s"%5$s><input type="radio" name="%2$s" value="%1$s" %3$s><span>%4$s</span></label>',
 					esc_attr( $opt ),
 					esc_attr( $name ),
 					checked( (string) $value, (string) $opt, false ),
-					esc_html( $text )
+					esc_html( $text ),
+					empty( $field['swatch'] ) ? '' : ' style="--sw:' . esc_attr( $opt ) . '"'
 				);
 			}
 			echo '</div>' . $help; // phpcs:ignore

@@ -27,7 +27,14 @@ $buttons = $s['button'] && iluhin_get( 'contact', 'enabled' );
 
 iluhin_panel_open( 'prices' );
 ?>
-<div class="ptable" data-r tabindex="0" role="region" aria-label="Сравнение тарифов, таблица листается вбок">
+<?php if ( count( $plans ) > 1 ) : // phones show one plan at a time, the tabs switch between them ?>
+	<div class="ptable__tabs" data-r>
+		<?php foreach ( $plans as $i => $p ) : ?>
+			<button type="button" class="ptable__tab"<?php echo 0 === $i ? ' aria-current="true"' : ''; ?>><?php echo esc_html( $p['name'] ); ?></button>
+		<?php endforeach; ?>
+	</div>
+<?php endif; ?>
+<div class="ptable" data-r tabindex="0" role="region" aria-label="Сравнение тарифов, таблица листается вбок" style="--n:<?php echo (int) count( $plans ); ?>">
 	<table>
 		<thead>
 			<tr>

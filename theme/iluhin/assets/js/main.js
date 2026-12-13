@@ -103,6 +103,37 @@
     io.unobserve(e.target);
   }), { threshold: 0.2 });
 
+  // prices on phones: one plan at a time, the tabs above follow the swipe and jump to a plan
+  $$(".ptable__tabs").forEach((bar) => {
+    const box = bar.nextElementSibling, tabs = [...bar.children], cols = [...box.querySelectorAll("thead th")];
+    const step = () => (cols[1] ? cols[1].offsetLeft - cols[0].offsetLeft : box.clientWidth) || 1;
+    const sync = () => { const i = Math.round(box.scrollLeft / step()); tabs.forEach((t, k) => t.setAttribute("aria-current", String(k === i))); };
+    tabs.forEach((t, k) => t.addEventListener("click", () => box.scrollTo({ left: step() * k, behavior: reduced ? "auto" : "smooth" })));
+    box.addEventListener("scroll", sync, { passive: true });
+  });
+
+  // work-in-progress stamp: lands big once per session, then flies to the corner and stays as a seal
+  const wip = $("#wip");
+  if (wip) {
+    const stamp = wip.querySelector(".wip__stamp");
+    const set = (state) => {
+      const go = () => { wip.dataset.state = state; stamp.setAttribute("aria-expanded", String(state !== "seal")); };
+      document.startViewTransition && !reduced ? document.startViewTransition(go) : go();
+    };
+    wip.addEventListener("click", (e) => {
+      if (wip.dataset.state === "big") return set("seal");
+      if (e.target.closest(".wip__stamp")) set(wip.dataset.state === "open" ? "seal" : "open");
+    });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && wip.dataset.state !== "seal") set("seal"); });
+    let seen = false;
+    try { seen = sessionStorage.getItem("iluhin_wip") === "1"; sessionStorage.setItem("iluhin_wip", "1"); } catch (_) {}
+    if (!seen) {
+      wip.dataset.state = "big";
+      stamp.setAttribute("aria-expanded", "true");
+      setTimeout(() => wip.dataset.state === "big" && set("seal"), 5200);
+    }
+  }
+
   // ---------- contact ----------
   const mail = $("#mail");
   if (mail) mail.addEventListener("click", () => {
@@ -212,7 +243,7 @@
       const r = img.parentElement.getBoundingClientRect();
       if (r.bottom < 0 || r.top > vh) return;
       const off = (r.top + r.height / 2 - vh / 2) / vh;
-      img.style.setProperty("--py", `${Math.max(-1, Math.min(1, off)) * r.height * -0.05}px`);
+      img.style.setProperty("--py", `${Math.max(-1, Math.min(1, off)) * r.height * -0.13}px`);
     });
   };
   const tick = () => {
@@ -226,7 +257,7 @@
       const w = innerWidth;
       panels.forEach((p, i) => {
         const off = p.offsetLeft - x;
-        if (imgs[i] && off > -w && off < w) imgs[i].style.setProperty("--px", `${(off / w) * -40}px`);
+        if (imgs[i] && off > -w && off < w) imgs[i].style.setProperty("--px", `${(off / w) * -70}px`);
       });
       setActive(Math.min(panels.length - 1, Math.round(x / w)));
     } else if (!reduced) drift();
