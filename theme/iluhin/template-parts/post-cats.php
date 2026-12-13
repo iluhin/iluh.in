@@ -19,8 +19,8 @@ if ( is_wp_error( $terms ) || ! $terms ) {
 	return;
 }
 $blog    = get_page_by_path( 'blog' );
-$posts   = (int) get_option( 'page_for_posts' );
-$all     = $posts ? get_permalink( $posts ) : ( $blog ? get_permalink( $blog ) : home_url( '/' ) );
+$posts_page = (int) get_option( 'page_for_posts' ); // not $posts: that global is the main query's list
+$all     = $posts_page ? get_permalink( $posts_page ) : ( $blog ? get_permalink( $blog ) : home_url( '/' ) );
 $current = is_category() ? get_queried_object_id() : 0;
 ?>
 <nav class="chips glass lens" aria-label="Рубрики" data-r>

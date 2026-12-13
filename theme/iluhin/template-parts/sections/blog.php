@@ -9,7 +9,7 @@
 defined( 'ABSPATH' ) || exit;
 
 $s     = iluhin_get( 'blog' );
-$posts = new WP_Query(
+$latest = new WP_Query(
 	array(
 		'post_type'           => 'post',
 		'posts_per_page'      => (int) $s['count'],
@@ -23,24 +23,24 @@ iluhin_panel_open( 'blog' );
 <?php if ( 'list' === $s['view'] ) : ?>
 	<ul class="posts posts--2">
 		<?php
-		while ( $posts->have_posts() ) :
-			$posts->the_post();
+		while ( $latest->have_posts() ) :
+			$latest->the_post();
 			?>
 			<li data-r><?php get_template_part( 'template-parts/post-row' ); ?></li>
 			<?php
 		endwhile;
 		?>
 	</ul>
-<?php elseif ( 'featured' === $s['view'] && $posts->have_posts() ) : ?>
+<?php elseif ( 'featured' === $s['view'] && $latest->have_posts() ) : ?>
 	<div class="post-feature">
 		<?php
-		$posts->the_post();
+		$latest->the_post();
 		get_template_part( 'template-parts/post-card', null, array( 'tag' => 'h3' ) );
 		?>
 		<ul class="posts posts--2">
 			<?php
-			while ( $posts->have_posts() ) :
-				$posts->the_post();
+			while ( $latest->have_posts() ) :
+				$latest->the_post();
 				?>
 				<li data-r><?php get_template_part( 'template-parts/post-row' ); ?></li>
 				<?php
@@ -51,8 +51,8 @@ iluhin_panel_open( 'blog' );
 <?php else : ?>
 	<div class="post-grid">
 		<?php
-		while ( $posts->have_posts() ) :
-			$posts->the_post();
+		while ( $latest->have_posts() ) :
+			$latest->the_post();
 			get_template_part( 'template-parts/post-card', null, array( 'tag' => 'h3' ) );
 		endwhile;
 		?>
