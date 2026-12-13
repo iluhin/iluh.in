@@ -34,7 +34,7 @@ if ( $s['zoom'] ) {
 	$ways[] = array( 'video-camera', 'Zoom', 'Войти в комнату', $s['zoom'] );
 }
 if ( $s['teams'] ) {
-	$ways[] = array( 'teams', 'Microsoft Teams', $s['teams'], '' );
+	$ways[] = array( 'teams', 'Microsoft Teams', $s['teams'], $s['teams_url'] );
 }
 
 $networks = array(
