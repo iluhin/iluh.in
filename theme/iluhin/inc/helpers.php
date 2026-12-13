@@ -156,6 +156,19 @@ function iluhin_panel_close() {
 	echo "</div></div></section>\n";
 }
 
+/** Reviewer photo, or initials without one. $q: review row (photo, name). */
+function iluhin_face( $q, $size ) {
+	$url = ! empty( $q['photo'] ) ? wp_get_attachment_image_url( (int) $q['photo'], 'thumbnail' ) : '';
+	if ( $url ) {
+		return sprintf( '<img class="ava" src="%s" alt="" width="%2$d" height="%2$d" loading="lazy">', esc_url( $url ), (int) $size );
+	}
+	$initials = '';
+	foreach ( array_slice( preg_split( '/\s+/u', trim( (string) $q['name'] ) ), 0, 2 ) as $part ) {
+		$initials .= mb_strtoupper( mb_substr( $part, 0, 1 ) );
+	}
+	return '<span class="ava" aria-hidden="true">' . esc_html( $initials ) . '</span>';
+}
+
 /** "© 2026 Name" line used in footers. */
 /** Up to two capital letters of a company for a logo stand-in: the name in «quotes», after the last comma, or the title itself. */
 function iluhin_monogram( $title ) {

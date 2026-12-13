@@ -14,13 +14,8 @@ $s     = iluhin_get( 'prices' );
 $plans = (array) $s['plans'];
 $rows  = array(); // item => array( plan index => included )
 foreach ( $plans as $i => $p ) {
-	foreach ( preg_split( '/\R/u', (string) $p['features'] ) as $line ) {
-		$line = trim( $line );
-		$off  = '-' === substr( $line, 0, 1 );
-		$line = ltrim( $line, '- ' );
-		if ( '' !== $line ) {
-			$rows[ $line ][ $i ] = ! $off;
-		}
+	foreach ( iluhin_plan_items( $p ) as $it ) {
+		$rows[ $it[0] ][ $i ] = $it[1];
 	}
 }
 $buttons = (bool) $s['button']; // the popup form works even with the Contacts section hidden
@@ -44,6 +39,10 @@ iluhin_panel_open( 'prices' );
 					<th scope="col"<?php echo $p['featured'] ? ' class="is-pro"' : ''; ?>>
 						<span class="ptable__name"><?php echo esc_html( $p['name'] ); ?></span>
 						<b class="ptable__price"><?php echo esc_html( $p['price'] ); ?></b>
+						<?php $page_id = iluhin_plan_page_id( $p ); ?>
+						<?php if ( $page_id ) : ?>
+							<a class="ptable__more" href="<?php echo esc_url( get_permalink( $page_id ) ); ?>">Подробнее<span class="screen-reader-text"> о тарифе «<?php echo esc_html( $p['name'] ); ?>»</span></a>
+						<?php endif; ?>
 					</th>
 				<?php endforeach; ?>
 			</tr>

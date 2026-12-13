@@ -12,17 +12,6 @@ $s     = iluhin_get( 'reviews' );
 $items = array_values( $s['items'] );
 iluhin_panel_open( 'reviews' );
 
-$iluhin_face = static function ( $q, $size ) {
-	$url = ! empty( $q['photo'] ) ? wp_get_attachment_image_url( (int) $q['photo'], 'thumbnail' ) : '';
-	if ( $url ) {
-		return sprintf( '<img class="ava" src="%s" alt="" width="%2$d" height="%2$d" loading="lazy">', esc_url( $url ), (int) $size );
-	}
-	$initials = '';
-	foreach ( array_slice( preg_split( '/\s+/u', trim( $q['name'] ) ), 0, 2 ) as $part ) {
-		$initials .= mb_strtoupper( mb_substr( $part, 0, 1 ) );
-	}
-	return '<span class="ava" aria-hidden="true">' . esc_html( $initials ) . '</span>';
-};
 ?>
 <div class="quotes quotes--<?php echo esc_attr( $s['view'] ); ?>" tabindex="0" aria-label="Отзывы, листаются вбок" data-r>
 	<?php foreach ( $items as $q ) : ?>
@@ -31,7 +20,7 @@ $iluhin_face = static function ( $q, $size ) {
 			<blockquote><?php echo esc_html( $q['text'] ); ?></blockquote>
 			<button type="button" class="quote__more" hidden aria-expanded="false">Читать полностью</button>
 			<figcaption>
-				<?php echo $iluhin_face( $q, 52 ); // phpcs:ignore ?>
+				<?php echo iluhin_face( $q, 52 ); // phpcs:ignore ?>
 				<div><b><?php echo esc_html( $q['name'] ); ?></b><?php if ( $q['company'] ) : ?><em><?php echo esc_html( $q['company'] ); ?></em><?php endif; ?></div>
 			</figcaption>
 		</figure>
@@ -41,7 +30,7 @@ $iluhin_face = static function ( $q, $size ) {
 	<div class="quotes__nav" data-r>
 		<div class="quotes__faces">
 			<?php foreach ( $items as $i => $q ) : ?>
-				<button type="button" class="quotes__face" data-i="<?php echo (int) $i; ?>" aria-label="Отзыв: <?php echo esc_attr( $q['name'] ); ?>"<?php echo 0 === $i ? ' aria-current="true"' : ''; ?>><?php echo $iluhin_face( $q, 44 ); // phpcs:ignore ?></button>
+				<button type="button" class="quotes__face" data-i="<?php echo (int) $i; ?>" aria-label="Отзыв: <?php echo esc_attr( $q['name'] ); ?>"<?php echo 0 === $i ? ' aria-current="true"' : ''; ?>><?php echo iluhin_face( $q, 44 ); // phpcs:ignore ?></button>
 			<?php endforeach; ?>
 		</div>
 		<div class="quotes__arrows">

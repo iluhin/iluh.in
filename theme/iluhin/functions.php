@@ -30,6 +30,7 @@ require ILUHIN_DIR . '/inc/helpers.php';
 require ILUHIN_DIR . '/inc/meta.php';
 require ILUHIN_DIR . '/inc/contact.php';
 require ILUHIN_DIR . '/inc/works.php';
+require ILUHIN_DIR . '/inc/tariffs.php';
 
 if ( is_admin() ) {
 	require ILUHIN_DIR . '/inc/admin.php';
