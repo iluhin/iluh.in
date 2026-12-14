@@ -68,6 +68,10 @@ jobs:
               const page = await browser.newPage({ viewport: { width: 390, height: 760 }, reducedMotion: 'no-preference' });
               const errors = [];
               page.on('pageerror', (error) => errors.push(error.message));
+              page.on('requestfailed', (request) => console.log('Request failed:', request.url(), request.failure()));
+              page.on('response', (response) => {
+                if (/shortcodes\.(css|js)/.test(response.url())) console.log('Shortcode asset:', response.status(), response.url());
+              });
               await page.addInitScript(() => {
                 const animate = Element.prototype.animate;
                 Element.prototype.animate = function (...args) {
@@ -83,8 +87,11 @@ jobs:
               const diagnostics = await page.evaluate(() => ({
                 count: document.querySelectorAll('.ilus-text-callout').length,
                 scripts: Array.from(document.scripts, (script) => script.src),
+                styles: Array.from(document.querySelectorAll('link[rel="stylesheet"]'), (link) => link.href),
+                first: document.querySelector('.ilus-text-callout')?.outerHTML.slice(0, 240),
                 body: document.body.innerText.slice(0, 500),
               }));
+              console.log('Preview:', JSON.stringify(diagnostics));
               assert.equal(await callouts.count(), 10, JSON.stringify(diagnostics));
               assert.equal(await callouts.last().locator('.ilus-text-callout__motion').count(), 0);
               assert.equal(await callouts.first().evaluate((el) => getComputedStyle(el).borderRadius), '999px');
