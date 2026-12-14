@@ -252,7 +252,7 @@ function iluhin_schema() {
 		'prices'   => array(
 			'title'  => 'Тарифы',
 			'icon'   => 'money-alt',
-			'fields' => iluhin_panel_fields( 'Тарифы', 'Цены без сюрпризов', 'portrait-suit.webp', 'Тарифы на сайты', 'pricing.mp4' ) + array(
+			'fields' => iluhin_panel_fields( 'Тарифы', 'Цены без сюрпризов', 'pricing.webp', 'Тарифы на сайты', 'pricing.mp4' ) + array(
 				'plans' => array(
 					'type'    => 'repeater',
 					'label'   => 'Тарифы',
