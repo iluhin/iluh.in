@@ -243,6 +243,8 @@ function ilus_text_callout( $atts, $content, $tag ) {
 		array(
 			'type'       => 'info',
 			'animation'  => 'none',
+			'repeat'     => '1',
+			'pause'      => '1000',
 			'fill'       => 'yes',
 			'background' => '',
 			'color'      => '',
@@ -256,12 +258,22 @@ function ilus_text_callout( $atts, $content, $tag ) {
 	$fill      = ilus_yes( $a['fill'] );
 	$classes   = 'ilus-text-callout ilus-text-callout--' . $type . ( $fill ? ' ilus-text-callout--filled' : '' );
 	$animated  = 'none' !== $animation;
+	$motion    = '';
+	if ( $animated ) {
+		$repeat = is_numeric( $a['repeat'] ) ? (float) $a['repeat'] : -1;
+		$motion = sprintf(
+			' data-ilus-text-motion="%s" data-ilus-text-repeat="%d" data-ilus-text-pause="%d"',
+			esc_attr( $animation ),
+			$repeat >= 0 && floor( $repeat ) === $repeat ? (int) min( $repeat, 2147483647 ) : 1,
+			ilus_int( $a['pause'], 0, 2147483647, 1000 )
+		);
+	}
 	ilus_assets( $animated );
 
 	return sprintf(
 		'<span class="%s"%s%s>%s</span>',
 		esc_attr( $classes ),
-		$animated ? ' data-ilus-text-motion="' . esc_attr( $animation ) . '"' : '',
+		$motion,
 		ilus_style(
 			array(
 				'--ilus-text-bg'     => $fill ? ilus_color( $a['background'] ) : '',
