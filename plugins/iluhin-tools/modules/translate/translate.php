@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ILT_VERSION', '1.2.0' );
+define( 'ILT_VERSION', '1.3.0' );
 define( 'ILT_DIR', __DIR__ );
 define( 'ILT_URI', plugins_url( '', __FILE__ ) );
 

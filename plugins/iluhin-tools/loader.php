@@ -9,32 +9,42 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ILUHIN_TOOLS_VERSION', '1.0.0' );
+define( 'ILUHIN_TOOLS_VERSION', '1.1.0' );
 define( 'ILUHIN_TOOLS_DIR', __DIR__ );
 const ILUHIN_TOOLS_OPTION = 'iluhin_tools_modules';
 
 /**
- * Every module: title, what it does, its file under modules/, whether the theme needs it and,
- * for modules that used to be separate plugins, the constant that plugin defines.
+ * Every module: title, what it does, its file under modules/, whether the theme needs it,
+ * its admin icon (dashicon) and, for modules that used to be separate plugins, the constant that
+ * plugin defines. "page" is its screen under ILUHIN TOOLS (nav: short name, cap: who may open it,
+ * cta: the overview link text); "post_type" is the WordPress section it adds.
  */
 function iluhin_tools_modules() {
 	return array(
 		'works'      => array(
-			'title'    => 'Работы',
-			'desc'     => 'Раздел «Работы» с категориями и полями «О работе»: релиз, тариф, клиент, состояние, ссылка.',
-			'file'     => 'works/works.php',
-			'required' => true,
+			'title'     => 'Работы',
+			'desc'      => 'Раздел «Работы» с категориями и полями «О работе»: релиз, тариф, клиент, состояние, ссылка.',
+			'file'      => 'works/works.php',
+			'icon'      => 'format-gallery',
+			'post_type' => 'portfolio',
+			'required'  => true,
 		),
 		'leads'      => array(
-			'title'    => 'Заявки и формы',
-			'desc'     => 'Принимает заявки из форм сайта, отправляет их на почту и хранит копию в разделе «Заявки».',
-			'file'     => 'leads/leads.php',
-			'required' => true,
+			'title'     => 'Заявки и формы',
+			'desc'      => 'Принимает заявки из форм сайта, отправляет их на почту и хранит копию в разделе «Заявки».',
+			'file'      => 'leads/leads.php',
+			'icon'      => 'email-alt2',
+			'post_type' => 'iluhin_lead',
+			'required'  => true,
 		),
 		'shortcodes' => array(
 			'title'    => 'Шорткоды',
 			'desc'     => 'Кнопки, блоки, колонки, вкладки, галереи и лайтбокс в тексте записей и работ. Понимает шорткоды Shortcodes Ultimate.',
 			'file'     => 'shortcodes/shortcodes.php',
+			'icon'     => 'editor-code',
+			'nav'      => 'Шорткоды',
+			'cap'      => 'edit_posts',
+			'cta'      => 'Справка',
 			'required' => true,
 			'legacy'   => 'ILUS_VERSION',
 			'page'     => 'ilus',
@@ -43,6 +53,8 @@ function iluhin_tools_modules() {
 			'title'    => 'Перевод сайта ИИ',
 			'desc'     => 'Переводит весь сайт на другие языки с помощью ИИ: страницы, записи, работы, меню и тексты темы. Адреса вида /en/.',
 			'file'     => 'translate/translate.php',
+			'icon'     => 'translation',
+			'nav'      => 'Перевод',
 			'required' => false,
 			'legacy'   => 'ILT_VERSION',
 			'page'     => 'ilt',
@@ -51,6 +63,7 @@ function iluhin_tools_modules() {
 			'title'    => 'Превью ссылок и SEO',
 			'desc'     => 'Описание для поиска и карточка ссылки в соцсетях и мессенджерах: заголовок, текст, картинка.',
 			'file'     => 'seo/seo.php',
+			'icon'     => 'share',
 			'required' => false,
 		),
 	);

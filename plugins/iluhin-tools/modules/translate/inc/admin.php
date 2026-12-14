@@ -69,18 +69,16 @@ function ilt_admin_page() {
 		'posts'    => 'Страницы и записи',
 	);
 	$tab  = isset( $_GET['tab'] ) && isset( $tabs[ $_GET['tab'] ] ) ? sanitize_key( $_GET['tab'] ) : 'status'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-	echo '<div class="wrap ilt">';
-	echo '<header class="ilt-head"><h1>Перевод сайта</h1><p>' . esc_html( ilt_admin_summary() ) . '</p></header>';
-	echo '<nav class="ilt-tabs">';
+	$links = array();
 	foreach ( $tabs as $key => $label ) {
-		printf( '<a href="%s" class="%s">%s</a>', esc_url( ilt_admin_url( $key ) ), $key === $tab ? 'is-on' : '', esc_html( $label ) );
+		$links[ $key ] = array( $label, ilt_admin_url( $key ) );
 	}
-	echo '</nav><hr class="wp-header-end">'; // WordPress puts notices here instead of into the dark header
-	if ( isset( $_GET['saved'] ) || isset( $_GET['settings-updated'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		echo '<div class="notice notice-success is-dismissible"><p>Сохранено.</p></div>';
-	}
+	// "Сохранено" comes from the kit's toast
+	iluhin_tools_shell_open( 'translate', 'Перевод сайта', ilt_admin_summary(), iluhin_tools_seg( $links, $tab, 'Разделы перевода' ) );
+	echo '<div class="ilt">';
 	call_user_func( 'ilt_tab_' . $tab );
-	echo '<p class="ilt-foot">Iluhin Translate &copy; ' . esc_html( gmdate( 'Y' ) ) . ' Илья Анисимов. Все права защищены.</p></div>';
+	echo '</div>';
+	iluhin_tools_shell_close();
 }
 
 function ilt_admin_summary() {
@@ -98,28 +96,17 @@ function ilt_admin_summary() {
 
 function ilt_tab_status() {
 	$ids = ilt_admin_post_ids();
-	echo '<div class="ilt-grid">';
+	echo '<div class="itk-cards">';
 	foreach ( ilt_targets() as $lang => $name ) {
 		$count = array_fill_keys( array( 'ok', 'outdated', 'none', 'queued', 'error' ), 0 );
 		foreach ( $ids as $id ) {
 			++$count[ ilt_post_state( $id, $lang ) ];
 		}
-		$texts = count( ilt_dict( $lang ) );
-		printf(
-			'<section class="ilt-card"><h2>%s</h2><p class="ilt-big">%d <small>из %d страниц и записей</small></p><ul class="ilt-stats"><li>Устарело: %d</li><li>Не переведено: %d</li><li>В очереди: %d</li><li>Ошибки: %d</li><li>Текстов сайта в словаре: %d</li></ul></section>',
-			esc_html( $name ),
-			(int) $count['ok'],
-			count( $ids ),
-			(int) $count['outdated'],
-			(int) $count['none'],
-			(int) $count['queued'],
-			(int) $count['error'],
-			(int) $texts
-		);
+		ilt_lang_card( $lang, $name, $count, count( $ids ) );
 	}
 	$pending = count( (array) get_option( ILT_PENDING, array() ) );
 	$error   = (string) get_option( 'ilt_last_error', '' );
-	echo '<section class="ilt-card ilt-card--wide"><h2>Перевести всё</h2>';
+	echo '<section class="itk-card itk-card--wide ilt-run"><h3>Перевести всё</h3>';
 	echo '<p>Переводит всё, что ещё не переведено или устарело, по порядку: тексты темы, страницы, работы, затем записи блога от новых к старым. Поправленное вручную не трогает. Вкладку можно закрыть: через 10 минут перевод продолжится в фоне. Если сервис трижды подряд ответит ошибкой (обычно это конец дневного лимита), перевод сам подождёт до следующего дня.</p>';
 	$bulk = ilt_bulk_status_text();
 	if ( $bulk ) {
@@ -129,13 +116,32 @@ function ilt_tab_status() {
 	if ( $error ) {
 		printf( '<p class="ilt-error">Последняя ошибка: %s</p>', esc_html( $error ) );
 	}
-	echo '<p><button class="button button-primary button-hero" id="ilt-all"' . ( ilt_ready() && ilt_targets() ? '' : ' disabled' ) . '>Перевести всё</button> ';
-	echo '<button class="button" id="ilt-test"' . ( ilt_ready() && ilt_targets() ? '' : ' disabled' ) . '>Проверить подключение</button></p>';
-	echo '<div class="ilt-progress" hidden><span id="ilt-bar"></span></div><ol class="ilt-log" id="ilt-log" aria-live="polite"></ol>';
+	echo '<p class="ilt-run__btns"><button class="itk-btn" id="ilt-all"' . ( ilt_ready() && ilt_targets() ? '' : ' disabled' ) . '>Перевести всё</button> ';
+	echo '<button class="itk-btn itk-btn--ghost" id="ilt-test"' . ( ilt_ready() && ilt_targets() ? '' : ' disabled' ) . '>Проверить подключение</button></p>';
+	echo '<div class="ilt-progress itk-progress" hidden><span id="ilt-bar"></span></div><ol class="ilt-log" id="ilt-log" aria-live="polite"></ol>';
 	if ( ! ilt_ready() ) {
 		printf( '<p class="ilt-error">Сначала задайте ключ API в <a href="%s">настройках</a>.</p>', esc_url( ilt_admin_url( 'settings' ) ) );
 	}
 	echo '</section></div>';
+}
+
+/** One language on the "Состояние" tab: share of translated posts, a bar and what is left. */
+function ilt_lang_card( $lang, $name, array $count, $total ) {
+	$share = $total ? $count['ok'] / $total : 0;
+	$chips = array(
+		array( 'Устарело', $count['outdated'], 'warn' ),
+		array( 'Не переведено', $count['none'], '' ),
+		array( 'В очереди', $count['queued'], 'warn' ),
+		array( 'Ошибки', $count['error'], 'bad' ),
+	);
+	printf( '<section class="itk-card ilt-lang-card"><div class="ilt-lang-card__top"><h3>%s%s</h3><span class="itk-chip%s">%d%%</span></div>', ilt_flag( $lang ), esc_html( $name ), $share >= 1 ? ' itk-chip--ok' : '', (int) round( $share * 100 ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- ilt_flag() returns fixed SVG
+	printf( '<p class="ilt-big">%d <small>из %d страниц и записей</small></p><div class="itk-progress"><span style="--p:%s"></span></div><p class="ilt-chips">', (int) $count['ok'], (int) $total, esc_attr( round( $share, 3 ) ) );
+	foreach ( $chips as $chip ) {
+		if ( $chip[1] ) {
+			printf( '<span class="itk-chip%s">%s: %d</span>', $chip[2] ? ' itk-chip--' . esc_attr( $chip[2] ) : '', esc_html( $chip[0] ), (int) $chip[1] );
+		}
+	}
+	printf( '<span class="itk-chip">Текстов сайта: %d</span></p></section>', count( ilt_dict( $lang ) ) );
 }
 
 // ---------- tab: settings ----------
@@ -143,10 +149,10 @@ function ilt_tab_status() {
 function ilt_tab_settings() {
 	$s = ilt_settings();
 	$n = ILT_OPTION;
-	echo '<form method="post" action="options.php" class="ilt-form">';
+	echo '<form method="post" action="options.php" class="ilt-form" data-itk-form>';
 	settings_fields( 'ilt' );
 
-	echo '<section class="ilt-card ilt-svc"><header class="ilt-svc__head"><h2>Сервис перевода</h2><p>Выберите сервис и нажмите «Сохранить»: переводить будет он. У каждого сервиса свои ключ и модель, при переключении они не теряются.</p></header>';
+	echo '<section class="ilt-card ilt-svc"><header class="ilt-svc__head"><h2>Сервис перевода</h2><p>Выберите сервис и нажмите «Сохранить»: переводить будет он. У каждого сервиса свои ключ и модель, при переключении они не теряются. Ключи хранятся в базе сайта и в браузер не отдаются.</p></header>';
 	echo '<div class="ilt-svc__tabs" role="radiogroup" aria-label="Сервис перевода">';
 	foreach ( ilt_services() as $id => $svc ) {
 		$mark = $id === $s['provider'] ? '<em>сейчас</em>' : ( '' !== $s['services'][ $id ]['key'] ? '<i title="Ключ сохранён"></i>' : '' );
@@ -182,9 +188,7 @@ function ilt_tab_settings() {
 	echo '</section></div>';
 
 	ilt_settings_info();
-	echo '<div class="ilt-save">';
-	submit_button( 'Сохранить', 'primary large', 'submit', false );
-	echo '<span>Ключи хранятся в базе сайта и в браузер не отдаются.</span></div>';
+	iluhin_tools_save_bar();
 	echo '</form>';
 }
 
@@ -394,18 +398,18 @@ function ilt_tab_texts() {
 	$dict = ilt_dict( $lang );
 	echo '<div class="ilt-card ilt-card--wide"><p>Надписи темы, кнопки, меню и тексты главной из «Мой сайт». Новые тексты появляются здесь сами, когда кто-то открывает сайт на этом языке, и переводятся в фоне. Исправленный вручную текст ИИ больше не меняет.</p>';
 	if ( count( $langs ) > 1 ) {
-		echo '<p class="ilt-seg">';
+		$links = array();
 		foreach ( $langs as $code => $name ) {
-			printf( '<a class="button%s" href="%s">%s</a> ', $code === $lang ? ' button-primary' : '', esc_url( ilt_admin_url( 'texts', array( 'lang' => $code ) ) ), esc_html( $name ) );
+			$links[ $code ] = array( $name, ilt_admin_url( 'texts', array( 'lang' => $code ) ) );
 		}
-		echo '</p>';
+		echo iluhin_tools_seg( $links, $lang, 'Язык' ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside
 	}
 	if ( ! $dict ) {
 		echo '<p>Пока пусто. Нажмите «Перевести всё» на вкладке «Состояние» или откройте сайт на этом языке.</p></div>';
 		return;
 	}
-	echo '<p><input type="search" id="ilt-filter" class="regular-text" placeholder="Найти текст"></p>';
-	printf( '<form method="post" action="%s">', esc_url( admin_url( 'admin-post.php' ) ) );
+	echo '<label class="itk-find"><span class="dashicons dashicons-search" aria-hidden="true"></span><input type="search" id="ilt-filter" placeholder="Найти текст" aria-label="Найти текст"></label>';
+	printf( '<form method="post" action="%s" data-itk-form>', esc_url( admin_url( 'admin-post.php' ) ) );
 	wp_nonce_field( 'ilt_texts' );
 	printf( '<input type="hidden" name="action" value="ilt_texts"><input type="hidden" name="lang" value="%s">', esc_attr( $lang ) );
 	echo '<table class="widefat striped ilt-texts"><thead><tr><th>Русский</th><th>Перевод</th></tr></thead><tbody>';
@@ -419,7 +423,7 @@ function ilt_tab_texts() {
 		);
 	}
 	echo '</tbody></table>';
-	submit_button( 'Сохранить тексты' );
+	iluhin_tools_save_bar( 'Сохранить тексты' );
 	echo '</form></div>';
 }
 

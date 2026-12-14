@@ -1,7 +1,7 @@
 <?php
 /**
- * "Шорткоды" reference page (Settings menu): every shortcode with a ready example to copy
- * and a live preview.
+ * "Шорткоды" reference page under ILUHIN TOOLS: every shortcode with a ready example to copy,
+ * a live preview and a search.
  *
  * @package IluhinShortcodes
  */
@@ -40,6 +40,7 @@ add_action(
 			'admin_print_styles-' . $hook,
 			function () {
 				wp_enqueue_style( 'iluhin-shortcodes' );
+				wp_enqueue_style( 'ilus-admin', plugins_url( 'assets/admin.css', __DIR__ ), array(), ILUHIN_TOOLS_VERSION );
 				wp_enqueue_script( 'iluhin-shortcodes' );
 			}
 		);
@@ -47,20 +48,32 @@ add_action(
 );
 
 function ilus_reference_page() {
-	echo '<div class="wrap ilus-ref"><h1>Шорткоды</h1>';
-	echo '<p>Вставьте пример в текст записи или страницы (в редакторе блоков — в блок «Шорткод») и поменяйте слова. Все шорткоды начинаются с <code>ilu_</code>. Если отключить плагин Shortcodes Ultimate, старые <code>[su_…]</code> из записей тоже будут показываться этим плагином.</p>';
-	echo '<style>.ilus-ref__item{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;padding:18px 0;border-top:1px solid #dcdcde}.ilus-ref__item h2{margin:0 0 4px;font-size:16px}.ilus-ref textarea{width:100%;font-family:Consolas,monospace;font-size:13px}.ilus-ref small{color:#646970;display:block;margin-top:6px}.ilus-ref__demo{padding:12px 18px;background:#fff;border:1px solid #dcdcde;border-radius:8px}@media(max-width:900px){.ilus-ref__item{grid-template-columns:1fr}}</style>';
+	// the shell lives in the plugin; the theme loads this module alone while the plugin is off
+	$shell = function_exists( 'iluhin_tools_shell_open' );
+	$lead  = 'Вставьте пример в текст записи или страницы (в редакторе блоков — в блок «Шорткод») и поменяйте слова. Старые [su_…] из Shortcodes Ultimate тоже работают.';
+	if ( $shell ) {
+		iluhin_tools_shell_open( 'shortcodes', 'Шорткоды', $lead, '<label class="itk-find"><span class="dashicons dashicons-search" aria-hidden="true"></span><input type="search" placeholder="Найти шорткод" aria-label="Найти шорткод" data-itk-filter=".ilus-ref__item" data-itk-empty="ilus-none"></label>' );
+	} else {
+		echo '<div class="wrap"><h1>Шорткоды</h1><p>' . esc_html( $lead ) . '</p>';
+	}
+	echo '<div class="ilus-ref">';
 	foreach ( ilus_reference() as $row ) {
 		list( $title, $what, $example, $attrs ) = $row;
 		printf(
-			'<div class="ilus-ref__item"><div><h2>%s</h2><p>%s</p><textarea rows="%d" readonly onclick="this.select()">%s</textarea><small>Параметры: %s</small></div><div class="ilus-ref__demo">%s</div></div>',
+			'<section class="itk-card ilus-ref__item" data-itk-copy-scope><div class="ilus-ref__code"><div class="ilus-ref__top"><h3>%s</h3><button type="button" class="itk-btn itk-btn--ghost ilus-ref__copy" data-itk-copy="textarea">Скопировать</button></div><p>%s</p><textarea rows="%d" readonly aria-label="Пример: %s">%s</textarea><small>Параметры: %s</small></div><div class="ilus-ref__demo">%s</div></section>',
 			esc_html( $title ),
 			esc_html( $what ),
 			max( 2, substr_count( $example, "\n" ) + 2 ),
+			esc_attr( $title ),
 			esc_textarea( $example ),
 			esc_html( $attrs ),
 			do_shortcode( shortcode_unautop( wpautop( $example ) ) ) // phpcs:ignore -- fixed examples above, rendered by our own shortcodes
 		);
 	}
-	echo '</div>';
+	echo '<p class="itk-empty" id="ilus-none" hidden>Ничего не нашлось.</p></div>';
+	if ( $shell ) {
+		iluhin_tools_shell_close();
+	} else {
+		echo '</div>';
+	}
 }

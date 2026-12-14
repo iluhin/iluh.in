@@ -1,0 +1,16 @@
+/*!
+ * Iluhin Shortcodes reference page; sits on the ILUHIN TOOLS admin kit.
+ * Copyright (c) 2026 Ilya Anisimov (https://iluh.in). All rights reserved.
+ */
+.ilus-ref { display: grid; gap: 12px; }
+.ilus-ref__item { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; }
+.ilus-ref__item[hidden] { display: none; }
+.ilus-ref__code { display: grid; align-content: start; gap: 8px; }
+.ilus-ref__top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ilus-ref__top h3 { margin: 0 !important; }
+.ilus-ref__copy { min-height: 32px; padding: 0 14px; font-size: 13px; }
+.ilus-ref textarea { width: 100%; font: 13px/1.5 ui-monospace, Consolas, monospace; background: #f9fafb; }
+.ilus-ref small { color: var(--dim, #7a7e85); line-height: 1.5; }
+.ilus-ref__demo { padding: 14px 18px; border: 1px solid var(--line, #e3e5e9); border-radius: 12px; background: #fff; min-width: 0; }
+.itk-head .itk-find { width: 280px; }
+@media (max-width: 900px) { .ilus-ref__item { grid-template-columns: 1fr; } .itk-head .itk-find { width: 100%; max-width: none; } }
