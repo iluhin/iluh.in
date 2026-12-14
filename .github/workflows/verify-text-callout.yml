@@ -30,6 +30,8 @@ jobs:
           cp -R "$GITHUB_WORKSPACE/theme/iluhin" "$RUNNER_TEMP/iluhin-wp/wp-content/themes/"
           cd "$RUNNER_TEMP/iluhin-wp"
           php "$RUNNER_TEMP/wp-cli.phar" config create --dbname=wordpress --dbuser=root --dbpass=local-test --dbhost=127.0.0.1 --skip-check
+          php "$RUNNER_TEMP/wp-cli.phar" config set WP_HOME http://127.0.0.1:8080
+          php "$RUNNER_TEMP/wp-cli.phar" config set WP_SITEURL http://127.0.0.1:8080
           php "$RUNNER_TEMP/wp-cli.phar" core install --url=http://127.0.0.1:8080 --title=Test --admin_user=local-admin --admin_password=local-only-password --admin_email=test@example.com --skip-email
           php "$RUNNER_TEMP/wp-cli.phar" plugin activate iluhin-tools
           php "$RUNNER_TEMP/wp-cli.phar" theme activate iluhin
@@ -111,7 +113,7 @@ jobs:
               assert.equal(await wave.locator('.ilus-text-callout__source').textContent(), 'Гото́во 👩‍💻 сейчас');
               await callouts.last().scrollIntoViewIfNeeded();
               await callouts.last().locator('.ilus-text-callout__motion').waitFor({ state: 'visible' });
-              await page.evaluate(() => document.getAnimations().forEach((animation) => animation.finish()));
+              await page.evaluate(() => document.querySelectorAll('.ilus-text-callout__letter').forEach((letter) => letter.getAnimations().forEach((animation) => animation.finish())));
               await page.waitForFunction(() => !document.querySelector('.ilus-text-callout__motion'));
               assert.equal(await wave.textContent(), 'Гото́во 👩‍💻 сейчас');
               assert.deepEqual(errors, []);
