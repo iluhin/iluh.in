@@ -477,7 +477,8 @@
     try {
       const res = await fetch(`${build.url}?t=${Date.now()}`, { cache: "no-store" });
       const live = res.ok ? (await res.text()).trim() : "";
-      if (!live || live === build.id || sessionStorage.getItem("iluhin_build") === live) return;
+      // a missing build.txt can come back as an HTML page with status 200: only a short id counts
+      if (!/^[\w.-]{1,40}$/.test(live) || live === build.id || sessionStorage.getItem("iluhin_build") === live) return;
       sessionStorage.setItem("iluhin_build", live); // one try per build, so a stale page cache cannot loop
       url.searchParams.set("_v", live);
       location.replace(url);

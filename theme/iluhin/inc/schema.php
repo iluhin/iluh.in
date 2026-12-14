@@ -93,7 +93,7 @@ function iluhin_schema() {
 		'about'    => array(
 			'title'  => 'Обо мне',
 			'icon'   => 'id-alt',
-			'fields' => iluhin_panel_fields( 'Обо мне', 'История за кадром', 'portrait-light.webp', 'Обо мне' ) + array(
+			'fields' => iluhin_panel_fields( 'Обо мне', 'История за кадром', 'portrait-light.webp', 'Обо мне', 'about-me.mp4' ) + array(
 				'facts'      => array(
 					'type'    => 'repeater',
 					'label'   => 'Факты',
@@ -133,7 +133,7 @@ function iluhin_schema() {
 		'services' => array(
 			'title'  => 'Услуги и цифры',
 			'icon'   => 'portfolio',
-			'fields' => iluhin_panel_fields( 'Услуги', 'Беру задачу целиком', 'portrait-suit.webp', 'Услуги' ) + array(
+			'fields' => iluhin_panel_fields( 'Услуги', 'Беру задачу целиком', 'portrait-suit.webp', 'Услуги', 'services.mp4' ) + array(
 				'items'       => array(
 					'type'    => 'repeater',
 					'label'   => 'Услуги',
@@ -176,7 +176,7 @@ function iluhin_schema() {
 		'path'     => array(
 			'title'  => 'Опыт',
 			'icon'   => 'calendar-alt',
-			'fields' => iluhin_panel_fields( 'Опыт', 'Шестнадцать лет пути', 'portrait-close.webp', 'Опыт' ) + array(
+			'fields' => iluhin_panel_fields( 'Опыт', 'Шестнадцать лет пути', 'portrait-close.webp', 'Опыт', 'experience.mp4' ) + array(
 				'work_title' => array( 'type' => 'text', 'label' => 'Заголовок списка работы', 'default' => 'Работа', 'help' => 'На широком экране работа и образование стоят двумя колонками.' ),
 				'roles'      => array(
 					'type'    => 'repeater',
@@ -226,7 +226,7 @@ function iluhin_schema() {
 		'cases'    => array(
 			'title'  => 'Кейсы',
 			'icon'   => 'format-gallery',
-			'fields' => iluhin_panel_fields( 'Кейсы', 'Сделано руками', 'portrait-hero.webp', 'Кейсы' ) + array(
+			'fields' => iluhin_panel_fields( 'Кейсы', 'Сделано руками', 'portrait-hero.webp', 'Кейсы', 'cases.mp4' ) + array(
 				'view'      => array(
 					'type'    => 'select',
 					'label'   => 'Вид кейсов',
@@ -252,7 +252,7 @@ function iluhin_schema() {
 		'prices'   => array(
 			'title'  => 'Тарифы',
 			'icon'   => 'money-alt',
-			'fields' => iluhin_panel_fields( 'Тарифы', 'Цены без сюрпризов', 'portrait-suit.webp', 'Тарифы на сайты' ) + array(
+			'fields' => iluhin_panel_fields( 'Тарифы', 'Цены без сюрпризов', 'portrait-suit.webp', 'Тарифы на сайты', 'pricing.mp4' ) + array(
 				'plans' => array(
 					'type'    => 'repeater',
 					'label'   => 'Тарифы',
@@ -279,7 +279,7 @@ function iluhin_schema() {
 		'reviews'  => array(
 			'title'  => 'Отзывы',
 			'icon'   => 'format-quote',
-			'fields' => iluhin_panel_fields( 'Отзывы', 'Слово клиентам', 'portrait-close.webp', 'Отзывы' ) + array(
+			'fields' => iluhin_panel_fields( 'Отзывы', 'Слово клиентам', 'portrait-close.webp', 'Отзывы', 'testimonials.mp4' ) + array(
 				'items' => array(
 					'type'    => 'repeater',
 					'label'   => 'Отзывы',
@@ -317,7 +317,7 @@ function iluhin_schema() {
 		'blog'     => array(
 			'title'  => 'Блог',
 			'icon'   => 'welcome-write-blog',
-			'fields' => iluhin_panel_fields( 'Блог', 'Пишу о работе и жизни', 'portrait-light.webp', 'Свежие записи' ) + array(
+			'fields' => iluhin_panel_fields( 'Блог', 'Пишу о работе и жизни', 'portrait-light.webp', 'Свежие записи', 'blog.mp4' ) + array(
 				'view'      => array(
 					'type'    => 'select',
 					'label'   => 'Вид записей',
