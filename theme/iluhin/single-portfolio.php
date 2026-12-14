@@ -30,7 +30,11 @@ while ( have_posts() ) :
 		'other' => 'Другое',
 	);
 	$iluhin_cats  = iluhin_work_cats( $iluhin_id );
-	$iluhin_links = array_filter( array( $iluhin_meta['link'], $iluhin_meta['link2'] ) );
+	$iluhin_arch  = iluhin_work_archive( $iluhin_meta['archive'] );
+	$iluhin_tone  = iluhin_work_state_tone( $iluhin_meta['state'] );
+	// a site that is off and has its archive copy does not send visitors to the dead address
+	$iluhin_links = $iluhin_arch && 'off' === $iluhin_tone ? array() : array_filter( array( $iluhin_meta['link'], $iluhin_meta['link2'] ) );
+	$iluhin_frame = 'site' === $iluhin_kind && $iluhin_arch && $iluhin_arch['frame'];
 	$iluhin_stack = array_filter( array_map( 'trim', explode( ',', $iluhin_meta['stack'] ) ) );
 	// an app with no phone screens and a site with no picture show the cover as it is
 	$iluhin_show  = 'app' === $iluhin_kind && ! $iluhin_tall ? 'other' : $iluhin_kind;
@@ -58,18 +62,28 @@ while ( have_posts() ) :
 		);
 		?>
 
-		<?php if ( $iluhin_all ) : ?>
+		<?php if ( $iluhin_all || $iluhin_frame ) : ?>
 			<div class="wshow wshow--<?php echo esc_attr( $iluhin_show ); ?>">
 				<?php if ( 'site' === $iluhin_show ) : ?>
 					<?php
 					$iluhin_wide  = array_values( array_diff( $iluhin_all, $iluhin_tall ) );
-					$iluhin_main  = $iluhin_wide ? $iluhin_wide[0] : $iluhin_all[0];
+					$iluhin_main  = $iluhin_wide ? $iluhin_wide[0] : ( $iluhin_all ? $iluhin_all[0] : 0 );
 					$iluhin_phone = $iluhin_tall && $iluhin_tall[0] !== $iluhin_main ? $iluhin_tall[0] : 0;
 					$iluhin_host  = $iluhin_meta['link'] ? preg_replace( '/^www\./', '', (string) wp_parse_url( $iluhin_meta['link'], PHP_URL_HOST ) ) : '';
+					$iluhin_host  = $iluhin_frame ? $iluhin_arch['host'] : $iluhin_host;
 					?>
 					<div class="mock-b">
 						<div class="mock-b__bar" aria-hidden="true"><i></i><i></i><i></i><span><?php echo esc_html( $iluhin_host ? $iluhin_host : get_the_title() ); ?></span></div>
-						<?php echo $iluhin_shot( $iluhin_main, 'mock-b__screen', '(max-width: 900px) 100vw, 1100px' ); // phpcs:ignore -- built from escaped parts ?>
+						<?php if ( $iluhin_main ) : ?>
+							<?php echo $iluhin_shot( $iluhin_main, 'mock-b__screen', '(max-width: 900px) 100vw, 1100px' ); // phpcs:ignore -- built from escaped parts ?>
+						<?php else : ?>
+							<div class="mock-b__screen mock-b__screen--empty"></div>
+						<?php endif; ?>
+						<?php if ( $iluhin_frame ) : // the copy loads in the window on a click (nothing from the archive before it); phones open it in a tab ?>
+							<a class="mock-b__live btn btn--acc" href="<?php echo esc_url( $iluhin_arch['url'] ); ?>" target="_blank" rel="noopener" data-when="<?php echo esc_attr( $iluhin_arch['when'] ); ?>">
+								<?php echo esc_html( 'Открыть сайт как он был' . ( $iluhin_arch['when'] ? ' · ' . $iluhin_arch['when'] : '' ) ); ?>
+							</a>
+						<?php endif; ?>
 					</div>
 					<?php if ( $iluhin_phone ) : ?>
 						<div class="mock-p mock-p--float"><?php echo $iluhin_shot( $iluhin_phone, 'mock-p__screen', '260px' ); // phpcs:ignore ?></div>
@@ -94,7 +108,6 @@ while ( have_posts() ) :
 			<?php if ( $iluhin_info ) : ?>
 				<?php
 				// the state gets a coloured dot: works, in progress, archived
-				$iluhin_tone = iluhin_work_state_tone( $iluhin_meta['state'] );
 				if ( $iluhin_tone ) {
 					$iluhin_info = str_replace( '<dd>' . esc_html( $iluhin_meta['state'] ) . '</dd>', '<dd><span class="wdot wdot--' . $iluhin_tone . '"></span>' . esc_html( $iluhin_meta['state'] ) . '</dd>', $iluhin_info );
 				}
@@ -110,8 +123,12 @@ while ( have_posts() ) :
 			<?php endif; ?>
 			<div class="wbar__acts">
 				<?php foreach ( $iluhin_links as $iluhin_url ) : ?>
-					<a class="btn btn--glass glass" href="<?php echo esc_url( $iluhin_url ); ?>" target="_blank" rel="noopener"><?php echo esc_html( iluhin_work_link_label( $iluhin_url, $iluhin_kind ) ); ?> <?php echo iluhin_icon( 'arrow-up-right' ); // phpcs:ignore ?></a>
+					<?php $iluhin_snap = iluhin_wayback_parse( $iluhin_url ) ? iluhin_work_archive( $iluhin_url ) : null; // old links to the archive open without its toolbar too ?>
+					<a class="btn btn--glass glass" href="<?php echo esc_url( $iluhin_snap ? $iluhin_snap['url'] : $iluhin_url ); ?>" target="_blank" rel="noopener"><?php echo esc_html( iluhin_work_link_label( $iluhin_url, $iluhin_kind ) ); ?> <?php echo iluhin_icon( 'arrow-up-right' ); // phpcs:ignore ?></a>
 				<?php endforeach; ?>
+				<?php if ( $iluhin_arch ) : ?>
+					<a class="btn btn--glass glass" href="<?php echo esc_url( $iluhin_arch['url'] ); ?>" target="_blank" rel="noopener"><?php echo esc_html( 'Архивная копия' . ( $iluhin_arch['when'] ? ' · ' . $iluhin_arch['when'] : '' ) ); ?> <?php echo iluhin_icon( 'arrow-up-right' ); // phpcs:ignore ?></a>
+				<?php endif; ?>
 				<a class="btn btn--acc" href="#discuss" data-discuss="<?php echo esc_attr( 'Похожий проект: ' . wp_strip_all_tags( get_the_title() ) ); ?>">Хочу похожий</a>
 			</div>
 		</section>

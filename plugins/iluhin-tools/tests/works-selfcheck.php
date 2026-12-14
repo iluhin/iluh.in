@@ -23,6 +23,17 @@ $check( 'clean: kind drops anything else', '' === iluhin_work_clean( 'kind', 'ev
 $check( 'clean: gallery keeps unique ids', '5,7' === iluhin_work_clean( 'gallery', '5, 7,x,5,0' ) );
 $check( 'clean: url drops javascript:', '' === iluhin_work_clean( 'url', 'javascript:alert(1)' ) );
 $check( 'clean: text strips tags', 'hi' === iluhin_work_clean( 'text', '<b>hi</b>' ) );
+// archive copies: a Wayback link keeps its date and address, opens without the toolbar
+$check( 'wayback: toolbar view link is parsed', array( 'ts' => '20250426102421', 'url' => 'https://tenderway.pro/' ) === iluhin_wayback_parse( 'https://web.archive.org/web/20250426102421/https://tenderway.pro/' ) );
+$check( 'wayback: if_ and bare host are parsed', array( 'ts' => '2016', 'url' => 'http://x.ru/' ) === iluhin_wayback_parse( 'https://web.archive.org/web/2016if_/x.ru/' ) );
+$check( 'wayback: other address is not a snapshot', null === iluhin_wayback_parse( 'https://archive.ph/abc' ) );
+$check( 'clean: archive drops the view modifier', 'https://web.archive.org/web/20160315000000/https://x.ru/' === iluhin_work_clean( 'archive', 'https://web.archive.org/web/20160315000000id_/https://x.ru/' ) );
+$check( 'clean: archive keeps another archive', 'https://archive.ph/abc' === iluhin_work_clean( 'archive', 'https://archive.ph/abc' ) );
+$arch = iluhin_work_archive( 'https://web.archive.org/web/20160315000000/https://www.x.ru/' );
+$check( 'archive: opens without the toolbar, framable', 'https://web.archive.org/web/20160315000000if_/https://www.x.ru/' === $arch['url'] && $arch['frame'] );
+$check( 'archive: host without www and the month', 'x.ru' === $arch['host'] && 'март 2016' === $arch['when'] );
+$check( 'archive: another archive opens as it is', array( 'https://archive.ph/abc', false ) === array( iluhin_work_archive( 'https://archive.ph/abc' )['url'], iluhin_work_archive( 'https://archive.ph/abc' )['frame'] ) );
+$check( 'archive: empty is null', null === iluhin_work_archive( '' ) );
 $check( 'meta: every key present', array_keys( iluhin_work_fields() ) === array_keys( iluhin_work_meta( 0 ) ) );
 
 // button labels and state colours

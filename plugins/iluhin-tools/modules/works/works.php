@@ -72,6 +72,7 @@ function iluhin_work_fields() {
 		'stack'   => array( 'Технологии', 'например: WordPress, PHP, Figma', 'text' ),
 		'link'    => array( 'Ссылка', 'https://', 'url' ),
 		'link2'   => array( 'Вторая ссылка', 'например: Google Play', 'url' ),
+		'archive' => array( 'Архивная копия', 'https://web.archive.org/web/…', 'archive' ),
 		'gallery' => array( 'Галерея', '', 'gallery' ),
 	);
 }
@@ -106,11 +107,28 @@ function iluhin_work_clean( $type, $value ) {
 			return esc_url_raw( trim( $value ), array( 'http', 'https' ) );
 		case 'kind':
 			return array_key_exists( $value, iluhin_work_kinds() ) ? $value : '';
+		case 'archive':
+			// a Wayback Machine address keeps only its date and the site's address, whatever view it was copied in
+			$value = esc_url_raw( trim( $value ), array( 'http', 'https' ) );
+			$snap  = iluhin_wayback_parse( $value );
+			return $snap ? 'https://web.archive.org/web/' . $snap['ts'] . '/' . $snap['url'] : $value;
 		case 'gallery':
 			return implode( ',', array_unique( array_filter( array_map( 'absint', explode( ',', $value ) ) ) ) );
 		default:
 			return sanitize_text_field( $value );
 	}
+}
+
+/**
+ * Date and site address of a Wayback Machine snapshot link, or null for any other address.
+ * "ts" is the 4 to 14 digit timestamp, "url" the archived address.
+ */
+function iluhin_wayback_parse( $url ) {
+	if ( ! preg_match( '~^https?://web\.archive\.org/web/(\d{4,14})[a-z_]*/(.+)$~i', (string) $url, $m ) ) {
+		return null;
+	}
+	$site = preg_match( '~^https?://~i', $m[2] ) ? $m[2] : 'http://' . $m[2];
+	return array( 'ts' => $m[1], 'url' => $site );
 }
 
 add_action(
@@ -136,6 +154,8 @@ function iluhin_work_box( $post ) {
 			echo '</select><span style="display:block;margin-top:4px;color:#646970">От типа зависит верх страницы: фото крупно, сайт в окне браузера, приложение в телефонах.</span>';
 		} elseif ( 'gallery' === $field[2] ) {
 			iluhin_work_gallery_field( $meta['gallery'] );
+		} elseif ( 'archive' === $field[2] ) {
+			iluhin_work_archive_field( $meta['archive'] );
 		} else {
 			printf(
 				'<input class="widefat" id="iluhin-work-%1$s" type="%2$s" name="iluhin_work[%1$s]" value="%3$s" placeholder="%4$s"%5$s>',
@@ -149,6 +169,57 @@ function iluhin_work_box( $post ) {
 		echo '</p>';
 	}
 	echo '<datalist id="iluhin-work-states"><option value="Работает"><option value="Архивный"><option value="В разработке"><option value="На поддержке"></datalist>';
+}
+
+/**
+ * Archive copy: an address of the site's copy, with a button that asks the Wayback Machine for the copy
+ * closest to the release date (the site as it was handed over). The search runs in the editor's browser.
+ */
+function iluhin_work_archive_field( $value ) {
+	printf( '<input class="widefat" id="iluhin-work-archive" type="url" name="iluhin_work[archive]" value="%s" placeholder="https://web.archive.org/web/…">', esc_attr( $value ) );
+	echo '<span style="display:flex;align-items:center;gap:8px;margin-top:6px"><button type="button" class="button" id="iluhin-work-find">Найти в архиве</button><span id="iluhin-work-found" style="color:#646970" aria-live="polite"></span></span>';
+	echo '<span style="display:block;margin-top:4px;color:#646970">Для сайтов, которые больше не работают: на странице работы его можно будет открыть таким, каким он был. Ищется копия, ближайшая к дате релиза; адрес сайта берётся из «Ссылки».</span>';
+	?>
+	<script>
+	( () => {
+		const months = [ 'янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек' ];
+		const out = document.getElementById( 'iluhin-work-archive' ), say = document.getElementById( 'iluhin-work-found' );
+		// "март 2016" -> 20160315; a year alone -> the middle of it
+		const stamp = ( text ) => {
+			const year = ( text.match( /(19|20)\d{2}/ ) || [] )[ 0 ];
+			if ( ! year ) return '';
+			const low = text.toLowerCase(), m = months.findIndex( ( x ) => low.includes( x ) || ( 'мая' === x && low.includes( 'май' ) ) );
+			return year + ( m < 0 ? '0701' : String( m + 1 ).padStart( 2, '0' ) + '15' );
+		};
+		// old copies kept on drive hosts had the site's own address in the path: .../sites/example.ru
+		const site = ( link ) => {
+			try {
+				const u = new URL( link );
+				const kept = u.pathname.match( /\/sites\/([^/]+\.[a-z]{2,})/i );
+				return kept && /drv\.tw$/.test( u.hostname ) ? kept[ 1 ] : u.hostname + u.pathname.replace( /\/$/, '' );
+			} catch ( e ) {
+				return '';
+			}
+		};
+		document.getElementById( 'iluhin-work-find' ).addEventListener( 'click', async () => {
+			const addr = site( document.getElementById( 'iluhin-work-link' ).value.trim() );
+			if ( ! addr ) { say.textContent = 'Сначала заполните «Ссылку»'; return; }
+			say.textContent = 'Ищу…';
+			try {
+				const when = stamp( document.getElementById( 'iluhin-work-release' ).value );
+				const res = await fetch( 'https://archive.org/wayback/available?url=' + encodeURIComponent( addr ) + ( when ? '&timestamp=' + when : '' ) );
+				const snap = ( await res.json() ).archived_snapshots?.closest;
+				if ( ! snap?.available ) { say.textContent = 'В архиве нет копий ' + addr; return; }
+				out.value = snap.url.replace( /^http:/, 'https:' );
+				const t = snap.timestamp;
+				say.textContent = 'Копия от ' + t.slice( 6, 8 ) + '.' + t.slice( 4, 6 ) + '.' + t.slice( 0, 4 ) + ' — сохраните работу';
+			} catch ( e ) {
+				say.textContent = 'Архив не ответил, попробуйте позже';
+			}
+		} );
+	} )();
+	</script>
+	<?php
 }
 
 /** Picture picker for the gallery: ids in a hidden input, thumbnails below, the media library to choose. */

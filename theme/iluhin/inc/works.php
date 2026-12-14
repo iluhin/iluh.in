@@ -15,7 +15,10 @@ if ( ! function_exists( 'iluhin_work_meta' ) ) {
 		return array();
 	}
 	function iluhin_work_meta( $post_id ) {
-		return array_fill_keys( array( 'kind', 'release', 'tariff', 'client', 'state', 'stack', 'link', 'link2', 'gallery' ), '' );
+		return array_fill_keys( array( 'kind', 'release', 'tariff', 'client', 'state', 'stack', 'link', 'link2', 'gallery', 'archive' ), '' );
+	}
+	function iluhin_wayback_parse( $url ) {
+		return null;
 	}
 }
 
@@ -112,6 +115,30 @@ function iluhin_work_link_label( $url, $kind ) {
 		'photo' => 'Весь альбом',
 	);
 	return isset( $by_kind[ $kind ] ) ? $by_kind[ $kind ] : 'Открыть';
+}
+
+/**
+ * Archive copy of a work: array( url, frame, host, when ) or null. A Wayback Machine copy opens without the
+ * archive's toolbar, can be shown in a frame and says its month and year; any other archive opens as it is.
+ */
+function iluhin_work_archive( $url ) {
+	$url = (string) $url;
+	if ( '' === $url ) {
+		return null;
+	}
+	$snap = iluhin_wayback_parse( $url );
+	if ( ! $snap ) {
+		return array( 'url' => $url, 'frame' => false, 'host' => (string) wp_parse_url( $url, PHP_URL_HOST ), 'when' => '' );
+	}
+	// Russian month names whatever the site language, like the rest of the page
+	$months = array( 'январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь' );
+	$month  = (int) substr( $snap['ts'], 4, 2 );
+	return array(
+		'url'   => 'https://web.archive.org/web/' . $snap['ts'] . 'if_/' . $snap['url'],
+		'frame' => true,
+		'host'  => preg_replace( '/^www\./', '', (string) wp_parse_url( $snap['url'], PHP_URL_HOST ) ),
+		'when'  => ( $month >= 1 && $month <= 12 ? $months[ $month - 1 ] . ' ' : '' ) . substr( $snap['ts'], 0, 4 ),
+	);
 }
 
 /** Colour of the state dot: live, in progress, archived; '' for anything else. */

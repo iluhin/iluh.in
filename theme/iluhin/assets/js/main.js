@@ -404,6 +404,22 @@
     });
   }
 
+  // work page, archive copy: on wide screens the site as it was opens inside the browser window; phones follow the link.
+  // The frame is sandboxed: archived pages run their own scripts but cannot navigate this page away.
+  document.addEventListener("click", (e) => {
+    const go = e.target.closest(".mock-b__live");
+    if (!go || !matchMedia("(min-width: 641px)").matches) return;
+    e.preventDefault();
+    const win = go.closest(".mock-b");
+    const frame = Object.assign(document.createElement("iframe"), { className: "mock-b__frame is-loading", src: go.href, title: go.textContent.trim(), referrerPolicy: "no-referrer" });
+    frame.addEventListener("load", () => frame.classList.remove("is-loading"), { once: true });
+    frame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-popups");
+    win.querySelector(".mock-b__screen").replaceWith(frame);
+    win.classList.add("is-live");
+    const bar = win.querySelector(".mock-b__bar span");
+    if (go.dataset.when) bar.textContent += ` · ${go.dataset.when}`;
+  });
+
   // work page: every picture opens the full-screen viewer; a scroll-snap strip gives swipe for free
   const sdlg = $("#shotDlg");
   if (sdlg) {
