@@ -1,0 +1,149 @@
+name: Verify original text effects
+on:
+  push:
+    branches: [feat/original-text-effects]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: local-test
+          MYSQL_DATABASE: wordpress
+        ports: [3306:3306]
+        options: --health-cmd="mysqladmin ping --silent" --health-interval=5s --health-timeout=5s --health-retries=12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Syntax
+        run: |
+          find plugins/iluhin-tools -name '*.php' -print0 | xargs -0 -n1 php -l
+          node --check plugins/iluhin-tools/modules/shortcodes/assets/shortcodes.js
+          node --check plugins/iluhin-tools/modules/shortcodes/assets/builder.js
+      - name: Start disposable WordPress
+        run: |
+          mkdir "$RUNNER_TEMP/iluhin-wp"
+          curl -fsSL https://wordpress.org/latest.tar.gz | tar xz --strip-components=1 -C "$RUNNER_TEMP/iluhin-wp"
+          curl -fsSL https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar -o "$RUNNER_TEMP/wp-cli.phar"
+          cp -R "$GITHUB_WORKSPACE/plugins/iluhin-tools" "$RUNNER_TEMP/iluhin-wp/wp-content/plugins/"
+          cp -R "$GITHUB_WORKSPACE/theme/iluhin" "$RUNNER_TEMP/iluhin-wp/wp-content/themes/"
+          cd "$RUNNER_TEMP/iluhin-wp"
+          php "$RUNNER_TEMP/wp-cli.phar" config create --dbname=wordpress --dbuser=root --dbpass=local-test --dbhost=127.0.0.1 --skip-check
+          php "$RUNNER_TEMP/wp-cli.phar" config set WP_HOME http://127.0.0.1:8080
+          php "$RUNNER_TEMP/wp-cli.phar" config set WP_SITEURL http://127.0.0.1:8080
+          php "$RUNNER_TEMP/wp-cli.phar" core install --url=http://127.0.0.1:8080 --title=Test --admin_user=local-admin --admin_password=local-only-password --admin_email=test@example.com --skip-email
+          php "$RUNNER_TEMP/wp-cli.phar" plugin activate iluhin-tools
+          php "$RUNNER_TEMP/wp-cli.phar" theme activate iluhin
+          php -S 127.0.0.1:8080 >"$RUNNER_TEMP/iluhin-wp.log" 2>&1 &
+          curl --retry 8 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8080/wp-login.php >/dev/null || { cat "$RUNNER_TEMP/iluhin-wp.log"; exit 1; }
+      - name: WordPress render and builder checks
+        run: |
+          curl -fsS http://127.0.0.1:8080/wp-content/plugins/iluhin-tools/modules/shortcodes/tests/selfcheck.php | tee "$RUNNER_TEMP/iluhin-selfcheck.txt"
+          grep -F 'ok   text callout renders its type' "$RUNNER_TEMP/iluhin-selfcheck.txt"
+          grep -F 'ok   text callout falls back' "$RUNNER_TEMP/iluhin-selfcheck.txt"
+          grep -F 'ok   empty text callout' "$RUNNER_TEMP/iluhin-selfcheck.txt"
+          grep -F 'ok   text callout offers four types and sixteen animations' "$RUNNER_TEMP/iluhin-selfcheck.txt"
+          grep -F 'ok   builder preview renders the text motion' "$RUNNER_TEMP/iluhin-selfcheck.txt"
+          if grep -F 'FAIL ' "$RUNNER_TEMP/iluhin-selfcheck.txt"; then exit 1; fi
+
+
+
+      - name: Check the original animation profiles and WordPress builder in Chrome
+        run: |
+          npm install --prefix "$RUNNER_TEMP/iluhin-node" --no-audit --no-fund playwright
+          cat > "$RUNNER_TEMP/iluhin-wp/original-effects-test.php" <<'PHP'
+          <?php
+          require __DIR__ . '/wp-load.php';
+          $code = '';
+          foreach ( array_keys( ilus_text_callout_animations() ) as $effect ) {
+              if ( 0 !== strpos( $effect, 'classic_' ) && 'wave' !== $effect ) {
+                  continue;
+              }
+              $settings = 'classic_pulse' === $effect ? ' repeat="2" pause="80"' : '';
+              $code .= '<p>[ilu_text_callout animation="' . $effect . '"' . $settings . ']Готово к запуску этой функции сейчас[/ilu_text_callout]</p>';
+          }
+          echo ilus_preview_document( ilus_render_own( $code ) );
+          PHP
+          cat > "$RUNNER_TEMP/iluhin-node/browser.cjs" <<'JS'
+          const assert = require('node:assert/strict');
+          const { chromium } = require('playwright');
+          const profiles = {
+            flip: ['perspective(8em) rotateX(0deg)', 'perspective(8em) rotateX(360deg)'],
+            wave: ['none', 'scale(1.25)', 'none'],
+            pulse: ['none', 'scale(.9)', 'scale(1.12)', 'none'],
+            bounce: ['none', 'translateY(-.28em)', 'none', 'translateY(-.11em)', 'none'],
+            swing: ['none', 'rotate(-16deg)', 'rotate(12deg)', 'rotate(-6deg)', 'none'],
+            glide: ['translateX(-.2em)', 'translateX(.08em)', 'none'],
+            fade: [1, .25, 1],
+            shake: ['none', 'translateX(-.09em)', 'translateX(.09em)', 'translateX(-.05em)', 'none'],
+          };
+
+          (async () => {
+            const browser = await chromium.launch({ channel: 'chrome' });
+            try {
+              const page = await browser.newPage({ viewport: { width: 390, height: 760 }, reducedMotion: 'no-preference' });
+              await page.addInitScript(() => {
+                window.effectsSeen = {};
+                const animate = Element.prototype.animate;
+                Element.prototype.animate = function (frames, timing) {
+                  const animation = animate.call(this, frames, timing);
+                  const callout = this.closest('[data-ilus-text-motion]');
+                  if (callout) {
+                    const seen = window.effectsSeen[callout.dataset.ilusTextMotion] ??= [];
+                    seen.push({ frames, timing, letter: this.classList.contains('ilus-text-callout__letter') });
+                    animation.pause();
+                  }
+                  return animation;
+                };
+              });
+              const origin = 'http://127.0.0.1:8080';
+              await page.goto(origin + '/original-effects-test.php');
+              const motion = (effect) => page.locator('[data-ilus-text-motion="' + effect + '"]');
+              for (const [effect, frames] of Object.entries(profiles)) {
+                const variant = 'classic_' + effect;
+                await motion(variant).scrollIntoViewIfNeeded();
+                await motion(variant).locator('.ilus-text-callout__motion').waitFor({ timeout: 5000 });
+                const parts = await page.evaluate((name) => window.effectsSeen[name], variant);
+                assert(parts.length > 19 && parts.every((part) => part.letter), variant);
+                assert.deepEqual(parts[0].frames.map((frame) => frame.transform ?? frame.opacity), frames, variant);
+                assert.equal(parts[0].timing.duration, 650, variant);
+                assert.equal(parts[0].timing.easing, 'ease-in-out', variant);
+                assert.equal(parts[0].timing.fill, 'none', variant);
+                assert.equal(parts[0].timing.iterations, effect === 'pulse' ? 2 : 1, variant);
+                assert(Math.abs(parts.at(-1).timing.delay - (effect === 'pulse' ? 0 : 850)) < .0001, variant);
+              }
+              await motion('wave').scrollIntoViewIfNeeded();
+              await motion('wave').locator('.ilus-text-callout__motion').waitFor({ timeout: 5000 });
+              assert.equal(await page.evaluate(() => window.effectsSeen.wave[0].frames[1].transform), 'scale(1.5)');
+              await motion('classic_pulse').scrollIntoViewIfNeeded();
+              const size = await page.evaluate(() => window.effectsSeen.classic_pulse.length);
+              await motion('classic_pulse').evaluate((el) => el.getAnimations({ subtree: true }).forEach((animation) => animation.finish()));
+              await page.waitForFunction((size) => window.effectsSeen.classic_pulse.length === size * 2, size, { timeout: 5000 });
+              console.log('All eight original keyframe profiles and timings match. Revised wave and original repeats work.');
+
+              const editor = await browser.newPage();
+              await editor.goto(origin + '/wp-login.php');
+              await editor.locator('#user_login').fill('local-admin');
+              await editor.locator('#user_pass').fill('local-only-password');
+              await editor.locator('#wp-submit').click();
+              await editor.waitForURL('**/wp-admin/**');
+              await editor.goto(origin + '/wp-admin/admin.php?page=ilus');
+              await editor.locator('[data-ilus-builder-tag="text_callout"]').click();
+              const select = editor.getByRole('combobox', { name: 'Анимация' });
+              const options = await select.locator('option').evaluateAll((options) => options.map((option) => [option.value, option.textContent]));
+              assert.equal(options.length, 17);
+              assert.deepEqual(options.filter(([id]) => id.startsWith('classic_')).map(([id]) => id), Object.keys(profiles).map((name) => 'classic_' + name));
+              assert(options.filter(([id]) => id.startsWith('classic_')).every(([, label]) => label.includes('первая версия')));
+              await select.selectOption('classic_wave');
+              await editor.getByRole('spinbutton', { name: 'Количество повторов' }).fill('0');
+              await editor.getByRole('spinbutton', { name: 'Пауза между повторами' }).fill('650');
+              await editor.frameLocator('iframe.ilb-frame').locator('[data-ilus-text-motion="classic_wave"][data-ilus-text-repeat="0"][data-ilus-text-pause="650"]').waitFor({ timeout: 10000 });
+              console.log('The builder shows both sets and previews an original effect with infinite playback.');
+            } finally {
+              await browser.close();
+            }
+          })().catch((error) => { console.error(error); process.exitCode = 1; });
+          JS
+          node "$RUNNER_TEMP/iluhin-node/browser.cjs"

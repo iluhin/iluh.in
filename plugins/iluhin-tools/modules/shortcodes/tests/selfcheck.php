@@ -40,6 +40,8 @@ $loop = do_shortcode( '[ilu_text_callout animation="pulse" repeat="0" pause="350
 $check( 'text callout keeps an infinite repeat and custom pause', false !== strpos( $loop, 'data-ilus-text-repeat="0" data-ilus-text-pause="350"' ) );
 $loop = do_shortcode( '[ilu_text_callout animation="pulse" repeat="-1" pause="-100"]Текст[/ilu_text_callout]' );
 $check( 'invalid repeat does not start an infinite animation', false !== strpos( $loop, 'data-ilus-text-repeat="1" data-ilus-text-pause="0"' ) );
+$original = do_shortcode( '[ilu_text_callout animation="classic_wave" repeat="2" pause="350"]Текст[/ilu_text_callout]' );
+$check( 'original text motion supports repeat and pause', false !== strpos( $original, 'data-ilus-text-motion="classic_wave" data-ilus-text-repeat="2" data-ilus-text-pause="350"' ) );
 $callout = do_shortcode( '[ilu_text_callout type="bad" animation="bad" fill="no" background="red" radius="30"]<b>Текст</b>[/ilu_text_callout]' );
 $check( 'text callout falls back to info and works without fill or motion', '<span class="ilus-text-callout ilus-text-callout--info">Текст</span>' === $callout );
 $check( 'empty text callout renders nothing', '' === do_shortcode( '[ilu_text_callout]' ) );
@@ -139,7 +141,7 @@ if ( ! function_exists( 'ilus_schema' ) && file_exists( ILUS_DIR . '/inc/schema.
 }
 $schema = function_exists( 'ilus_schema' ) ? ilus_schema() : array();
 $check( 'schema has 23 entries', 23 === count( $schema ) );
-$check( 'text callout offers four types and eight animations plus no motion', 4 === count( $schema['text_callout']['fields']['type']['options'] ) && 9 === count( $schema['text_callout']['fields']['animation']['options'] ) );
+$check( 'text callout offers four types and sixteen animations plus no motion', 4 === count( $schema['text_callout']['fields']['type']['options'] ) && 17 === count( $schema['text_callout']['fields']['animation']['options'] ) );
 $check( 'app is in the actions group', isset( $schema['app'] ) && 'actions' === $schema['app']['group'] );
 $bad = array();
 foreach ( $schema as $tag => $e ) {
