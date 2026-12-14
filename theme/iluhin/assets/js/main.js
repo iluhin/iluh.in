@@ -404,6 +404,37 @@
     });
   }
 
+  // work page: every picture opens the full-screen viewer; a scroll-snap strip gives swipe for free
+  const sdlg = $("#shotDlg");
+  if (sdlg) {
+    const open = modal(sdlg);
+    const strip = sdlg.querySelector(".shots__strip"), count = sdlg.querySelector(".shots__count");
+    const total = strip.children.length;
+    const now = () => Math.round(strip.scrollLeft / strip.clientWidth);
+    const go = (i, smooth = true) => strip.scrollTo({ left: ((i + total) % total) * strip.clientWidth, behavior: smooth && !reduced ? "smooth" : "instant" });
+    const tell = () => { if (count) count.textContent = `${now() + 1} / ${total}`; };
+    strip.addEventListener("scroll", tell, { passive: true });
+    document.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-shot]");
+      if (!b) return;
+      open(b);
+      strip.querySelectorAll("img").forEach((img) => { img.loading = "eager"; });
+      go(Number(b.dataset.shot), false);
+      tell();
+      strip.focus({ preventScroll: true });
+    });
+    sdlg.addEventListener("click", (e) => {
+      const s = e.target.closest("[data-go]");
+      if (s) go(now() + Number(s.dataset.go));
+      else if (e.target.tagName === "FIGURE") sdlg.close(); // the empty space around a picture closes, like a backdrop
+    });
+    sdlg.addEventListener("keydown", (e) => {
+      if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+      e.preventDefault();
+      go(now() + (e.key === "ArrowRight" ? 1 : -1));
+    });
+  }
+
   const ddlg = $("#discussDlg");
   if (ddlg) {
     const open = modal(ddlg);

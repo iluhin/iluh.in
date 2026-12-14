@@ -60,15 +60,30 @@ add_action(
 
 const ILUHIN_WORK_META = '_iluhin_work';
 
-/** Detail fields: key => array( label, placeholder ). */
+/** Detail fields: key => array( label, placeholder, input type ). Every value is stored as a string. */
 function iluhin_work_fields() {
 	return array(
+		'kind'    => array( 'Тип работы', '', 'kind' ),
 		// placeholders say "например" so an empty field is never mistaken for a filled one
-		'release' => array( 'Релиз', 'например: март 2016' ),
-		'tariff'  => array( 'Тариф', 'например: Базовый' ),
-		'client'  => array( 'Клиент', 'например: ООО «Ромашка»' ),
-		'state'   => array( 'Состояние', 'например: Работает' ),
-		'link'    => array( 'Ссылка', 'https://' ),
+		'release' => array( 'Релиз', 'например: март 2016', 'text' ),
+		'tariff'  => array( 'Тариф', 'например: Базовый', 'text' ),
+		'client'  => array( 'Клиент', 'например: ООО «Ромашка»', 'text' ),
+		'state'   => array( 'Состояние', 'например: Работает', 'text' ),
+		'stack'   => array( 'Технологии', 'например: WordPress, PHP, Figma', 'text' ),
+		'link'    => array( 'Ссылка', 'https://', 'url' ),
+		'link2'   => array( 'Вторая ссылка', 'например: Google Play', 'url' ),
+		'gallery' => array( 'Галерея', '', 'gallery' ),
+	);
+}
+
+/** Kinds of work: each has its own showcase on the work page; '' picks it by the category. */
+function iluhin_work_kinds() {
+	return array(
+		''      => 'По категории',
+		'photo' => 'Фото',
+		'site'  => 'Сайт',
+		'app'   => 'Приложение',
+		'other' => 'Другое',
 	);
 }
 
@@ -84,6 +99,19 @@ function iluhin_work_meta( $post_id ) {
 	return $out;
 }
 
+/** A posted detail value made safe for its input type. */
+function iluhin_work_clean( $type, $value ) {
+	switch ( $type ) {
+		case 'url':
+			return esc_url_raw( trim( $value ), array( 'http', 'https' ) );
+		case 'kind':
+			return array_key_exists( $value, iluhin_work_kinds() ) ? $value : '';
+		case 'gallery':
+			return implode( ',', array_unique( array_filter( array_map( 'absint', explode( ',', $value ) ) ) ) );
+		default:
+			return sanitize_text_field( $value );
+	}
+}
 
 add_action(
 	'add_meta_boxes_portfolio',
@@ -96,18 +124,69 @@ function iluhin_work_box( $post ) {
 	$meta = iluhin_work_meta( $post->ID );
 	wp_nonce_field( 'iluhin_work_save', 'iluhin_work_nonce' );
 	echo '<p style="margin-top:0;color:#646970">Показываются на странице работы и во всплывающей карточке. Пустые строки скрыты.</p>';
+	$label = '<label for="iluhin-work-%1$s" style="display:block;font-weight:600;margin-bottom:4px">%2$s</label>';
 	foreach ( iluhin_work_fields() as $key => $field ) {
-		printf(
-			'<p><label for="iluhin-work-%1$s" style="display:block;font-weight:600;margin-bottom:4px">%2$s</label><input class="widefat" id="iluhin-work-%1$s" type="%3$s" name="iluhin_work[%1$s]" value="%4$s" placeholder="%5$s"%6$s></p>',
-			esc_attr( $key ),
-			esc_html( $field[0] ),
-			'link' === $key ? 'url' : 'text',
-			esc_attr( $meta[ $key ] ),
-			esc_attr( $field[1] ),
-			'state' === $key ? ' list="iluhin-work-states"' : ''
-		);
+		echo '<p>';
+		printf( $label, esc_attr( $key ), esc_html( $field[0] ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- format is a literal
+		if ( 'kind' === $field[2] ) {
+			echo '<select class="widefat" id="iluhin-work-kind" name="iluhin_work[kind]">';
+			foreach ( iluhin_work_kinds() as $value => $name ) {
+				printf( '<option value="%s"%s>%s</option>', esc_attr( $value ), selected( $meta['kind'], $value, false ), esc_html( $name ) );
+			}
+			echo '</select><span style="display:block;margin-top:4px;color:#646970">От типа зависит верх страницы: фото крупно, сайт в окне браузера, приложение в телефонах.</span>';
+		} elseif ( 'gallery' === $field[2] ) {
+			iluhin_work_gallery_field( $meta['gallery'] );
+		} else {
+			printf(
+				'<input class="widefat" id="iluhin-work-%1$s" type="%2$s" name="iluhin_work[%1$s]" value="%3$s" placeholder="%4$s"%5$s>',
+				esc_attr( $key ),
+				esc_attr( $field[2] ),
+				esc_attr( $meta[ $key ] ),
+				esc_attr( $field[1] ),
+				'state' === $key ? ' list="iluhin-work-states"' : ''
+			);
+		}
+		echo '</p>';
 	}
 	echo '<datalist id="iluhin-work-states"><option value="Работает"><option value="Архивный"><option value="В разработке"><option value="На поддержке"></datalist>';
+}
+
+/** Picture picker for the gallery: ids in a hidden input, thumbnails below, the media library to choose. */
+function iluhin_work_gallery_field( $value ) {
+	wp_enqueue_media();
+	$ids = array_filter( array_map( 'absint', explode( ',', $value ) ) );
+	echo '<input type="hidden" id="iluhin-work-gallery" name="iluhin_work[gallery]" value="' . esc_attr( implode( ',', $ids ) ) . '">';
+	echo '<span id="iluhin-work-shots" style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px">';
+	foreach ( $ids as $id ) {
+		echo wp_get_attachment_image( $id, 'thumbnail', false, array( 'style' => 'width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:3px' ) );
+	}
+	echo '</span><span style="display:flex;gap:6px;margin-top:6px"><button type="button" class="button" id="iluhin-work-pick">Выбрать фото</button>';
+	echo '<button type="button" class="button-link" id="iluhin-work-clear"' . ( $ids ? '' : ' hidden' ) . '>Очистить</button></span>';
+	echo '<span style="display:block;margin-top:4px;color:#646970">Скриншоты или фото после обложки, в выбранном порядке. Пусто: берутся картинки, загруженные в эту работу.</span>';
+	?>
+	<script>
+	( () => {
+		const input = document.getElementById( 'iluhin-work-gallery' ), shots = document.getElementById( 'iluhin-work-shots' ), clear = document.getElementById( 'iluhin-work-clear' );
+		let frame;
+		document.getElementById( 'iluhin-work-pick' ).addEventListener( 'click', () => {
+			frame = frame || wp.media( { title: 'Галерея работы', button: { text: 'Готово' }, library: { type: 'image' }, multiple: 'add' } );
+			frame.off( 'open select' );
+			frame.on( 'open', () => {
+				const sel = frame.state().get( 'selection' );
+				sel.reset( input.value ? input.value.split( ',' ).map( ( id ) => wp.media.attachment( id ) ) : [] );
+			} );
+			frame.on( 'select', () => {
+				const picked = frame.state().get( 'selection' ).toJSON();
+				input.value = picked.map( ( a ) => a.id ).join( ',' );
+				shots.replaceChildren( ...picked.map( ( a ) => Object.assign( document.createElement( 'img' ), { src: ( a.sizes.thumbnail || a.sizes.full ).url, alt: '', style: 'width:100%;aspect-ratio:1;object-fit:cover;border-radius:3px' } ) ) );
+				clear.hidden = ! picked.length;
+			} );
+			frame.open();
+		} );
+		clear.addEventListener( 'click', () => { input.value = ''; shots.replaceChildren(); clear.hidden = true; } );
+	} )();
+	</script>
+	<?php
 }
 
 add_action(
@@ -121,9 +200,8 @@ add_action(
 		}
 		$in  = isset( $_POST['iluhin_work'] ) && is_array( $_POST['iluhin_work'] ) ? wp_unslash( $_POST['iluhin_work'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized per key below
 		$out = array();
-		foreach ( array_keys( iluhin_work_fields() ) as $key ) {
-			$value = isset( $in[ $key ] ) ? (string) $in[ $key ] : '';
-			$out[ $key ] = 'link' === $key ? esc_url_raw( trim( $value ), array( 'http', 'https' ) ) : sanitize_text_field( $value );
+		foreach ( iluhin_work_fields() as $key => $field ) {
+			$out[ $key ] = iluhin_work_clean( $field[2], isset( $in[ $key ] ) ? (string) $in[ $key ] : '' );
 		}
 		if ( array_filter( $out ) ) {
 			update_post_meta( $post_id, ILUHIN_WORK_META, $out );

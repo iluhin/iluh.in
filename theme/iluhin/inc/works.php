@@ -15,7 +15,7 @@ if ( ! function_exists( 'iluhin_work_meta' ) ) {
 		return array();
 	}
 	function iluhin_work_meta( $post_id ) {
-		return array( 'link' => '' );
+		return array_fill_keys( array( 'kind', 'release', 'tariff', 'client', 'state', 'stack', 'link', 'link2', 'gallery' ), '' );
 	}
 }
 
@@ -24,7 +24,7 @@ function iluhin_work_info_html( $post_id ) {
 	$meta = iluhin_work_meta( $post_id );
 	$rows = '';
 	foreach ( iluhin_work_fields() as $key => $field ) {
-		if ( 'link' !== $key && '' !== $meta[ $key ] ) {
+		if ( in_array( $key, array( 'release', 'tariff', 'client', 'state' ), true ) && '' !== $meta[ $key ] ) {
 			$rows .= '<dt>' . esc_html( $field[0] ) . '</dt><dd>' . esc_html( $meta[ $key ] ) . '</dd>';
 		}
 	}
@@ -32,20 +32,103 @@ function iluhin_work_info_html( $post_id ) {
 }
 
 /**
- * Pictures of a work for the popup: the cover, then the other images attached to it (photo
- * reports keep several). Each is array( large url, thumbnail url ); at most 12.
+ * Pictures of a work for the popup: the cover, then the gallery. Each is array( large url, thumbnail url ); at most 12.
  */
 function iluhin_work_photos( $post_id ) {
 	$cover = (int) get_post_thumbnail_id( $post_id );
-	$ids   = array_merge( $cover ? array( $cover ) : array(), array_diff( array_keys( get_attached_media( 'image', $post_id ) ), array( $cover ) ) );
 	$out   = array();
-	foreach ( array_slice( $ids, 0, 12 ) as $id ) {
+	foreach ( array_slice( array_merge( $cover ? array( $cover ) : array(), iluhin_work_gallery( $post_id ) ), 0, 12 ) as $id ) {
 		$big = wp_get_attachment_image_url( $id, 'large' );
 		if ( $big ) {
 			$out[] = array( $big, wp_get_attachment_image_url( $id, 'thumbnail' ) );
 		}
 	}
 	return $out;
+}
+
+/**
+ * Gallery of a work without its cover: the pictures picked in "О работе", or else the images uploaded
+ * to the work (photo reports of the old site keep several) that its text does not show already.
+ */
+function iluhin_work_gallery( $post_id ) {
+	$cover  = (int) get_post_thumbnail_id( $post_id );
+	$picked = array_filter( array_map( 'absint', explode( ',', (string) iluhin_work_meta( $post_id )['gallery'] ) ) );
+	if ( $picked ) {
+		return array_values( array_diff( $picked, array( $cover ) ) );
+	}
+	$text = (string) get_post_field( 'post_content', $post_id );
+	$out  = array();
+	foreach ( array_keys( get_attached_media( 'image', $post_id ) ) as $id ) {
+		$file = pathinfo( (string) get_post_meta( $id, '_wp_attached_file', true ), PATHINFO_FILENAME );
+		if ( $id !== $cover && ! str_contains( $text, 'wp-image-' . $id ) && ( '' === $file || ! str_contains( $text, $file ) ) ) {
+			$out[] = $id;
+		}
+	}
+	return $out;
+}
+
+/** Kind of a work for its page: the one picked in "О работе", or else guessed from the category. */
+function iluhin_work_kind( $post_id ) {
+	$kind = (string) iluhin_work_meta( $post_id )['kind'];
+	if ( in_array( $kind, array( 'photo', 'site', 'app', 'other' ), true ) ) {
+		return $kind;
+	}
+	$terms = get_the_terms( $post_id, 'portfolio_categories' );
+	$words = array();
+	foreach ( $terms && ! is_wp_error( $terms ) ? $terms : array() as $term ) {
+		$words[] = mb_strtolower( $term->name . ' ' . urldecode( $term->slug ) );
+	}
+	$by = array(
+		'photo' => '/photo|foto|фото/u',
+		'site'  => '/web|site|sajt|сайт|лендинг/u',
+		'app'   => '/app|mobile|prilozh|приложен/u',
+	);
+	foreach ( $by as $name => $re ) {
+		if ( preg_grep( $re, $words ) ) {
+			return $name;
+		}
+	}
+	return 'other';
+}
+
+/** Button text for a work's link: a store or an archive by its address, else what the kind of work opens. */
+function iluhin_work_link_label( $url, $kind ) {
+	$host  = (string) wp_parse_url( $url, PHP_URL_HOST );
+	$known = array(
+		'apps.apple.com'  => 'App Store',
+		'play.google.com' => 'Google Play',
+		'rustore.ru'      => 'RuStore',
+		'appgallery'      => 'AppGallery',
+		'web.archive.org' => 'Архивная копия',
+	);
+	foreach ( $known as $part => $label ) {
+		if ( str_contains( $host, $part ) ) {
+			return $label;
+		}
+	}
+	$by_kind = array(
+		'site'  => 'Открыть сайт',
+		'app'   => 'Открыть приложение',
+		'photo' => 'Весь альбом',
+	);
+	return isset( $by_kind[ $kind ] ) ? $by_kind[ $kind ] : 'Открыть';
+}
+
+/** Colour of the state dot: live, in progress, archived; '' for anything else. */
+function iluhin_work_state_tone( $state ) {
+	$state = mb_strtolower( $state );
+	foreach ( array( 'off' => '/архив|закрыт|не работ|не действ/u', 'wip' => '/разраб|процесс|бета/u', 'ok' => '/работа|действ|онлайн|поддерж/u' ) as $tone => $re ) {
+		if ( preg_match( $re, $state ) ) {
+			return $tone;
+		}
+	}
+	return '';
+}
+
+/** Whether a picture is taller than wide (screens of phones, portrait photos). */
+function iluhin_is_portrait( $att_id ) {
+	$m = wp_get_attachment_metadata( $att_id );
+	return ! empty( $m['width'] ) && ! empty( $m['height'] ) && $m['height'] > $m['width'];
 }
 
 /** Category names of a work, joined. */
