@@ -1,8 +1,11 @@
 <?php
 /**
+ * Template Name: Услуги
+ *
  * The /services/ page: header with the numbers, a row of quick links, then a numbered block
  * per service (what is included, price, discuss) and a closing call to action. All from the
- * "Услуги и цифры" settings; the page text, if any, goes before the call to action.
+ * "Услуги и цифры" settings (also editable in the page editor, see inc/page-boxes.php); the page
+ * text, if any, goes before the call to action. Selectable for any page.
  *
  * @package   Iluhin
  * @copyright 2026 Ilya Anisimov. All rights reserved.
@@ -16,19 +19,23 @@ $s     = iluhin_get( 'services' );
 $items = array_values( (array) $s['items'] );
 ?>
 <article class="ilu-page spage">
-	<header class="shero">
-		<div>
+	<header class="cvhero shero">
+		<div class="cvhero__text">
 			<p class="page-head__kicker"><?php echo esc_html( get_the_title() ); ?></p>
 			<h1><?php echo esc_html( $s['card_title'] ); ?></h1>
 			<?php if ( $s['page_lead'] ) : ?>
-				<p class="thero__lead"><?php echo esc_html( $s['page_lead'] ); ?></p>
+				<p class="cvhero__role"><?php echo esc_html( $s['page_lead'] ); ?></p>
 			<?php endif; ?>
 			<div class="cvhero__acts">
 				<a class="btn btn--acc" href="#discuss" data-discuss="Задача">Обсудить задачу <?php echo iluhin_icon( 'arrow-right' ); // phpcs:ignore ?></a>
 			</div>
 		</div>
+		<?php $iluhin_photo = (int) $s['page_photo'] > 0 ? iluhin_image( $s['page_photo'], 'large' ) : iluhin_field_image( 'services', 'card_image', 'large' ); ?>
+		<?php if ( $iluhin_photo ) : ?>
+			<figure class="cvhero__photo"><img src="<?php echo esc_url( $iluhin_photo ); ?>" alt=""></figure>
+		<?php endif; ?>
 		<?php if ( $s['stats'] ) : ?>
-			<div class="shero__stats stats" data-r>
+			<div class="cvhero__stats stats" data-r>
 				<?php foreach ( $s['stats'] as $st ) : ?>
 					<div><b><?php echo esc_html( isset( $st['prefix'] ) ? $st['prefix'] : '' ); ?><span data-count="<?php echo (int) $st['number']; ?>"><?php echo (int) $st['number']; ?></span><?php echo esc_html( isset( $st['suffix'] ) ? $st['suffix'] : '' ); ?></b><span><?php echo esc_html( $st['label'] ); ?></span></div>
 				<?php endforeach; ?>
@@ -46,15 +53,24 @@ $items = array_values( (array) $s['items'] );
 
 	<?php foreach ( $items as $i => $it ) : ?>
 		<?php $more = array_values( array_filter( array_map( 'trim', preg_split( '/\R/u', (string) ( isset( $it['more'] ) ? $it['more'] : '' ) ) ) ) ); ?>
-		<section class="cvs" id="svc-<?php echo (int) $i + 1; ?>">
+		<?php
+		// a service may have its own colour: the number, icon and ticks take it
+		$iluhin_tint = ! empty( $it['color'] ) ? ' style="' . esc_attr( '--acc:' . $it['color'] . ';--acc-ink:color-mix(in oklab, ' . $it['color'] . ' 78%, var(--ink))' ) . '"' : '';
+		$iluhin_pic  = ! empty( $it['photo'] ) ? wp_get_attachment_image( (int) $it['photo'], 'large', false, array( 'class' => 'ssvc__pic', 'loading' => 'lazy', 'alt' => '' ) ) : '';
+		?>
+		<section class="cvs ssvc<?php echo $iluhin_pic ? ' ssvc--pic' : ''; ?>" id="svc-<?php echo (int) $i + 1; ?>"<?php echo $iluhin_tint; // phpcs:ignore -- escaped above ?>>
 			<header class="cvs__head">
 				<span class="cvs__n"><?php echo esc_html( sprintf( '%02d', $i + 1 ) ); ?></span>
 				<span class="svc__i"><?php echo iluhin_icon( $it['icon'] ); // phpcs:ignore ?></span>
 				<h2><?php echo esc_html( $it['title'] ); ?></h2>
 			</header>
 			<div class="cvs__body">
+				<?php echo $iluhin_pic; // phpcs:ignore -- core markup ?>
 				<?php if ( $it['text'] ) : ?>
 					<p class="cvs__lead"><?php echo esc_html( $it['text'] ); ?></p>
+				<?php endif; ?>
+				<?php if ( ! empty( $it['desc'] ) ) : ?>
+					<div class="ssvc__desc"><?php echo wp_kses_post( wpautop( esc_html( $it['desc'] ) ) ); ?></div>
 				<?php endif; ?>
 				<?php if ( $more ) : ?>
 					<ul class="tinc ssvc__list">

@@ -234,3 +234,9 @@
   .ilu-bar__key { display: none; }
 }
 .ilu-pane[hidden] { display: none; }
+
+/* the same fields in boxes of the page editor */
+.ilu--box { margin: 0; padding: 4px 0; display: grid; gap: 14px; }
+.ilu-box__note { margin: 0; color: var(--soft); font-size: 13px; }
+@media (max-width: 782px) { .ilu--box .ilu-grid { grid-template-columns: 1fr; } }
+.ilu-media img[hidden] { display: none; }

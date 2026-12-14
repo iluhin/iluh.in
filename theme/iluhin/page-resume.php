@@ -31,17 +31,20 @@ $facts  = array_values(
 $skills = array_values( array_filter( array_map( 'trim', preg_split( '/\R/u', (string) $path['skills'] ) ) ) );
 $phone  = preg_replace( '/\D+/', '', (string) $c['phone'] );
 
-$ways = array();
-if ( $c['email'] ) {
-	$ways[] = array( 'envelope', 'Почта', $c['email'], 'mailto:' . $c['email'] );
+// tiles set by hand in "Страница «Резюме»"; none: mail, phone and Telegram from Contacts plus the site
+$ways = array_values( array_filter( array_map( 'iluhin_resume_way', (array) iluhin_get( 'resume', 'ways' ) ) ) );
+if ( ! $ways ) {
+	if ( $c['email'] ) {
+		$ways[] = array( 'envelope', 'Почта', $c['email'], 'mailto:' . $c['email'] );
+	}
+	if ( $phone ) {
+		$ways[] = array( 'phone', 'Телефон', $c['phone'], 'tel:+' . $phone );
+	}
+	if ( $c['telegram'] ) {
+		$ways[] = array( 'telegram', 'Telegram', preg_match( '~t(?:elegram)?\.me/([A-Za-z0-9_]{3,})~', $c['telegram'], $m ) ? '@' . $m[1] : 'Написать', $c['telegram'] );
+	}
+	$ways[] = array( 'globe', 'Сайт', wp_parse_url( home_url(), PHP_URL_HOST ), home_url( '/' ) );
 }
-if ( $phone ) {
-	$ways[] = array( 'phone', 'Телефон', $c['phone'], 'tel:+' . $phone );
-}
-if ( $c['telegram'] ) {
-	$ways[] = array( 'telegram', 'Telegram', preg_match( '~t(?:elegram)?\.me/([A-Za-z0-9_]{3,})~', $c['telegram'], $m ) ? '@' . $m[1] : 'Написать', $c['telegram'] );
-}
-$ways[] = array( 'globe', 'Сайт', wp_parse_url( home_url(), PHP_URL_HOST ), home_url( '/' ) );
 
 // Numbered blocks, only those with something to show.
 $blocks = array_filter(
@@ -75,7 +78,7 @@ $head = static function ( $key, $title ) use ( $num ) {
 				<a class="btn btn--glass glass" href="<?php echo esc_url( $pdf ); ?>" download="Anisimov-Ilya-resume.pdf">Сохранить в PDF</a>
 			</div>
 		</div>
-		<figure class="cvhero__photo"><img src="<?php echo esc_url( iluhin_field_image( 'about', 'card_image', 'large' ) ); ?>" alt="<?php echo esc_attr( trim( $hero['first_name'] . ' ' . $hero['last_name'] ) ); ?>"></figure>
+		<figure class="cvhero__photo"><img src="<?php echo esc_url( (int) iluhin_get( 'resume', 'photo' ) > 0 ? iluhin_image( iluhin_get( 'resume', 'photo' ), 'large' ) : iluhin_field_image( 'about', 'card_image', 'large' ) ); ?>" alt="<?php echo esc_attr( trim( $hero['first_name'] . ' ' . $hero['last_name'] ) ); ?>"></figure>
 		<?php if ( $stats ) : ?>
 			<div class="cvhero__stats stats" data-r>
 				<?php foreach ( $stats as $st ) : ?>

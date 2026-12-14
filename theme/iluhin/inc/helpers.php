@@ -331,3 +331,37 @@ function iluhin_pagination( $query = null ) {
 		echo '<nav class="pager" aria-label="Страницы">' . wp_kses_post( $links ) . '</nav>';
 	}
 }
+
+/**
+ * One resume contact tile from a "resume.ways" row: array( icon, label, shown text, link ), or null
+ * when the row has nothing to show. A missing link is built from the value for mail, phone,
+ * WhatsApp, Telegram and site.
+ */
+function iluhin_resume_way( $row ) {
+	$kinds = iluhin_resume_ways();
+	$kind  = isset( $row['kind'] ) && isset( $kinds[ $row['kind'] ] ) ? $row['kind'] : 'link';
+	$value = trim( (string) ( isset( $row['value'] ) ? $row['value'] : '' ) );
+	$link  = trim( (string) ( isset( $row['link'] ) ? $row['link'] : '' ) );
+	$label = trim( (string) ( isset( $row['label'] ) ? $row['label'] : '' ) );
+	$nums  = preg_replace( '/\D+/', '', $value );
+	if ( '' === $link && '' !== $value ) {
+		if ( 'email' === $kind && is_email( $value ) ) {
+			$link = 'mailto:' . $value;
+		} elseif ( 'phone' === $kind && $nums ) {
+			$link = 'tel:+' . $nums;
+		} elseif ( 'whatsapp' === $kind && $nums ) {
+			$link = 'https://wa.me/' . $nums;
+		} elseif ( 'telegram' === $kind && preg_match( '/^@?([A-Za-z0-9_]{3,})$/', $value, $m ) ) {
+			$link = 'https://t.me/' . $m[1];
+		} elseif ( preg_match( '~^(https?://)?([a-z0-9-]+\.)+[a-z]{2,}(/\S*)?$~i', $value, $m ) ) {
+			$link = ( $m[1] ? '' : 'https://' ) . $value;
+		}
+	}
+	if ( '' === $link ) {
+		return null;
+	}
+	if ( '' === $value ) {
+		$value = (string) wp_parse_url( $link, PHP_URL_HOST );
+	}
+	return array( $kinds[ $kind ][1], '' !== $label ? $label : $kinds[ $kind ][0], '' !== $value ? $value : $link, $link );
+}

@@ -1430,9 +1430,10 @@ html.has-modal { overflow: hidden; }
 
 /* ---------- services page: header with numbers, quick links, a numbered block per service ---------- */
 .spage { max-width: 1180px; }
-.shero { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 32px 56px; align-items: end; padding-bottom: 40px; }
-.shero h1 { margin: 0; font: 600 clamp(48px, 6.4vw, 96px)/.92 Oswald, sans-serif; text-transform: uppercase; }
-.shero__stats { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 28px; padding: 26px 28px; border-radius: 20px; border: 1px solid var(--line); background: color-mix(in oklab, var(--bg2) 55%, transparent); }
+.spage .cvhero { padding-bottom: 40px; }
+/* a phrase, not a name: Cyrillic descenders (Д, У) need room between the lines */
+.shero h1 { margin: 6px 0 0; font: 600 clamp(48px, 6.4vw, 96px)/1.02 Oswald, sans-serif; text-transform: uppercase; text-wrap: balance; }
+.shero .cvhero__role { max-width: 46ch; }
 .snav { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 40px; }
 .snav a { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 16px 0 12px; border-radius: 999px; font-size: 14px; color: var(--ink); text-decoration: none; transition: color .25s; }
 .snav a .i { color: var(--acc-ink); }
@@ -1442,8 +1443,12 @@ html.has-modal { overflow: hidden; }
 .ssvc__list { margin-top: 22px; }
 .ssvc__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 26px; }
 .ssvc__foot .thero__price { margin: 0 8px 0 0; font-size: 20px; }
-@media (max-width: 900px) {
-  .shero { grid-template-columns: 1fr; }
+.ssvc__pic { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; margin-bottom: 26px; border-radius: 20px; border: 1px solid var(--line); }
+.ssvc__desc { max-width: 62ch; margin-top: 16px; color: var(--soft); line-height: 1.65; }
+.ssvc__desc p + p { margin-top: 10px; }
+.ssvc .cvs__n, .ssvc .svc__i { color: var(--acc-ink); }
+@media (max-width: 640px) {
+  .ssvc__pic { margin-bottom: 20px; border-radius: 16px; }
 }
 
 /* ---------- print: the resume (and any page) on white A4, no chrome ---------- */

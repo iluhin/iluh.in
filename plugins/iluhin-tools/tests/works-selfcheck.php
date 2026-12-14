@@ -91,4 +91,35 @@ foreach ( array( $a, $b, $c ) as $att ) {
 wp_delete_post( $id, true );
 wp_delete_term( (int) $term['term_id'], 'portfolio_categories' );
 
+// theme: resume contact tiles build their own links
+if ( function_exists( 'iluhin_resume_way' ) ) {
+	$way = 'iluhin_resume_way';
+	$check( 'way: mail link from the value', 'mailto:a@b.co' === $way( array( 'kind' => 'email', 'value' => 'a@b.co' ) )[3] );
+	$check( 'way: WhatsApp from a number', 'https://wa.me/79000000000' === $way( array( 'kind' => 'whatsapp', 'value' => '+7 900 000-00-00' ) )[3] );
+	$check( 'way: Telegram from @name', 'https://t.me/some_one' === $way( array( 'kind' => 'telegram', 'value' => '@some_one' ) )[3] );
+	$check( 'way: bare domain gets https', 'https://example.com' === $way( array( 'kind' => 'site', 'value' => 'example.com' ) )[3] );
+	$check( 'way: link only shows its host', 'github.com' === $way( array( 'kind' => 'link', 'link' => 'https://github.com/x' ) )[2] );
+	$check( 'way: own label wins', 'Портфолио' === $way( array( 'kind' => 'site', 'value' => 'example.com', 'label' => 'Портфолио' ) )[1] );
+	$check( 'way: unknown kind is a link', 'arrow-up-right' === $way( array( 'kind' => 'evil', 'link' => 'https://x.org' ) )[0] );
+	$check( 'way: nothing to show', null === $way( array( 'kind' => 'phone', 'value' => '' ) ) );
+}
+
+// theme: page editor boxes change only the fields they show
+if ( function_exists( 'iluhin_settings' ) ) {
+	require_once get_template_directory() . '/inc/page-boxes.php';
+	$base   = iluhin_settings();
+	$posted = array(
+		'services' => array( '__shown' => 1, 'card_title' => 'X', 'nav' => 'not shown here' ),
+		'hero'     => array( 'first_name' => 'not in this page' ),
+	);
+	$merged = iluhin_page_box_merge( $base, $posted, 'services' );
+	$check( 'boxes: a shown field changes', 'X' === $merged['services']['card_title'] );
+	$check( 'boxes: a field the page lacks is kept', $base['services']['nav'] === $merged['services']['nav'] );
+	$check( 'boxes: another section is kept', $base['hero'] === $merged['hero'] );
+	$check( 'boxes: an emptied list empties', array() === $merged['services']['items'] );
+	$check( 'boxes: a section not shown is skipped', $base['services'] === iluhin_page_box_merge( $base, array( 'services' => array( 'card_title' => 'X' ) ), 'services' )['services'] );
+	$clean = iluhin_sanitize_settings( $merged );
+	$check( 'boxes: defaults survive saving (names stay)', iluhin_get( 'hero', 'first_name' ) === $clean['hero']['first_name'] && '' !== $clean['hero']['first_name'] );
+}
+
 echo $fails ? "\n{$fails} failed\n" : "\nall passed\n";

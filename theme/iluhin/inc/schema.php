@@ -54,6 +54,25 @@ function iluhin_panel_fields( $nav, $card_title, $image, $heading, $video = '' )
 	);
 }
 
+/** Kinds of a resume contact tile: key => array( label, icon ). */
+function iluhin_resume_ways() {
+	return array(
+		'email'    => array( 'Почта', 'envelope' ),
+		'phone'    => array( 'Телефон', 'phone' ),
+		'telegram' => array( 'Telegram', 'telegram' ),
+		'whatsapp' => array( 'WhatsApp', 'whatsapp' ),
+		'vk'       => array( 'ВКонтакте', 'vk' ),
+		'teams'    => array( 'Teams', 'teams' ),
+		'site'     => array( 'Сайт', 'globe' ),
+		'link'     => array( 'Ссылка', 'arrow-up-right' ),
+	);
+}
+
+/** Kinds of a resume contact for the select. */
+function iluhin_resume_way_kinds() {
+	return array_map( fn( $w ) => $w[0], iluhin_resume_ways() );
+}
+
 function iluhin_schema() {
 	static $schema = null;
 	if ( null !== $schema ) {
@@ -146,11 +165,15 @@ function iluhin_schema() {
 						'more'  => array( 'type' => 'textarea', 'label' => 'Что входит (по строке на пункт)', 'help' => 'Показывается на странице «Услуги».' ),
 						'link'  => array( 'type' => 'url', 'label' => 'Ссылка «Подробнее»', 'help' => 'Необязательно. Например /#prices для тарифов на сайты.' ),
 						'link_label' => array( 'type' => 'text', 'label' => 'Текст ссылки', 'default' => 'Подробнее' ),
+						'desc'  => array( 'type' => 'textarea', 'label' => 'Подробный рассказ', 'help' => 'Абзац или два на странице «Услуги»: для кого услуга, как проходит работа, что получится в итоге.' ),
+						'photo' => array( 'type' => 'image', 'label' => 'Фото услуги', 'help' => 'Широкое фото или скриншот для страницы «Услуги». Без фото блок остаётся текстовым.' ),
+						'color' => array( 'type' => 'color', 'label' => 'Цвет услуги', 'help' => 'Своя подсветка блока на странице «Услуги»: иконка, галочки, номер. Пусто: цвет сайта.' ),
 					),
 					'default' => iluhin_default_services(),
 				),
 				'btn_label'   => array( 'type' => 'text', 'label' => 'Кнопка под услугами', 'default' => 'Все услуги', 'help' => 'Пустой текст скрывает кнопку.' ),
 				'btn_url'     => array( 'type' => 'url', 'label' => 'Ссылка кнопки', 'default' => '/services/' ),
+				'page_photo'  => array( 'type' => 'image', 'label' => 'Фото в шапке страницы «Услуги»', 'default' => '', 'help' => 'Портрет или рабочее фото справа от заголовка. Пусто: берётся фото карточки услуг.' ),
 				'page_lead'   => array( 'type' => 'textarea', 'label' => 'Вступление на странице «Услуги»', 'default' => 'От идеи и структуры до запуска, обучения людей и поддержки. Ниже то, с чем приходят чаще всего. Не нашли своего? Напишите, соберу решение под задачу.' ),
 				'stats_title' => array( 'type' => 'text', 'label' => 'Подзаголовок цифр', 'default' => 'В цифрах' ),
 				'stats'       => array(
@@ -380,6 +403,32 @@ function iluhin_schema() {
 				'cookie_text' => array( 'type' => 'textarea', 'label' => 'Текст плашки', 'default' => 'Сайт использует файлы cookie в своей работе. Продолжая пользоваться сайтом, вы даёте согласие на работу с этими файлами.' ),
 				'cookie_link' => array( 'type' => 'text', 'label' => 'Ссылка на политику в плашке', 'default' => 'Подробнее', 'help' => 'Ведёт на политику конфиденциальности. Пустое поле убирает ссылку.' ),
 				'cookie_btn'  => array( 'type' => 'text', 'label' => 'Кнопка плашки', 'default' => 'Хорошо' ),
+			),
+		),
+		'resume'   => array(
+			'title'  => 'Страница «Резюме»',
+			'icon'   => 'media-document',
+			'fields' => array(
+				'photo' => array( 'type' => 'image', 'label' => 'Фото в резюме', 'default' => '', 'help' => 'Пусто: берётся фото карточки «Обо мне».' ),
+				'ways'  => array(
+					'type'    => 'repeater',
+					'label'   => 'Контакты в резюме',
+					'add'     => 'Добавить контакт',
+					'max'     => 12,
+					'help'    => 'Плитки в блоке «Контакты». Пустой список: почта, телефон и Telegram из раздела «Контакты» и адрес сайта.',
+					'fields'  => array(
+						'kind'  => array(
+							'type'    => 'select',
+							'label'   => 'Что это',
+							'default' => 'link',
+							'options' => iluhin_resume_way_kinds(),
+						),
+						'value' => array( 'type' => 'text', 'label' => 'Что показать', 'help' => 'Почта, номер, @имя в Telegram или адрес сайта.' ),
+						'label' => array( 'type' => 'text', 'label' => 'Подпись', 'help' => 'Пусто: по виду контакта, например «Почта».' ),
+						'link'  => array( 'type' => 'url', 'label' => 'Ссылка', 'help' => 'Для почты, телефона и WhatsApp соберётся сама. Для остального: адрес вида https://….' ),
+					),
+					'default' => array(),
+				),
 			),
 		),
 		'seo'      => array(

@@ -13,7 +13,7 @@ defined( 'ABSPATH' ) || exit;
  * Site version, shown next to the copyright. Bump the minor number (1.1, 1.2...) for a batch of new
  * features, the major one for a redesign; small fixes keep the number. Keep style.css "Version" in step.
  */
-define( 'ILUHIN_VERSION', '1.3' );
+define( 'ILUHIN_VERSION', '1.4' );
 define( 'ILUHIN_DIR', get_template_directory() );
 define( 'ILUHIN_URI', get_template_directory_uri() );
 
@@ -64,4 +64,5 @@ require ILUHIN_DIR . '/inc/widgets.php';
 
 if ( is_admin() ) {
 	require ILUHIN_DIR . '/inc/admin.php';
+	require ILUHIN_DIR . '/inc/page-boxes.php';
 }

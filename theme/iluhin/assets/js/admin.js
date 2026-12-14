@@ -1,10 +1,12 @@
 /*!
- * Iluhin settings screen.
+ * Iluhin settings screen, and the same fields in boxes of the page editor.
  * Copyright (c) 2026 Ilya Anisimov (https://iluh.in). All rights reserved.
  */
 (() => {
   const form = document.getElementById("iluForm");
-  if (!form) return;
+  // in the page editor the fields sit in boxes inside the editor's own form
+  const root = form || document.querySelector(".ilu--box")?.closest("form");
+  if (!root) return;
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const tabs = $$(".ilu-tabs [role=tab]");
   const state = document.getElementById("iluState");
@@ -32,10 +34,10 @@
       show(tabs[(i + step + tabs.length) % tabs.length].dataset.sec, true);
     });
   });
-  show(location.hash.slice(1));
+  if (tabs.length) show(location.hash.slice(1));
   // options.php drops the hash on redirect; keep the open tab through the referer
-  const ref = form.querySelector('input[name="_wp_http_referer"]');
-  form.addEventListener("submit", () => { if (ref) ref.value = ref.value.split("#")[0].replace(/&settings-updated=true/, "") + location.hash; });
+  const ref = form?.querySelector('input[name="_wp_http_referer"]');
+  form?.addEventListener("submit", () => { if (ref) ref.value = ref.value.split("#")[0].replace(/&settings-updated=true/, "") + location.hash; });
 
   // section on/off is mirrored in the tab list
   $$("[data-toggle]").forEach((c) => c.addEventListener("change", () => {
@@ -46,26 +48,28 @@
   let dirty = false;
   const setDirty = (on) => {
     dirty = on;
+    if (!state) return;
     state.textContent = on ? "Есть несохранённые изменения" : "";
     state.classList.toggle("is-dirty", on);
   };
-  form.addEventListener("input", () => setDirty(true));
-  form.addEventListener("change", () => setDirty(true));
-  addEventListener("beforeunload", (e) => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
-  form.addEventListener("submit", () => {
+  root.addEventListener("input", () => setDirty(true));
+  root.addEventListener("change", () => setDirty(true));
+  // the page editor keeps its own watch over leaving with changes
+  if (form) addEventListener("beforeunload", (e) => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+  form?.addEventListener("submit", () => {
     dirty = false;
     const btn = document.getElementById("iluSave");
     btn.setAttribute("aria-busy", "true");
     btn.querySelector("span").textContent = "Сохраняю…";
   });
-  if (toast.classList.contains("is-on")) setTimeout(() => toast.classList.remove("is-on"), 3200);
+  if (toast?.classList.contains("is-on")) setTimeout(() => toast.classList.remove("is-on"), 3200);
 
   // ---------- repeaters ----------
   let uid = Date.now();
   const syncRep = (rep) => rep.classList.toggle("is-full", rep.querySelectorAll(":scope > .ilu-rep__list > .ilu-row").length >= +rep.dataset.max);
   $$(".ilu-rep").forEach(syncRep);
 
-  form.addEventListener("click", (e) => {
+  root.addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (!b) return;
     const row = b.closest(".ilu-row");
@@ -110,6 +114,7 @@
       const m = b.closest(".ilu-media");
       m.querySelector("input").value = "0";
       m.querySelector("img,video").src = m.dataset.default;
+      m.querySelector("img,video").hidden = !m.dataset.default;
       b.hidden = true;
       const clear = m.querySelector("[data-clear]");
       if (clear) clear.hidden = !m.dataset.default;
@@ -125,7 +130,7 @@
   });
 
   // row titles follow their first text field
-  form.addEventListener("input", (e) => {
+  root.addEventListener("input", (e) => {
     const row = e.target.closest(".ilu-row");
     if (!row || !e.target.matches("input[type=text],textarea")) return;
     const first = row.querySelector(":scope > .ilu-grid input[type=text], :scope > .ilu-grid textarea");
@@ -149,10 +154,10 @@
   // ---------- fields shown only for one value of a select ----------
   const conds = $$("[data-show-if]");
   const syncConds = () => conds.forEach((f) => {
-    const on = form.querySelector(`input[name="${CSS.escape(f.dataset.showIf)}"]:checked`);
+    const on = root.querySelector(`input[name="${CSS.escape(f.dataset.showIf)}"]:checked`);
     f.hidden = !on || on.value !== f.dataset.showValue;
   });
-  form.addEventListener("change", syncConds);
+  root.addEventListener("change", syncConds);
   syncConds();
 
   // ---------- colour: palette and code stay in step ----------
@@ -199,7 +204,7 @@
   }));
 
   // Ctrl+S saves
-  addEventListener("keydown", (e) => {
+  if (form) addEventListener("keydown", (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); form.requestSubmit(); }
   });
 
@@ -214,6 +219,7 @@
       const a = frame.state().get("selection").first().toJSON();
       m.querySelector("input").value = a.id;
       m.querySelector("img,video").src = video ? a.url : a.sizes?.medium?.url || a.url;
+      m.querySelector("img,video").hidden = false;
       m.querySelector("[data-reset]").hidden = false;
       const clear = m.querySelector("[data-clear]");
       if (clear) clear.hidden = false;

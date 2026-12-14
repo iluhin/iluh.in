@@ -156,6 +156,7 @@ function iluhin_admin_page() {
 function iluhin_admin_groups( $schema ) {
 	$groups = array(
 		'Главная страница' => array( 'hero', 'about', 'services', 'path', 'cases', 'prices', 'reviews', 'blog', 'contact' ),
+		'Страницы'         => array( 'resume' ),
 		'Оформление'       => array( 'look' ),
 		'Ссылки и поиск'   => array( 'seo' ),
 	);
@@ -178,6 +179,9 @@ function iluhin_admin_view_url( $sec ) {
 	}
 	if ( in_array( $sec, iluhin_panel_keys(), true ) ) {
 		return home_url( '/#' . $sec );
+	}
+	if ( 'resume' === $sec ) {
+		return home_url( '/resume/' );
 	}
 	return in_array( $sec, array( 'hero', 'look', 'seo' ), true ) ? home_url( '/' ) : '';
 }
@@ -302,14 +306,15 @@ function iluhin_admin_field( $name, $field, $value, $id ) {
 			$default = isset( $field['default'] ) && ! is_numeric( $field['default'] ) ? $field['default'] : '';
 			$current = is_numeric( $value ) ? (int) $value : 0;
 			printf(
-				'<span class="ilu-label">%1$s</span><div class="ilu-media" data-default="%2$s"><img src="%3$s" alt=""><div><input type="hidden" name="%4$s" value="%5$s"><button type="button" class="ilu-btn ilu-btn--ghost" data-pick>Выбрать фото</button><button type="button" class="ilu-link" data-reset %6$s>Вернуть исходное</button>%7$s</div></div>',
+				'<span class="ilu-label">%1$s</span><div class="ilu-media" data-default="%2$s"><img src="%3$s" alt="" %8$s><div><input type="hidden" name="%4$s" value="%5$s"><button type="button" class="ilu-btn ilu-btn--ghost" data-pick>Выбрать фото</button><button type="button" class="ilu-link" data-reset %6$s>Вернуть исходное</button>%7$s</div></div>',
 				esc_html( $label ),
 				esc_url( iluhin_image( 0, 'medium', $default ) ),
 				esc_url( iluhin_image( $current, 'medium', $default ) ),
 				esc_attr( $name ),
 				esc_attr( $current ),
 				$current ? '' : 'hidden',
-				$help // phpcs:ignore
+				$help, // phpcs:ignore
+				iluhin_image( $current, 'medium', $default ) ? '' : 'hidden' // no picture yet: no broken frame
 			);
 			break;
 
