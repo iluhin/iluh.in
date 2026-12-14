@@ -16,6 +16,28 @@ function ilt_source_name() {
 	return 'Русский';
 }
 
+/** Languages offered as checkboxes: code => name in that language. Others can be typed as "code Name". */
+function ilt_language_catalog() {
+	return array(
+		'en' => 'English',
+		'de' => 'Deutsch',
+		'fr' => 'Français',
+		'es' => 'Español',
+		'it' => 'Italiano',
+		'pt' => 'Português',
+		'pl' => 'Polski',
+		'nl' => 'Nederlands',
+		'uk' => 'Українська',
+		'kk' => 'Қазақша',
+		'tr' => 'Türkçe',
+		'ar' => 'العربية',
+		'hi' => 'हिन्दी',
+		'zh' => '中文',
+		'ja' => '日本語',
+		'ko' => '한국어',
+	);
+}
+
 /** Target languages: code => name. */
 function ilt_targets() {
 	return ilt_clean_languages( ilt_opt( 'languages' ) );

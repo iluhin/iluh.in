@@ -13,7 +13,7 @@
     Object.entries(data).forEach(([k, v]) => body.append(k, v));
     const res = await fetch(cfg.ajax, { method: "POST", body, credentials: "same-origin" });
     const json = await res.json().catch(() => ({ success: false, data: { message: `Ошибка сервера (${res.status})` } }));
-    if (!json.success) throw Object.assign(new Error(json.data?.message || "Не получилось."), { service: json.data?.service !== false });
+    if (!json.success) throw Object.assign(new Error(json.data?.message || "Не получилось."), { service: json.data?.service !== false, quota: !!json.data?.quota });
     return json.data || {};
   };
 
@@ -66,7 +66,10 @@
       for (const p of posts) {
         if (stopped) break;
         try { await call("ilt_post", { id: p.id }); fails = 0; log(`Готово: ${p.title}`); }
-        catch (e) { stopped = await failed(`${p.title}: ${e.message}`, e); }
+        catch (e) {
+          if (e.quota) { log(e.message); stopped = true; break; }
+          stopped = await failed(`${p.title}: ${e.message}`, e);
+        }
         tick();
       }
       if (!stopped) {
@@ -123,6 +126,39 @@
       catch (err) { out.textContent = err.message; out.classList.add("is-bad"); }
       btn.disabled = false;
     }));
+  }
+
+  // Plan: how long the chosen work takes at the chosen pace, updated as the form changes.
+  const sum = $(".ilt-plan__sum");
+  if (sum) {
+    const plan = sum.closest(".ilt-plan");
+    const word = (n, one, few, many) => {
+      const t = n % 10, h = n % 100;
+      return t === 1 && h !== 11 ? one : t >= 2 && t <= 4 && (h < 12 || h > 14) ? few : many;
+    };
+    const update = () => {
+      const langs = [...plan.querySelectorAll(".ilt-lang input:checked")];
+      const extra = plan.querySelector("#ilt-extra").value.split("\n").filter((l) => /^\s*[a-z]{2}/i.test(l)).length;
+      const count = langs.length + extra;
+      const added = langs.some((i) => i.dataset.saved === "0") || extra > 0 && sum.dataset.todo === "0";
+      const todo = Number(added ? sum.dataset.total : sum.dataset.todo);
+      const perDay = Number(plan.querySelector("#ilt-per-day").value) || 0;
+      const perHour = Number(plan.querySelector("#ilt-per-hour").value) || 0;
+      const daily = perDay || (perHour ? perHour * 24 : 0);
+      let text = count ? `К переводу: ${todo} ${word(todo, "запись", "записи", "записей")} на ${count} ${word(count, "язык", "языка", "языков")}.` : "Не выбран ни один язык.";
+      if (count && todo && daily) {
+        const days = Math.ceil(todo / daily);
+        text += ` В этом темпе примерно ${days} ${word(days, "день", "дня", "дней")}.`;
+      }
+      if (count && sum.dataset.cf === "1") {
+        const free = Math.floor(120 / count);
+        text += ` Бесплатного лимита Cloudflare хватает примерно на ${free} ${word(free, "запись", "записи", "записей")} в день на всех выбранных языках (на gpt-oss-120b; на 20b вдвое больше).`;
+      }
+      sum.textContent = text;
+    };
+    plan.addEventListener("input", update);
+    plan.addEventListener("change", update);
+    update();
   }
 
   const filter = $("#ilt-filter");

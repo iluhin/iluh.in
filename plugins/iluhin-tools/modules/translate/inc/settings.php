@@ -27,6 +27,10 @@ function ilt_defaults() {
 		'services'  => array(),
 		'languages' => 'en English',
 		'auto'      => true,
+		'types'     => array( 'page', 'post', 'portfolio' ),
+		'since'     => 0, // first year of blog posts to translate, 0 = all
+		'per_hour'  => 0, // posts "translate all" may do per hour, 0 = no limit
+		'per_day'   => 0,
 		'glossary'  => '',
 		'style'     => '',
 	);
@@ -108,8 +112,20 @@ function ilt_ready() {
 	return 'test' === $provider || ( '' !== ilt_api_key() && ( ! ilt_is_openai_style( $provider ) || '' !== ilt_base_url() ) );
 }
 
+/** Post types chosen in "what to translate". */
 function ilt_post_types() {
-	return apply_filters( 'ilt_post_types', array( 'post', 'page', 'portfolio' ) );
+	return apply_filters( 'ilt_post_types', array_values( (array) ilt_opt( 'types' ) ) );
+}
+
+/** Post types that can be offered: public ones, without media files. slug => label. */
+function ilt_type_choices() {
+	$out = array();
+	foreach ( get_post_types( array( 'public' => true ), 'objects' ) as $slug => $type ) {
+		if ( 'attachment' !== $slug ) {
+			$out[ $slug ] = $type->labels->name;
+		}
+	}
+	return $out;
 }
 
 /** "en English" lines -> normalized text; unknown or duplicate codes are dropped. */
@@ -138,13 +154,18 @@ function ilt_sanitize_settings( $in ) {
 		$out['services'][ $id ] = ilt_sanitize_service( isset( $sent[ $id ] ) && is_array( $sent[ $id ] ) ? $sent[ $id ] : array(), $was, $id );
 	}
 
-	$langs = ilt_clean_languages( isset( $in['languages'] ) ? $in['languages'] : '' );
+	$langs = isset( $in['languages'] ) ? ilt_clean_languages( $in['languages'] ) : ilt_picked_languages( $in );
 	$lines = array();
 	foreach ( $langs as $code => $name ) {
 		$lines[] = $code . ' ' . $name;
 	}
 	$out['languages'] = implode( "\n", $lines );
 	$out['auto']      = ! empty( $in['auto'] );
+	$out['types']     = isset( $in['types'] ) ? array_values( array_intersect( array_map( 'sanitize_key', (array) $in['types'] ), array_keys( ilt_type_choices() ) ) ) : $old['types'];
+	$since            = isset( $in['since'] ) ? absint( $in['since'] ) : (int) $old['since'];
+	$out['since']     = $since >= 1990 && $since <= (int) gmdate( 'Y' ) ? $since : 0;
+	$out['per_hour']  = isset( $in['per_hour'] ) ? min( 10000, absint( $in['per_hour'] ) ) : (int) $old['per_hour'];
+	$out['per_day']   = isset( $in['per_day'] ) ? min( 100000, absint( $in['per_day'] ) ) : (int) $old['per_day'];
 	$out['glossary']  = isset( $in['glossary'] ) ? sanitize_textarea_field( $in['glossary'] ) : '';
 	$out['style']     = isset( $in['style'] ) ? sanitize_textarea_field( $in['style'] ) : '';
 	return $out;
@@ -160,4 +181,16 @@ function ilt_sanitize_service( array $in, array $was, $id ) {
 		'url'     => isset( $in['url'] ) ? esc_url_raw( trim( $in['url'] ) ) : $was['url'],
 		'account' => isset( $in['account'] ) ? strtolower( preg_replace( '/[^a-f0-9]/i', '', $in['account'] ) ) : $was['account'],
 	);
+}
+
+/** Languages from the form: ticked ones in catalog order, then typed "code Name" lines. */
+function ilt_picked_languages( array $in ) {
+	$out  = array();
+	$pick = isset( $in['lang_pick'] ) ? array_map( 'sanitize_key', (array) $in['lang_pick'] ) : array();
+	foreach ( ilt_language_catalog() as $code => $name ) {
+		if ( in_array( $code, $pick, true ) && ilt_source() !== $code ) {
+			$out[ $code ] = $name;
+		}
+	}
+	return array_merge( $out, array_diff_key( ilt_clean_languages( isset( $in['lang_extra'] ) ? $in['lang_extra'] : '' ), $out ) );
 }

@@ -114,6 +114,16 @@ ilt_ai_request( array( 'x' ), 'en' );
 remove_filter( 'pre_http_request', $spy, 10 );
 $check( 'cloudflare is asked for long answers, not its 256-token default', 8192 === $body['max_tokens'] );
 $check( 'a cut answer is about the text, a refused request about the service', ! ilt_is_service_error( new WP_Error( 'ilt_long', 'x' ) ) && ilt_is_service_error( new WP_Error( 'ilt_api', 'x' ) ) );
+// Plan: languages from checkboxes plus typed lines, hourly and daily limits.
+$langs = ilt_picked_languages( array( 'lang_pick' => array( 'zh', 'en', 'xx' ), 'lang_extra' => "sv Svenska\nen Other" ) );
+$check( 'ticked languages in catalog order, then typed ones', array( 'en' => 'English', 'zh' => '中文', 'sv' => 'Svenska' ) === $langs );
+$q   = array( 'hn' => 5, 'dn' => 5 );
+$now = gmmktime( 10, 20, 0, 12, 14, 2026 );
+$check( 'under the limits nothing waits', 0 === ilt_quota_until( $q, 6, 10, $now ) && 0 === ilt_quota_until( $q, 0, 0, $now ) );
+$check( 'hourly limit waits for the next hour', gmmktime( 11, 1, 0, 12, 14, 2026 ) === ilt_quota_until( $q, 5, 0, $now ) );
+$check( 'daily limit waits for tomorrow', ilt_quota_until( $q, 0, 5, $now ) > $now + HOUR_IN_SECONDS && ilt_quota_until( $q, 0, 5, $now ) <= $now + DAY_IN_SECONDS + 60 );
+$plan = ilt_sanitize_settings( array( 'types' => array( '', 'page', 'nope' ), 'since' => '1500', 'per_day' => '30', 'lang_pick' => array( 'en' ) ) );
+$check( 'plan fields are cleaned', array( 'page' ) === $plan['types'] && 0 === $plan['since'] && 30 === $plan['per_day'] && 'en English' === $plan['languages'] );
 $check( 'help links are escaped', '<a href="https://x.test/a" target="_blank" rel="noopener noreferrer">X &amp; Y</a> &lt;b&gt;' === ilt_rich( '[X & Y](https://x.test/a) <b>' ) );
 
 // Test provider keeps markup.

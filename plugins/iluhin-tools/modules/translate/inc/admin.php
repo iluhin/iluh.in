@@ -165,20 +165,9 @@ function ilt_tab_settings() {
 	}
 	echo '</section>';
 
-	echo '<div class="ilt-cols">';
-	echo '<section class="ilt-card"><h2>Языки</h2>';
-	printf(
-		'<p class="ilt-field"><label for="ilt-langs"><strong>На какие языки переводить</strong></label><textarea id="ilt-langs" class="large-text" rows="4" name="%s[languages]">%s</textarea><small>По строке на язык: код и название, например «en English» или «de Deutsch». Код станет началом адреса: iluh.in/en/. Русский основной, его указывать не нужно.</small></p>',
-		esc_attr( $n ),
-		esc_textarea( $s['languages'] )
-	);
-	printf(
-		'<p class="ilt-field"><label class="ilt-check"><input type="checkbox" name="%s[auto]" value="1"%s> Переводить сразу, когда страница или запись публикуется или обновляется</label></p>',
-		esc_attr( $n ),
-		checked( $s['auto'], true, false )
-	);
-	echo '</section>';
+	ilt_plan_card( $s );
 
+	echo '<div class="ilt-cols">';
 	echo '<section class="ilt-card"><h2>Как переводить</h2>';
 	printf(
 		'<p class="ilt-field"><label for="ilt-gloss"><strong>Словарь терминов</strong></label><textarea id="ilt-gloss" class="large-text" rows="4" name="%s[glossary]" placeholder="кейс = case study&#10;Илюхин">%s</textarea><small>По строке: «русский = перевод». Слово без перевода останется как есть.</small></p>',
@@ -197,6 +186,98 @@ function ilt_tab_settings() {
 	submit_button( 'Сохранить', 'primary large', 'submit', false );
 	echo '<span>Ключи хранятся в базе сайта и в браузер не отдаются.</span></div>';
 	echo '</form>';
+}
+
+/** "Translation plan": what to translate, into which languages and how much per hour or day. */
+function ilt_plan_card( array $s ) {
+	$n = ILT_OPTION;
+	echo '<section class="ilt-card ilt-plan"><h2>План перевода</h2><div class="ilt-plan__grid">';
+
+	echo '<fieldset class="ilt-plan__part"><legend>Что переводить</legend>';
+	printf( '<input type="hidden" name="%s[types][]" value="">', esc_attr( $n ) );
+	foreach ( ilt_type_choices() as $slug => $label ) {
+		printf(
+			'<label class="ilt-check"><input type="checkbox" name="%s[types][]" value="%s"%s> %s</label>',
+			esc_attr( $n ),
+			esc_attr( $slug ),
+			checked( in_array( $slug, $s['types'], true ), true, false ),
+			esc_html( $label )
+		);
+	}
+	printf( '<p class="ilt-field ilt-plan__since"><label for="ilt-since"><strong>Записи блога</strong></label><select id="ilt-since" name="%s[since]"><option value="0">все</option>', esc_attr( $n ) );
+	for ( $year = (int) gmdate( 'Y' ); $year >= ilt_first_post_year(); $year-- ) {
+		printf( '<option value="%1$d"%2$s>с %1$d года</option>', (int) $year, selected( (int) $s['since'], $year, false ) );
+	}
+	echo '</select><small>Старый архив можно перевести позже, когда будет готово главное.</small></p>';
+	printf(
+		'<label class="ilt-check"><input type="checkbox" name="%s[auto]" value="1"%s> Новые и изменённые страницы переводить сразу при сохранении</label>',
+		esc_attr( $n ),
+		checked( $s['auto'], true, false )
+	);
+	echo '</fieldset>';
+
+	$targets = ilt_targets();
+	echo '<fieldset class="ilt-plan__part"><legend>На какие языки</legend><div class="ilt-langs">';
+	foreach ( ilt_language_catalog() as $code => $name ) {
+		printf(
+			'<label class="ilt-lang"><input type="checkbox" name="%s[lang_pick][]" value="%s"%s data-saved="%d">%s<span>%s</span></label>',
+			esc_attr( $n ),
+			esc_attr( $code ),
+			checked( isset( $targets[ $code ] ), true, false ),
+			isset( $targets[ $code ] ) ? 1 : 0,
+			ilt_flag( $code ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed SVG markup
+			esc_html( $name )
+		);
+	}
+	$extra = array_diff_key( $targets, ilt_language_catalog() );
+	$lines = array();
+	foreach ( $extra as $code => $name ) {
+		$lines[] = $code . ' ' . $name;
+	}
+	printf(
+		'</div><p class="ilt-field"><label for="ilt-extra"><strong>Другие языки</strong></label><textarea id="ilt-extra" rows="2" name="%s[lang_extra]" placeholder="sv Svenska">%s</textarea><small>По строке: код и название. Код станет началом адреса, например iluh.in/en/.</small></p>',
+		esc_attr( $n ),
+		esc_textarea( implode( "\n", $lines ) )
+	);
+	echo '</fieldset>';
+
+	echo '<fieldset class="ilt-plan__part"><legend>Сколько переводить</legend>';
+	printf( '<p class="ilt-field"><label for="ilt-per-day"><strong>Записей в день</strong></label><input id="ilt-per-day" type="number" min="0" step="1" name="%s[per_day]" value="%d"></p>', esc_attr( $n ), (int) $s['per_day'] );
+	printf( '<p class="ilt-field"><label for="ilt-per-hour"><strong>Записей в час</strong></label><input id="ilt-per-hour" type="number" min="0" step="1" name="%s[per_hour]" value="%d"><small>0 значит без ограничения. Предел действует на «Перевести всё»; запись, которую вы только что сохранили, переводится сразу. Одна запись переводится на все выбранные языки.</small></p>', esc_attr( $n ), (int) $s['per_hour'] );
+	echo '</fieldset></div>';
+
+	$ids  = ilt_admin_post_ids();
+	$todo = 0;
+	foreach ( $ids as $id ) {
+		foreach ( array_keys( $targets ) as $lang ) {
+			if ( ilt_stale_fields( $id, $lang ) ) {
+				++$todo;
+				break;
+			}
+		}
+	}
+	printf(
+		'<p class="ilt-plan__sum" data-total="%d" data-todo="%d" data-cf="%d" aria-live="polite"></p>',
+		count( $ids ),
+		(int) $todo,
+		'cloudflare' === $s['provider'] ? 1 : 0
+	);
+	echo '</section>';
+}
+
+/** Year of the oldest published blog post, for the "since" list. */
+function ilt_first_post_year() {
+	$first = get_posts(
+		array(
+			'post_type'      => 'post',
+			'post_status'    => 'publish',
+			'posts_per_page' => 1,
+			'orderby'        => 'date',
+			'order'          => 'ASC',
+			'fields'         => 'ids',
+		)
+	);
+	return $first ? (int) get_the_date( 'Y', $first[0] ) : (int) gmdate( 'Y' );
 }
 
 /** One service tab: what it is, its own fields and how to connect it. */
@@ -436,11 +517,21 @@ add_action(
 	function () {
 		ilt_ajax_guard();
 		ilt_bulk_seen();
+		$until = ilt_quota_check();
+		if ( $until ) {
+			wp_send_json_error(
+				array(
+					'message' => sprintf( 'По плану на этот час или день всё переведено. Перевод продолжится сам %s, вкладку можно закрыть.', wp_date( 'j F в H:i', $until ) ),
+					'quota'   => true,
+				)
+			);
+		}
 		$id   = isset( $_POST['id'] ) ? absint( $_POST['id'] ) : 0;
 		$done = $id ? ilt_translate_post( $id ) : new WP_Error( 'ilt_id', 'Нет такой записи.' );
 		if ( is_wp_error( $done ) ) {
 			wp_send_json_error( array( 'message' => $done->get_error_message(), 'service' => ilt_is_service_error( $done ) ) );
 		}
+		ilt_quota_count();
 		wp_send_json_success();
 	}
 );

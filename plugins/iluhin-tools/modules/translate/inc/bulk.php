@@ -24,6 +24,7 @@ function ilt_bulk_state() {
 			'skip'  => array(),
 			'seen'  => 0,
 			'note'  => '',
+			'why'   => '', // errors | plan: what the pause is for
 		),
 		is_array( $s ) ? $s : array()
 	);
@@ -60,6 +61,15 @@ function ilt_bulk_ids() {
 			'update_post_term_cache' => false,
 		)
 	);
+	$since = (int) ilt_opt( 'since' );
+	if ( $since ) {
+		$posts = array_filter(
+			$posts,
+			function ( $p ) use ( $since ) {
+				return 'post' !== $p->post_type || (int) substr( $p->post_date, 0, 4 ) >= $since;
+			}
+		);
+	}
 	return ilt_bulk_sort( $posts );
 }
 
@@ -90,6 +100,56 @@ function ilt_bulk_next_post( array $skip ) {
 	return 0;
 }
 
+/** Posts translated by "translate all" this hour and today (site time): [hour key, count, day key, count]. */
+function ilt_quota_state( $now = null ) {
+	$now = null === $now ? time() : (int) $now;
+	$q   = get_option( 'ilt_quota', array() );
+	$q   = is_array( $q ) ? $q : array();
+	$h   = wp_date( 'YmdH', $now );
+	$d   = wp_date( 'Ymd', $now );
+	return array(
+		'h'  => $h,
+		'hn' => isset( $q['h'], $q['hn'] ) && $q['h'] === $h ? (int) $q['hn'] : 0,
+		'd'  => $d,
+		'dn' => isset( $q['d'], $q['dn'] ) && $q['d'] === $d ? (int) $q['dn'] : 0,
+	);
+}
+
+function ilt_quota_count() {
+	$q = ilt_quota_state();
+	++$q['hn'];
+	++$q['dn'];
+	update_option( 'ilt_quota', $q, false );
+}
+
+/**
+ * When the plan's hourly or daily limit is used up: the time it frees again, else 0.
+ * Pure on its inputs so the self-check can test it.
+ */
+function ilt_quota_until( array $q, $per_hour, $per_day, $now ) {
+	if ( $per_day && $q['dn'] >= $per_day ) {
+		return ( new DateTimeImmutable( '@' . $now ) )->setTimezone( wp_timezone() )->modify( 'tomorrow' )->getTimestamp() + 60;
+	}
+	if ( $per_hour && $q['hn'] >= $per_hour ) {
+		return ( intdiv( $now, HOUR_IN_SECONDS ) + 1 ) * HOUR_IN_SECONDS + 60; // shortcut: whole hours in UTC, off for zones with half-hour offsets
+	}
+	return 0;
+}
+
+/** 0 while the plan allows another post, else pauses "translate all" and returns when it goes on. */
+function ilt_quota_check() {
+	$until = ilt_quota_until( ilt_quota_state(), (int) ilt_opt( 'per_hour' ), (int) ilt_opt( 'per_day' ), time() );
+	if ( $until ) {
+		$s          = ilt_bulk_state();
+		$s['on']    = true;
+		$s['until'] = $until;
+		$s['why']   = 'plan';
+		ilt_bulk_save( $s );
+		ilt_bulk_schedule( $until );
+	}
+	return $until;
+}
+
 /** Records a failure; the third one in a row pauses everything until the next day. */
 function ilt_bulk_failed( array $s, $message, $post_id = 0 ) {
 	$s['fails']++;
@@ -98,6 +158,7 @@ function ilt_bulk_failed( array $s, $message, $post_id = 0 ) {
 		$s['skip'][] = (int) $post_id;
 	}
 	if ( $s['fails'] >= ILT_BULK_FAILS ) {
+		$s['why']   = 'errors';
 		$s['until'] = ilt_bulk_next_day();
 		$s['fails'] = 0;
 		$s['skip']  = array();
@@ -121,6 +182,7 @@ function ilt_bulk_start() {
 			'skip'  => array(),
 			'seen'  => time(),
 			'note'  => '',
+			'why'   => '',
 		)
 	);
 	ilt_bulk_save( $s );
@@ -174,6 +236,9 @@ function ilt_bulk_run() {
 			$s['fails'] = 0;
 			continue;
 		}
+		if ( ilt_quota_check() ) {
+			return; // paused and rescheduled by the check
+		}
 		$id = ilt_bulk_next_post( $s['skip'] );
 		if ( ! $id ) {
 			$s['on']   = false;
@@ -195,6 +260,7 @@ function ilt_bulk_run() {
 			}
 			continue;
 		}
+		ilt_quota_count();
 		$s['fails'] = 0;
 	}
 	ilt_bulk_save( $s );
@@ -207,6 +273,9 @@ function ilt_bulk_status_text() {
 	$s = ilt_bulk_state();
 	if ( ! $s['on'] ) {
 		return '';
+	}
+	if ( $s['until'] > time() && 'plan' === $s['why'] ) {
+		return sprintf( 'По плану на этот час или день всё переведено. Перевод продолжится сам %s.', wp_date( 'j F в H:i', $s['until'] ) );
 	}
 	if ( $s['until'] > time() ) {
 		return sprintf(
