@@ -36,6 +36,8 @@ function ilus_shortcodes() {
 		'discuss'   => 'ilus_discuss',
 		'slider'    => 'ilus_slider',
 		'slide'     => 'ilus_slide',
+		'text_slider' => 'ilus_text_slider',
+		'text_slide'  => 'ilus_text_slide',
 	);
 }
 

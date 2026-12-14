@@ -336,3 +336,85 @@ function ilus_slider( $atts, $content, $tag ) {
 		. ( $has_thumbs ? '<div class="ilus-slider__thumbs" hidden>' . $thumbs . '</div>' : '' )
 		. '</section>';
 }
+
+/** [ilu_text_slide]: one text slide with an optional icon or picture, title and caption. */
+function ilus_text_slide( $atts, $content, $tag ) {
+	$a = ilus_atts(
+		array(
+			'icon'    => '',
+			'image'   => '',
+			'title'   => '',
+			'caption' => '',
+		),
+		$atts,
+		$tag
+	);
+	if ( empty( $GLOBALS['ilus_text_slides'] ) ) {
+		return ilus_content( $content );
+	}
+	$media = '';
+	if ( '' !== $a['image'] ) {
+		$src   = is_numeric( $a['image'] ) ? (string) wp_get_attachment_image_url( (int) $a['image'], 'thumbnail' ) : $a['image'];
+		$media = $src ? '<img src="' . esc_url( $src ) . '" alt="" loading="lazy">' : '';
+	}
+	if ( '' === $media ) {
+		$media = ilus_icon( $a['icon'] );
+	}
+	$GLOBALS['ilus_text_slides'][ count( $GLOBALS['ilus_text_slides'] ) - 1 ][] =
+		( $media ? '<div class="ilus-ts__media">' . $media . '</div>' : '' )
+		. ( '' !== $a['title'] ? '<p class="ilus-ts__title">' . esc_html( $a['title'] ) . '</p>' : '' )
+		. '<div class="ilus-ts__text">' . ilus_content( $content ) . '</div>'
+		. ( '' !== $a['caption'] ? '<p class="ilus-ts__caption">' . esc_html( $a['caption'] ) . '</p>' : '' );
+	return '';
+}
+
+function ilus_text_slider( $atts, $content, $tag ) {
+	$a = ilus_atts(
+		array(
+			'view'       => 'single',
+			'per_view'   => '3',
+			'align'      => 'center',
+			'icon_shape' => 'circle',
+			'background' => '',
+			'color'      => '',
+			'icon_color' => '',
+			'interval'   => '6',
+		) + ilus_slider_shared_defaults(),
+		$atts,
+		$tag
+	);
+	$a['view'] = ilus_pick( $a['view'], array( 'single', 'cards' ), 'single' );
+
+	$GLOBALS['ilus_text_slides'][] = array();
+	do_shortcode( (string) $content );
+	$slides = array_pop( $GLOBALS['ilus_text_slides'] );
+	if ( ! $slides ) {
+		return ilus_slider_error( '[ilu_text_slider]: нет слайдов' );
+	}
+	ilus_slider_assets();
+	$count         = count( $slides );
+	$controls      = ilus_slider_controls( $a, $count );
+	list( $c, $p ) = ilus_slider_common( $a );
+	$p            += array(
+		'--ilus-sl-per'  => 'cards' === $a['view'] ? ilus_int( $a['per_view'], 1, 3, 3 ) : '',
+		'--ilus-ts-bg'   => ilus_color( $a['background'] ),
+		'--ilus-ts-color' => ilus_color( $a['color'] ),
+		'--ilus-ts-icon' => ilus_color( $a['icon_color'] ),
+	);
+	$classes = 'ilus-slider ilus-slider--text ilus-slider--' . $a['view'] . $c
+		. ( 'left' === $a['align'] ? ' ilus-slider--align-left' : '' )
+		. ' ilus-slider--icon-' . ilus_pick( $a['icon_shape'], array( 'circle', 'square', 'none' ), 'circle' );
+	$html = '';
+	foreach ( $slides as $i => $slide ) {
+		$html .= sprintf(
+			'<div class="ilus-slider__slide%s" role="group" aria-roledescription="слайд" aria-label="%d из %d">%s</div>',
+			0 === $i ? ' is-active' : '',
+			$i + 1,
+			$count,
+			$slide
+		);
+	}
+	return ilus_slider_open( $classes, $a, $p )
+		. '<div class="ilus-slider__main"><div class="ilus-slider__frame"><div class="ilus-slider__track" tabindex="0">' . $html . '</div>'
+		. $controls['arrows'] . $controls['play'] . '</div>' . $controls['dots'] . '</div></section>';
+}

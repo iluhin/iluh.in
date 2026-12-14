@@ -111,4 +111,15 @@ $check( 'icon set has 16 icons', 16 === count( ilus_icons() ) && '' === ilus_ico
 wp_delete_attachment( $img, true );
 wp_delete_attachment( $vid, true );
 
+// Text slider.
+$t = do_shortcode( '[ilu_text_slider view="cards" per_view="9" icon_color="#ff0000"][ilu_text_slide icon="star" title="Игорь" caption="Кафе"]Быстро[/ilu_text_slide][ilu_text_slide image="https://example.com/a.jpg" icon="star"]Удобно[/ilu_text_slide][/ilu_text_slider]' );
+$check( 'text slider two slides', 2 === substr_count( $t, 'class="ilus-slider__slide' ) );
+$check( 'text slider icon svg rendered', 1 === substr_count( $t, '<svg class="ilus-icon' ) );
+$check( 'text slider image overrides icon', false !== strpos( $t, 'src="https://example.com/a.jpg"' ) );
+$check( 'text slider per_view clamped to 3', false !== strpos( $t, '--ilus-sl-per:3' ) );
+$check( 'text slider caption and title shown', false !== strpos( $t, 'ilus-ts__caption">Кафе' ) && false !== strpos( $t, 'ilus-ts__title">Игорь' ) );
+$check( 'text slider icon colour', false !== strpos( $t, '--ilus-ts-icon:#ff0000' ) );
+$check( 'text slider single view by default', false !== strpos( do_shortcode( '[ilu_text_slider][ilu_text_slide]a[/ilu_text_slide][/ilu_text_slider]' ), 'ilus-slider--single' ) );
+$check( 'text slide stack empty', empty( $GLOBALS['ilus_text_slides'] ) );
+
 echo $fails ? "\n$fails FAILED\n" : "\nall passed\n";
