@@ -1,37 +1,44 @@
 /*
- * Iluhin Shortcodes: the "Шорткод ILUHIN" block. It only opens the shortcode builder and then
- * replaces itself with a core Shortcode block holding the code, so posts keep plain shortcodes.
+ * Iluhin Shortcodes: the "Шорткод ILUHIN" block. A field for shortcode text (paste one you have)
+ * with a "+" at its end that opens the shortcode builder and adds the picked code to the field.
+ * Saved like the core Shortcode block: the raw text, which WordPress runs as shortcodes.
  */
-(({ blocks, element, components, data, blockEditor }) => {
-  const { createElement: el, useEffect, useRef } = element;
+(({ blocks, element, blockEditor }) => {
+  const { createElement: el, RawHTML } = element;
 
-  const Edit = ({ clientId }) => {
-    const props = blockEditor.useBlockProps();
-    const opened = useRef(false);
-    const open = () => window.IlusBuilder?.open({
-      onInsert: (code) => data.dispatch("core/block-editor").replaceBlocks(clientId, blocks.createBlock("core/shortcode", { text: code })),
+  const Edit = ({ attributes, setAttributes }) => {
+    const props = blockEditor.useBlockProps({ className: "ilus-sc" });
+    const text = attributes.text || "";
+    const add = () => window.IlusBuilder?.open({
+      // Adds rather than replaces, so a shortcode already in the field is never lost.
+      onInsert: (code) => setAttributes({ text: text.trim() ? `${text.replace(/\s+$/, "")}\n${code}` : code }),
     });
-    // Open once right after the block is inserted; the button reopens it after Close.
-    useEffect(() => {
-      if (!opened.current) { opened.current = true; open(); }
-    }, []);
     return el("div", props,
-      el(components.Placeholder, {
-        icon: "editor-code",
-        label: "Шорткод ILUHIN",
-        instructions: "Выберите шорткод и настройте его в окне с предпросмотром.",
-      }, el(components.Button, { variant: "primary", onClick: open }, "Выбрать шорткод")));
+      el("div", { className: "ilus-sc__label" },
+        el("span", { className: "dashicons dashicons-editor-code", "aria-hidden": "true" }), "Шорткод ILUHIN"),
+      el("div", { className: "ilus-sc__row" },
+        el(blockEditor.PlainText, {
+          className: "ilus-sc__input",
+          value: text,
+          onChange: (value) => setAttributes({ text: value }),
+          placeholder: "Введите шорткод здесь…",
+          "aria-label": "Шорткод",
+        }),
+        window.IlusBuilder
+          ? el("button", { type: "button", className: "ilus-sc__add", onClick: add, title: "Выбрать шорткод", "aria-label": "Выбрать шорткод" }, "+")
+          : null));
   };
 
   blocks.registerBlockType("iluhin/shortcode", {
     apiVersion: 3,
     title: "Шорткод ILUHIN",
-    description: "Выберите шорткод и настройте его в окне с предпросмотром.",
+    description: "Вставьте шорткод или нажмите «+», чтобы выбрать и настроить его в окне с предпросмотром.",
     icon: "editor-code",
-    category: "widgets",
+    category: "theme",
     keywords: ["шорткод", "shortcode", "iluhin", "слайдер", "спойлер"],
-    supports: { html: false },
+    attributes: { text: { type: "string", source: "raw" } },
+    supports: { html: false, className: false, customClassName: false },
     edit: Edit,
-    save: () => null,
+    save: ({ attributes }) => el(RawHTML, null, attributes.text || ""),
   });
 })(window.wp);

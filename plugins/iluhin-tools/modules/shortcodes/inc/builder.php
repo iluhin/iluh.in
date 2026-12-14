@@ -16,7 +16,7 @@ add_action( 'wp_ajax_ilus_preview', 'ilus_preview_ajax' );
 function ilus_builder_register() {
 	wp_register_style( 'ilus-builder', ILUS_URI . '/assets/builder.css', array( 'dashicons' ), ilus_ver( 'assets/builder.css' ) );
 	wp_register_script( 'ilus-builder', ILUS_URI . '/assets/builder.js', array(), ilus_ver( 'assets/builder.js' ), true );
-	wp_register_script( 'ilus-block', ILUS_URI . '/assets/block.js', array( 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-data', 'ilus-builder' ), ilus_ver( 'assets/block.js' ), true );
+	wp_register_script( 'ilus-block', ILUS_URI . '/assets/block.js', array( 'wp-blocks', 'wp-element', 'wp-block-editor' ), ilus_ver( 'assets/block.js' ), true );
 	register_block_type(
 		'iluhin/shortcode',
 		array(
@@ -53,7 +53,7 @@ function ilus_builder_enqueue( $mode ) {
 }
 
 function ilus_builder_editor_assets( $hook ) {
-	if ( in_array( $hook, array( 'post.php', 'post-new.php' ), true ) && current_user_can( 'edit_posts' ) ) {
+	if ( in_array( $hook, array( 'post.php', 'post-new.php', 'site-editor.php', 'widgets.php' ), true ) && current_user_can( 'edit_posts' ) ) {
 		ilus_builder_enqueue( 'editor' );
 	}
 }

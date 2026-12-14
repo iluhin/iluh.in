@@ -132,3 +132,14 @@
   .ilb-foot .ilb-btn { flex: 1 1 auto; padding-inline: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { .ilb * { transition: none !important; } }
+
+/* "Шорткод ILUHIN" block in the editor: a shortcode field with "+" at its end */
+.ilus-sc { padding: 12px 14px; border: 1px solid #e3e5e9; border-radius: 12px; background: #fff; color: #18191c; font: 13px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+.ilus-sc__label { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; font-weight: 600; }
+.ilus-sc__row { display: flex; align-items: stretch; border: 1px solid #c9ccd2; border-radius: 10px; overflow: hidden; background: #fff; }
+.ilus-sc__row:focus-within { border-color: #ffb627; box-shadow: 0 0 0 3px rgba(255,182,39,.25); }
+.ilus-sc .ilus-sc__input { flex: 1; min-height: 40px; padding: 9px 12px !important; border: 0 !important; box-shadow: none !important; background: none; color: inherit; font: 13px/1.5 ui-monospace, Consolas, monospace !important; resize: none; }
+.ilus-sc .ilus-sc__input:focus { outline: 0; }
+.ilus-sc__add { flex: none; width: 42px; padding: 0; border: 0; border-left: 1px solid #c9ccd2; background: #ffb627; color: #18191c; font: 600 22px/1 system-ui, sans-serif; cursor: pointer; }
+.ilus-sc__add:hover { filter: brightness(1.06); }
+.ilus-sc__add:focus-visible { outline: 2px solid #18191c; outline-offset: -4px; }
