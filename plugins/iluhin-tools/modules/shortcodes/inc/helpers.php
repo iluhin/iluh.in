@@ -34,6 +34,8 @@ function ilus_shortcodes() {
 		'youtube'   => 'ilus_youtube',
 		'lightbox'  => 'ilus_lightbox',
 		'discuss'   => 'ilus_discuss',
+		'slider'    => 'ilus_slider',
+		'slide'     => 'ilus_slide',
 	);
 }
 
@@ -46,6 +48,8 @@ function ilus_register_all() {
 	}
 	wp_register_style( 'iluhin-shortcodes', ILUS_URI . '/assets/shortcodes.css', array(), ilus_ver( 'assets/shortcodes.css' ) );
 	wp_register_script( 'iluhin-shortcodes', ILUS_URI . '/assets/shortcodes.js', array(), ilus_ver( 'assets/shortcodes.js' ), true );
+	wp_register_style( 'iluhin-slider', ILUS_URI . '/assets/slider.css', array( 'iluhin-shortcodes' ), ilus_ver( 'assets/slider.css' ) );
+	wp_register_script( 'iluhin-slider', ILUS_URI . '/assets/slider.js', array(), ilus_ver( 'assets/slider.js' ), true );
 }
 
 function ilus_ver( $file ) {

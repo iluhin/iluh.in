@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ILUS_VERSION', '1.0.0' );
+define( 'ILUS_VERSION', '1.1.0' );
 define( 'ILUS_DIR', __DIR__ );
 define( 'ILUS_URI', plugins_url( '', __FILE__ ) );
 
@@ -19,6 +19,7 @@ require ILUS_DIR . '/inc/text.php';
 require ILUS_DIR . '/inc/blocks.php';
 require ILUS_DIR . '/inc/layout.php';
 require ILUS_DIR . '/inc/lightbox.php';
+require ILUS_DIR . '/inc/slider.php';
 
 if ( is_admin() ) {
 	require ILUS_DIR . '/inc/admin.php';

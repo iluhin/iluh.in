@@ -80,4 +80,35 @@ $check( 'accordion passes defaults, spoiler wins', 1 === substr_count( $inh, 'il
 $check( 'accordion stack empty after use', empty( $GLOBALS['ilus_accordion'] ) );
 $check( 'plain accordion unchanged', 0 === strpos( do_shortcode( '[ilu_accordion][ilu_spoiler]a[/ilu_spoiler][/ilu_accordion]' ), '<div class="ilus-accordion"><details class="ilus-spoiler" name="ilus-acc-' ) );
 
+// Media slider. Two throwaway attachments: a tiny PNG and a video record.
+require_once ABSPATH . 'wp-admin/includes/image.php';
+$png  = wp_upload_bits( 'ilus-test.png', null, base64_decode( 'iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAIAAAAmkwkpAAAAEklEQVR4nGP4z8DwHw0zDAEDAKWVH+GCiWWNAAAAAElFTkSuQmCC' ) );
+$img  = wp_insert_attachment( array( 'post_mime_type' => 'image/png', 'post_title' => 'ilus test', 'post_excerpt' => 'Подпись', 'post_status' => 'inherit' ), $png['file'] );
+wp_update_attachment_metadata( $img, wp_generate_attachment_metadata( $img, $png['file'] ) );
+$vid  = wp_insert_attachment( array( 'post_mime_type' => 'video/mp4', 'post_title' => 'ilus video', 'post_status' => 'inherit', 'guid' => 'https://example.com/v.mp4' ), 'ilus-video.mp4' );
+wp_set_current_user( 1 );
+$s = do_shortcode( "[ilu_slider ids=\"$img,$vid,999999\"][ilu_slide src=\"https://youtu.be/dQw4w9WgXcQ\" caption=\"Ролик\"][/ilu_slider]" );
+$check( 'slider has three slides, bad id skipped', 3 === substr_count( $s, 'class="ilus-slider__slide' ) );
+$check( 'video attachment becomes a video tag', false !== strpos( $s, '<video' ) && false !== strpos( $s, 'playsinline' ) );
+$check( 'youtube slide is a facade, no iframe', false !== strpos( $s, 'data-ilus-yt="dQw4w9WgXcQ"' ) && false === strpos( $s, '<iframe' ) );
+$check( 'slides labelled N of M', false !== strpos( $s, 'aria-label="3 из 3"' ) );
+$check( 'attachment caption shown', false !== strpos( $s, 'Подпись' ) );
+$check( 'unknown view falls back to classic', false !== strpos( do_shortcode( "[ilu_slider ids=\"$img\" view=\"cube\"]" ), 'ilus-slider--classic' ) );
+$st = do_shortcode( "[ilu_slider ids=\"$img\" view=\"stories\"]" );
+$check( 'stories defaults to portrait and autoplay', 1 === preg_match( '#--ilus-sl-ratio:9 ?/ ?16#', $st ) && false !== strpos( $st, 'data-autoplay="5000"' ) );
+$check( 'stories respects explicit autoplay off', false !== strpos( do_shortcode( "[ilu_slider ids=\"$img\" view=\"stories\" autoplay=\"no\"]" ), 'data-autoplay="0"' ) );
+$check( 'slider colour hex only', false === strpos( do_shortcode( "[ilu_slider ids=\"$img\" accent=\"url(x)\"]" ), 'url(x)' ) );
+$su = do_shortcode( "[su_slider source=\"media: $img\" autoplay=\"3000\"]" );
+$check( 'su_slider media source maps to ids', 1 === substr_count( $su, 'class="ilus-slider__slide' ) && false !== strpos( $su, 'data-autoplay="3000"' ) );
+$check( 'su_slider autoplay 0 is off', false !== strpos( do_shortcode( "[su_slider source=\"media: $img\" autoplay=\"0\"]" ), 'data-autoplay="0"' ) );
+$check( 'unsupported su source: note for editors', false !== strpos( do_shortcode( '[su_slider source="posts: recent"]' ), 'ilus-error' ) );
+wp_set_current_user( 0 );
+$check( 'unsupported su source: nothing for visitors', '' === do_shortcode( '[su_slider source="posts: recent"]' ) );
+$check( 'empty slider renders no section', false === strpos( do_shortcode( '[ilu_slider ids="999999"]' ), '<section' ) );
+$check( 'slide stack empty after use', empty( $GLOBALS['ilus_slides'] ) );
+$check( 'slider loads its own assets', wp_style_is( 'iluhin-slider', 'enqueued' ) && wp_script_is( 'iluhin-slider', 'enqueued' ) );
+$check( 'icon set has 16 icons', 16 === count( ilus_icons() ) && '' === ilus_icon( 'nope' ) && 0 === strpos( ilus_icon( 'star' ), '<svg class="ilus-icon"' ) );
+wp_delete_attachment( $img, true );
+wp_delete_attachment( $vid, true );
+
 echo $fails ? "\n$fails FAILED\n" : "\nall passed\n";
