@@ -171,3 +171,24 @@
 @keyframes ilus-lb-in { from { opacity: 0; scale: .97; } }
 @media (prefers-reduced-motion: reduce) { .ilus-lb[open] { animation: none; } }
 @media (max-width: 767px) { .ilus-lb { --ilus-lb-room: calc(100dvh - 110px); padding: 8px; border-radius: 16px; } .ilus-lb__close { top: 14px; right: 14px; } .ilus-lb__prev { left: 14px; } .ilus-lb__next { right: 14px; } }
+
+/* ---------- app: store buttons, installer facts ---------- */
+.ilus-app { margin: 1.4em 0; }
+.ilus-app__stores { display: flex; flex-wrap: wrap; gap: 10px; }
+.ilus-app--center .ilus-app__stores { justify-content: center; }
+.ilus-store { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 7px 18px 7px 12px; border: 1px solid rgba(255,255,255,.18); border-radius: 12px;
+  background: var(--ilus-store-bg, #111); color: var(--ilus-store-color, #fff) !important; text-decoration: none !important; line-height: 1.1; transition: transform .2s var(--ease, ease), box-shadow .2s; }
+.ilus-app--light .ilus-store { border-color: rgba(0,0,0,.14); background: var(--ilus-store-bg, #fff); color: var(--ilus-store-color, #111) !important; }
+.ilus-store:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -14px rgba(0,0,0,.6); }
+.ilus-store:focus-visible { outline: 2px solid var(--acc, #ffb627); outline-offset: 3px; }
+.ilus-store__icon { display: grid; flex: none; width: 28px; height: 28px; }
+.ilus-store__icon svg { width: 100%; height: 100%; }
+.ilus-app--light .ilus-store--app_store svg path { fill: #111; }
+.ilus-store__text { display: grid; }
+.ilus-store__text small { font-size: 11px; opacity: .8; }
+.ilus-store__text b { font-size: 18px; font-weight: 600; letter-spacing: .01em; white-space: nowrap; }
+.ilus-app__file { margin: 14px 0 0; padding-left: 1.2em; }
+.ilus-app--center .ilus-app__file { width: fit-content; margin-inline: auto; }
+.ilus-app__file li { margin: .2em 0; }
+.ilus-app__file code { font-size: .9em; word-break: break-all; }
+@media (prefers-reduced-motion: reduce) { .ilus-store { transition: none; } .ilus-store:hover { transform: none; } }

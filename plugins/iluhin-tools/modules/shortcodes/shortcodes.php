@@ -20,6 +20,7 @@ require ILUS_DIR . '/inc/blocks.php';
 require ILUS_DIR . '/inc/layout.php';
 require ILUS_DIR . '/inc/lightbox.php';
 require ILUS_DIR . '/inc/slider.php';
+require ILUS_DIR . '/inc/app.php';
 
 if ( is_admin() ) {
 	require ILUS_DIR . '/inc/admin.php';

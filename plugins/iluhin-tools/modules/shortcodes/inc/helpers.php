@@ -38,6 +38,7 @@ function ilus_shortcodes() {
 		'slide'     => 'ilus_slide',
 		'text_slider' => 'ilus_text_slider',
 		'text_slide'  => 'ilus_text_slide',
+		'app'         => 'ilus_app',
 	);
 }
 

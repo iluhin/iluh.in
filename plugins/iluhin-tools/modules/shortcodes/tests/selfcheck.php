@@ -127,7 +127,8 @@ if ( ! function_exists( 'ilus_schema' ) && file_exists( ILUS_DIR . '/inc/schema.
 	require_once ILUS_DIR . '/inc/schema.php';
 }
 $schema = function_exists( 'ilus_schema' ) ? ilus_schema() : array();
-$check( 'schema has 21 entries', 21 === count( $schema ) );
+$check( 'schema has 22 entries', 22 === count( $schema ) );
+$check( 'app is in the actions group', isset( $schema['app'] ) && 'actions' === $schema['app']['group'] );
 $bad = array();
 foreach ( $schema as $tag => $e ) {
 	$groups = ilus_schema_groups();
@@ -162,5 +163,21 @@ $check( 'preview document links module css', $own && false !== strpos( ilus_prev
 $check( 'preview document has the slider script when a slider renders', $own && false !== strpos( ilus_preview_document( ilus_render_own( '[ilu_text_slider][ilu_text_slide]a[/ilu_text_slide][ilu_text_slide]b[/ilu_text_slide][/ilu_text_slider]' ) ), 'slider.js' ) );
 $check( 'block registered', WP_Block_Type_Registry::get_instance()->is_registered( 'iluhin/shortcode' ) );
 $check( 'preview needs a nonce', false === check_ajax_referer( 'ilus_preview', false, false ) );
+
+// App: store buttons and file info.
+$a = do_shortcode( '[ilu_app google_play="https://play.google.com/store/apps/details?id=x" chrome="https://chromewebstore.google.com/detail/x" rustore="javascript:alert(1)"]' );
+$check( 'app store buttons drawn with labels', false !== strpos( $a, 'ilus-store--google_play' ) && false !== strpos( $a, 'Google Play' ) && false !== strpos( $a, 'Расширение для' ) && false !== strpos( $a, '<svg' ) );
+$check( 'app skips stores with unsafe links', false === strpos( $a, 'ilus-store--rustore' ) && false === strpos( $a, 'javascript:' ) );
+$check( 'app store links open in a new tab safely', false !== strpos( $a, 'rel="noopener"' ) );
+$up  = wp_upload_bits( 'ilus-app.txt', null, 'hello' );
+$fid = wp_insert_attachment( array( 'post_mime_type' => 'text/plain', 'post_title' => 'ilus app', 'post_status' => 'inherit' ), $up['file'] );
+$f   = do_shortcode( "[ilu_app file=\"$fid\" note=\"онлайн установщик\" version=\"150.0.4078.105\" version_url=\"https://example.com/v\" bits=\"x86/x64\"]" );
+$check( 'app file info: name, note, version link, bits', false !== strpos( $f, 'ilus-app.txt' ) && false !== strpos( $f, 'онлайн установщик' ) && false !== strpos( $f, 'href="https://example.com/v"' ) && false !== strpos( $f, 'x86/x64' ) );
+$check( 'app file size and md5 computed from the media file', false !== strpos( $f, '5d41402abc4b2a76b9719d911017c592' ) && false !== strpos( $f, size_format( 5 ) ) );
+$check( 'app md5 cached on the attachment', false !== strpos( (string) get_post_meta( $fid, '_ilus_md5', true ), '5d41402abc4b2a76b9719d911017c592' ) );
+$m = do_shortcode( '[ilu_app file="https://example.com/dl/Stable.exe" filesize="1,63 МБ" md5="ABC123"]' );
+$check( 'app file by url: name from url, typed size and md5', false !== strpos( $m, 'Stable.exe' ) && false !== strpos( $m, '1,63 МБ' ) && false !== strpos( $m, 'abc123' ) );
+$check( 'app with nothing renders nothing for visitors', '' === trim( do_shortcode( '[ilu_app]' ) ) || false !== strpos( do_shortcode( '[ilu_app]' ), 'ilus-error' ) );
+wp_delete_attachment( $fid, true );
 
 echo $fails ? "\n$fails FAILED\n" : "\nall passed\n";

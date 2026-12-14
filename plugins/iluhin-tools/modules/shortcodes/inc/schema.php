@@ -618,6 +618,51 @@ function ilus_schema_actions() {
 				'center' => ilus_f_yes( 'По центру' ),
 			),
 		),
+		'app'     => array(
+			'title'   => 'Приложение',
+			'group'   => 'actions',
+			'icon'    => 'download',
+			'desc'    => 'Кнопки магазинов и расширений и сведения о файле для тех, кто скачивает его сам.',
+			'content' => false,
+			'fields'  => array(
+				'google_play'     => ilus_f( 'url', 'Google Play' ),
+				'app_store'       => ilus_f( 'url', 'App Store' ),
+				'rustore'         => ilus_f( 'url', 'RuStore' ),
+				'appgallery'      => ilus_f( 'url', 'AppGallery' ),
+				'microsoft_store' => ilus_f( 'url', 'Microsoft Store' ),
+				'chrome'          => ilus_f( 'url', 'Расширение для Chrome' ),
+				'firefox'         => ilus_f( 'url', 'Расширение для Firefox' ),
+				'edge'            => ilus_f( 'url', 'Расширение для Edge' ),
+				'opera'           => ilus_f( 'url', 'Расширение для Opera' ),
+				'apk'             => ilus_f( 'url', 'APK-файл', '', array( 'hint' => 'Кнопка «Самостоятельная установка».' ) ),
+				'file'            => ilus_f( 'text', 'Файл для скачивания', '', array( 'hint' => 'Номер файла в медиатеке или адрес. Для файла из медиатеки размер и MD5 считаются сами.' ) ),
+				'name'            => ilus_f( 'text', 'Имя файла', '', array( 'hint' => 'Пусто — берётся из адреса.' ) ),
+				'note'            => ilus_f( 'text', 'Пометка к имени', '', array( 'hint' => 'Например: онлайн установщик.' ) ),
+				'version'         => ilus_f( 'text', 'Последняя версия' ),
+				'version_url'     => ilus_f( 'url', 'Ссылка на список изменений' ),
+				'filesize'        => ilus_f( 'text', 'Размер файла', '', array( 'hint' => 'Пусто — посчитается для файла из медиатеки.' ) ),
+				'bits'            => ilus_f( 'text', 'Разрядность', '', array( 'hint' => 'Например: x86/x64.' ) ),
+				'md5'             => ilus_f( 'text', 'MD5', '', array( 'hint' => 'Пусто — посчитается для файла из медиатеки.' ) ),
+				'theme'           => ilus_f_select(
+					'Кнопки',
+					'dark',
+					array(
+						'dark'  => 'Тёмные',
+						'light' => 'Светлые',
+					)
+				),
+				'align'           => ilus_f_select(
+					'Выравнивание',
+					'left',
+					array(
+						'left'   => 'Слева',
+						'center' => 'По центру',
+					)
+				),
+				'background'      => ilus_f_color( 'Фон кнопок' ),
+				'color'           => ilus_f_color( 'Цвет текста кнопок' ),
+			),
+		),
 	);
 }
 
