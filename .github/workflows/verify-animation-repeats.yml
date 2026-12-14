@@ -1,0 +1,167 @@
+name: Verify text animation repeats
+on:
+  push:
+    branches: [feat/text-animation-repeats]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: local-test
+          MYSQL_DATABASE: wordpress
+        ports: [3306:3306]
+        options: --health-cmd="mysqladmin ping --silent" --health-interval=5s --health-timeout=5s --health-retries=12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Syntax
+        run: |
+          find plugins/iluhin-tools -name '*.php' -print0 | xargs -0 -n1 php -l
+          node --check plugins/iluhin-tools/modules/shortcodes/assets/shortcodes.js
+          node --check plugins/iluhin-tools/modules/shortcodes/assets/builder.js
+      - name: Start disposable WordPress
+        run: |
+          mkdir "$RUNNER_TEMP/iluhin-wp"
+          curl -fsSL https://wordpress.org/latest.tar.gz | tar xz --strip-components=1 -C "$RUNNER_TEMP/iluhin-wp"
+          curl -fsSL https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar -o "$RUNNER_TEMP/wp-cli.phar"
+          cp -R "$GITHUB_WORKSPACE/plugins/iluhin-tools" "$RUNNER_TEMP/iluhin-wp/wp-content/plugins/"
+          cp -R "$GITHUB_WORKSPACE/theme/iluhin" "$RUNNER_TEMP/iluhin-wp/wp-content/themes/"
+          cd "$RUNNER_TEMP/iluhin-wp"
+          php "$RUNNER_TEMP/wp-cli.phar" config create --dbname=wordpress --dbuser=root --dbpass=local-test --dbhost=127.0.0.1 --skip-check
+          php "$RUNNER_TEMP/wp-cli.phar" config set WP_HOME http://127.0.0.1:8080
+          php "$RUNNER_TEMP/wp-cli.phar" config set WP_SITEURL http://127.0.0.1:8080
+          php "$RUNNER_TEMP/wp-cli.phar" core install --url=http://127.0.0.1:8080 --title=Test --admin_user=local-admin --admin_password=local-only-password --admin_email=test@example.com --skip-email
+          php "$RUNNER_TEMP/wp-cli.phar" plugin activate iluhin-tools
+          php "$RUNNER_TEMP/wp-cli.phar" theme activate iluhin
+          php -S 127.0.0.1:8080 >"$RUNNER_TEMP/iluhin-wp.log" 2>&1 &
+          curl --retry 8 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8080/wp-login.php >/dev/null || { cat "$RUNNER_TEMP/iluhin-wp.log"; exit 1; }
+      - name: WordPress render and builder checks
+        run: |
+          curl -fsS http://127.0.0.1:8080/wp-content/plugins/iluhin-tools/modules/shortcodes/tests/selfcheck.php | tee "$RUNNER_TEMP/iluhin-selfcheck.txt"
+          grep -F 'ok   text callout renders its type' "$RUNNER_TEMP/iluhin-selfcheck.txt"
+          grep -F 'ok   text callout falls back' "$RUNNER_TEMP/iluhin-selfcheck.txt"
+          grep -F 'ok   empty text callout' "$RUNNER_TEMP/iluhin-selfcheck.txt"
+          grep -F 'ok   text callout offers four types' "$RUNNER_TEMP/iluhin-selfcheck.txt"
+          grep -F 'ok   builder preview renders the text motion' "$RUNNER_TEMP/iluhin-selfcheck.txt"
+          if grep -F 'FAIL ' "$RUNNER_TEMP/iluhin-selfcheck.txt"; then exit 1; fi
+
+
+      - name: Check repeat count and pause in Chrome
+        run: |
+          npm install --prefix "$RUNNER_TEMP/iluhin-node" --no-audit --no-fund playwright
+          cat > "$RUNNER_TEMP/iluhin-wp/text-repeat-test.php" <<'PHP'
+          <?php
+          require __DIR__ . '/wp-load.php';
+          $mode = isset( $_GET['mode'] ) ? sanitize_key( $_GET['mode'] ) : '';
+          $args = array( 'finite' => ' repeat="2" pause="350"', 'infinite' => ' repeat="0" pause="75"', 'immediate' => ' repeat="3" pause="0"' );
+          $code = '[ilu_text_callout animation="pulse"' . ( $args[ $mode ] ?? '' ) . ']Готово к запуску[/ilu_text_callout]<p style="margin-top:180vh" id="bottom">Дальше</p>';
+          echo ilus_preview_document( ilus_render_own( $code ) );
+          PHP
+          cat > "$RUNNER_TEMP/iluhin-node/browser.cjs" <<'JS'
+          const assert = require('node:assert/strict');
+          const { chromium } = require('playwright');
+
+          (async () => {
+            const browser = await chromium.launch({ channel: 'chrome' });
+            try {
+              const page = await browser.newPage({ viewport: { width: 390, height: 760 }, reducedMotion: 'no-preference' });
+              const errors = [];
+              page.on('pageerror', (error) => errors.push(error.message));
+              await page.addInitScript(() => {
+                window.cycleStarts = [];
+                const animate = Element.prototype.animate;
+                Element.prototype.animate = function (...args) {
+                  const animation = animate.apply(this, args);
+                  if (this.classList.contains('ilus-text-callout__motion--phrase')) {
+                    window.cycleStarts.push(performance.now());
+                    animation.pause();
+                  }
+                  return animation;
+                };
+              });
+              const origin = 'http://127.0.0.1:8080';
+              const fixture = origin + '/text-repeat-test.php';
+              const count = () => page.evaluate(() => window.cycleStarts.length);
+              const waitForCount = (n) => page.waitForFunction((expected) => window.cycleStarts.length >= expected, n, { timeout: 4000 });
+              const finish = () => page.evaluate(() => {
+                const now = performance.now();
+                document.querySelector('.ilus-text-callout__motion')?.getAnimations({ subtree: true }).forEach((a) => a.finish());
+                return now;
+              });
+              const wait = (ms) => page.evaluate((delay) => new Promise((resolve) => setTimeout(resolve, delay)), ms);
+
+              await page.goto(fixture);
+              await waitForCount(1);
+              await finish();
+              await wait(1150);
+              assert.equal(await count(), 1);
+
+              await page.goto(fixture + '?mode=finite');
+              await waitForCount(1);
+              await wait(400);
+              assert.equal(await count(), 1);
+              const firstEnd = await finish();
+              await waitForCount(2);
+              const elapsed = (await page.evaluate(() => window.cycleStarts[1])) - firstEnd;
+              assert(elapsed >= 345, 'Pause starts after the animation finishes: ' + elapsed);
+              await finish();
+              await wait(460);
+              assert.equal(await count(), 2);
+              console.log('Two cycles, ' + Math.round(elapsed) + ' ms between finish and restart.');
+
+              await page.goto(fixture + '?mode=immediate');
+              for (let n = 1; n <= 3; n++) {
+                await waitForCount(n);
+                await finish();
+              }
+              await wait(100);
+              assert.equal(await count(), 3);
+
+              await page.goto(fixture + '?mode=infinite');
+              for (let n = 1; n <= 4; n++) {
+                await waitForCount(n);
+                await finish();
+              }
+              await waitForCount(5);
+              await page.locator('#bottom').scrollIntoViewIfNeeded();
+              await wait(120);
+              await finish();
+              await wait(250);
+              assert.equal(await count(), 5);
+              await page.locator('.ilus-text-callout').scrollIntoViewIfNeeded();
+              await waitForCount(6);
+              await page.emulateMedia({ reducedMotion: 'reduce' });
+              await finish();
+              await wait(250);
+              assert.equal(await count(), 6);
+              assert.deepEqual(errors, []);
+              console.log('Zero repeats loops indefinitely in view and suspends outside the viewport or with reduced motion.');
+
+              const editor = await browser.newPage();
+              await editor.goto(origin + '/wp-login.php');
+              await editor.locator('#user_login').fill('local-admin');
+              await editor.locator('#user_pass').fill('local-only-password');
+              await editor.locator('#wp-submit').click();
+              await editor.waitForURL('**/wp-admin/**');
+              await editor.goto(origin + '/wp-admin/admin.php?page=ilus');
+              await editor.locator('[data-ilus-builder-tag="text_callout"]').click();
+              const repeats = editor.getByRole('spinbutton', { name: 'Количество повторов' });
+              const pause = editor.getByRole('spinbutton', { name: 'Пауза между повторами' });
+              assert.equal(await repeats.inputValue(), '1');
+              assert.equal(await pause.inputValue(), '1000');
+              await editor.getByRole('combobox', { name: 'Анимация' }).selectOption('pulse');
+              await repeats.fill('0');
+              await pause.fill('350');
+              const result = await editor.getByRole('textbox', { name: 'Код шорткода' }).inputValue();
+              assert(result.includes('repeat="0"') && result.includes('pause="350"'), result);
+              await editor.frameLocator('iframe.ilb-frame').locator('[data-ilus-text-repeat="0"][data-ilus-text-pause="350"]').waitFor({ timeout: 10000 });
+              console.log('WordPress builder exports both values and uses them in preview.');
+            } finally {
+              await browser.close();
+            }
+          })().catch((error) => { console.error(error); process.exitCode = 1; });
+          JS
+          node "$RUNNER_TEMP/iluhin-node/browser.cjs"

@@ -101,7 +101,7 @@
   });
 })();
 
-/* Iluhin Shortcodes: animate a short phrase once when it comes into view. */
+/* Iluhin Shortcodes: play text effects while the phrase is in view. */
 (() => {
   const callouts = document.querySelectorAll("[data-ilus-text-motion]");
   if (!callouts.length || typeof Intl.Segmenter !== "function" || !Element.prototype.animate) return;
@@ -198,10 +198,7 @@
     return targets;
   };
 
-  const play = (callout) => {
-    const effect = effects[callout.dataset.ilusTextMotion];
-    if (reducedMotion.matches || !Array.isArray(effect?.frames)) return;
-
+  const play = async (callout, effect) => {
     const text = callout.textContent;
     const source = document.createElement("span");
     source.className = "ilus-text-callout__source";
@@ -221,19 +218,60 @@
       fill: "backwards",
     }).finished);
 
-    Promise.allSettled(animations).then(() => callout.replaceChildren(...source.childNodes));
+    await Promise.allSettled(animations);
+    callout.replaceChildren(...source.childNodes);
   };
 
+  const playback = (callout, effect) => {
+    const pause = Number(callout.dataset.ilusTextPause ?? 1000);
+    const repeat = callout.dataset.ilusTextRepeat;
+    let remaining = repeat === "0" ? Infinity : Math.max(1, Number.parseInt(repeat, 10) || 1);
+    let visible = false;
+    let playing = false;
+    let timer = null;
+    let nextStart = 0;
+
+    const update = () => {
+      if (!visible || reducedMotion.matches) {
+        clearTimeout(timer);
+        timer = null;
+        return;
+      }
+      if (playing || remaining === 0 || timer !== null) return;
+      timer = setTimeout(async () => {
+        timer = null;
+        if (reducedMotion.matches) return;
+        playing = true;
+        remaining--;
+        await play(callout, effect);
+        playing = false;
+        nextStart = performance.now() + pause;
+        update();
+      }, Math.max(0, Math.ceil(nextStart - performance.now())));
+    };
+
+    return {
+      update,
+      setVisible(value) {
+        visible = value;
+        update();
+      },
+    };
+  };
+
+  const controllers = new Map();
+  for (const callout of callouts) {
+    const effect = effects[callout.dataset.ilusTextMotion];
+    if (Array.isArray(effect?.frames)) controllers.set(callout, playback(callout, effect));
+  }
+  reducedMotion.addEventListener("change", () => controllers.forEach((controller) => controller.update()));
+
   if (typeof IntersectionObserver !== "function") {
-    callouts.forEach(play);
+    controllers.forEach((controller) => controller.setVisible(true));
     return;
   }
   const observer = new IntersectionObserver((entries) => {
-    entries.forEach(({ target, isIntersecting }) => {
-      if (!isIntersecting) return;
-      observer.unobserve(target);
-      play(target);
-    });
+    entries.forEach(({ target, isIntersecting }) => controllers.get(target).setVisible(isIntersecting));
   });
-  callouts.forEach((callout) => observer.observe(callout));
+  controllers.forEach((_, callout) => observer.observe(callout));
 })();

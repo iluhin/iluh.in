@@ -35,6 +35,11 @@ $check( 'button text not double wrapped', false !== strpos( $btn, '<span>Go</spa
 
 $callout = do_shortcode( '[ilu_text_callout type="success" animation="wave" background="#237742" radius="12"]Готово &amp; проверено[/ilu_text_callout]' );
 $check( 'text callout renders its type, motion and custom appearance', false !== strpos( $callout, 'ilus-text-callout--success ilus-text-callout--filled' ) && false !== strpos( $callout, 'data-ilus-text-motion="wave"' ) && false !== strpos( $callout, '--ilus-text-bg:#237742;--ilus-text-radius:12px;' ) && false !== strpos( $callout, 'Готово &amp; проверено' ) );
+$check( 'existing text callouts play once by default', false !== strpos( $callout, 'data-ilus-text-repeat="1" data-ilus-text-pause="1000"' ) );
+$loop = do_shortcode( '[ilu_text_callout animation="pulse" repeat="0" pause="350"]Текст[/ilu_text_callout]' );
+$check( 'text callout keeps an infinite repeat and custom pause', false !== strpos( $loop, 'data-ilus-text-repeat="0" data-ilus-text-pause="350"' ) );
+$loop = do_shortcode( '[ilu_text_callout animation="pulse" repeat="-1" pause="-100"]Текст[/ilu_text_callout]' );
+$check( 'invalid repeat does not start an infinite animation', false !== strpos( $loop, 'data-ilus-text-repeat="1" data-ilus-text-pause="0"' ) );
 $callout = do_shortcode( '[ilu_text_callout type="bad" animation="bad" fill="no" background="red" radius="30"]<b>Текст</b>[/ilu_text_callout]' );
 $check( 'text callout falls back to info and works without fill or motion', '<span class="ilus-text-callout ilus-text-callout--info">Текст</span>' === $callout );
 $check( 'empty text callout renders nothing', '' === do_shortcode( '[ilu_text_callout]' ) );
