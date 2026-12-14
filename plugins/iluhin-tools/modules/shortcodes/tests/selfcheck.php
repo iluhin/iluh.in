@@ -122,4 +122,32 @@ $check( 'text slider icon colour', false !== strpos( $t, '--ilus-ts-icon:#ff0000
 $check( 'text slider single view by default', false !== strpos( do_shortcode( '[ilu_text_slider][ilu_text_slide]a[/ilu_text_slide][/ilu_text_slider]' ), 'ilus-slider--single' ) );
 $check( 'text slide stack empty', empty( $GLOBALS['ilus_text_slides'] ) );
 
+// Builder schema.
+if ( ! function_exists( 'ilus_schema' ) && file_exists( ILUS_DIR . '/inc/schema.php' ) ) {
+	require_once ILUS_DIR . '/inc/schema.php';
+}
+$schema = function_exists( 'ilus_schema' ) ? ilus_schema() : array();
+$check( 'schema has 21 entries', 21 === count( $schema ) );
+$bad = array();
+foreach ( $schema as $tag => $e ) {
+	$groups = ilus_schema_groups();
+	if ( ! shortcode_exists( 'ilu_' . $tag ) || ! isset( $groups[ $e['group'] ] ) ) {
+		$bad[] = $tag;
+	}
+	if ( isset( $e['child'] ) && ! shortcode_exists( 'ilu_' . $e['child']['tag'] ) ) {
+		$bad[] = $tag . '>child';
+	}
+	$fields = $e['fields'] + ( isset( $e['child'] ) ? $e['child']['fields'] : array() );
+	foreach ( $fields as $name => $f ) {
+		if ( ! isset( $f['type'], $f['label'], $f['default'] ) || ( 'select' === $f['type'] && ! isset( $f['options'][ $f['default'] ] ) ) ) {
+			$bad[] = "$tag.$name";
+		}
+	}
+}
+$check( 'schema tags registered, groups known, fields complete', array() === $bad );
+if ( $bad ) {
+	echo '     ' . implode( ', ', $bad ) . "\n";
+}
+$check( 'slider schema has media and five views', isset( $schema['slider'] ) && 'media' === $schema['slider']['fields']['ids']['type'] && 5 === count( $schema['slider']['fields']['view']['options'] ) );
+
 echo $fails ? "\n$fails FAILED\n" : "\nall passed\n";

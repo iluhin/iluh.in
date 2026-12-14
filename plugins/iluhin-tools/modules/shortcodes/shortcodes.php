@@ -24,6 +24,9 @@ require ILUS_DIR . '/inc/slider.php';
 if ( is_admin() ) {
 	require ILUS_DIR . '/inc/admin.php';
 }
+if ( is_admin() || wp_doing_ajax() ) {
+	require ILUS_DIR . '/inc/schema.php';
+}
 
 // Registered late so an active Shortcodes Ultimate keeps its own su_ tags.
 add_action( 'init', 'ilus_register_all', 20 );
