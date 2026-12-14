@@ -71,7 +71,11 @@ $meta     = array_intersect_key( $networks, array( 'instagram' => 1, 'facebook' 
 		<?php endif; ?>
 		<?php foreach ( $ways as $way ) : ?>
 			<li>
-				<?php $tag = $way[3] ? 'a' : 'div'; ?>
+				<?php
+				// a link pasted as http:// (Teams invites, Zoom rooms) still opens: these services all serve https
+				$way[3] = preg_replace( '~^http://~i', 'https://', (string) $way[3] );
+				$tag    = $way[3] ? 'a' : 'div';
+				?>
 				<<?php echo $tag; // phpcs:ignore ?> class="cway cway--<?php echo esc_attr( $way[0] ); ?>"<?php if ( $way[3] ) : ?> href="<?php echo esc_url( $way[3], array( 'tel', 'https' ) ); ?>"<?php echo 0 === strpos( $way[3], 'https' ) ? ' target="_blank" rel="noopener"' : ''; ?><?php endif; ?>>
 					<?php echo iluhin_icon( $way[0] ); // phpcs:ignore ?>
 					<span><small><?php echo esc_html( $way[1] ); ?></small><b><?php echo esc_html( $way[2] ); ?></b></span>
