@@ -89,10 +89,10 @@ jobs:
 
               const probes = {
                 flip: { progress: .25, check: (s) => s.units > 3 && s.delayed && !s.is2D },
-                wave: { progress: .33, check: (s) => s.units > 3 && s.delayed && s.scaleX > 1.4 && s.scaleY > 1.4 },
+                wave: { progress: .38, check: (s) => s.units > 3 && s.delayed && s.scaleX > 1.4 && s.scaleY > 1.4 },
                 pulse: { progress: .15, check: (s) => s.units === 1 && s.scaleX >= 1.19 },
                 bounce: { progress: .3, check: (s) => s.units > 3 && s.delayed && s.y < -10 },
-                swing: { progress: .2, check: (s) => s.units > 3 && s.delayed && Math.abs(s.skew) > .5 && s.is2D },
+                swing: { progress: .31, check: (s) => s.units > 3 && s.delayed && Math.abs(s.skew) > .5 && s.is2D },
                 glide: { progress: .08, check: (s) => s.units === 3 && s.delayed && s.x > 4 && s.opacity < .9 },
                 fade: { progress: .2, check: (s) => s.units === 1 && s.transform === 'none' && s.opacity < .6 && s.filter.startsWith('blur(') },
                 shake: { progress: .17, check: (s) => s.units === 1 && s.x < -3 && s.y === 0 },
