@@ -45,12 +45,98 @@ function iluhin_plan_page_id( $plan ) {
 
 /** Index of the plan shown by a page, or -1. */
 function iluhin_page_plan( $page_id ) {
-	foreach ( array_values( (array) iluhin_get( 'prices', 'plans' ) ) as $i => $plan ) {
-		if ( (int) $page_id === iluhin_plan_page_id( $plan ) ) {
-			return $i;
+	$plans = array_values( (array) iluhin_get( 'prices', 'plans' ) );
+	// a plan linked to the page by address wins over a plan whose name only appears in the title
+	foreach ( array( true, false ) as $linked ) {
+		foreach ( $plans as $i => $plan ) {
+			if ( $linked === ! empty( $plan['page'] ) && (int) $page_id === iluhin_plan_page_id( $plan ) ) {
+				return $i;
+			}
 		}
 	}
 	return -1;
+}
+
+/** Fields a tariff page keeps for itself (post meta), edited in its box on the page. */
+function iluhin_tariff_fields() {
+	return array(
+		'lead'  => array(
+			'type'  => 'textarea',
+			'label' => 'Текст под ценой',
+			'help'  => 'Пара предложений о тарифе. Пусто: первый абзац текста страницы или её отрывок.',
+		),
+		'shots' => array(
+			'type'   => 'repeater',
+			'label'  => 'Скриншоты',
+			'add'    => 'Добавить скриншот',
+			'max'    => 12,
+			'fields' => array(
+				'title' => array( 'type' => 'text', 'label' => 'Подпись' ),
+				'image' => array( 'type' => 'image', 'label' => 'Скриншот', 'help' => 'Горизонтальный, от 1200 px по ширине.' ),
+			),
+			'help'   => 'Первый стоит в шапке в рамке окна браузера, все вместе листаются в блоке «Примеры». Пусто: картинки старой страницы или её миниатюра.',
+		),
+	);
+}
+
+/** A tariff page's own values, cleaned: lead text and screenshot rows with an image. */
+function iluhin_tariff_clean( $raw ) {
+	$raw   = is_array( $raw ) ? $raw : array();
+	$shots = array();
+	foreach ( isset( $raw['shots'] ) && is_array( $raw['shots'] ) ? $raw['shots'] : array() as $row ) {
+		$img = is_array( $row ) && isset( $row['image'] ) ? absint( $row['image'] ) : 0;
+		if ( $img && count( $shots ) < 12 ) { // a screenshot row needs no caption, unlike the settings lists
+			$shots[] = array(
+				'title' => sanitize_text_field( isset( $row['title'] ) ? (string) $row['title'] : '' ),
+				'image' => $img,
+			);
+		}
+	}
+	return array(
+		'lead'  => sanitize_textarea_field( isset( $raw['lead'] ) ? (string) $raw['lead'] : '' ),
+		'shots' => $shots,
+	);
+}
+
+/** Stored values of a tariff page. */
+function iluhin_tariff_meta( $page_id ) {
+	return iluhin_tariff_clean( get_post_meta( $page_id, '_iluhin_tariff', true ) );
+}
+
+/**
+ * Plans after the page box was saved: the plan the page showed ($in['was']) takes the edited name,
+ * price, items and highlight; the chosen plan ($in['plan']) links to the page at $url, and a plan
+ * that linked to it before ($linked_here) lets go.
+ *
+ * @param array    $plans       Stored plans.
+ * @param array    $in          Posted box: plan, was, row.
+ * @param string   $url         Page address to store, site-relative.
+ * @param callable $linked_here Whether a plan currently links to this page.
+ */
+function iluhin_tariff_relink( $plans, $in, $url, $linked_here ) {
+	$plans = array_values( (array) $plans );
+	$was   = isset( $in['was'] ) ? (int) $in['was'] : -1;
+	if ( isset( $plans[ $was ] ) && isset( $in['row'] ) && is_array( $in['row'] ) ) {
+		$row             = $in['row'];
+		$plans[ $was ] = array_merge(
+			$plans[ $was ],
+			array(
+				'name'     => isset( $row['name'] ) ? (string) $row['name'] : '',
+				'price'    => isset( $row['price'] ) ? (string) $row['price'] : '',
+				'features' => isset( $row['features'] ) ? (string) $row['features'] : '',
+				'featured' => ! empty( $row['featured'] ),
+			)
+		);
+	}
+	$to = isset( $in['plan'] ) ? (int) $in['plan'] : -1;
+	foreach ( $plans as $i => $p ) {
+		if ( $i === $to ) {
+			$plans[ $i ]['page'] = $url;
+		} elseif ( ! empty( $p['page'] ) && $linked_here( $p ) ) {
+			$plans[ $i ]['page'] = '';
+		}
+	}
+	return $plans;
 }
 
 /**

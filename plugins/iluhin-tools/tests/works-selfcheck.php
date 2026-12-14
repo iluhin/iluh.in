@@ -122,4 +122,22 @@ if ( function_exists( 'iluhin_settings' ) ) {
 	$check( 'boxes: defaults survive saving (names stay)', iluhin_get( 'hero', 'first_name' ) === $clean['hero']['first_name'] && '' !== $clean['hero']['first_name'] );
 }
 
+// theme: tariff page box
+if ( function_exists( 'iluhin_tariff_relink' ) ) {
+	$plans = array(
+		array( 'name' => 'A', 'price' => '1', 'features' => 'x', 'featured' => true, 'page' => '/old/' ),
+		array( 'name' => 'B', 'price' => '2', 'features' => 'y', 'featured' => false, 'page' => '' ),
+	);
+	$here  = static fn( $p ) => '/old/' === $p['page'];
+	$out   = iluhin_tariff_relink( $plans, array( 'plan' => 1, 'was' => 0, 'row' => array( 'name' => 'A2', 'price' => '9', 'features' => 'z', 'featured' => '0' ) ), '/old/', $here );
+	$check( 'tariff: the shown plan takes the edits', 'A2' === $out[0]['name'] && '9' === $out[0]['price'] && false === $out[0]['featured'] );
+	$check( 'tariff: the chosen plan links to the page', '/old/' === $out[1]['page'] );
+	$check( 'tariff: the old link lets go', '' === $out[0]['page'] );
+	$check( 'tariff: "not chosen" only unlinks', '' === iluhin_tariff_relink( $plans, array( 'plan' => -1 ), '/old/', $here )[0]['page'] );
+	$clean = iluhin_tariff_clean( array( 'lead' => '<b>hi</b>', 'shots' => array( array( 'image' => '7' ), array( 'image' => '0', 'title' => 'no image' ), 'junk' ) ) );
+	$check( 'tariff: a screenshot without caption is kept', array( array( 'title' => '', 'image' => 7 ) ) === $clean['shots'] );
+	$check( 'tariff: lead is plain text', 'hi' === $clean['lead'] );
+	$check( 'tariff: junk meta is empty', array( 'lead' => '', 'shots' => array() ) === iluhin_tariff_clean( 'x' ) );
+}
+
 echo $fails ? "\n{$fails} failed\n" : "\nall passed\n";

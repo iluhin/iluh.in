@@ -28,6 +28,7 @@ function iluhin_page_box_fields() {
 		'services' => array(
 			'services' => array( 'card_title', 'page_lead', 'page_photo', 'card_image', 'stats', 'items' ),
 		),
+		'tariff'   => array(), // its own boxes, inc/tariff-boxes.php
 	);
 }
 
@@ -54,10 +55,16 @@ function iluhin_page_kind( $post ) {
 		return '';
 	}
 	$tpl = get_page_template_slug( $post );
-	if ( preg_match( '/^page-(resume|services)\.php$/', $tpl, $m ) ) {
+	if ( preg_match( '/^page-(resume|services|tariff)\.php$/', $tpl, $m ) ) {
 		return $m[1];
 	}
-	return '' === $tpl && in_array( $post->post_name, array( 'resume', 'services' ), true ) ? $post->post_name : '';
+	if ( '' !== $tpl && 'default' !== $tpl ) {
+		return '';
+	}
+	if ( in_array( $post->post_name, array( 'resume', 'services' ), true ) ) {
+		return $post->post_name;
+	}
+	return iluhin_page_plan( $post->ID ) >= 0 ? 'tariff' : ''; // old plan pages, routed to the tariff template
 }
 
 /** Fields of one section a page shows, in schema order. */

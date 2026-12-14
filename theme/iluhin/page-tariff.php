@@ -3,7 +3,10 @@
  * One plan of the "Тарифы" section: header with price and a screenshot, then numbered blocks
  * (what is included, examples, details, reviews, other plans) and a closing call to action.
  * Name, price and items come from the theme settings, screenshots and text from the page.
- * Routed by inc/tariffs.php; not offered as a page template yet.
+ * Template Name: Тариф
+ *
+ * Chosen in the page's template list, or routed by inc/tariffs.php for the old plan pages.
+ * Screenshots and the lead come from the page's box (inc/tariff-boxes.php), else from old content.
  *
  * @package   Iluhin
  * @copyright 2026 Ilya Anisimov. All rights reserved.
@@ -24,9 +27,17 @@ $next  = isset( $plans[ $at + 1 ] ) && $at >= 0 ? $plans[ $at + 1 ] : null;
 
 $html   = apply_filters( 'the_content', get_post_field( 'post_content', get_queried_object_id() ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
 $legacy = iluhin_tariff_legacy( $html );
-$shots  = $legacy ? $legacy['shots'] : array();
-$text   = $legacy ? $legacy['text'] : array();
-$lead   = $text ? array_shift( $text ) : get_the_excerpt();
+$meta   = iluhin_tariff_meta( get_queried_object_id() );
+$own    = array();
+foreach ( $meta['shots'] as $row ) {
+	$src = wp_get_attachment_image_url( $row['image'], 'large' );
+	if ( $src ) {
+		$own[] = array( $src, $row['title'] );
+	}
+}
+$shots = $own ? $own : array_map( static fn( $src ) => array( $src, '' ), $legacy ? $legacy['shots'] : array() );
+$text  = $legacy ? $legacy['text'] : array();
+$lead  = '' !== $meta['lead'] ? $meta['lead'] : ( $text ? array_shift( $text ) : get_the_excerpt() );
 $topic  = 'Тариф «' . $plan['name'] . '»';
 $back   = iluhin_url( '/#prices' );
 
@@ -68,7 +79,7 @@ $head = static function ( $key, $title ) use ( $blocks ) {
 			<figure class="thero__shot" aria-hidden="true">
 				<span class="thero__bar"><i></i><i></i><i></i></span>
 				<?php if ( $shots ) : ?>
-					<img src="<?php echo esc_url( $shots[0] ); ?>" alt="" decoding="async">
+					<img src="<?php echo esc_url( $shots[0][0] ); ?>" alt="" decoding="async">
 				<?php else : ?>
 					<?php the_post_thumbnail( 'large', array( 'alt' => '' ) ); ?>
 				<?php endif; ?>
@@ -106,8 +117,8 @@ $head = static function ( $key, $title ) use ( $blocks ) {
 			<?php $head( 'shots', 'Примеры' ); ?>
 			<div class="cvs__body">
 				<ul class="tshots" tabindex="0" aria-label="Примеры сайтов, лента листается вбок">
-					<?php foreach ( $shots as $i => $src ) : ?>
-						<li><a href="<?php echo esc_url( $src ); ?>" target="_blank" rel="noopener" aria-label="<?php echo esc_attr( sprintf( 'Пример %d в полном размере', $i + 1 ) ); ?>"><img src="<?php echo esc_url( $src ); ?>" alt="" loading="lazy" decoding="async"></a></li>
+					<?php foreach ( $shots as $i => $shot ) : ?>
+						<li><a href="<?php echo esc_url( $shot[0] ); ?>" target="_blank" rel="noopener" aria-label="<?php echo esc_attr( $shot[1] ? $shot[1] : sprintf( 'Пример %d в полном размере', $i + 1 ) ); ?>"><img src="<?php echo esc_url( $shot[0] ); ?>" alt="" loading="lazy" decoding="async"></a></li>
 					<?php endforeach; ?>
 				</ul>
 			</div>

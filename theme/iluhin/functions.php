@@ -66,4 +66,5 @@ require ILUHIN_DIR . '/inc/lock.php';
 if ( is_admin() ) {
 	require ILUHIN_DIR . '/inc/admin.php';
 	require ILUHIN_DIR . '/inc/page-boxes.php';
+	require ILUHIN_DIR . '/inc/tariff-boxes.php';
 }
