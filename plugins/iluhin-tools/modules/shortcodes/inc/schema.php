@@ -179,7 +179,7 @@ function ilus_schema_text() {
 			'content' => 'Готово к запуску',
 			'fields'  => array(
 				'type'       => ilus_f_select( 'Тип', 'info', ilus_text_callout_types() ),
-				'animation'  => ilus_f_select( 'Анимация', 'none', ilus_text_callout_animations() ),
+				'animation'  => ilus_f_select( 'Анимация', 'none', ilus_text_callout_animations(), 'Эффекты с пометкой «первая версия» идут в конце списка.' ),
 				'repeat'     => ilus_f_num( 'Количество повторов', '1', 0, 2147483647 ) + array( 'hint' => '1 — одно проигрывание, 0 — бесконечно.' ),
 				'pause'      => ilus_f_num( 'Пауза между повторами', '1000', 0, 2147483647, 'мс' ),
 				'fill'       => ilus_f_yes( 'Заливка', 'yes' ),

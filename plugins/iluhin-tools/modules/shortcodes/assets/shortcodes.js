@@ -109,6 +109,10 @@
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
   const transforms = (...values) => values.map((transform) => ({ transform }));
+  const originalEffect = (frames, options = {}) => ({
+    frames, unit: "letter", duration: 650, stagger: 45, staggerWindow: 850,
+    easing: "ease-in-out", fill: "none", ...options,
+  });
   const effects = {
     flip: {
       unit: "letter", duration: 820, stagger: 82, easing: "ease-in-out",
@@ -164,6 +168,14 @@
       unit: "phrase", duration: 520,
       frames: transforms("translateX(0)", "translateX(-.22em)", "translateX(.22em)", "translateX(-.18em)", "translateX(.14em)", "translateX(-.08em)", "translateX(0)"),
     },
+    classic_flip: originalEffect(transforms("perspective(8em) rotateX(0deg)", "perspective(8em) rotateX(360deg)")),
+    classic_wave: originalEffect(transforms("none", "scale(1.25)", "none")),
+    classic_pulse: originalEffect(transforms("none", "scale(.9)", "scale(1.12)", "none"), { stagger: 0, iterations: 2 }),
+    classic_bounce: originalEffect(transforms("none", "translateY(-.28em)", "none", "translateY(-.11em)", "none")),
+    classic_swing: originalEffect(transforms("none", "rotate(-16deg)", "rotate(12deg)", "rotate(-6deg)", "none")),
+    classic_glide: originalEffect(transforms("translateX(-.2em)", "translateX(.08em)", "none")),
+    classic_fade: originalEffect([{ opacity: 1 }, { opacity: .25 }, { opacity: 1 }]),
+    classic_shake: originalEffect(transforms("none", "translateX(-.09em)", "translateX(.09em)", "translateX(-.05em)", "none")),
   };
 
   const motionTargets = (visual, text, unit) => {
@@ -210,12 +222,13 @@
     const targets = motionTargets(visual, text, effect.unit);
 
     callout.replaceChildren(source, visual);
-    const stagger = Math.min(effect.stagger ?? 0, 1050 / Math.max(1, targets.length - 1));
+    const stagger = Math.min(effect.stagger ?? 0, (effect.staggerWindow ?? 1050) / Math.max(1, targets.length - 1));
     const animations = targets.map((target, index) => target.animate(effect.frames, {
       duration: effect.duration,
       delay: index * stagger,
       easing: effect.easing ?? "linear",
-      fill: "backwards",
+      iterations: effect.iterations ?? 1,
+      fill: effect.fill ?? "backwards",
     }).finished);
 
     await Promise.allSettled(animations);
