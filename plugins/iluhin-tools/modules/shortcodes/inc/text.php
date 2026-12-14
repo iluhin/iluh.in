@@ -209,6 +209,70 @@ function ilus_highlight( $atts, $content, $tag ) {
 	);
 }
 
+/** The builder and the renderer share the same allowed types and animations. */
+function ilus_text_callout_types() {
+	return array(
+		'info'    => 'Сведения',
+		'success' => 'Успех',
+		'warning' => 'Внимание',
+		'danger'  => 'Опасно',
+	);
+}
+
+function ilus_text_callout_animations() {
+	return array(
+		'none'   => 'Без анимации',
+		'flip'   => 'Переворот',
+		'wave'   => 'Волна размера',
+		'pulse'  => 'Пульсация',
+		'bounce' => 'Подскок',
+		'swing'  => 'Качание',
+		'glide'  => 'Скольжение',
+		'fade'   => 'Мягкое появление',
+		'shake'  => 'Дрожание',
+	);
+}
+
+function ilus_text_callout( $atts, $content, $tag ) {
+	$text = wp_strip_all_tags( (string) $content, true );
+	if ( '' === $text ) {
+		return '';
+	}
+
+	$a = ilus_atts(
+		array(
+			'type'       => 'info',
+			'animation'  => 'none',
+			'fill'       => 'yes',
+			'background' => '',
+			'color'      => '',
+			'radius'     => '',
+		),
+		$atts,
+		$tag
+	);
+	$type      = ilus_pick( $a['type'], array_keys( ilus_text_callout_types() ), 'info' );
+	$animation = ilus_pick( $a['animation'], array_keys( ilus_text_callout_animations() ), 'none' );
+	$fill      = ilus_yes( $a['fill'] );
+	$classes   = 'ilus-text-callout ilus-text-callout--' . $type . ( $fill ? ' ilus-text-callout--filled' : '' );
+	$animated  = 'none' !== $animation;
+	ilus_assets( $animated );
+
+	return sprintf(
+		'<span class="%s"%s%s>%s</span>',
+		esc_attr( $classes ),
+		$animated ? ' data-ilus-text-motion="' . esc_attr( $animation ) . '"' : '',
+		ilus_style(
+			array(
+				'--ilus-text-bg'     => $fill ? ilus_color( $a['background'] ) : '',
+				'--ilus-text-radius' => $fill && '' !== $a['radius'] ? ilus_int( $a['radius'], 0, 999, 999 ) . 'px' : '',
+				'color'             => ilus_color( $a['color'] ),
+			)
+		),
+		esc_html( $text )
+	);
+}
+
 function ilus_label( $atts, $content, $tag ) {
 	$a = ilus_atts(
 		array(

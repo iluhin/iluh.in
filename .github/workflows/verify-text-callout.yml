@@ -1,0 +1,97 @@
+name: Verify text callout
+on:
+  push:
+    branches: [feat/text-callout]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: local-test
+          MYSQL_DATABASE: wordpress
+        ports: [3306:3306]
+        options: --health-cmd="mysqladmin ping --silent" --health-interval=5s --health-timeout=5s --health-retries=12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Syntax
+        run: |
+          find plugins/iluhin-tools -name '*.php' -print0 | xargs -0 -n1 php -l
+          node --check plugins/iluhin-tools/modules/shortcodes/assets/shortcodes.js
+      - name: Start disposable WordPress
+        run: |
+          mkdir "$RUNNER_TEMP/iluhin-wp"
+          curl -fsSL https://wordpress.org/latest.tar.gz | tar xz --strip-components=1 -C "$RUNNER_TEMP/iluhin-wp"
+          curl -fsSL https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar -o "$RUNNER_TEMP/wp-cli.phar"
+          cp -R "$GITHUB_WORKSPACE/plugins/iluhin-tools" "$RUNNER_TEMP/iluhin-wp/wp-content/plugins/"
+          cp -R "$GITHUB_WORKSPACE/theme/iluhin" "$RUNNER_TEMP/iluhin-wp/wp-content/themes/"
+          cd "$RUNNER_TEMP/iluhin-wp"
+          php "$RUNNER_TEMP/wp-cli.phar" config create --dbname=wordpress --dbuser=root --dbpass=local-test --dbhost=127.0.0.1 --skip-check
+          php "$RUNNER_TEMP/wp-cli.phar" core install --url=http://127.0.0.1:8080 --title=Test --admin_user=local-admin --admin_password=local-only-password --admin_email=test@example.com --skip-email
+          php "$RUNNER_TEMP/wp-cli.phar" plugin activate iluhin-tools
+          php "$RUNNER_TEMP/wp-cli.phar" theme activate iluhin
+          php -S 127.0.0.1:8080 >"$RUNNER_TEMP/iluhin-wp.log" 2>&1 &
+      - name: WordPress render and builder checks
+        run: |
+          curl -fsS http://127.0.0.1:8080/wp-content/plugins/iluhin-tools/modules/shortcodes/tests/selfcheck.php | tee "$RUNNER_TEMP/iluhin-selfcheck.txt"
+          grep -F 'ok   text callout renders its type' "$RUNNER_TEMP/iluhin-selfcheck.txt"
+          grep -F 'ok   text callout falls back' "$RUNNER_TEMP/iluhin-selfcheck.txt"
+          grep -F 'ok   empty text callout' "$RUNNER_TEMP/iluhin-selfcheck.txt"
+          grep -F 'ok   text callout offers four types' "$RUNNER_TEMP/iluhin-selfcheck.txt"
+          grep -F 'ok   builder preview renders the text motion' "$RUNNER_TEMP/iluhin-selfcheck.txt"
+          if grep -F 'FAIL ' "$RUNNER_TEMP/iluhin-selfcheck.txt"; then exit 1; fi
+      - name: Browser check for all text effects
+        run: |
+          npm install --prefix "$RUNNER_TEMP/iluhin-node" --no-audit --no-fund playwright
+          cat > "$RUNNER_TEMP/iluhin-wp/text-callout-test.php" <<'PHP'
+          <?php
+          require __DIR__ . '/wp-load.php';
+          $sample = 'Гото́во 👩‍💻 сейчас';
+          $code = '';
+          foreach ( array_keys( ilus_text_callout_animations() ) as $effect ) {
+              $code .= '<p>[ilu_text_callout type="success" animation="' . $effect . '"]' . $sample . '[/ilu_text_callout]</p>';
+          }
+          $code .= '<p style="margin-top:150vh">[ilu_text_callout animation="wave"]Ниже экрана[/ilu_text_callout]</p>';
+          echo ilus_preview_document( ilus_render_own( $code ) );
+          PHP
+          cat > "$RUNNER_TEMP/iluhin-node/browser.cjs" <<'JS'
+          const assert = require('node:assert/strict');
+          const { chromium } = require('playwright');
+
+          (async () => {
+            const browser = await chromium.launch({ channel: 'chrome' });
+            try {
+              const page = await browser.newPage({ viewport: { width: 390, height: 760 } });
+              const errors = [];
+              page.on('pageerror', (error) => errors.push(error.message));
+              const url = 'http://127.0.0.1:8080/text-callout-test.php';
+              await page.goto(url, { waitUntil: 'domcontentloaded' });
+              const callouts = page.locator('.ilus-text-callout');
+              await page.waitForFunction(() => document.querySelectorAll('.ilus-text-callout__motion').length === 8);
+              assert.equal(await callouts.count(), 10);
+              assert.equal(await callouts.first().evaluate((el) => getComputedStyle(el).borderRadius), '999px');
+              assert.equal(await callouts.first().evaluate((el) => getComputedStyle(el).backgroundColor), 'rgb(35, 119, 66)');
+              const wave = page.locator('[data-ilus-text-motion="wave"]').first();
+              const letters = await wave.locator('.ilus-text-callout__letter').allTextContents();
+              assert(letters.includes('о́') && letters.includes('👩‍💻'));
+              assert.equal(await wave.locator('.ilus-text-callout__source').textContent(), 'Гото́во 👩‍💻 сейчас');
+              assert.equal(await callouts.last().locator('.ilus-text-callout__motion').count(), 0);
+              await page.waitForFunction(() => !document.querySelector('.ilus-text-callout__motion'));
+              assert.equal(await wave.textContent(), 'Гото́во 👩‍💻 сейчас');
+              await callouts.last().scrollIntoViewIfNeeded();
+              await callouts.last().locator('.ilus-text-callout__motion').waitFor({ state: 'visible' });
+              assert.deepEqual(errors, []);
+              await page.emulateMedia({ reducedMotion: 'reduce' });
+              await page.reload({ waitUntil: 'load' });
+              assert.equal(await page.locator('.ilus-text-callout__motion').count(), 0);
+              assert.equal(await wave.textContent(), 'Гото́во 👩‍💻 сейчас');
+              console.log('Verified four-style CSS, all eight effects, Unicode, viewport trigger and reduced motion.');
+            } finally {
+              await browser.close();
+            }
+          })().catch((error) => { console.error(error); process.exitCode = 1; });
+          JS
+          node "$RUNNER_TEMP/iluhin-node/browser.cjs"

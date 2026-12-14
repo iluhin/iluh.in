@@ -42,6 +42,27 @@
 
 /* inline marks */
 .ilus-highlight { background: color-mix(in oklab, var(--ilus-acc) 35%, transparent); color: inherit; padding: 0 .2em; border-radius: 4px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.ilus-text-callout { font-weight: 600; overflow-wrap: anywhere; }
+.ilus-text-callout--info { --ilus-text-tone: #2366ad; }
+.ilus-text-callout--success { --ilus-text-tone: #237742; }
+.ilus-text-callout--warning { --ilus-text-tone: var(--ilus-acc); --ilus-text-on-tone: var(--ilus-on-acc); }
+.ilus-text-callout--danger { --ilus-text-tone: #ba3434; }
+.ilus-text-callout--filled {
+  padding: .12em .55em; border-radius: var(--ilus-text-radius, 999px);
+  background: var(--ilus-text-bg, var(--ilus-text-tone)); color: var(--ilus-text-on-tone, #fff);
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.ilus-text-callout__word { display: inline-block; max-inline-size: 100%; }
+.ilus-text-callout__letter { display: inline-block; }
+@media (prefers-reduced-motion: no-preference) {
+  .ilus-text-callout__source {
+    position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden;
+    clip-path: inset(50%); white-space: nowrap; user-select: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ilus-text-callout__motion { display: none; }
+}
 .ilus-label { display: inline-block; padding: 2px 9px; border-radius: 999px; font: 600 12px/1.5 system-ui, sans-serif; vertical-align: .1em; background: var(--ilus-bg2); color: var(--ilus-ink); border: 1px solid var(--ilus-line); }
 .ilus-label--success { background: #2f9e5a; color: #fff; border-color: transparent; }
 .ilus-label--warning { background: var(--ilus-acc); color: var(--ilus-on-acc); border-color: transparent; }

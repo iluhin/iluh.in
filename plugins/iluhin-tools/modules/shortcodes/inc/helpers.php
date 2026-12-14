@@ -20,6 +20,7 @@ function ilus_shortcodes() {
 		'divider'   => 'ilus_divider',
 		'spacer'    => 'ilus_spacer',
 		'highlight' => 'ilus_highlight',
+		'text_callout' => 'ilus_text_callout',
 		'label'     => 'ilus_label',
 		'quote'     => 'ilus_quote',
 		'dropcap'   => 'ilus_dropcap',
@@ -60,7 +61,7 @@ function ilus_ver( $file ) {
 	return file_exists( $path ) ? (string) filemtime( $path ) : ILUS_VERSION;
 }
 
-/** Styles load only on pages that use a shortcode; the script only where tabs are. */
+/** Load the shared styles and, for interactive shortcodes, the shared script. */
 function ilus_assets( $script = false ) {
 	wp_enqueue_style( 'iluhin-shortcodes' );
 	if ( $script ) {
