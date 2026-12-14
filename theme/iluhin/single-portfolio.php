@@ -33,7 +33,7 @@ while ( have_posts() ) :
 	$iluhin_arch  = iluhin_work_archive( $iluhin_meta['archive'] );
 	$iluhin_tone  = iluhin_work_state_tone( $iluhin_meta['state'] );
 	// a site that is off and has its archive copy does not send visitors to the dead address
-	$iluhin_links = $iluhin_arch && 'off' === $iluhin_tone ? array() : array_filter( array( $iluhin_meta['link'], $iluhin_meta['link2'] ) );
+	$iluhin_links = $iluhin_arch && 'off' === $iluhin_tone ? array() : iluhin_work_links( $iluhin_id );
 	$iluhin_frame = 'site' === $iluhin_kind && $iluhin_arch && $iluhin_arch['frame'];
 	$iluhin_stack = array_filter( array_map( 'trim', explode( ',', $iluhin_meta['stack'] ) ) );
 	// an app with no phone screens and a site with no picture show the cover as it is
@@ -69,7 +69,7 @@ while ( have_posts() ) :
 					$iluhin_wide  = array_values( array_diff( $iluhin_all, $iluhin_tall ) );
 					$iluhin_main  = $iluhin_wide ? $iluhin_wide[0] : ( $iluhin_all ? $iluhin_all[0] : 0 );
 					$iluhin_phone = $iluhin_tall && $iluhin_tall[0] !== $iluhin_main ? $iluhin_tall[0] : 0;
-					$iluhin_host  = $iluhin_meta['link'] ? preg_replace( '/^www\./', '', (string) wp_parse_url( $iluhin_meta['link'], PHP_URL_HOST ) ) : '';
+					$iluhin_host  = $iluhin_meta['link'] ? iluhin_work_site_host( $iluhin_meta['link'] ) : '';
 					$iluhin_host  = $iluhin_frame ? $iluhin_arch['host'] : $iluhin_host;
 					?>
 					<div class="mock-b">

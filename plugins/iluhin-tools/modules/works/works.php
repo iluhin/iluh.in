@@ -60,21 +60,60 @@ add_action(
 
 const ILUHIN_WORK_META = '_iluhin_work';
 
-/** Detail fields: key => array( label, placeholder, input type ). Every value is stored as a string. */
+require_once __DIR__ . '/fields.php';
+
+/**
+ * Detail fields of a work (see fields.php): each shows for the categories of its groups.
+ * Groups: site, app, photo, repair, other. Every value is stored as a string.
+ */
 function iluhin_work_fields() {
+	// placeholders say "например" so an empty field is never mistaken for a filled one
 	return array(
-		'kind'    => array( 'Тип работы', '', 'kind' ),
-		// placeholders say "например" so an empty field is never mistaken for a filled one
-		'release' => array( 'Релиз', 'например: март 2016', 'text' ),
-		'tariff'  => array( 'Тариф', 'например: Базовый', 'text' ),
-		'client'  => array( 'Клиент', 'например: ООО «Ромашка»', 'text' ),
-		'state'   => array( 'Состояние', 'например: Работает', 'text' ),
-		'stack'   => array( 'Технологии', 'например: WordPress, PHP, Figma', 'text' ),
-		'link'    => array( 'Ссылка', 'https://', 'url' ),
-		'link2'   => array( 'Вторая ссылка', 'например: Google Play', 'url' ),
-		'archive' => array( 'Архивная копия', 'https://web.archive.org/web/…', 'archive' ),
-		'gallery' => array( 'Галерея', '', 'gallery' ),
+		'kind'      => array( 'label' => 'Тип работы', 'type' => 'kind', 'in' => 'all' ),
+		'release'   => array( 'label' => 'Релиз', 'ph' => 'например: март 2016', 'type' => 'text', 'in' => 'all', 'as' => array( 'photo' => 'Дата съёмки', 'repair' => 'Дата' ) ),
+		'client'    => array( 'label' => 'Клиент', 'ph' => 'например: ООО «Ромашка»', 'type' => 'text', 'in' => 'all', 'as' => array( 'photo' => 'Модель или клиент' ) ),
+		'tariff'    => array( 'label' => 'Тариф', 'ph' => 'например: Базовый', 'type' => 'text', 'in' => 'site' ),
+		'place'     => array( 'label' => 'Место', 'ph' => 'например: Мурманск, студия «Свет»', 'type' => 'text', 'in' => 'photo' ),
+		'genre'     => array( 'label' => 'Вид съёмки', 'ph' => 'например: портрет', 'type' => 'text', 'in' => 'photo', 'list' => array( 'Портрет', 'Репортаж', 'Свадьба', 'Предметная', 'Пейзаж', 'Концерт', 'Love story' ) ),
+		'gear'      => array( 'label' => 'Техника', 'ph' => 'например: Sony A7 III, 85mm f/1.8', 'type' => 'text', 'in' => 'photo' ),
+		'device'    => array( 'label' => 'Устройство', 'ph' => 'например: iPhone 12 Pro', 'type' => 'text', 'in' => 'repair' ),
+		'fault'     => array( 'label' => 'Неисправность', 'ph' => 'например: не заряжается', 'type' => 'text', 'in' => 'repair' ),
+		'fix'       => array( 'label' => 'Что сделано', 'ph' => 'например: замена разъёма зарядки', 'type' => 'text', 'in' => 'repair' ),
+		'term'      => array( 'label' => 'Срок', 'ph' => 'например: 1 день', 'type' => 'text', 'in' => 'repair' ),
+		'warranty'  => array( 'label' => 'Гарантия', 'ph' => 'например: 3 месяца', 'type' => 'text', 'in' => 'repair' ),
+		'platforms' => array( 'label' => 'Платформы', 'ph' => 'например: iOS, Android', 'type' => 'text', 'in' => 'app' ),
+		'version'   => array( 'label' => 'Версия', 'ph' => 'например: 2.4', 'type' => 'text', 'in' => 'app' ),
+		'state'     => array( 'label' => 'Состояние', 'ph' => 'например: Работает', 'type' => 'text', 'in' => 'site app', 'list' => array( 'Работает', 'Архивный', 'В разработке', 'На поддержке', 'Не работает' ) ),
+		'stack'     => array( 'label' => 'Технологии', 'ph' => 'например: WordPress, PHP, Figma', 'type' => 'text', 'in' => 'site app' ),
+		'link'      => array( 'label' => 'Ссылка', 'ph' => 'https://', 'type' => 'url', 'in' => 'site app other', 'as' => array( 'app' => 'Сайт приложения' ) ),
+		'appstore'  => array( 'label' => 'App Store', 'ph' => 'https://apps.apple.com/…', 'type' => 'url', 'in' => 'app' ),
+		'gplay'     => array( 'label' => 'Google Play', 'ph' => 'https://play.google.com/…', 'type' => 'url', 'in' => 'app' ),
+		'rustore'   => array( 'label' => 'RuStore', 'ph' => 'https://www.rustore.ru/…', 'type' => 'url', 'in' => 'app' ),
+		'album'     => array( 'label' => 'Полный альбом', 'ph' => 'https://', 'type' => 'url', 'in' => 'photo' ),
+		'link2'     => array( 'label' => 'Вторая ссылка', 'ph' => 'https://', 'type' => 'url', 'in' => 'site other' ),
+		'archive'   => array( 'label' => 'Архивная копия', 'ph' => 'https://web.archive.org/web/…', 'type' => 'archive', 'in' => 'site' ),
+		'gallery'   => array( 'label' => 'Галерея', 'type' => 'gallery', 'in' => 'all', 'as' => array( 'repair' => 'Фото до и после', 'app' => 'Экраны' ) ),
 	);
+}
+
+/** Words in a category's name or address that put it in a group of fields. */
+function iluhin_work_rules() {
+	return array(
+		'photo'  => 'photo|foto|фото',
+		'site'   => 'web|site|sajt|сайт|лендинг',
+		'app'    => 'app|mobile|prilozh|приложен',
+		'repair' => 'repair|remont|ремонт',
+	);
+}
+
+/** Groups of fields a work shows: by its categories, plus the kind picked by hand. */
+function iluhin_work_groups( $post_id ) {
+	$groups = iluhin_field_post_groups( $post_id, 'portfolio_categories', iluhin_work_rules() );
+	$kind   = (string) iluhin_work_meta( $post_id )['kind'];
+	if ( '' !== $kind && ! in_array( $kind, $groups, true ) ) {
+		$groups = array_values( array_diff( array_merge( array( $kind ), $groups ), 'other' === $kind ? array() : array( 'other' ) ) );
+	}
+	return $groups;
 }
 
 /** Kinds of work: each has its own showcase on the work page; '' picks it by the category. */
@@ -90,33 +129,12 @@ function iluhin_work_kinds() {
 
 /** Stored details of a work, every key present. */
 function iluhin_work_meta( $post_id ) {
-	$raw = get_post_meta( $post_id, ILUHIN_WORK_META, true );
-	$out = array();
-	foreach ( array_keys( iluhin_work_fields() ) as $key ) {
-		$val         = is_array( $raw ) && isset( $raw[ $key ] ) ? (string) $raw[ $key ] : '';
+	$out = iluhin_field_values( $post_id, ILUHIN_WORK_META, iluhin_work_fields() );
+	foreach ( $out as $key => $val ) {
 		// the first import took the old theme's field references ("field_605b…") for values
 		$out[ $key ] = preg_match( '~^(https?://)?field_[0-9a-f]{6,}/?$~i', $val ) ? '' : $val;
 	}
 	return $out;
-}
-
-/** A posted detail value made safe for its input type. */
-function iluhin_work_clean( $type, $value ) {
-	switch ( $type ) {
-		case 'url':
-			return esc_url_raw( trim( $value ), array( 'http', 'https' ) );
-		case 'kind':
-			return array_key_exists( $value, iluhin_work_kinds() ) ? $value : '';
-		case 'archive':
-			// a Wayback Machine address keeps only its date and the site's address, whatever view it was copied in
-			$value = esc_url_raw( trim( $value ), array( 'http', 'https' ) );
-			$snap  = iluhin_wayback_parse( $value );
-			return $snap ? 'https://web.archive.org/web/' . $snap['ts'] . '/' . $snap['url'] : $value;
-		case 'gallery':
-			return implode( ',', array_unique( array_filter( array_map( 'absint', explode( ',', $value ) ) ) ) );
-		default:
-			return sanitize_text_field( $value );
-	}
 }
 
 /**
@@ -141,34 +159,31 @@ add_action(
 function iluhin_work_box( $post ) {
 	$meta = iluhin_work_meta( $post->ID );
 	wp_nonce_field( 'iluhin_work_save', 'iluhin_work_nonce' );
-	echo '<p style="margin-top:0;color:#646970">Показываются на странице работы и во всплывающей карточке. Пустые строки скрыты.</p>';
-	$label = '<label for="iluhin-work-%1$s" style="display:block;font-weight:600;margin-bottom:4px">%2$s</label>';
-	foreach ( iluhin_work_fields() as $key => $field ) {
-		echo '<p>';
-		printf( $label, esc_attr( $key ), esc_html( $field[0] ) ); // phpcs:ignore WordPress.Security.EscapeOutput -- format is a literal
-		if ( 'kind' === $field[2] ) {
-			echo '<select class="widefat" id="iluhin-work-kind" name="iluhin_work[kind]">';
-			foreach ( iluhin_work_kinds() as $value => $name ) {
-				printf( '<option value="%s"%s>%s</option>', esc_attr( $value ), selected( $meta['kind'], $value, false ), esc_html( $name ) );
+	echo '<div id="iluhin-work-box">';
+	echo '<p style="margin-top:0;color:#646970">Показываются на странице работы и во всплывающей карточке. Пустые строки скрыты. Поля меняются по отмеченной категории.</p>';
+	iluhin_field_rows(
+		iluhin_work_fields(),
+		$meta,
+		'iluhin_work',
+		static function ( $key, $field, $value ) {
+			if ( 'kind' === $field['type'] ) {
+				echo '<select class="widefat" id="iluhin_work-kind" name="iluhin_work[kind]">';
+				foreach ( iluhin_work_kinds() as $kind => $name ) {
+					printf( '<option value="%s"%s>%s</option>', esc_attr( $kind ), selected( $value, $kind, false ), esc_html( $name ) );
+				}
+				echo '</select><span style="display:block;margin-top:4px;color:#646970">От типа зависит верх страницы: фото крупно, сайт в окне браузера, приложение в телефонах.</span>';
+			} elseif ( 'gallery' === $field['type'] ) {
+				iluhin_work_gallery_field( $value );
+			} elseif ( 'archive' === $field['type'] ) {
+				iluhin_work_archive_field( $value );
+			} else {
+				return false;
 			}
-			echo '</select><span style="display:block;margin-top:4px;color:#646970">От типа зависит верх страницы: фото крупно, сайт в окне браузера, приложение в телефонах.</span>';
-		} elseif ( 'gallery' === $field[2] ) {
-			iluhin_work_gallery_field( $meta['gallery'] );
-		} elseif ( 'archive' === $field[2] ) {
-			iluhin_work_archive_field( $meta['archive'] );
-		} else {
-			printf(
-				'<input class="widefat" id="iluhin-work-%1$s" type="%2$s" name="iluhin_work[%1$s]" value="%3$s" placeholder="%4$s"%5$s>',
-				esc_attr( $key ),
-				esc_attr( $field[2] ),
-				esc_attr( $meta[ $key ] ),
-				esc_attr( $field[1] ),
-				'state' === $key ? ' list="iluhin-work-states"' : ''
-			);
+			return true;
 		}
-		echo '</p>';
-	}
-	echo '<datalist id="iluhin-work-states"><option value="Работает"><option value="Архивный"><option value="В разработке"><option value="На поддержке"></datalist>';
+	);
+	echo '</div>';
+	iluhin_field_toggle( 'iluhin-work-box', 'portfolio_categories', 'portfolio_categories', iluhin_work_rules(), 'iluhin_work-kind' );
 }
 
 /**
@@ -176,14 +191,14 @@ function iluhin_work_box( $post ) {
  * closest to the release date (the site as it was handed over). The search runs in the editor's browser.
  */
 function iluhin_work_archive_field( $value ) {
-	printf( '<input class="widefat" id="iluhin-work-archive" type="url" name="iluhin_work[archive]" value="%s" placeholder="https://web.archive.org/web/…">', esc_attr( $value ) );
+	printf( '<input class="widefat" id="iluhin_work-archive" type="url" name="iluhin_work[archive]" value="%s" placeholder="https://web.archive.org/web/…">', esc_attr( $value ) );
 	echo '<span style="display:flex;align-items:center;gap:8px;margin-top:6px"><button type="button" class="button" id="iluhin-work-find">Найти в архиве</button><span id="iluhin-work-found" style="color:#646970" aria-live="polite"></span></span>';
 	echo '<span style="display:block;margin-top:4px;color:#646970">Для сайтов, которые больше не работают: на странице работы его можно будет открыть таким, каким он был. Ищется копия, ближайшая к дате релиза; адрес сайта берётся из «Ссылки».</span>';
 	?>
 	<script>
 	( () => {
 		const months = [ 'янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек' ];
-		const out = document.getElementById( 'iluhin-work-archive' ), say = document.getElementById( 'iluhin-work-found' );
+		const out = document.getElementById( 'iluhin_work-archive' ), say = document.getElementById( 'iluhin-work-found' );
 		// "март 2016" -> 20160315; a year alone -> the middle of it
 		const stamp = ( text ) => {
 			const year = ( text.match( /(19|20)\d{2}/ ) || [] )[ 0 ];
@@ -202,11 +217,11 @@ function iluhin_work_archive_field( $value ) {
 			}
 		};
 		document.getElementById( 'iluhin-work-find' ).addEventListener( 'click', async () => {
-			const addr = site( document.getElementById( 'iluhin-work-link' ).value.trim() );
+			const addr = site( document.getElementById( 'iluhin_work-link' ).value.trim() );
 			if ( ! addr ) { say.textContent = 'Сначала заполните «Ссылку»'; return; }
 			say.textContent = 'Ищу…';
 			try {
-				const when = stamp( document.getElementById( 'iluhin-work-release' ).value );
+				const when = stamp( document.getElementById( 'iluhin_work-release' ).value );
 				const res = await fetch( 'https://archive.org/wayback/available?url=' + encodeURIComponent( addr ) + ( when ? '&timestamp=' + when : '' ) );
 				const snap = ( await res.json() ).archived_snapshots?.closest;
 				if ( ! snap?.available ) { say.textContent = 'В архиве нет копий ' + addr; return; }
@@ -269,16 +284,7 @@ add_action(
 		if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['iluhin_work_nonce'] ) ), 'iluhin_work_save' ) || ! current_user_can( 'edit_post', $post_id ) ) {
 			return;
 		}
-		$in  = isset( $_POST['iluhin_work'] ) && is_array( $_POST['iluhin_work'] ) ? wp_unslash( $_POST['iluhin_work'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized per key below
-		$out = array();
-		foreach ( iluhin_work_fields() as $key => $field ) {
-			$out[ $key ] = iluhin_work_clean( $field[2], isset( $in[ $key ] ) ? (string) $in[ $key ] : '' );
-		}
-		if ( array_filter( $out ) ) {
-			update_post_meta( $post_id, ILUHIN_WORK_META, $out );
-		} else {
-			delete_post_meta( $post_id, ILUHIN_WORK_META );
-		}
+		iluhin_field_save( $post_id, 'iluhin_work', ILUHIN_WORK_META, iluhin_work_fields() );
 	}
 );
 

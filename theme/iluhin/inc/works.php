@@ -17,21 +17,54 @@ if ( ! function_exists( 'iluhin_work_meta' ) ) {
 	function iluhin_work_meta( $post_id ) {
 		return array_fill_keys( array( 'kind', 'release', 'tariff', 'client', 'state', 'stack', 'link', 'link2', 'gallery', 'archive' ), '' );
 	}
+	function iluhin_work_groups( $post_id ) {
+		return array( 'other' );
+	}
 	function iluhin_wayback_parse( $url ) {
 		return null;
 	}
 }
 
-/** The filled details as a definition list (the link is a separate button), or an empty string. */
+/**
+ * The filled details of the work's categories as a definition list, or an empty string. Links are buttons
+ * and technologies chips, so neither is a row; a value left from another category is not shown.
+ */
 function iluhin_work_info_html( $post_id ) {
-	$meta = iluhin_work_meta( $post_id );
-	$rows = '';
+	$meta   = iluhin_work_meta( $post_id );
+	$groups = iluhin_work_groups( $post_id );
+	$rows   = '';
 	foreach ( iluhin_work_fields() as $key => $field ) {
-		if ( in_array( $key, array( 'release', 'tariff', 'client', 'state' ), true ) && '' !== $meta[ $key ] ) {
-			$rows .= '<dt>' . esc_html( $field[0] ) . '</dt><dd>' . esc_html( $meta[ $key ] ) . '</dd>';
+		if ( 'text' === $field['type'] && 'stack' !== $key && '' !== $meta[ $key ] && iluhin_field_in( $field, $groups ) ) {
+			$rows .= '<div><dt>' . esc_html( iluhin_field_label( $field, $groups ) ) . '</dt><dd>' . esc_html( $meta[ $key ] ) . '</dd></div>';
 		}
 	}
 	return $rows ? '<dl class="winfo">' . $rows . '</dl>' : '';
+}
+
+/**
+ * Filled links of the work's categories (site, stores, album…), without the archive copy. One per site:
+ * an old work may have its store page both in "Ссылка" and in the store's own field.
+ */
+function iluhin_work_links( $post_id ) {
+	$meta   = iluhin_work_meta( $post_id );
+	$groups = iluhin_work_groups( $post_id );
+	$out    = array();
+	foreach ( iluhin_work_fields() as $key => $field ) {
+		$host = (string) wp_parse_url( $meta[ $key ], PHP_URL_HOST );
+		if ( 'url' === $field['type'] && '' !== $meta[ $key ] && iluhin_field_in( $field, $groups ) && ! isset( $out[ $host ] ) ) {
+			$out[ $host ] = $meta[ $key ];
+		}
+	}
+	return array_values( $out );
+}
+
+/** Address of a site to show: its host without www; old copies on drv.tw keep the real one in /sites/<host>. */
+function iluhin_work_site_host( $url ) {
+	$host = (string) wp_parse_url( $url, PHP_URL_HOST );
+	if ( str_ends_with( $host, 'drv.tw' ) && preg_match( '~/sites/([^/]+\.[a-z]{2,})~i', (string) wp_parse_url( $url, PHP_URL_PATH ), $m ) ) {
+		$host = $m[1];
+	}
+	return preg_replace( '/^www\./', '', $host );
 }
 
 /**

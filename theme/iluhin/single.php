@@ -28,12 +28,14 @@ while ( have_posts() ) :
 		<?php if ( has_post_thumbnail() ) : ?>
 			<figure class="article__cover"><?php the_post_thumbnail( 'large', array( 'alt' => '' ) ); ?></figure>
 		<?php endif; ?>
+		<?php echo iluhin_post_top_html( get_the_ID() ); // phpcs:ignore -- escaped inside ?>
 		<div class="prose">
 			<?php
 			the_content();
 			wp_link_pages();
 			?>
 		</div>
+		<?php echo iluhin_post_bottom_html( get_the_ID() ); // phpcs:ignore -- escaped inside ?>
 		<?php the_tags( '<p class="tags"><span class="tags__label">Теги</span>', '', '</p>' ); ?>
 		<nav class="post-nav" aria-label="Соседние записи">
 			<?php previous_post_link( '<div class="post-nav__prev">%link</div>', '<small>Раньше</small>%title' ); ?>

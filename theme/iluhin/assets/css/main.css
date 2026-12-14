@@ -811,6 +811,23 @@ html.is-dragging, html.is-dragging * { cursor: grabbing !important; user-select:
 .pager a:hover { border-color: var(--acc); }
 .article__cover { margin: 0 0 36px; border-radius: var(--r); overflow: hidden; }
 .article__cover img { width: 100%; }
+/* post fields by rubric (inc/post-fields.php) */
+.pepi { margin: 0 0 32px; padding: 0 0 0 22px; border-left: 3px solid var(--acc); }
+.pepi p { margin: 0; font-size: 19px; line-height: 1.55; font-style: italic; color: var(--soft); }
+.pepi cite { display: block; margin-top: 10px; font: 500 13px Oswald, sans-serif; letter-spacing: .1em; text-transform: uppercase; font-style: normal; color: var(--dim); }
+.pepi cite::before { content: "— "; }
+.pbrief, .pcard { margin: 0 0 32px; padding: 22px 26px; border-radius: var(--r); }
+.pbrief b { display: block; margin-bottom: 8px; font: 500 12.5px Oswald, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--acc); }
+.pbrief p { margin: 0; color: var(--soft); line-height: 1.6; }
+.pcard { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 18px 32px; }
+.pcard__acts { display: flex; flex-wrap: wrap; gap: 10px; }
+.psrc { margin: 28px 0 0; color: var(--dim); font-size: 14.5px; }
+.psrc a { color: var(--acc); }
+@media (max-width: 640px) {
+  .pbrief, .pcard { padding: 18px; }
+  .pcard { grid-template-columns: 1fr; }
+  .pcard__acts .btn { flex: 1 1 auto; justify-content: center; }
+}
 .prose { font-size: 18px; line-height: 1.75; max-width: 70ch; }
 .prose > * + * { margin-top: 1.1em; }
 .prose h2, .prose h3, .prose h4 { line-height: 1.2; margin-top: 1.8em; }
@@ -1062,7 +1079,8 @@ html[data-bg="rays"] .ambient::before { width: 220vmax; height: 220vmax; left: c
 
 /* ---------- work page (single-portfolio.php): showcase by kind, details bar, story, gallery, more ---------- */
 .wpage { max-width: 1240px; }
-.wpage .page-head { max-width: 900px; }
+.wpage .page-head { max-width: none; }
+.wpage .page-head .lead { max-width: none; }
 .wshow { position: relative; margin-bottom: 28px; }
 .wshow button, .wgal__item { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; cursor: zoom-in; }
 .wshow img { display: block; width: 100%; }
@@ -1103,7 +1121,8 @@ html[data-bg="rays"] .ambient::before { width: 220vmax; height: 220vmax; left: c
 /* details bar: facts in a row, technologies below, buttons on the right */
 .wbody { margin-bottom: 64px; }
 .wbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 18px 32px; padding: 22px 26px; border-radius: var(--r); }
-.wbar .winfo { grid-auto-flow: column; grid-template-rows: auto auto; grid-template-columns: none; justify-content: start; gap: 4px 40px; }
+.wbar .winfo { display: flex; flex-wrap: wrap; gap: 14px 40px; }
+.wbar .winfo > div { display: grid; gap: 4px; }
 .wbar .winfo dt, .wbar .winfo dd { padding: 0; border: 0; }
 .wbar .winfo dt { font-size: 11.5px; }
 .wbar .winfo dd { white-space: nowrap; }
@@ -1118,7 +1137,8 @@ html[data-bg="rays"] .ambient::before { width: 220vmax; height: 220vmax; left: c
 .wbody--story .wstory { grid-column: 1; grid-row: 1; }
 /* next to a story the details become a card that stays in view while reading */
 .wbody--story .wbar { grid-column: 2; grid-row: 1; position: sticky; top: calc(var(--f) + var(--st) + 28px); grid-template-columns: 1fr; padding: 24px; }
-.wbody--story .wbar .winfo { grid-auto-flow: row; grid-template-rows: none; grid-template-columns: max-content 1fr; gap: 0 20px; }
+.wbody--story .wbar .winfo { display: grid; grid-template-columns: max-content 1fr; gap: 0 20px; }
+.wbody--story .wbar .winfo > div { display: contents; }
 .wbody--story .wbar .winfo dt, .wbody--story .wbar .winfo dd { padding: 9px 0; border-bottom: 1px solid var(--line); white-space: normal; }
 .wbody--story .wstack { padding-top: 0; border: 0; }
 .wbody--story .wbar__acts { grid-column: auto; grid-row: auto; flex-direction: column; }
@@ -1142,7 +1162,8 @@ html[data-bg="rays"] .ambient::before { width: 220vmax; height: 220vmax; left: c
   .wbar, .wbody--story { grid-template-columns: 1fr; }
   .wbody--story .wbar { position: static; grid-column: auto; grid-row: 1; }
   .wbody--story .wstory { grid-row: 2; }
-  .wbar .winfo { grid-auto-flow: row; grid-template-rows: none; grid-template-columns: max-content 1fr; gap: 8px 20px; }
+  .wbar .winfo { display: grid; grid-template-columns: max-content 1fr; gap: 8px 20px; }
+  .wbar .winfo > div { display: contents; }
   .wbar .winfo dd { white-space: normal; }
   .wbar__acts { grid-column: auto; grid-row: auto; justify-content: stretch; }
   .wbar__acts .btn { flex: 1 1 auto; justify-content: center; }
@@ -1181,6 +1202,7 @@ html[data-bg="rays"] .ambient::before { width: 220vmax; height: 220vmax; left: c
 }
 /* details list, shared by the work page and the popup */
 .winfo { display: grid; grid-template-columns: max-content 1fr; gap: 0 20px; margin: 0; }
+.winfo > div { display: contents; }
 .winfo dt, .winfo dd { margin: 0; padding: 9px 0; border-bottom: 1px solid var(--line); }
 .winfo dt { font: 500 12.5px/1.6 Oswald, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
 .winfo dd { font-weight: 500; }

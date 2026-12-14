@@ -34,6 +34,22 @@ $check( 'archive: opens without the toolbar, framable', 'https://web.archive.org
 $check( 'archive: host without www and the month', 'x.ru' === $arch['host'] && 'март 2016' === $arch['when'] );
 $check( 'archive: another archive opens as it is', array( 'https://archive.ph/abc', false ) === array( iluhin_work_archive( 'https://archive.ph/abc' )['url'], iluhin_work_archive( 'https://archive.ph/abc' )['frame'] ) );
 $check( 'archive: empty is null', null === iluhin_work_archive( '' ) );
+// fields by category
+$rules = iluhin_work_rules();
+$check( 'group: Cyrillic category name', 'photo' === iluhin_field_group( 'Фото', 'photo', $rules ) );
+$check( 'group: encoded Cyrillic slug', 'app' === iluhin_field_group( 'X', '%d0%bf%d1%80%d0%b8%d0%bb%d0%be%d0%b6%d0%b5%d0%bd%d0%b8%d0%b5', $rules ) );
+$check( 'group: repair', 'repair' === iluhin_field_group( 'Ремонт', 'repair', $rules ) );
+$check( 'group: unknown is other', 'other' === iluhin_field_group( 'Прочее', 'other', $rules ) );
+$f = iluhin_work_fields();
+$check( 'field: tariff only for sites', iluhin_field_in( $f['tariff'], array( 'site' ) ) && ! iluhin_field_in( $f['tariff'], array( 'photo', 'other' ) ) );
+$check( 'field: release is "Дата съёмки" for photo', 'Дата съёмки' === iluhin_field_label( $f['release'], array( 'photo' ) ) && 'Релиз' === iluhin_field_label( $f['release'], array( 'site' ) ) );
+$check( 'field: two categories join their fields', isset( iluhin_field_labels( $f, array( 'photo', 'app' ) )['gear'], iluhin_field_labels( $f, array( 'photo', 'app' ) )['gplay'] ) );
+$check( 'clean: textarea keeps lines, drops tags', "a\nb" === iluhin_work_clean( 'textarea', "a\n<b>b</b>" ) );
+$check( 'host: drv.tw copy shows the real site', 'vectorpk.ru' === iluhin_work_site_host( 'https://iluhin-site-archive-lnk.on.drv.tw/sites/vectorpk.ru' ) );
+$check( 'host: www dropped', 'x.ru' === iluhin_work_site_host( 'https://www.x.ru/a' ) );
+$pr = iluhin_post_rules();
+$check( 'post group: rubrics', array( 'soft', 'tech', 'thoughts', 'other' ) === array( iluhin_field_group( 'Софт', 'software', $pr ), iluhin_field_group( 'Технологии', 'technology', $pr ), iluhin_field_group( 'Мысли', 'thoughts', $pr ), iluhin_field_group( 'Прочее', 'other', $pr ) ) );
+$check( 'post fields: every key present', array_keys( iluhin_post_fields() ) === array_keys( iluhin_post_meta( 0 ) ) );
 $check( 'meta: every key present', array_keys( iluhin_work_fields() ) === array_keys( iluhin_work_meta( 0 ) ) );
 
 // button labels and state colours

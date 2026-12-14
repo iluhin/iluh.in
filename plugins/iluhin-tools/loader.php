@@ -1,7 +1,7 @@
 <?php
 /**
  * Module list and loader. The Iluhin theme also loads this file itself while the plugin is
- * switched off, so its required modules (works, requests, mail, shortcodes) never go missing.
+ * switched off, so its required modules (works, posts, requests, mail, shortcodes) never go missing.
  *
  * @package   IluhinTools
  * @copyright 2026 Ilya Anisimov. All rights reserved.
@@ -23,11 +23,18 @@ function iluhin_tools_modules() {
 	return array(
 		'works'      => array(
 			'title'     => 'Работы',
-			'desc'      => 'Раздел «Работы» с категориями и полями «О работе»: релиз, тариф, клиент, состояние, ссылка.',
+			'desc'      => 'Раздел «Работы» с категориями и полями «О работе», свои у каждой категории: сайты, приложения, фото, ремонт.',
 			'file'      => 'works/works.php',
 			'icon'      => 'format-gallery',
 			'post_type' => 'portfolio',
 			'required'  => true,
+		),
+		'posts'      => array(
+			'title'    => 'Поля записей',
+			'desc'     => 'Поля «О записи» по рубрике: карточка программы у «Софта», суть и источник у «Технологий», эпиграф у «Мыслей».',
+			'file'     => 'posts/posts.php',
+			'icon'     => 'admin-post',
+			'required' => true,
 		),
 		'leads'      => array(
 			'title'     => 'Заявки и формы',
