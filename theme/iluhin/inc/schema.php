@@ -176,7 +176,7 @@ function iluhin_schema() {
 		'path'     => array(
 			'title'  => 'Опыт',
 			'icon'   => 'calendar-alt',
-			'fields' => iluhin_panel_fields( 'Опыт', 'Шестнадцать лет пути', 'portrait-close.webp', 'Опыт', 'experience.mp4' ) + array(
+			'fields' => iluhin_panel_fields( 'Опыт', 'Шестнадцать лет пути', 'experience.webp', 'Опыт', 'experience.mp4' ) + array(
 				'work_title' => array( 'type' => 'text', 'label' => 'Заголовок списка работы', 'default' => 'Работа', 'help' => 'На широком экране работа и образование стоят двумя колонками.' ),
 				'roles'      => array(
 					'type'    => 'repeater',
