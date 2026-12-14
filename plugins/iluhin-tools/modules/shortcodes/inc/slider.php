@@ -181,7 +181,7 @@ function ilus_slide( $atts, $content, $tag ) {
 			'poster' => $a['poster'] ? $a['poster'] : 'https://i.ytimg.com/vi/' . $yt . '/hqdefault.jpg',
 			'thumb'  => $a['poster'] ? $a['poster'] : 'https://i.ytimg.com/vi/' . $yt . '/mqdefault.jpg',
 		);
-	} elseif ( ( $src && wp_http_validate_url( $src ) ) || 0 === strpos( $src, '/' ) ) {
+	} elseif ( ( $src && '' !== esc_url_raw( $src, array( 'http', 'https' ) ) ) || 0 === strpos( $src, '/' ) ) {
 		$video = (bool) preg_match( '#\.(mp4|webm|mov)(\?.*)?$#i', $src );
 		$item  = array(
 			'type'   => $video ? 'video' : 'image',

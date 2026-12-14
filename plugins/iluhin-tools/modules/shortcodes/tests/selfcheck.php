@@ -180,4 +180,15 @@ $check( 'app file by url: name from url, typed size and md5', false !== strpos( 
 $check( 'app with nothing renders nothing for visitors', '' === trim( do_shortcode( '[ilu_app]' ) ) || false !== strpos( do_shortcode( '[ilu_app]' ), 'ilus-error' ) );
 wp_delete_attachment( $fid, true );
 
+// Final review fixes.
+$check( 'slide url with a custom port is kept (no network check)', 1 === substr_count( do_shortcode( '[ilu_slider][ilu_slide src="https://cdn.example.com:8443/a.jpg"][/ilu_slider]' ), 'class="ilus-slider__slide' ) );
+$check( 'store link with a custom port is kept', false !== strpos( do_shortcode( '[ilu_app chrome="https://store.example.com:8443/x"]' ), 'ilus-store--chrome' ) );
+$up2  = wp_upload_bits( 'ilus-app3.txt', null, 'world' );
+$fid2 = wp_insert_attachment( array( 'post_mime_type' => 'text/plain', 'post_title' => 'ilus app 3', 'post_status' => 'inherit' ), $up2['file'] );
+$check( 'md5 hashed when the file is uploaded', false !== strpos( (string) get_post_meta( $fid2, '_ilus_md5', true ), md5( 'world' ) ) );
+delete_post_meta( $fid2, '_ilus_md5' );
+$front = do_shortcode( "[ilu_app file=\"$fid2\"]" );
+$check( 'public page never hashes a file itself', false === strpos( $front, md5( 'world' ) ) && '' === get_post_meta( $fid2, '_ilus_md5', true ) );
+wp_delete_attachment( $fid2, true );
+
 echo $fails ? "\n$fails FAILED\n" : "\nall passed\n";

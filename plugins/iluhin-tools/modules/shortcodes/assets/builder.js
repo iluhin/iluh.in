@@ -31,6 +31,7 @@
   let frame;
   let insertBtn;
   let onInsert = null;
+  let suspended = false; // closed only while the media library is open
   let opener = null;
   let state = null;
   let previewTimer = 0;
@@ -41,13 +42,13 @@
   /* ---------- shortcode text ---------- */
 
   const defaults = (fields) => Object.fromEntries(Object.entries(fields).map(([n, f]) => [n, f.default]));
-  const attrs = (fields, vals) => Object.entries(fields).map(([n, f]) => {
+  const attrs = (fields, vals, always = []) => Object.entries(fields).map(([n, f]) => {
     const v = vals[n] ?? "";
-    const write = FREE.includes(f.type) ? v !== "" : String(v) !== String(f.default);
+    const write = always.includes(n) || (FREE.includes(f.type) ? v !== "" : String(v) !== String(f.default));
     return write ? ` ${n}="${clean(v)}"` : "";
   }).join("");
-  const tagText = (tag, fields, vals, content, inner) => {
-    const open = `[ilu_${tag}${attrs(fields, vals)}]`;
+  const tagText = (tag, fields, vals, content, inner, always) => {
+    const open = `[ilu_${tag}${attrs(fields, vals, always)}]`;
     if (inner) return `${open}\n${inner}\n[/ilu_${tag}]`;
     return content === false ? open : `${open}${content}[/ilu_${tag}]`;
   };
@@ -57,7 +58,9 @@
       ? state.items.map((it) => tagText(e.child.tag, e.child.fields, it.values, e.child.content === false ? false : it.content)).join("\n")
       : "";
     const content = e.content === false || (e.child && !inner && !state.content) ? false : state.content;
-    return tagText(state.tag, e.fields, state.values, content, inner);
+    // Stories have their own server defaults (9:16, autoplay), so the form's values must be written out.
+    const always = state.tag === "slider" && state.values.view === "stories" ? ["ratio", "autoplay"] : [];
+    return tagText(state.tag, e.fields, state.values, content, inner, always);
   };
 
   /* ---------- preview ---------- */
@@ -178,6 +181,10 @@
         set(ids.join(","));
         draw();
       });
+      // The builder is a modal dialog: everything outside it is inert, so step aside while the library is open.
+      suspended = true;
+      dlg.close();
+      media.on("close", () => { suspended = false; if (!dlg.open) dlg.showModal(); });
       media.open();
     };
     draw();
@@ -315,7 +322,7 @@
         h("button", { type: "button", class: "ilb-close", "aria-label": "Закрыть", onclick: () => dlg.close() }, "×")),
       main,
       h("footer", { class: "ilb-foot", hidden: true }, insertBtn, copyBtn, resetBtn));
-    dlg.addEventListener("close", () => { clearTimeout(previewTimer); opener?.focus?.(); });
+    dlg.addEventListener("close", () => { if (suspended) return; clearTimeout(previewTimer); opener?.focus?.(); });
     document.body.append(dlg);
   };
 

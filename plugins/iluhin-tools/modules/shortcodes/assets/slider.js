@@ -149,7 +149,7 @@
       const s = slides[i];
       const pad = parseFloat(getComputedStyle(track).paddingLeft) || 0;
       const target = carousel ? s.offsetLeft + s.offsetWidth / 2 - track.clientWidth / 2 : s.offsetLeft - pad;
-      pending = Math.min(i, n - per);
+      pending = Math.min(i, Math.max(0, n - per));
       clearTimeout(pendingTimer);
       pendingTimer = setTimeout(() => { pending = -1; onScroll(); }, 1500);
       // Long jumps (loop wrap, far dots) are instant: a smooth scroll across many slides drags.
@@ -167,7 +167,7 @@
 
     /* Which slide the strip shows, read from the scroll position. */
     const nearest = () => {
-      if (!carousel && atEnd()) return n - per;
+      if (!carousel && atEnd()) return Math.max(0, n - per);
       const ref = carousel ? track.scrollLeft + track.clientWidth / 2 : track.scrollLeft + (parseFloat(getComputedStyle(track).paddingLeft) || 0);
       let best = 0;
       let dist = Infinity;
@@ -197,7 +197,11 @@
     const measure = () => {
       per = stories ? 1 : Math.max(1, Math.round(track.clientWidth / (slides[0].offsetWidth || 1)));
       if (carousel) per = 1;
-      dots.forEach((d, k) => { d.hidden = k > n - per; });
+      // Everything fits (fewer cards than per view): nothing to scroll, so no dots or arrows.
+      const fits = per >= n;
+      dots.forEach((d, k) => { d.hidden = fits || k > n - per; });
+      if (prev) prev.hidden = fits;
+      if (next) next.hidden = fits;
       updateArrows();
     };
 
@@ -243,7 +247,8 @@
       root.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { state.hover = true; sync(); } });
       root.addEventListener("pointerleave", () => { state.hover = false; sync(); });
     }
-    root.addEventListener("focusin", () => { state.focus = true; sync(); });
+    // Only keyboard focus pauses: a click or tap also focuses the track, and must not stop autoplay for good.
+    root.addEventListener("focusin", (e) => { state.focus = e.target.matches(":focus-visible"); sync(); });
     root.addEventListener("focusout", (e) => { if (!root.contains(e.relatedTarget)) { state.focus = false; sync(); } });
 
     const videoState = () => {

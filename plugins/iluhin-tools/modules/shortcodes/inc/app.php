@@ -29,17 +29,37 @@ function ilus_app_stores() {
 /** A link a visitor may follow: http(s) or a path on this site. */
 function ilus_app_url( $url ) {
 	$url = trim( (string) $url );
-	return ( 0 === strpos( $url, '/' ) && 0 !== strpos( $url, '//' ) ) || wp_http_validate_url( $url ) ? $url : '';
+	return ( 0 === strpos( $url, '/' ) && 0 !== strpos( $url, '//' ) ) || '' !== esc_url_raw( $url, array( 'http', 'https' ) ) ? $url : ''; // no network lookup per render
 }
 
-/** MD5 of an attachment's file, kept on the attachment until the file changes. */
-function ilus_app_md5( $id, $path ) {
+add_action( 'add_attachment', 'ilus_app_hash_upload' );
+add_action( 'attachment_updated', 'ilus_app_hash_upload' );
+
+/** Hash a new or replaced file once, while it is uploaded, so public pages only read the result. */
+function ilus_app_hash_upload( $id ) {
+	$path = get_attached_file( $id );
+	if ( $path && is_readable( $path ) ) {
+		ilus_app_md5( $id, $path, true );
+	}
+}
+
+/**
+ * MD5 of an attachment's file, kept on the attachment until the file changes. Only uploads and
+ * admin screens (the builder preview) may compute it: a big installer must not stall a public page.
+ */
+function ilus_app_md5( $id, $path, $compute = false ) {
 	$stamp  = filemtime( $path ) . ':' . filesize( $path );
 	$cached = (string) get_post_meta( $id, '_ilus_md5', true );
 	if ( 0 === strpos( $cached, $stamp . ':' ) ) {
 		return substr( $cached, strlen( $stamp ) + 1 );
 	}
-	$md5 = (string) md5_file( $path );
+	if ( ! $compute && ! is_admin() && ! wp_doing_ajax() ) {
+		return '';
+	}
+	$md5 = md5_file( $path );
+	if ( ! $md5 ) {
+		return '';
+	}
 	update_post_meta( $id, '_ilus_md5', $stamp . ':' . $md5 );
 	return $md5;
 }
