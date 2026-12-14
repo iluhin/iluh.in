@@ -110,20 +110,97 @@
   const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
   const transforms = (...values) => values.map((transform) => ({ transform }));
   const effects = {
-    flip: transforms("perspective(8em) rotateX(0deg)", "perspective(8em) rotateX(360deg)"),
-    wave: transforms("none", "scale(1.25)", "none"),
-    pulse: transforms("none", "scale(.9)", "scale(1.12)", "none"),
-    bounce: transforms("none", "translateY(-.28em)", "none", "translateY(-.11em)", "none"),
-    swing: transforms("none", "rotate(-16deg)", "rotate(12deg)", "rotate(-6deg)", "none"),
-    glide: transforms("translateX(-.2em)", "translateX(.08em)", "none"),
-    fade: [{ opacity: 1 }, { opacity: .25 }, { opacity: 1 }],
-    shake: transforms("none", "translateX(-.09em)", "translateX(.09em)", "translateX(-.05em)", "none"),
+    flip: {
+      unit: "letter", duration: 820, stagger: 82, easing: "ease-in-out",
+      frames: [
+        { transform: "perspective(4em) rotateX(0deg)" },
+        { transform: "perspective(4em) rotateX(180deg)", offset: .48 },
+        { transform: "perspective(4em) rotateX(360deg)" },
+      ],
+    },
+    wave: {
+      unit: "letter", duration: 850, stagger: 100, easing: "ease-in-out",
+      frames: transforms("scale(1)", "scale(1.5)", "scale(.89)", "scale(1)"),
+    },
+    pulse: {
+      unit: "phrase", duration: 1050,
+      frames: [
+        { transform: "scale(1)", easing: "ease-out" },
+        { transform: "scale(1.2)", offset: .15, easing: "ease-in" },
+        { transform: "scale(1)", offset: .31, easing: "ease-out" },
+        { transform: "scale(1.12)", offset: .46, easing: "ease-in-out" },
+        { transform: "scale(1)" },
+      ],
+    },
+    bounce: {
+      unit: "letter", duration: 950, stagger: 76,
+      frames: [
+        { transform: "translateY(0) scaleY(1)", easing: "ease-out" },
+        { transform: "translateY(-.72em) scaleY(1)", offset: .3, easing: "ease-in" },
+        { transform: "translateY(0) scaleY(.78)", offset: .56, easing: "ease-out" },
+        { transform: "translateY(-.25em) scaleY(1)", offset: .72, easing: "ease-in" },
+        { transform: "translateY(0) scaleY(1)" },
+      ],
+    },
+    swing: {
+      unit: "letter", duration: 1250, stagger: 34, easing: "ease-in-out",
+      frames: transforms("rotate(0deg)", "rotate(-40deg)", "rotate(34deg)", "rotate(-19deg)", "rotate(8deg)", "rotate(0deg)"),
+    },
+    glide: {
+      unit: "word", duration: 950, stagger: 220, easing: "cubic-bezier(.16,1,.3,1)",
+      frames: [
+        { transform: "translateX(1.35em)", opacity: 0 },
+        { transform: "translateX(0)", opacity: 1 },
+      ],
+    },
+    fade: {
+      unit: "phrase", duration: 1450, easing: "ease-out",
+      frames: [
+        { opacity: 0, filter: "blur(.26em)" },
+        { opacity: 1, filter: "blur(0)" },
+      ],
+    },
+    shake: {
+      unit: "phrase", duration: 520,
+      frames: transforms("translateX(0)", "translateX(-.22em)", "translateX(.22em)", "translateX(-.18em)", "translateX(.14em)", "translateX(-.08em)", "translateX(0)"),
+    },
+  };
+
+  const motionTargets = (visual, text, unit) => {
+    if (unit === "phrase") {
+      visual.classList.add("ilus-text-callout__motion--phrase");
+      visual.textContent = text;
+      return [visual];
+    }
+
+    const targets = [];
+    for (const part of text.split(/( +)/).filter(Boolean)) {
+      if (part.startsWith(" ")) {
+        visual.append(part);
+        continue;
+      }
+      const word = document.createElement("span");
+      word.className = "ilus-text-callout__word";
+      visual.append(word);
+      if (unit === "word") {
+        word.textContent = part;
+        targets.push(word);
+        continue;
+      }
+      for (const { segment } of graphemes.segment(part)) {
+        const letter = document.createElement("span");
+        letter.className = "ilus-text-callout__letter";
+        letter.textContent = segment;
+        word.append(letter);
+        targets.push(letter);
+      }
+    }
+    return targets;
   };
 
   const play = (callout) => {
-    const effect = callout.dataset.ilusTextMotion;
-    const frames = effects[effect];
-    if (reducedMotion.matches || !Array.isArray(frames)) return;
+    const effect = effects[callout.dataset.ilusTextMotion];
+    if (reducedMotion.matches || !Array.isArray(effect?.frames)) return;
 
     const text = callout.textContent;
     const source = document.createElement("span");
@@ -133,32 +210,15 @@
     const visual = document.createElement("span");
     visual.className = "ilus-text-callout__motion";
     visual.setAttribute("aria-hidden", "true");
-    const letters = [];
-    text.split(/( +)/).filter(Boolean).forEach((part) => {
-      if (part.startsWith(" ")) {
-        visual.append(part);
-        return;
-      }
-      const word = document.createElement("span");
-      word.className = "ilus-text-callout__word";
-      for (const { segment } of graphemes.segment(part)) {
-        const letter = document.createElement("span");
-        letter.className = "ilus-text-callout__letter";
-        letter.textContent = segment;
-        word.append(letter);
-        letters.push(letter);
-      }
-      visual.append(word);
-    });
+    const targets = motionTargets(visual, text, effect.unit);
 
     callout.replaceChildren(source, visual);
-    const pulse = effect === "pulse";
-    const stagger = pulse ? 0 : Math.min(45, 850 / Math.max(1, letters.length - 1));
-    const animations = letters.map((letter, index) => letter.animate(frames, {
-      duration: 650,
+    const stagger = Math.min(effect.stagger ?? 0, 1050 / Math.max(1, targets.length - 1));
+    const animations = targets.map((target, index) => target.animate(effect.frames, {
+      duration: effect.duration,
       delay: index * stagger,
-      iterations: pulse ? 2 : 1,
-      easing: "ease-in-out",
+      easing: effect.easing ?? "linear",
+      fill: "backwards",
     }).finished);
 
     Promise.allSettled(animations).then(() => callout.replaceChildren(...source.childNodes));

@@ -52,8 +52,11 @@
   background: var(--ilus-text-bg, var(--ilus-text-tone)); color: var(--ilus-text-on-tone, #fff);
   -webkit-box-decoration-break: clone; box-decoration-break: clone;
 }
-.ilus-text-callout__word { display: inline-block; max-inline-size: 100%; }
+.ilus-text-callout__word, .ilus-text-callout__motion--phrase { display: inline-block; max-inline-size: 100%; }
 .ilus-text-callout__letter { display: inline-block; }
+.ilus-text-callout[data-ilus-text-motion="wave"] .ilus-text-callout__letter,
+.ilus-text-callout[data-ilus-text-motion="bounce"] .ilus-text-callout__letter { transform-origin: center bottom; }
+.ilus-text-callout[data-ilus-text-motion="swing"] .ilus-text-callout__letter { transform-origin: center top; }
 @media (prefers-reduced-motion: no-preference) {
   .ilus-text-callout__source {
     position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden;
