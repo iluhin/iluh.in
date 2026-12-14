@@ -34,6 +34,7 @@ jobs:
           php "$RUNNER_TEMP/wp-cli.phar" plugin activate iluhin-tools
           php "$RUNNER_TEMP/wp-cli.phar" theme activate iluhin
           php -S 127.0.0.1:8080 >"$RUNNER_TEMP/iluhin-wp.log" 2>&1 &
+          curl --retry 8 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8080/wp-login.php >/dev/null || { cat "$RUNNER_TEMP/iluhin-wp.log"; exit 1; }
       - name: WordPress render and builder checks
         run: |
           curl -fsS http://127.0.0.1:8080/wp-content/plugins/iluhin-tools/modules/shortcodes/tests/selfcheck.php | tee "$RUNNER_TEMP/iluhin-selfcheck.txt"
