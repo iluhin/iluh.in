@@ -442,7 +442,6 @@
     fit();
     addEventListener("resize", fit, { passive: true });
   });
-  $$("[data-print]").forEach((b) => b.addEventListener("click", () => print()));
 
   // footer: the "©" chip opens the full line on a tap or click (hover and focus are handled in CSS)
   const foot = $("#siteFoot");

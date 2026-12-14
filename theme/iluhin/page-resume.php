@@ -71,7 +71,8 @@ $head = static function ( $key, $title ) use ( $num ) {
 			<?php echo iluhin_freelance_badge(); // phpcs:ignore -- escaped inside ?>
 			<div class="cvhero__acts">
 				<a class="btn btn--acc" href="#discuss" data-discuss="Резюме: предложение о работе">Предложить задачу <?php echo iluhin_icon( 'arrow-right' ); // phpcs:ignore ?></a>
-				<button type="button" class="btn btn--glass glass" data-print>Сохранить в PDF</button>
+				<?php $pdf = $path['cv_pdf'] ? iluhin_url( $path['cv_pdf'] ) : ILUHIN_URI . '/assets/files/anisimov-resume.pdf'; ?>
+				<a class="btn btn--glass glass" href="<?php echo esc_url( $pdf ); ?>" download="Anisimov-Ilya-resume.pdf">Сохранить в PDF</a>
 			</div>
 		</div>
 		<figure class="cvhero__photo"><img src="<?php echo esc_url( iluhin_field_image( 'about', 'card_image', 'large' ) ); ?>" alt="<?php echo esc_attr( trim( $hero['first_name'] . ' ' . $hero['last_name'] ) ); ?>"></figure>

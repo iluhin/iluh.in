@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<!--
+  Source of theme/iluhin/assets/files/anisimov-resume.pdf, two A4 pages in the site's style.
+  Rebuild after editing (Windows, Edge):
+  msedge --headless=new --allow-file-access-from-files --no-pdf-header-footer --virtual-time-budget=8000
+         --print-to-pdf=theme/iluhin/assets/files/anisimov-resume.pdf docs/resume/resume.html
+-->
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Илья Анисимов: резюме</title>
+<style>
+@font-face { font-family: Oswald; font-weight: 400 600; src: url(../../theme/iluhin/assets/fonts/oswald-cyrillic.woff2) format("woff2"); unicode-range: U+0400-045F; }
+@font-face { font-family: Oswald; font-weight: 400 600; src: url(../../theme/iluhin/assets/fonts/oswald-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: Onest; font-weight: 400 600; src: url(../../theme/iluhin/assets/fonts/onest-cyrillic.woff2) format("woff2"); unicode-range: U+0400-045F; }
+@font-face { font-family: Onest; font-weight: 400 600; src: url(../../theme/iluhin/assets/fonts/onest-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+2116, U+2192; }
+
+@page { size: A4; margin: 0; }
+:root { --acc: #ffb627; --ink: #f1efea; --soft: #b9b6ae; --dim: #8a877f; --line: rgba(255,255,255,.12); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font: 400 10.4px/1.45 Onest, "Segoe UI", sans-serif; color: var(--ink); background: #111113; }
+h1, h2, h3, .num { font-family: Oswald, "Arial Narrow", sans-serif; text-transform: uppercase; letter-spacing: .01em; font-weight: 500; }
+
+.page { position: relative; width: 210mm; height: 297mm; overflow: hidden; padding: 13mm 13mm 11mm; break-after: page;
+  background:
+    radial-gradient(60% 40% at 95% 0%, rgba(255,182,39,.16), transparent 70%),
+    radial-gradient(50% 35% at 0% 100%, rgba(255,140,40,.10), transparent 70%),
+    radial-gradient(40% 30% at 30% 45%, rgba(120,130,160,.08), transparent 70%),
+    #111113; }
+.page:last-child { break-after: auto; padding-top: 11mm; }
+
+/* glass, as on the site: light fill, hairline edge, highlight on top */
+.glass { background: linear-gradient(160deg, rgba(255,255,255,.085), rgba(255,255,255,.03)); border: 1px solid var(--line);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 10px 30px -18px rgba(0,0,0,.8); border-radius: 14px; }
+
+/* ---------- hero ---------- */
+.hero { position: relative; display: grid; grid-template-columns: 1fr 60mm; gap: 6mm; min-height: 70mm; }
+.hero__photo { position: absolute; right: -13mm; top: -13mm; width: 96mm; height: 100mm; overflow: hidden;
+  -webkit-mask: linear-gradient(90deg, transparent 0, #000 32%), linear-gradient(0deg, transparent 0, #000 30%); -webkit-mask-composite: source-in; mask-composite: intersect; }
+.hero__photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 8%; filter: grayscale(1) contrast(1.08) brightness(.92); }
+.kicker { font: 600 8.4px/1 Onest, sans-serif; letter-spacing: .26em; text-transform: uppercase; color: var(--acc); }
+.hero h1 { margin: 4mm 0 0; font-size: 50px; line-height: .95; color: var(--acc); }
+.hero h1 span { display: block; }
+.bar { width: 16mm; height: 3px; border-radius: 3px; background: var(--acc); margin: 4.5mm 0 4mm; }
+.role { font-size: 13px; font-weight: 500; color: var(--ink); max-width: 112mm; }
+.roles-line { margin-top: 2mm; color: var(--soft); font-size: 10.2px; }
+.roles-line i { font-style: normal; color: var(--acc); padding: 0 5px; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4mm; position: relative; max-width: 134mm; }
+.chips span { padding: 5px 10px; border-radius: 999px; font-size: 9.6px; color: var(--ink); }
+.chips b { color: var(--acc); font-weight: 600; margin-right: 4px; }
+
+.stats { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin: 4mm 0 5mm; }
+.stats div { padding: 9px 12px 10px; }
+.stats .num { display: block; font-size: 27px; line-height: 1; color: var(--acc); }
+.stats span { display: block; margin-top: 4px; color: var(--soft); font-size: 9.2px; line-height: 1.3; }
+
+/* ---------- sections ---------- */
+.sec { margin-bottom: 4.6mm; }
+.sec__h { display: flex; align-items: center; gap: 8px; margin-bottom: 3mm; }
+.sec__h .n { font: 500 10px/1 Oswald, sans-serif; color: var(--acc); }
+.sec__h h2 { font-size: 15px; line-height: 1; color: var(--ink); }
+.sec__h::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--line), transparent); }
+.lead { font-size: 10.9px; line-height: 1.55; color: #dedbd4; }
+.lead b { color: var(--ink); font-weight: 600; }
+
+.comp { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; }
+.comp div { padding: 9px 11px 10px; }
+.comp h3 { font-size: 11.5px; color: var(--acc); margin-bottom: 4px; }
+.comp p { color: var(--soft); font-size: 9.3px; line-height: 1.4; }
+
+/* experience timeline with the liquid-drop marker */
+.jobs { list-style: none; position: relative; }
+.jobs::before { content: ""; position: absolute; left: 26mm; top: 4px; bottom: 6px; width: 1px; background: linear-gradient(var(--acc), rgba(255,182,39,.1)); }
+.job { position: relative; display: grid; grid-template-columns: 26mm 1fr; gap: 0 5mm; padding-bottom: 3.6mm; break-inside: avoid; }
+.job::before { content: ""; position: absolute; left: calc(26mm - 4px); top: 3px; width: 9px; height: 9px; border-radius: 50% 50% 50% 0; rotate: -45deg; background: var(--acc); box-shadow: 0 0 0 3px #111113, 0 0 10px rgba(255,182,39,.6); }
+.job.is-past::before { background: #111113; box-shadow: 0 0 0 1.5px var(--acc) inset, 0 0 0 3px #111113; }
+.job__when { padding-right: 4mm; font: 500 10px/1.3 Oswald, sans-serif; text-transform: uppercase; color: var(--ink); letter-spacing: .02em; }
+.job__when small { display: block; font: 400 8.6px/1.35 Onest, sans-serif; text-transform: none; color: var(--dim); letter-spacing: 0; margin-top: 2px; }
+.job h3 { font-size: 12.4px; line-height: 1.2; color: var(--acc); }
+.job__co { margin: 1px 0 3px; font-weight: 600; font-size: 10.2px; }
+.job__co span { font-weight: 400; color: var(--dim); }
+.job ul { list-style: none; }
+.job li { position: relative; padding-left: 11px; color: #d4d1ca; font-size: 9.8px; line-height: 1.42; margin-top: 1.5px; }
+.job li::before { content: ""; position: absolute; left: 0; top: .58em; width: 5px; height: 5px; border-radius: 50%; background: var(--acc); opacity: .8; }
+
+/* ---------- page 2 ---------- */
+.top2 { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 5mm; padding-bottom: 3mm; border-bottom: 1px solid var(--line); }
+.top2 b { font: 500 16px/1 Oswald, sans-serif; text-transform: uppercase; color: var(--acc); }
+.top2 span { color: var(--dim); font-size: 9.4px; letter-spacing: .14em; text-transform: uppercase; }
+.cols { display: grid; grid-template-columns: 1fr 62mm; gap: 7mm; }
+.proj { display: grid; gap: 2mm; }
+.proj article { padding: 7px 11px 8px; break-inside: avoid; }
+.proj h3 { font-size: 12px; color: var(--ink); }
+.proj h3 small { font: 400 9px/1 Onest, sans-serif; text-transform: none; color: var(--acc); margin-left: 6px; letter-spacing: 0; }
+.proj p { color: #cfccc5; font-size: 9.5px; line-height: 1.42; margin-top: 3px; }
+.tags { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; }
+.tags span { padding: 2px 7px; border-radius: 999px; border: 1px solid rgba(255,182,39,.35); color: var(--acc); font-size: 8.4px; }
+
+.side { padding: 12px 13px; align-self: start; }
+.side h2 { font-size: 11.5px; color: var(--acc); margin: 0 0 6px; }
+.side section + section { margin-top: 4.4mm; padding-top: 4mm; border-top: 1px solid var(--line); }
+.side dl div + div { margin-top: 5px; }
+.side dt { font-size: 8px; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
+.side dd { font-size: 9.8px; color: var(--ink); line-height: 1.35; }
+.side dd small { display: block; color: var(--soft); font-size: 9px; }
+.stack div + div { margin-top: 5px; }
+.stack b { display: block; font-size: 8px; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); font-weight: 500; margin-bottom: 2px; }
+.stack p { font-size: 9.4px; color: var(--ink); line-height: 1.4; }
+.dots { list-style: none; }
+.dots li { position: relative; padding-left: 10px; font-size: 9.5px; line-height: 1.4; color: var(--ink); }
+.dots li + li { margin-top: 2px; }
+.dots li::before { content: ""; position: absolute; left: 0; top: .55em; width: 4px; height: 4px; border-radius: 50%; background: var(--acc); }
+.courses { list-style: none; }
+.courses li { display: grid; grid-template-columns: 9mm 1fr; font-size: 9.4px; line-height: 1.4; color: #d4d1ca; }
+.courses li + li { margin-top: 3px; }
+.courses .num { color: var(--acc); font-size: 10px; }
+.quote { padding: 8px 11px; }
+.quote p { font-size: 9.8px; color: var(--ink); line-height: 1.45; }
+.quote p::before { content: "«"; color: var(--acc); }
+.quote p::after { content: "»"; color: var(--acc); }
+.quote small { display: block; margin-top: 3px; color: var(--dim); font-size: 8.6px; }
+.quotes { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+
+.foot { position: absolute; left: 13mm; right: 13mm; bottom: 5.5mm; display: flex; justify-content: space-between; color: var(--dim); font-size: 8.4px; letter-spacing: .12em; text-transform: uppercase; }
+.foot b { color: var(--acc); font-weight: 600; }
+</style>
+</head>
+<body>
+
+<!-- ================= PAGE 1 ================= -->
+<section class="page">
+  <figure class="hero__photo"><img src="../../theme/iluhin/assets/img/portrait-hero.webp" alt=""></figure>
+  <header class="hero">
+    <div>
+      <p class="kicker">Резюме · iluh.in</p>
+      <h1><span>Илья</span><span>Анисимов</span></h1>
+      <div class="bar"></div>
+      <p class="role">Управление, обучение и цифровые решения для бизнеса</p>
+      <p class="roles-line">Руководитель розничной сети<i>/</i>Специалист по цифровым решениям</p>
+      <div class="chips">
+        <span class="glass"><b>@</b>me@iluh.in</span>
+        <span class="glass"><b>Тел</b>+7 911 333-96-33</span>
+        <span class="glass"><b>Сайт</b>iluh.in</span>
+        <span class="glass"><b>Город</b>Мурманск, переезд в Москву</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="stats">
+    <div class="glass"><b class="num">10+</b><span>лет руковожу розничными сетями и подразделениями</span></div>
+    <div class="glass"><b class="num">~20</b><span>торговых точек под управлением сейчас</span></div>
+    <div class="glass"><b class="num">16+</b><span>лет в веб-разработке и автоматизации</span></div>
+    <div class="glass"><b class="num">50+</b><span>проектов для 30+ клиентов и компаний</span></div>
+  </div>
+
+  <section class="sec">
+    <header class="sec__h"><span class="n">01</span><h2>Обо мне</h2></header>
+    <p class="lead">Больше 10 лет руковожу <b>розничными сетями и операционными подразделениями</b>: команды, торговые точки, склады, план и KPI. Запускал объекты с нуля, выстраивал обучение и мотивацию, работаю через аналитику. Параллельно сам создаю <b>цифровые решения для бизнеса</b>: сайты, веб-сервисы, приложения и автоматизацию. Поэтому вижу задачу с двух сторон: как руководитель, которому нужен результат, и как разработчик, который может сделать нужный инструмент сам, от чата и обучающих модулей для кассиров до системы лояльности.</p>
+  </section>
+
+  <section class="sec">
+    <header class="sec__h"><span class="n">02</span><h2>Ключевые компетенции</h2></header>
+    <div class="comp">
+      <div class="glass"><h3>Продажи и KPI</h3><p>Оборот, UPT, комплексность, % обслуживания; план-факт, прогноз продаж с учётом сезонности.</p></div>
+      <div class="glass"><h3>Команда</h3><p>Подбор, адаптация, обучение и мотивация; цифровые обучающие модули и видеоинструкции.</p></div>
+      <div class="glass"><h3>Запуск с нуля</h3><p>Открытие сервисного центра, развитие сети офисов, аренда и подрядчики.</p></div>
+      <div class="glass"><h3>Цифровые решения</h3><p>Сайты, веб-сервисы, Android и Windows-приложения, Bitrix24, 1С, автоматизация.</p></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <header class="sec__h"><span class="n">03</span><h2>Опыт работы</h2></header>
+    <ol class="jobs">
+      <li class="job">
+        <p class="job__when">Ноя 2024 — н.в.<small>Мурманск</small></p>
+        <div>
+          <h3>Управляющий розничной торговлей</h3>
+          <p class="job__co">Пивоварня Пилигрим <span>· сеть крафтового пива</span></p>
+          <ul>
+            <li>Бесперебойная работа сети из ~20 торговых точек в Мурманске и Североморске.</li>
+            <li>Приём, адаптация и обучение персонала; цифровые обучающие модули и корпоративный чат для кассиров.</li>
+            <li>Отчётность по точкам, прогноз продаж с учётом сезонности, погоды и событий; инвентаризации и инкассации.</li>
+            <li>С 2026 также специалист по цифровым решениям: сайт, корпоративная почта, Bitrix24, система лояльности, ТВ-меню.</li>
+          </ul>
+        </div>
+      </li>
+      <li class="job">
+        <p class="job__when">2010 — н.в.<small>удалённо</small></p>
+        <div>
+          <h3>Веб-разработчик</h3>
+          <p class="job__co">Самозанятый <span>· фриланс</span></p>
+          <ul>
+            <li>50+ проектов для 30+ клиентов: сайты, интернет-магазины, веб-сервисы, автоматизация процессов.</li>
+            <li>Полный цикл: бриф, дизайн, вёрстка, программирование, запуск, SEO и поддержка.</li>
+          </ul>
+        </div>
+      </li>
+      <li class="job is-past">
+        <p class="job__when">Май 2021 — Фев 2025<small>3 года 10 мес. · Мурманск</small></p>
+        <div>
+          <h3>Специалист по обучению и развитию персонала</h3>
+          <p class="job__co">ООО «МПЗ Окраина» <span>· производство пищевых концентратов</span></p>
+          <ul>
+            <li>Обучающие материалы для всех отделов и корпоративный портал OKRAINA.TEAM вместо платной платформы.</li>
+            <li>Съёмка и монтаж видеоинструкций и имиджевых роликов о профессиях.</li>
+            <li>Рекрутинговые площадки HH.ru, Superjob, Avito; сообщество ВКонтакте; внедрение бережливого производства.</li>
+          </ul>
+        </div>
+      </li>
+      <li class="job is-past">
+        <p class="job__when">Дек 2021 — Апр 2023<small>1 год 5 мес. · Мурманск и область</small></p>
+        <div>
+          <h3>Заместитель руководителя по развитию направления</h3>
+          <p class="job__co">ИП Комиссаров (Мега Строй) <span>· строительная розница</span></p>
+          <ul>
+            <li>Организация и координация розничной сети в подведомственных городах: точки, склады, офисы.</li>
+            <li>Управленческий учёт, заказ и логистика поставок, еженедельная аналитика; обучение персонала.</li>
+          </ul>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <footer class="foot"><span>Илья Анисимов · <b>iluh.in</b></span><span>01 / 02</span></footer>
+</section>
+
+<!-- ================= PAGE 2 ================= -->
+<section class="page">
+  <header class="top2"><b>Илья Анисимов</b><span>Управление · обучение · цифровые решения</span></header>
+
+  <div class="cols">
+    <div>
+      <section class="sec">
+        <header class="sec__h"><span class="n">03</span><h2>Опыт работы, продолжение</h2></header>
+        <ol class="jobs">
+          <li class="job is-past">
+            <p class="job__when">Июн 2019 — Июн 2020<small>1 год 1 мес. · Мурманск</small></p>
+            <div>
+              <h3>Территориальный управляющий</h3>
+              <p class="job__co">ООО «АрхГражданКредит» <span>· финансовый сектор</span></p>
+              <ul>
+                <li>Работа сети офисов, плановые показатели и стандарты обслуживания; подбор и формирование штата.</li>
+                <li>Развитие региона: коммерческая недвижимость, подрядчики; сайт и веб-задачи компании.</li>
+              </ul>
+            </div>
+          </li>
+          <li class="job is-past">
+            <p class="job__when">Мар 2017 — Окт 2018<small>1 год 8 мес. · Мурманск</small></p>
+            <div>
+              <h3>Руководитель сервисного центра</h3>
+              <p class="job__co">Pedant.ru <span>· ремонт техники Apple</span></p>
+              <ul>
+                <li>Открыл сервисный центр в регионе с нуля и вывел на операционные показатели.</li>
+                <li>Сервис и качество услуг; заказы клиентов от приёма до выдачи, функции менеджера и инженера.</li>
+              </ul>
+            </div>
+          </li>
+          <li class="job is-past">
+            <p class="job__when">Апр 2015 — Мар 2016<small>1 год · Москва</small></p>
+            <div>
+              <h3>Начальник отдела</h3>
+              <p class="job__co">Спортмастер Россия <span>· федеральная розничная сеть</span></p>
+              <ul>
+                <li>Торговый процесс в зале, отбор, обучение и мотивация персонала; замещение директора магазина.</li>
+                <li>Оборот, UPT, комплексность, % обслуживания; мерчандайзинг, приёмка, кассовая дисциплина.</li>
+              </ul>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <section class="sec">
+        <header class="sec__h"><span class="n">04</span><h2>Избранные проекты</h2></header>
+        <div class="proj">
+          <article class="glass"><h3>ILUHIN Tools<small>платформа веб-утилит</small></h3><p>Своя PHP-платформа на VPS: единый контракт модулей, админка с установкой перетаскиванием. Модули: распознавание текста, голосовой AI-ассистент, видеозвонки, конвертер в PDF.</p><div class="tags"><span>PHP</span><span>JavaScript</span><span>Tesseract.js</span><span>WebRTC</span></div></article>
+          <article class="glass"><h3>Trade Point Chat<small>чат и модули для киосков</small></h3><p>Чат для персонала розницы: Web Push на чистом PHP, PWA, обмен файлами, ИИ-агент. Модули для сенсорных киосков: покупюрник, подсказки продавцу, чек-лист.</p><div class="tags"><span>PHP 8.1</span><span>MySQL</span><span>PWA</span><span>Cloudflare Workers</span></div></article>
+          <article class="glass"><h3>Лояльность «Норд Пилигрим»<small>лендинг и админка</small></h3><p>Регистрация в программе для сети из ~20 магазинов через Telegram, ВКонтакте или Max; статистика по точкам и QR-коды для каждой точки.</p><div class="tags"><span>PHP</span><span>UX / UI</span><span>1С</span><span>боты</span></div></article>
+          <article class="glass"><h3>Видеозвонки и Android-приложения<small>свои сервисы</small></h3><p>Звонки на WebRTC через свои TURN-серверы на двух VPS; APK-оболочки на Java с автообновлением.</p><div class="tags"><span>WebRTC</span><span>coturn</span><span>Java</span><span>Android</span></div></article>
+          <article class="glass"><h3>Сайты и порталы на заказ<small>2016 — 2025</small></h3><p>Сайты компаний, портал обучения МПЗ «Окраина», сайт пивоварни с доставкой. Под ключ: дизайн, хостинг, SSL, SEO.</p><div class="tags"><span>WordPress</span><span>HTML / CSS</span><span>SEO</span></div></article>
+        </div>
+      </section>
+
+      <section class="sec">
+        <header class="sec__h"><span class="n">05</span><h2>Отзывы</h2></header>
+        <div class="quotes">
+          <div class="quote glass"><p>Сайт получается быстрым, удобным и понятным для пользователя.</p><small>Игорь Галашевский, «Хороший Плотник»</small></div>
+          <div class="quote glass"><p>За SEO-оптимизацию отдельная благодарность!</p><small>Екатерина Благовещенкова, «Время Бизнеса»</small></div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="side glass">
+      <section>
+        <h2>Навыки</h2>
+        <ul class="dots">
+          <li>Управление персоналом</li>
+          <li>Управление продажами</li>
+          <li>KPI и аналитика</li>
+          <li>Обучение и развитие</li>
+          <li>Цифровизация процессов</li>
+          <li>Переговоры</li>
+        </ul>
+      </section>
+      <section class="stack">
+        <h2>Инструменты</h2>
+        <div><b>Бизнес-системы</b><p>1С:Предприятие · Bitrix24 · Microsoft 365 · WordPress</p></div>
+        <div><b>Разработка</b><p>PHP 8 · MySQL · JavaScript · HTML / CSS · PWA · WebRTC · Java (Android)</p></div>
+        <div><b>Инфраструктура</b><p>Linux VPS · nginx · Cloudflare Workers · DNS, SSL, почта</p></div>
+        <div><b>AI и дизайн</b><p>Groq · Workers AI · SpeechKit · UI / UX · Photoshop · SEO</p></div>
+      </section>
+      <section>
+        <h2>Образование</h2>
+        <dl>
+          <div><dt>ХТУ · выпуск 2027</dt><dd>Информационные технологии, информационная безопасность<small>Высшее</small></dd></div>
+          <div><dt>МГТУ · 2007</dt><dd>«Менеджер организации»<small>Высшее</small></dd></div>
+        </dl>
+      </section>
+      <section>
+        <h2>Повышение квалификации</h2>
+        <ul class="courses">
+          <li><span class="num">2017</span><span>Бизнес Молодость: «Отдел продаж за 60 дней», «Продавец», «Реальный маркетинг»</span></li>
+          <li><span class="num">2010</span><span>«SPIN-продажи», ОАО «МТС»</span></li>
+          <li><span class="num">2009</span><span>«Практика продаж», тренинг тренеров, ОАО «МТС»</span></li>
+          <li><span class="num">2001</span><span>Photoshop и основы веб-дизайна, УКЦ ComLine</span></li>
+        </ul>
+      </section>
+      <section>
+        <h2>Условия</h2>
+        <dl>
+          <div><dt>Формат</dt><dd>офис, гибрид, удалённо, командировки</dd></div>
+          <div><dt>Занятость</dt><dd>полная, частичная, проектная</dd></div>
+          <div><dt>Переезд</dt><dd>готов, Москва</dd></div>
+        </dl>
+      </section>
+      <section>
+        <h2>Языки и прочее</h2>
+        <ul class="dots">
+          <li>Русский родной, английский B2</li>
+          <li>Права кат. B, личный автомобиль</li>
+          <li>Самозанятость, медкнижка</li>
+          <li>Рекомендации по запросу</li>
+        </ul>
+      </section>
+    </aside>
+  </div>
+
+  <footer class="foot"><span>Больше работ и отзывов: <b>iluh.in</b></span><span>02 / 02</span></footer>
+</section>
+
+</body>
+</html>
