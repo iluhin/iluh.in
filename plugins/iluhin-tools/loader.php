@@ -1,7 +1,7 @@
 <?php
 /**
  * Module list and loader. The Iluhin theme also loads this file itself while the plugin is
- * switched off, so its required modules (works, requests, shortcodes) never go missing.
+ * switched off, so its required modules (works, requests, mail, shortcodes) never go missing.
  *
  * @package   IluhinTools
  * @copyright 2026 Ilya Anisimov. All rights reserved.
@@ -9,7 +9,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ILUHIN_TOOLS_VERSION', '1.1.0' );
+define( 'ILUHIN_TOOLS_VERSION', '1.2.0' );
 define( 'ILUHIN_TOOLS_DIR', __DIR__ );
 const ILUHIN_TOOLS_OPTION = 'iluhin_tools_modules';
 
@@ -36,6 +36,15 @@ function iluhin_tools_modules() {
 			'icon'      => 'email-alt2',
 			'post_type' => 'iluhin_lead',
 			'required'  => true,
+		),
+		'mail'       => array(
+			'title'    => 'Отправка почты',
+			'desc'     => 'Отправляет письма сайта через почтовый ящик хостинга (SMTP), чтобы заявки из форм доходили и не попадали в спам.',
+			'file'     => 'mail/mail.php',
+			'required' => true,
+			'icon'     => 'email',
+			'page'     => 'ilm',
+			'nav'      => 'Почта',
 		),
 		'shortcodes' => array(
 			'title'    => 'Шорткоды',

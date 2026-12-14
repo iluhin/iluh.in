@@ -1,0 +1,9 @@
+/*!
+ * ILUHIN TOOLS "Почта" screen; sits on the admin kit.
+ * Copyright (c) 2026 Ilya Anisimov (https://iluh.in). All rights reserved.
+ */
+.ilm-test { display: flex; flex-wrap: wrap; gap: 10px; }
+.itk .ilm-test input { flex: 1 1 240px; max-width: 360px; }
+.ilm-result:empty { display: none; }
+.ilm-result.is-ok { color: var(--ok) !important; }
+.ilm-result.is-bad { color: var(--bad) !important; }

@@ -64,6 +64,7 @@
 .itk-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px; }
 .itk-card { display: grid; align-content: start; gap: 8px; padding: 20px 22px; border: 1px solid var(--line); border-radius: var(--r); background: var(--card); transition: border-color .2s, box-shadow .2s; }
 .itk-card--wide { grid-column: 1 / -1; }
+.itk-cards--two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .itk-card h3 { margin: 4px 0 0; font-size: 16px; }
 .itk-card p { margin: 0; color: var(--soft); line-height: 1.5; }
 .itk-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: var(--bg); color: var(--dim); font-size: 12px; font-weight: 500; white-space: nowrap; }
@@ -94,10 +95,25 @@
 .itk-switch input:focus-visible + .itk-switch__ui { outline: 2px solid var(--acc); outline-offset: 2px; }
 
 /* fields */
-.itk input[type="text"], .itk input[type="search"], .itk input[type="url"], .itk input[type="number"], .itk input[type="password"], .itk textarea, .itk select { min-height: 40px; padding: 8px 12px; border: 1px solid #cfd3d9; border-radius: 10px; background: #fff; color: var(--ink); font-size: 14px; box-shadow: none; transition: border-color .2s, box-shadow .2s; }
+.itk input[type="text"], .itk input[type="email"], .itk input[type="search"], .itk input[type="url"], .itk input[type="number"], .itk input[type="password"], .itk textarea, .itk select { min-height: 40px; padding: 8px 12px; border: 1px solid #cfd3d9; border-radius: 10px; background: #fff; color: var(--ink); font-size: 14px; box-shadow: none; transition: border-color .2s, box-shadow .2s; }
 .itk select { padding-right: 28px; }
 .itk textarea { line-height: 1.5; }
 .itk input:focus, .itk textarea:focus, .itk select:focus { border-color: var(--acc); box-shadow: 0 0 0 3px color-mix(in oklab, var(--acc) 25%, transparent); outline: none; }
+.itk-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px 18px; margin-top: 6px; }
+.itk-fields--one { grid-template-columns: minmax(0, 1fr); }
+.itk-field { display: grid; align-content: start; gap: 6px; min-width: 0; margin: 0; }
+.itk-field > label, .itk-label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 600; color: var(--ink); }
+.itk-field input:not([type="checkbox"]):not([type="radio"]) { width: 100%; }
+.itk-hint { color: var(--dim); font-size: 12.5px; line-height: 1.45; }
+.itk-check { display: inline-flex; align-items: center; gap: 8px; color: var(--soft); cursor: pointer; }
+.itk-check input { margin: 0; accent-color: var(--acc); }
+.itk-opts { display: flex; flex-wrap: wrap; gap: 6px; }
+.itk-opt { position: relative; cursor: pointer; }
+.itk-opt input { position: absolute; opacity: 0; }
+.itk-opt span { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1px solid #cfd3d9; border-radius: 10px; background: #fff; transition: border-color .2s, box-shadow .2s; }
+.itk-opt:hover span { border-color: #a7acb4; }
+.itk-opt input:checked + span { border-color: var(--acc); box-shadow: inset 0 0 0 1px var(--acc); background: color-mix(in oklab, var(--acc) 9%, #fff); font-weight: 600; }
+.itk-opt input:focus-visible + span { outline: 2px solid var(--acc); outline-offset: 2px; }
 .itk-find { position: relative; display: block; max-width: 360px; }
 .itk-find .dashicons { position: absolute; left: 12px; top: 50%; translate: 0 -50%; color: var(--dim); font-size: 18px; width: 18px; height: 18px; pointer-events: none; }
 .itk .itk-find input { width: 100%; padding-left: 38px; border-radius: 999px; border-color: var(--line); }
@@ -130,6 +146,7 @@
   .auto-fold .itk-bar, .itk-bar { left: 0; padding: 10px 16px; }
   .itk-top .itk-btn--ghost { min-height: 36px; padding: 0 14px; }
   .itk-card { padding: 16px; }
+  .itk-cards--two { grid-template-columns: minmax(0, 1fr); }
   .itk-head h2 { font-size: 21px; }
   .itk-seg { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
 }

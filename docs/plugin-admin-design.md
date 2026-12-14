@@ -115,6 +115,12 @@ Spacing: 14-16px between cards, 20-24px card padding (16px on phones).
 | Search over a list | `<label class="itk-find"><span class="dashicons dashicons-search" aria-hidden="true"></span><input type="search" data-itk-filter=".item-selector" data-itk-empty="id-of-empty-text" aria-label="…"></label>` |
 | Nothing to show | `<p class="itk-empty">Ничего не нашлось.</p>` |
 | Copy a snippet | wrap in `data-itk-copy-scope`, button `data-itk-copy="textarea"` |
+| Fields block | `<div class="itk-fields">` (auto columns; `itk-fields--one` for a single column) |
+| Field | `<p class="itk-field"><label for="x">Подпись</label><input id="x" …><small class="itk-hint">Подсказка</small></p>` |
+| Choice of a few options | `<div class="itk-opts" role="radiogroup"><label class="itk-opt"><input type="radio" …><span>SSL</span></label>…</div>` |
+| Checkbox line | `<label class="itk-check"><input type="checkbox" …> Подпись</label>` |
+| Two equal columns of cards | `<div class="itk-cards itk-cards--two">` (one column on phones) |
+| Secret (password, key) | `type="password"`, `autocomplete="new-password"`, never printed back; a `сохранён` chip, empty field keeps it, a checkbox removes it |
 | Save a settings form | `<form … data-itk-form>` + `iluhin_tools_save_bar( 'Сохранить' )` before `</form>` |
 
 The kit script also shows the "Сохранено" toast after `settings-updated` or `saved=1` in the
