@@ -265,6 +265,11 @@
     frame = h("iframe", { class: "ilb-frame", title: "Предпросмотр", sandbox: "allow-scripts allow-same-origin" });
     codeBox = h("textarea", { class: "ilb-code", readonly: true, rows: 3, "aria-label": "Код шорткода" });
     const schemes = [["dark", "Тёмная"], ["grey", "Серая"], ["light", "Светлая"]];
+    const replay = tag === "text_callout" ? h("button", {
+      type: "button", class: "ilb-link ilb-preview__replay", "aria-label": "Повторить анимацию",
+      disabled: state.values.animation === "none",
+      onclick: () => { clearTimeout(previewTimer); preview(); },
+    }, "Повторить") : null;
     main.replaceChildren(
       h("div", { class: "ilb-form" },
         h("nav", { class: "ilb-crumbs" },
@@ -272,16 +277,20 @@
           h("span", { "aria-hidden": "true" }, " / "), h("strong", {}, e.title)),
         h("p", { class: "ilb-desc" }, e.desc),
         e.content === false || e.child ? null : control({ type: "textarea", label: "Текст" }, state.content, (v) => { state.content = v; refresh(); }),
-        fieldsOf(e.fields, state.values, refresh),
+        fieldsOf(e.fields, state.values, () => {
+          if (replay) replay.disabled = state.values.animation === "none";
+          refresh();
+        }),
         e.child ? childList(e) : null),
       h("div", { class: "ilb-preview" },
         h("div", { class: "ilb-preview__head" },
           h("span", {}, "Предпросмотр"),
-          h("div", { class: "ilb-seg ilb-seg--small", role: "radiogroup", "aria-label": "Тема предпросмотра" },
-            schemes.map(([v, label]) => h("button", {
-              type: "button", role: "radio", "aria-checked": String(v === scheme),
-              onclick: (ev) => { scheme = v; ev.currentTarget.parentNode.querySelectorAll("button").forEach((b) => b.setAttribute("aria-checked", String(b === ev.currentTarget))); preview(); },
-            }, label)))),
+          h("div", { class: "ilb-preview__actions" }, replay,
+            h("div", { class: "ilb-seg ilb-seg--small", role: "radiogroup", "aria-label": "Тема предпросмотра" },
+              schemes.map(([v, label]) => h("button", {
+                type: "button", role: "radio", "aria-checked": String(v === scheme),
+                onclick: (ev) => { scheme = v; ev.currentTarget.parentNode.querySelectorAll("button").forEach((b) => b.setAttribute("aria-checked", String(b === ev.currentTarget))); preview(); },
+              }, label))))),
         frame,
         codeBox));
     refresh();
