@@ -52,6 +52,10 @@
 .ilu-pane__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 22px; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
 .ilu-pane__head h2 { margin: 0; font-size: 22px; }
 .ilu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 22px; }
+@media (min-width: 961px) {
+  .ilu-grid--line { grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); }
+  .ilu-grid--line > :last-child { grid-column: span 2; }
+}
 
 /* fields */
 .ilu-field { display: grid; gap: 7px; align-content: start; min-width: 0; }

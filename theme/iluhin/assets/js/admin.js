@@ -129,12 +129,13 @@
     }
   });
 
-  // row titles follow their first text field
+  // row titles follow their title or caption, else the first filled text (same order as the PHP)
   root.addEventListener("input", (e) => {
     const row = e.target.closest(".ilu-row");
-    if (!row || !e.target.matches("input[type=text],textarea")) return;
-    const first = row.querySelector(":scope > .ilu-grid input[type=text], :scope > .ilu-grid textarea");
-    if (first === e.target) row.querySelector(".ilu-row__title").textContent = e.target.value.trim().split(/\s+/).slice(0, 8).join(" ") || "Новый пункт";
+    if (!row?.dataset.names || !e.target.matches("input[type=text],textarea")) return;
+    const grid = row.querySelector(":scope > .ilu-grid");
+    const text = row.dataset.names.split(",").map((k) => grid.querySelector(`[name$="[${k}]"]`)?.value.trim()).find(Boolean) || "";
+    row.querySelector(".ilu-row__title").textContent = text.split(/\s+/).slice(0, 8).join(" ") || "Новый пункт";
   });
 
   // ---------- help behind a "?" button; it also opens while the field is being edited ----------

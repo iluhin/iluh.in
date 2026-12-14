@@ -406,22 +406,27 @@ function iluhin_admin_repeater( $name, $field, $rows, $id ) {
 }
 
 function iluhin_admin_row( $name, $field, $row, $i, $id ) {
+	// the row is named by its title or caption, else by its first filled text ("> 7000" is not a name)
+	$texts = array_keys( array_filter( $field['fields'], fn( $sub ) => in_array( $sub['type'], array( 'text', 'textarea' ), true ) ) );
+	$texts = array_values( array_unique( array_merge( array_intersect( array( 'title', 'label', 'name' ), $texts ), $texts ) ) );
 	$first = '';
-	foreach ( $field['fields'] as $k => $sub ) {
-		if ( in_array( $sub['type'], array( 'text', 'textarea' ), true ) && ! empty( $row[ $k ] ) ) {
+	foreach ( $texts as $k ) {
+		if ( ! empty( $row[ $k ] ) ) {
 			$first = $row[ $k ];
 			break;
 		}
 	}
+	// a row of a few short boxes (like the numbers) fits on one line
+	$line = count( $field['fields'] ) <= 4 && ! array_diff( array_column( $field['fields'], 'type' ), array( 'text', 'number' ) );
 	?>
-	<li class="ilu-row is-closed">
+	<li class="ilu-row is-closed" data-names="<?php echo esc_attr( implode( ',', $texts ) ); ?>">
 		<div class="ilu-row__bar">
 			<button type="button" class="ilu-row__title" data-fold aria-expanded="false"><?php echo esc_html( $first ? wp_trim_words( $first, 8 ) : 'Новый пункт' ); ?></button>
 			<button type="button" class="ilu-ico" data-up title="Выше" aria-label="Поднять выше"><span class="dashicons dashicons-arrow-up-alt2"></span></button>
 			<button type="button" class="ilu-ico" data-down title="Ниже" aria-label="Опустить ниже"><span class="dashicons dashicons-arrow-down-alt2"></span></button>
 			<button type="button" class="ilu-ico ilu-ico--del" data-del title="Удалить" aria-label="Удалить пункт"><span class="dashicons dashicons-trash"></span></button>
 		</div>
-		<div class="ilu-grid">
+		<div class="ilu-grid<?php echo $line ? ' ilu-grid--line' : ''; ?>"<?php echo $line ? ' style="--n:' . ( count( $field['fields'] ) + 1 ) . '"' : ''; ?>>
 			<?php
 			foreach ( $field['fields'] as $k => $sub ) {
 				iluhin_admin_field( $name . "[$i][$k]", $sub, isset( $row[ $k ] ) ? $row[ $k ] : ( 'checkbox' === $sub['type'] ? false : '' ), "$id-$i-$k" );
