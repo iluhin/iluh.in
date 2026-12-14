@@ -277,6 +277,14 @@ function iluhin_schema() {
 			'title'  => 'Тарифы',
 			'icon'   => 'money-alt',
 			'fields' => iluhin_panel_fields( 'Тарифы', 'Цены без сюрпризов', 'pricing.webp', 'Тарифы на сайты', 'pricing.mp4' ) + array(
+				'view'  => array(
+					'type'    => 'select',
+					'label'   => 'Вид тарифов',
+					'default' => 'table',
+					'pics'    => true,
+					'options' => array( 'table' => 'Таблица сравнения', 'cards' => 'Карточки тарифов', 'rows' => 'Тариф в строку' ),
+					'help'    => 'Таблица сравнивает пункты всех тарифов. Карточки: у каждого тарифа свой список, на телефоне листаются вбок. В строку: тариф, цена и то, что входит, одной полосой.',
+				),
 				'plans' => array(
 					'type'    => 'repeater',
 					'label'   => 'Тарифы',
