@@ -1,0 +1,214 @@
+/*!
+ * Iluhin PIN lock for password-protected posts, pages and works (inc/lock.php, assets/js/lock.js).
+ * Copyright (c) 2026 Ilya Anisimov (https://iluh.in). All rights reserved.
+ */
+
+.ilu-page--locked { min-height: 0; }
+.lock {
+  --fh: 46px; --danger: #e5484d;
+  max-width: 560px; margin-top: 28px; padding: clamp(20px, 4vw, 34px); border-radius: 28px;
+  display: grid; gap: 22px; animation: lock-in .8s var(--ease);
+}
+@keyframes lock-in { from { opacity: 0; translate: 0 18px; scale: .98; filter: blur(6px); } }
+.lock__title { margin: 0; font: 500 clamp(20px, 2.4vw, 26px)/1.1 Oswald, sans-serif; text-transform: uppercase; letter-spacing: .04em; color: var(--ink); }
+.lock__hint { margin: 6px 0 0; color: var(--soft); font-size: 14px; line-height: 1.5; }
+.lock__body { position: relative; display: flex; align-items: center; gap: clamp(14px, 3vw, 26px); }
+.lock__msg { margin: -8px 0 0; min-height: 1.4em; font-size: 14px; color: var(--dim); }
+.lock.is-error .lock__msg { color: var(--danger); }
+.lock.is-open .lock__msg { color: var(--acc-ink); }
+
+/* without JS: a plain numeric field next to the padlock button */
+.lock__field { display: grid; gap: 8px; }
+.lock__label { font-size: 13px; color: var(--dim); }
+.lock__input {
+  width: 200px; height: 58px; padding: 0 18px; border-radius: 16px; border: 1px solid var(--glass-b);
+  background: color-mix(in oklab, var(--bg) 55%, transparent); color: var(--ink); font: 500 28px/1 Oswald, sans-serif; letter-spacing: .4em;
+}
+.lock__input:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+/* with JS the field stays the real control, out of sight */
+.lock.is-live .lock__field { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.lock__ui { border-radius: 22px; outline: 2px solid transparent; outline-offset: 6px; transition: outline-color .3s; }
+.lock.is-typing .lock__ui { outline-color: color-mix(in oklab, var(--acc) 45%, transparent); }
+
+/* ---------- padlock button ---------- */
+.lock__go {
+  flex: none; display: grid; place-items: center; width: 68px; height: 68px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  background: var(--acc); color: var(--on-acc);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 -4px 10px rgba(0,0,0,.18), 0 16px 34px -16px var(--acc);
+  transition: transform .35s cubic-bezier(.3,1.6,.5,1), box-shadow .4s var(--ease);
+}
+.lock__go:hover { transform: scale(1.05); }
+.lock__go:active { transform: scale(.92); transition-duration: .1s; }
+.lock__go:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+.lock__go svg { width: 34px; height: 34px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+.lock__case { fill: currentColor; stroke: none; }
+.lock__hole { stroke: var(--acc); stroke-width: 3; }
+.lock__shackle { transform-box: view-box; transform-origin: 15px 22px; }
+.lock.is-open .lock__go { box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 0 0 10px color-mix(in oklab, var(--acc) 22%, transparent), 0 0 46px -4px var(--acc); }
+.lock.is-open .lock__shackle { animation: shackle .75s cubic-bezier(.3,1.4,.5,1) forwards; }
+@keyframes shackle { 35% { transform: translateY(-7px) scaleX(1); } 100% { transform: translateY(-7px) scaleX(-1); } }
+.lock.is-error .lock__body { animation: lock-shake .5s cubic-bezier(.36,.07,.19,.97); }
+@keyframes lock-shake { 15%, 55% { translate: -9px 0; } 35%, 75% { translate: 8px 0; } 90% { translate: -3px 0; } }
+
+/* ---------- wheels: four 3D drums behind a reading window ---------- */
+.lock__wheels {
+  position: relative; display: flex; gap: clamp(6px, 1.4vw, 10px); padding: 10px;
+  background: color-mix(in oklab, var(--bg) 70%, transparent); box-shadow: inset 0 2px 12px rgba(0,0,0,.35), inset 0 0 0 1px var(--line);
+}
+.lock__wheels::before {
+  content: ""; position: absolute; z-index: 2; left: 4px; right: 4px; top: 50%; height: calc(var(--fh) * 1.08); translate: 0 -50%; pointer-events: none;
+  border-radius: 10px; border-block: 1px solid color-mix(in oklab, var(--acc) 60%, transparent);
+  box-shadow: 0 0 24px -8px color-mix(in oklab, var(--acc) 60%, transparent); transition: background-color .4s, border-color .3s;
+}
+.wheel {
+  --r: calc(var(--fh) * 1.539); position: relative; width: clamp(46px, 11vw, 58px); height: calc(var(--fh) * 2.6);
+  perspective: 520px; overflow: hidden; border-radius: 12px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
+  background: var(--bg2); box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow .3s;
+}
+.wheel::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, color-mix(in oklab, var(--bg) 92%, transparent), transparent 38%, transparent 62%, color-mix(in oklab, var(--bg) 92%, transparent));
+}
+.wheel.is-drag { cursor: grabbing; }
+.lock.is-typing .wheel.is-cur { box-shadow: inset 0 0 0 2px var(--acc); }
+.wheel__drum { position: absolute; inset: 0; transform-style: preserve-3d; }
+.wheel__face {
+  position: absolute; left: 0; right: 0; top: 50%; height: var(--fh); margin-top: calc(var(--fh) / -2);
+  display: grid; place-items: center; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  font: 500 calc(var(--fh) * .62)/1 Oswald, sans-serif; color: var(--ink); transition: color .3s;
+}
+.lock.is-open .lock__wheels::before { border-color: var(--acc); background: color-mix(in oklab, var(--acc) 16%, transparent); }
+.lock.is-open .wheel__face { color: var(--acc-ink); }
+.lock.is-error .lock__wheels::before { border-color: var(--danger); background: color-mix(in oklab, var(--danger) 12%, transparent); }
+
+/* ---------- flip board: split flaps ---------- */
+.lock__flips { display: flex; gap: clamp(6px, 1.4vw, 10px); }
+.flap {
+  --h: calc(var(--fh) * 1.75); --flap: var(--bg2); position: relative; width: clamp(50px, 12vw, 66px); height: var(--h);
+  perspective: 320px; border-radius: 10px; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none;
+  box-shadow: 0 12px 24px -14px var(--shadow), 0 0 0 1px var(--line); transition: box-shadow .3s;
+  font: 500 calc(var(--h) * .7)/var(--h) Oswald, sans-serif; color: var(--ink);
+}
+.flap > span { position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.flap b { display: block; height: var(--h); font-weight: 500; text-align: center; transition: color .3s; }
+.flap__top, .flap__fold { top: 0; border-radius: 10px 10px 0 0; transform-origin: 50% 100%; background: linear-gradient(180deg, color-mix(in oklab, var(--flap) 92%, #fff), var(--flap)); }
+.flap__bot, .flap__fall { bottom: 0; border-radius: 0 0 10px 10px; transform-origin: 50% 0; background: linear-gradient(180deg, color-mix(in oklab, var(--flap) 94%, #000), var(--flap)); }
+.flap__bot b, .flap__fall b { margin-top: calc(var(--h) / -2); }
+.flap__fold { z-index: 2; }
+.flap__fall { z-index: 3; transform: rotateX(90deg); }
+.flap::after { content: ""; position: absolute; z-index: 4; left: 0; right: 0; top: 50%; height: 2px; translate: 0 -1px; background: color-mix(in oklab, var(--bg) 70%, #000); }
+.lock.is-typing .flap.is-cur { box-shadow: 0 12px 24px -14px var(--shadow), 0 0 0 2px var(--acc); }
+.lock.is-open .flap b { color: var(--acc-ink); }
+.lock.is-error .flap { box-shadow: 0 0 0 1px var(--danger); }
+
+/* ---------- slots for dialled or pressed digits ---------- */
+.lock__slots { display: flex; gap: 10px; }
+.slot {
+  display: grid; place-items: center; width: 42px; height: 50px; border-radius: 12px;
+  background: color-mix(in oklab, var(--bg) 60%, transparent); box-shadow: inset 0 0 0 1px var(--line);
+  font: 500 24px/1 Oswald, sans-serif; color: var(--ink); transition: box-shadow .3s, background-color .3s, color .3s;
+}
+.slot.is-on { animation: slot-pop .4s cubic-bezier(.3,1.6,.5,1); }
+@keyframes slot-pop { from { scale: .55; } }
+.lock.is-typing .slot.is-cur { box-shadow: inset 0 0 0 2px var(--acc); }
+.lock__slots--dots { gap: 14px; }
+.lock__slots--dots .slot { width: 16px; height: 16px; border-radius: 50%; }
+.lock__slots--dots .slot.is-on { background: var(--acc); box-shadow: 0 0 14px -2px var(--acc); }
+.lock.is-error .slot { box-shadow: inset 0 0 0 1px var(--danger); }
+.lock.is-error .lock__slots--dots .slot.is-on { background: var(--danger); box-shadow: none; }
+.lock.is-open .slot { color: var(--acc-ink); }
+
+/* ---------- safe dial ---------- */
+.lock--dial .lock__body, .lock--keypad .lock__body { justify-content: center; }
+.lock__dial { display: grid; justify-items: center; gap: 20px; padding: 6px; }
+.dial {
+  --d: clamp(210px, 60vw, 248px); position: relative; width: var(--d); height: var(--d); border-radius: 50%;
+  cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
+  background: radial-gradient(circle at 50% 30%, color-mix(in oklab, var(--bg2) 88%, #fff), var(--bg) 75%);
+  box-shadow: inset 0 0 0 1px var(--glass-b), inset 0 -12px 30px rgba(0,0,0,.4), 0 26px 50px -26px var(--shadow);
+}
+.dial__mark { position: absolute; z-index: 2; top: 1px; left: 50%; translate: -50% 0; border: 7px solid transparent; border-top: 11px solid var(--acc); filter: drop-shadow(0 0 6px var(--acc)); }
+.dial__disc { position: absolute; inset: 7%; border-radius: 50%; }
+.dial__disc::before {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: repeating-conic-gradient(from -.4deg, color-mix(in oklab, var(--soft) 70%, transparent) 0 .8deg, transparent .8deg 7.2deg);
+  -webkit-mask: radial-gradient(closest-side, transparent 88%, #000 89% 98%, transparent 99%); mask: radial-gradient(closest-side, transparent 88%, #000 89% 98%, transparent 99%);
+}
+.dial__num { position: absolute; inset: 0; display: flex; justify-content: center; padding-top: 14%; pointer-events: none; }
+.dial__num b { font: 500 calc(var(--d) * .085)/1 Oswald, sans-serif; color: var(--ink); transition: color .3s; }
+.lock__dial .lock__go { position: absolute; inset: 0; z-index: 3; margin: auto; width: 34%; height: 34%; }
+.lock.is-open .dial { box-shadow: inset 0 0 0 1px var(--acc), inset 0 -12px 30px rgba(0,0,0,.4), 0 0 60px -20px var(--acc); }
+.lock.is-error .dial__mark { border-top-color: var(--danger); filter: none; }
+
+/* ---------- keypad with a bolt ---------- */
+.lock__keypad { display: grid; gap: 16px; width: min(100%, 300px); }
+.lock__screen {
+  display: flex; align-items: center; justify-content: space-between; height: 58px; padding: 0 14px 0 22px; border-radius: 16px;
+  background: color-mix(in oklab, var(--bg) 70%, transparent); box-shadow: inset 0 2px 12px rgba(0,0,0,.35), inset 0 0 0 1px var(--line);
+}
+.bolt { position: relative; width: 70px; height: 20px; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--line); }
+.bolt::after { content: ""; position: absolute; right: 3px; top: 3px; bottom: 3px; width: 6px; border-radius: 2px; background: color-mix(in oklab, var(--acc) 70%, transparent); }
+.bolt i {
+  position: absolute; top: 4px; bottom: 4px; right: 4px; width: 44px; border-radius: 3px;
+  background: linear-gradient(180deg, #e8e5de, #8d8a83); box-shadow: 0 1px 3px rgba(0,0,0,.4);
+  transition: translate .6s cubic-bezier(.6,-.4,.3,1.4);
+}
+.lock.is-open .bolt i { translate: -18px 0; }
+.lock.is-error .bolt i { animation: bolt-jam .4s; }
+@keyframes bolt-jam { 30% { translate: -6px 0; } 60% { translate: 0 0; } 80% { translate: -3px 0; } }
+.keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.key, .lock__keypad .lock__go { width: auto; height: 58px; border-radius: 18px; }
+.key {
+  border: 0; cursor: pointer; touch-action: manipulation; font: 500 24px/1 Oswald, sans-serif; color: var(--ink);
+  background: linear-gradient(180deg, rgba(255,255,255,.1), rgba(255,255,255,.02)), var(--glass);
+  box-shadow: inset 0 1px 0 var(--glass-hi), inset 0 0 0 1px var(--glass-b), 0 8px 18px -12px var(--shadow);
+  transition: transform .3s cubic-bezier(.3,1.6,.5,1);
+}
+.key:active { transform: scale(.92); transition-duration: .08s; }
+.key.is-down { animation: key-down .3s ease-out; }
+@keyframes key-down { 30% { transform: scale(.9); box-shadow: inset 0 0 0 2px var(--acc), 0 0 20px -6px var(--acc); } }
+.key--del { color: var(--soft); }
+.key--del svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.lock__keypad .lock__go svg { width: 30px; height: 30px; }
+
+/* ---------- leaving: the lock dissolves, then the page reloads open ---------- */
+.ilu-page--locked .page-head, .ilu-page--locked .lock { transition: opacity .5s var(--ease), scale .5s var(--ease), translate .5s var(--ease), filter .5s var(--ease); }
+.ilu-page--locked.is-leaving .page-head { opacity: 0; translate: 0 -10px; }
+.ilu-page--locked.is-leaving .lock { opacity: 0; scale: .95; filter: blur(8px); }
+
+/* ---------- the standard WordPress form ---------- */
+.ilu-page--locked .post-password-form {
+  max-width: 560px; margin-top: 28px; padding: clamp(20px, 4vw, 34px); border-radius: 28px; color: var(--soft);
+  background: linear-gradient(135deg, rgba(255,255,255,.14), rgba(255,255,255,.03) 60%), var(--glass);
+  -webkit-backdrop-filter: blur(20px) saturate(175%); backdrop-filter: blur(20px) saturate(175%);
+  border: 1px solid var(--glass-b); box-shadow: inset 0 1px 0 var(--glass-hi), 0 20px 50px -18px var(--shadow);
+}
+.post-password-form p { margin: 0 0 16px; line-height: 1.5; }
+.post-password-form p:last-child { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin: 0; }
+.post-password-form label { display: grid; gap: 8px; flex: 1 1 220px; font-size: 13px; color: var(--dim); }
+.post-password-form input[type="password"] {
+  width: 100%; height: 50px; padding: 0 16px; border-radius: 14px; border: 1px solid var(--glass-b);
+  background: color-mix(in oklab, var(--bg) 55%, transparent); color: var(--ink); font: 400 16px/1 Onest, sans-serif;
+}
+.post-password-form input[type="password"]:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+.post-password-form input[type="submit"] {
+  min-height: 50px; padding: 0 26px; border: 0; border-radius: 999px; cursor: pointer;
+  background: var(--acc); color: var(--on-acc); font: 500 15px/1 Oswald, sans-serif; letter-spacing: .06em; text-transform: uppercase;
+}
+.post-password-form [role="alert"], .post-password-form-invalid-password { color: var(--danger, #e5484d); }
+
+@media (max-width: 480px) {
+  .lock { --fh: 40px; gap: 18px; border-radius: 24px; }
+  .lock__go { width: 58px; height: 58px; }
+  .lock__go svg { width: 30px; height: 30px; }
+  .lock--wheels .lock__body, .lock--flip .lock__body { gap: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lock { animation: lock-fade .3s; }
+  @keyframes lock-fade { from { opacity: 0; } }
+  .lock.is-error .lock__body, .lock.is-error .bolt i, .slot.is-on, .key.is-down { animation: none; }
+  .lock.is-open .lock__shackle { animation-duration: .01s; }
+  .lock__go, .key, .bolt i { transition: none; }
+  .ilu-page--locked.is-leaving .page-head, .ilu-page--locked.is-leaving .lock { translate: none; scale: none; filter: none; }
+}
