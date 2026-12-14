@@ -102,7 +102,7 @@ function ilus_preview_document( $html, $scheme = 'dark' ) {
 	$scripts = ob_get_clean();
 	return '<!DOCTYPE html><html lang="ru" data-scheme="' . esc_attr( $scheme ) . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
 		. '<link rel="stylesheet" href="' . esc_url( $theme ) . '">' . $styles
-		. '<style>' . $extra . 'html,body{min-height:0!important;height:auto!important;overflow:auto!important}body{margin:0!important;padding:24px!important;background:var(--bg,#fff)}.prose{max-width:none!important;margin:0!important}</style>'
+		. '<style>' . $extra . 'html,body{min-height:0!important;height:auto!important;overflow:auto!important}html{background:var(--bg,#fff)}body{margin:0!important;padding:24px!important;background:var(--bg,#fff)}.prose{max-width:none!important;margin:0!important}</style>'
 		. '</head><body class="ilus-preview"><div class="prose">' . $html . '</div>' . $scripts . '</body></html>';
 }
 
