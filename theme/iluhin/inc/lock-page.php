@@ -8,14 +8,6 @@
 
 defined( 'ABSPATH' ) || exit;
 
-// the kicker already says it is closed, so the title loses the core "Protected:" prefix
-add_filter(
-	'protected_title_format',
-	function () {
-		return '%s';
-	}
-);
-
 $iluhin_kickers = array(
 	'post'      => 'Закрытая запись',
 	'portfolio' => 'Закрытая работа',

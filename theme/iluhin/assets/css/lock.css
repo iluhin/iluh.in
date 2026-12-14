@@ -10,6 +10,9 @@
   display: grid; gap: 22px; animation: lock-in .8s var(--ease);
 }
 @keyframes lock-in { from { opacity: 0; translate: 0 18px; scale: .98; filter: blur(6px); } }
+.lock[data-len="6"], .lock[data-len="7"], .lock[data-len="8"] { --fh: 38px; }
+.lock__for { margin: 0 0 8px; font: 500 12px/1.3 Oswald, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--acc-ink); }
+.lock__for:empty, .ilu-page--locked .lock__for { display: none; }
 .lock__title { margin: 0; font: 500 clamp(20px, 2.4vw, 26px)/1.1 Oswald, sans-serif; text-transform: uppercase; letter-spacing: .04em; color: var(--ink); }
 .lock__hint { margin: 6px 0 0; color: var(--soft); font-size: 14px; line-height: 1.5; }
 .lock__body { position: relative; display: flex; align-items: center; gap: clamp(14px, 3vw, 26px); }
@@ -25,9 +28,14 @@
   background: color-mix(in oklab, var(--bg) 55%, transparent); color: var(--ink); font: 500 28px/1 Oswald, sans-serif; letter-spacing: .4em;
 }
 .lock__input:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+/* a word password: the glass field itself */
+.lock--text .lock__body { align-items: end; }
+.lock--text .lock__field { flex: 1; min-width: 0; }
+.lock--text .lock__input { width: 100%; font: 400 18px/1 Onest, sans-serif; letter-spacing: .08em; }
+.lock--text .lock__go { width: 58px; height: 58px; }
 /* with JS the field stays the real control, out of sight */
 .lock.is-live .lock__field { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.lock__ui { border-radius: 22px; outline: 2px solid transparent; outline-offset: 6px; transition: outline-color .3s; }
+.lock__ui { min-width: 0; border-radius: 22px; outline: 2px solid transparent; outline-offset: 6px; transition: outline-color .3s; }
 .lock.is-typing .lock__ui { outline-color: color-mix(in oklab, var(--acc) 45%, transparent); }
 
 /* ---------- padlock button ---------- */
@@ -61,7 +69,7 @@
   box-shadow: 0 0 24px -8px color-mix(in oklab, var(--acc) 60%, transparent); transition: background-color .4s, border-color .3s;
 }
 .wheel {
-  --r: calc(var(--fh) * 1.539); position: relative; width: clamp(46px, 11vw, 58px); height: calc(var(--fh) * 2.6);
+  --r: calc(var(--fh) * 1.539); position: relative; flex: 0 1 58px; min-width: 30px; height: calc(var(--fh) * 2.6);
   perspective: 520px; overflow: hidden; border-radius: 12px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
   background: var(--bg2); box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow .3s;
 }
@@ -84,7 +92,7 @@
 /* ---------- flip board: split flaps ---------- */
 .lock__flips { display: flex; gap: clamp(6px, 1.4vw, 10px); }
 .flap {
-  --h: calc(var(--fh) * 1.75); --flap: var(--bg2); position: relative; width: clamp(50px, 12vw, 66px); height: var(--h);
+  --h: calc(var(--fh) * 1.75); --flap: var(--bg2); position: relative; flex: 0 1 64px; min-width: 32px; height: var(--h);
   perspective: 320px; border-radius: 10px; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none;
   box-shadow: 0 12px 24px -14px var(--shadow), 0 0 0 1px var(--line); transition: box-shadow .3s;
   font: 500 calc(var(--h) * .7)/var(--h) Oswald, sans-serif; color: var(--ink);
@@ -104,7 +112,7 @@
 /* ---------- slots for dialled or pressed digits ---------- */
 .lock__slots { display: flex; gap: 10px; }
 .slot {
-  display: grid; place-items: center; width: 42px; height: 50px; border-radius: 12px;
+  display: grid; place-items: center; flex: 0 1 42px; min-width: 24px; height: 50px; border-radius: 12px;
   background: color-mix(in oklab, var(--bg) 60%, transparent); box-shadow: inset 0 0 0 1px var(--line);
   font: 500 24px/1 Oswald, sans-serif; color: var(--ink); transition: box-shadow .3s, background-color .3s, color .3s;
 }
@@ -112,7 +120,7 @@
 @keyframes slot-pop { from { scale: .55; } }
 .lock.is-typing .slot.is-cur { box-shadow: inset 0 0 0 2px var(--acc); }
 .lock__slots--dots { gap: 14px; }
-.lock__slots--dots .slot { width: 16px; height: 16px; border-radius: 50%; }
+.lock__slots--dots .slot { flex: none; width: 16px; min-width: 0; height: 16px; border-radius: 50%; }
 .lock__slots--dots .slot.is-on { background: var(--acc); box-shadow: 0 0 14px -2px var(--acc); }
 .lock.is-error .slot { box-shadow: inset 0 0 0 1px var(--danger); }
 .lock.is-error .lock__slots--dots .slot.is-on { background: var(--danger); box-shadow: none; }
@@ -176,6 +184,65 @@
 .ilu-page--locked.is-leaving .page-head { opacity: 0; translate: 0 -10px; }
 .ilu-page--locked.is-leaving .lock { opacity: 0; scale: .95; filter: blur(8px); }
 
+/* ---------- in place: a plate over the page, the flipping card, the lock inside a card ---------- */
+.lockpop {
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 16px;
+  border: 0; background: none; color: var(--ink); display: grid; place-items: center; overflow: hidden; perspective: 1600px;
+}
+.lockpop::backdrop { background: color-mix(in oklab, var(--bg) 50%, transparent); -webkit-backdrop-filter: blur(10px) saturate(140%); backdrop-filter: blur(10px) saturate(140%); animation: lockpop-in .45s var(--ease); }
+.lockpop.is-closing::backdrop { animation: lockpop-out .4s forwards; }
+@keyframes lockpop-in { from { opacity: 0; } }
+@keyframes lockpop-out { to { opacity: 0; } }
+.lockpop__stage { position: relative; display: grid; width: min(560px, 100%); transform-style: preserve-3d; }
+.lockpop__back { position: relative; grid-area: 1 / 1; }
+.lockpop--flip .lockpop__stage { transform: rotateY(180deg); }
+.lockpop--flip .lockpop__back { transform: rotateY(180deg); -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.lockpop__front { position: absolute; inset: 0; overflow: hidden; border-radius: 18px; background: var(--bg2); -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.lockpop__card { position: absolute; left: 0; top: 0; margin: 0; transform-origin: 0 0; pointer-events: none; }
+.lockpop .lock { margin: 0; max-width: none; animation: none; box-shadow: inset 0 1px 0 var(--glass-hi), 0 40px 90px -30px rgba(0,0,0,.65); }
+.lockpop .lock__head, .lockcard .lock__head { padding-right: 40px; }
+.lockpop__x {
+  position: absolute; z-index: 3; top: 16px; right: 16px; display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border-radius: 50%; cursor: pointer;
+  border: 1px solid var(--glass-b); background: color-mix(in oklab, var(--bg) 40%, transparent); color: var(--soft); transition: color .2s, rotate .35s var(--ease);
+}
+.lockpop__x:hover { color: var(--ink); rotate: 90deg; }
+.lockpop__x:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+.lockpop__x svg { width: 18px; height: 18px; }
+
+.has-lockcard { position: relative; }
+.lockcard {
+  position: absolute; inset: -8px; z-index: 6; display: grid; place-items: center; padding: 8px; border-radius: 18px; overflow: hidden;
+  background: linear-gradient(135deg, rgba(255,255,255,.1), rgba(255,255,255,.02) 60%), color-mix(in oklab, var(--bg) 62%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%);
+  border: 1px solid var(--glass-b); box-shadow: inset 0 1px 0 var(--glass-hi), 0 24px 60px -24px var(--shadow);
+}
+.lockcard .lock { --fh: 36px; margin: 0; padding: 10px; gap: 12px; max-width: 100%; border: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; animation: none; }
+.lockcard .lock::before, .lockcard .lock::after, .lockcard .lock__hint { display: none; }
+.lockcard .lock__title { font-size: 18px; }
+.lockcard .lock__go { width: 54px; height: 54px; }
+.lockcard .lockpop__x { top: 8px; right: 8px; width: 32px; height: 32px; }
+
+/* a protected item in a list: frosted cover, a padlock that lifts its shackle under the pointer */
+html .is-locked.is-locked figure img, html .is-locked.is-locked figure .work__blank { filter: blur(18px) saturate(.5) brightness(.75); scale: 1.2; }
+.lockbadge {
+  position: absolute; inset: 0; z-index: 2; margin: auto; display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; pointer-events: none; color: var(--acc);
+  background: linear-gradient(135deg, rgba(255,255,255,.18), rgba(255,255,255,.04)), color-mix(in oklab, var(--bg) 40%, transparent);
+  border: 1px solid var(--glass-b); box-shadow: inset 0 1px 0 var(--glass-hi), 0 14px 30px -14px rgba(0,0,0,.6);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: scale .4s cubic-bezier(.3,1.6,.5,1);
+}
+.lockbadge svg { width: 26px; height: 26px; overflow: visible; }
+.lockbadge path { transition: translate .35s cubic-bezier(.3,1.6,.5,1); }
+.is-locked:hover .lockbadge { scale: 1.1; }
+.is-locked:hover .lockbadge path { translate: 0 -4px; }
+
+/* the right code: a glow spreads from the padlock over the screen while the item loads */
+.lockflash {
+  position: fixed; inset: 0; z-index: 2147483000; pointer-events: none;
+  background: radial-gradient(circle at var(--x) var(--y), color-mix(in oklab, var(--acc) 40%, var(--bg)), var(--bg) 60%);
+  clip-path: circle(0 at var(--x) var(--y)); animation: lock-flash .7s cubic-bezier(.65,0,.35,1) forwards;
+}
+@keyframes lock-flash { to { clip-path: circle(150vmax at var(--x) var(--y)); } }
+
 /* ---------- the standard WordPress form ---------- */
 .ilu-page--locked .post-password-form {
   max-width: 560px; margin-top: 28px; padding: clamp(20px, 4vw, 34px); border-radius: 28px; color: var(--soft);
@@ -211,4 +278,6 @@
   .lock.is-open .lock__shackle { animation-duration: .01s; }
   .lock__go, .key, .bolt i { transition: none; }
   .ilu-page--locked.is-leaving .page-head, .ilu-page--locked.is-leaving .lock { translate: none; scale: none; filter: none; }
+  .lockflash { clip-path: none; animation: lockpop-in .25s; }
+  .lockpop::backdrop, .lockbadge, .lockbadge path { animation: none; transition: none; }
 }
