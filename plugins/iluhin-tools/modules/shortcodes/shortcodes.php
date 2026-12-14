@@ -27,6 +27,8 @@ if ( is_admin() ) {
 if ( is_admin() || wp_doing_ajax() ) {
 	require ILUS_DIR . '/inc/schema.php';
 }
+// The block is registered on every request so the editor's REST calls know it.
+require ILUS_DIR . '/inc/builder.php';
 
 // Registered late so an active Shortcodes Ultimate keeps its own su_ tags.
 add_action( 'init', 'ilus_register_all', 20 );

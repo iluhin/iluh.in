@@ -150,4 +150,17 @@ if ( $bad ) {
 }
 $check( 'slider schema has media and five views', isset( $schema['slider'] ) && 'media' === $schema['slider']['fields']['ids']['type'] && 5 === count( $schema['slider']['fields']['view']['options'] ) );
 
+// Builder server side.
+if ( ! function_exists( 'ilus_render_own' ) && file_exists( ILUS_DIR . '/inc/builder.php' ) ) {
+	require_once ILUS_DIR . '/inc/builder.php';
+}
+$own = function_exists( 'ilus_render_own' );
+$check( 'preview leaves other shortcodes as text', $own && false !== strpos( ilus_render_own( '[ilu_label]x[/ilu_label] [gallery]' ), '[gallery]' ) );
+$check( 'preview renders own tags', $own && false !== strpos( ilus_render_own( '[ilu_label]x[/ilu_label]' ), 'ilus-label' ) );
+$check( 'shortcode tags restored after preview', shortcode_exists( 'gallery' ) );
+$check( 'preview document links module css', $own && false !== strpos( ilus_preview_document( ilus_render_own( '[ilu_spoiler]x[/ilu_spoiler]' ) ), 'shortcodes.css' ) );
+$check( 'preview document has the slider script when a slider renders', $own && false !== strpos( ilus_preview_document( ilus_render_own( '[ilu_text_slider][ilu_text_slide]a[/ilu_text_slide][ilu_text_slide]b[/ilu_text_slide][/ilu_text_slider]' ) ), 'slider.js' ) );
+$check( 'block registered', WP_Block_Type_Registry::get_instance()->is_registered( 'iluhin/shortcode' ) );
+$check( 'preview needs a nonce', false === check_ajax_referer( 'ilus_preview', false, false ) );
+
 echo $fails ? "\n$fails FAILED\n" : "\nall passed\n";
