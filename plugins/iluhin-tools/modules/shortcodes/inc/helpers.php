@@ -76,6 +76,12 @@ function ilus_color( $value ) {
 	return $c ? $c : '';
 }
 
+/** The value when it is one of the allowed ones, else the default. */
+function ilus_pick( $value, $allowed, $default ) {
+	$value = strtolower( trim( (string) $value ) );
+	return in_array( $value, $allowed, true ) ? $value : $default;
+}
+
 function ilus_int( $value, $min, $max, $default ) {
 	if ( ! is_numeric( $value ) ) {
 		return $default;

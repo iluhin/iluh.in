@@ -109,14 +109,70 @@ function ilus_tab( $atts, $content, $tag ) {
 	);
 }
 
-/** Spoilers inside one accordion share a name, so opening one closes the others. */
+/** Look attributes shared by spoiler and accordion; empty means "not set". */
+function ilus_spoiler_look_defaults() {
+	return array(
+		'style'       => '',
+		'icon'        => '',
+		'icon_pos'    => '',
+		'title_color' => '',
+		'title_bg'    => '',
+		'body_color'  => '',
+		'body_bg'     => '',
+		'accent'      => '',
+		'radius'      => '',
+	);
+}
+
+/**
+ * Spoilers inside one accordion share a name, so opening one closes the others
+ * (single="no" lets several stay open). The accordion's look attributes are
+ * defaults for its spoilers.
+ */
 function ilus_accordion( $atts, $content, $tag ) {
-	$a = ilus_atts( array( 'class' => '' ), $atts, $tag );
+	$a = ilus_atts(
+		array(
+			'single' => 'yes',
+			'gap'    => '',
+			'class'  => '',
+		) + ilus_spoiler_look_defaults(),
+		$atts,
+		$tag
+	);
 	ilus_assets();
-	$GLOBALS['ilus_accordion'][] = wp_unique_id( 'ilus-acc-' );
-	$inner                       = ilus_content( $content );
+	$own                         = 0 === strpos( $tag, 'ilu_' );
+	$GLOBALS['ilus_accordion'][] = array(
+		'name' => ! $own || ilus_yes( $a['single'] ) ? wp_unique_id( 'ilus-acc-' ) : '',
+		'atts' => $own ? array_intersect_key( $a, ilus_spoiler_look_defaults() ) : array(),
+	);
+	$inner = ilus_content( $content );
 	array_pop( $GLOBALS['ilus_accordion'] );
-	return sprintf( '<div class="%s">%s</div>', ilus_class( 'ilus-accordion', $a['class'] ), $inner );
+	return sprintf(
+		'<div class="%s"%s>%s</div>',
+		ilus_class( 'ilus-accordion', $a['class'] ),
+		$own && '' !== $a['gap'] ? ilus_style( array( '--ilus-acc-gap' => ilus_int( $a['gap'], 0, 40, 10 ) . 'px' ) ) : '',
+		$inner
+	);
+}
+
+/** Classes and inline style for the look attributes of a spoiler; both empty for the default look. */
+function ilus_spoiler_look( $a ) {
+	$style   = ilus_pick( $a['style'], array( 'line', 'card', 'glass', 'glass-dark' ), '' );
+	$icon    = ilus_pick( $a['icon'], array( 'plus', 'arrow', 'none' ), '' );
+	$classes = ( $style ? ' ilus-spoiler--' . $style : '' )
+		. ( $icon ? ' ilus-spoiler--' . ( 'none' === $icon ? 'noicon' : $icon ) : '' )
+		. ( 'right' === ilus_pick( $a['icon_pos'], array( 'right' ), '' ) ? ' ilus-spoiler--right' : '' );
+	$style   = ilus_style(
+		array(
+			'--ilus-sp-title'    => ilus_color( $a['title_color'] ),
+			'--ilus-sp-title-bg' => ilus_color( $a['title_bg'] ),
+			'--ilus-sp-body'     => ilus_color( $a['body_color'] ),
+			'--ilus-sp-body-bg'  => ilus_color( $a['body_bg'] ),
+			'--ilus-sp-acc'      => ilus_color( $a['accent'] ),
+			'--ilus-sp-radius'   => '' !== $a['radius'] ? ilus_int( $a['radius'], 0, 40, 14 ) . 'px' : '',
+		)
+	);
+	return array( $classes, $style );
 }
 
 function ilus_spoiler( $atts, $content, $tag ) {
@@ -124,21 +180,30 @@ function ilus_spoiler( $atts, $content, $tag ) {
 		array(
 			'title'  => 'Подробнее',
 			'open'   => 'no',
-			'style'  => '',
-			'icon'   => '',
 			'anchor' => '',
 			'class'  => '',
-		),
+		) + ilus_spoiler_look_defaults(),
 		$atts,
 		$tag
 	);
 	ilus_assets();
-	$group = empty( $GLOBALS['ilus_accordion'] ) ? '' : end( $GLOBALS['ilus_accordion'] );
+	$group = empty( $GLOBALS['ilus_accordion'] ) ? array( 'name' => '', 'atts' => array() ) : end( $GLOBALS['ilus_accordion'] );
+	$look  = array( '', '' );
+	// Shortcodes Ultimate used the same attribute names for other looks: old su_ content keeps today's look.
+	if ( 0 === strpos( $tag, 'ilu_' ) ) {
+		foreach ( $group['atts'] as $key => $value ) {
+			if ( '' === $a[ $key ] ) {
+				$a[ $key ] = $value;
+			}
+		}
+		$look = ilus_spoiler_look( $a );
+	}
 	return sprintf(
-		'<details class="%s"%s%s%s><summary>%s</summary><div class="ilus-spoiler__body">%s</div></details>',
-		ilus_class( 'ilus-spoiler', $a['class'] ),
+		'<details class="%s"%s%s%s%s><summary>%s</summary><div class="ilus-spoiler__body">%s</div></details>',
+		ilus_class( 'ilus-spoiler' . $look[0], $a['class'] ),
+		$look[1],
 		ilus_yes( $a['open'] ) ? ' open' : '',
-		$group ? ' name="' . esc_attr( $group ) . '"' : '',
+		$group['name'] ? ' name="' . esc_attr( $group['name'] ) . '"' : '',
 		$a['anchor'] ? ' id="' . esc_attr( sanitize_title( $a['anchor'] ) ) . '"' : '',
 		esc_html( $a['title'] ),
 		ilus_content( $content )

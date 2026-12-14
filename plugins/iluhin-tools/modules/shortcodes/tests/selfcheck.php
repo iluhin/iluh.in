@@ -64,4 +64,20 @@ $ask = do_shortcode( '[ilu_discuss topic="Сайт <b>для</b> кафе"]Об�
 $check( 'discuss opens the popup with a plain-text topic', false !== strpos( $ask, 'href="#discuss"' ) && false !== strpos( $ask, 'data-discuss="Сайт для кафе"' ) );
 $check( 'discuss has a default label', false !== strpos( do_shortcode( '[ilu_discuss]' ), 'Обсудить проект' ) );
 
+// Spoiler and accordion styles.
+$plain = '<details class="ilus-spoiler"><summary>Подробнее</summary><div class="ilus-spoiler__body">x</div></details>';
+$check( 'plain spoiler unchanged', $plain === do_shortcode( '[ilu_spoiler]x[/ilu_spoiler]' ) );
+$check( 'su values keep the old look', $plain === do_shortcode( '[su_spoiler style="fancy" icon="plus"]x[/su_spoiler]' ) );
+$check( 'su tag ignores even shared names', false === strpos( do_shortcode( '[su_spoiler icon="arrow" style="card"]x[/su_spoiler]' ), 'ilus-spoiler--' ) );
+$sp = do_shortcode( '[ilu_spoiler style="glass-dark" icon="plus" icon_pos="right" title_bg="#112233" accent="red"]x[/ilu_spoiler]' );
+$check( 'spoiler style, icon, side classes', false !== strpos( $sp, 'ilus-spoiler--glass-dark' ) && false !== strpos( $sp, 'ilus-spoiler--plus' ) && false !== strpos( $sp, 'ilus-spoiler--right' ) );
+$check( 'spoiler colours hex only', false !== strpos( $sp, '--ilus-sp-title-bg:#112233' ) && false === strpos( $sp, 'red' ) );
+$check( 'unknown style falls back', false === strpos( do_shortcode( '[ilu_spoiler style="neon"]x[/ilu_spoiler]' ), 'ilus-spoiler--' ) );
+$multi = do_shortcode( '[ilu_accordion single="no"][ilu_spoiler]a[/ilu_spoiler][ilu_spoiler]b[/ilu_spoiler][/ilu_accordion]' );
+$check( 'accordion single=no drops name', false === strpos( $multi, 'name=' ) );
+$inh = do_shortcode( '[ilu_accordion style="card" icon="plus"][ilu_spoiler]a[/ilu_spoiler][ilu_spoiler style="line"]b[/ilu_spoiler][/ilu_accordion]' );
+$check( 'accordion passes defaults, spoiler wins', 1 === substr_count( $inh, 'ilus-spoiler--card' ) && 1 === substr_count( $inh, 'ilus-spoiler--line' ) && 2 === substr_count( $inh, 'ilus-spoiler--plus' ) );
+$check( 'accordion stack empty after use', empty( $GLOBALS['ilus_accordion'] ) );
+$check( 'plain accordion unchanged', 0 === strpos( do_shortcode( '[ilu_accordion][ilu_spoiler]a[/ilu_spoiler][/ilu_accordion]' ), '<div class="ilus-accordion"><details class="ilus-spoiler" name="ilus-acc-' ) );
+
 echo $fails ? "\n$fails FAILED\n" : "\nall passed\n";
