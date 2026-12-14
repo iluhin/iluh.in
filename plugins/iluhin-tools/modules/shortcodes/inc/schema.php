@@ -171,6 +171,21 @@ function ilus_schema_text() {
 				'color'      => ilus_f_color( 'Цвет текста' ),
 			),
 		),
+		'text_callout' => array(
+			'title'   => 'Акцентный текст',
+			'group'   => 'text',
+			'icon'    => 'bolt',
+			'desc'    => 'Фраза с округлой заливкой и анимацией букв.',
+			'content' => 'Готово к запуску',
+			'fields'  => array(
+				'type'       => ilus_f_select( 'Тип', 'info', ilus_text_callout_types() ),
+				'animation'  => ilus_f_select( 'Анимация', 'none', ilus_text_callout_animations(), 'Один раз при появлении текста на экране.' ),
+				'fill'       => ilus_f_yes( 'Заливка', 'yes' ),
+				'background' => ilus_f_color( 'Цвет фона' ),
+				'color'      => ilus_f_color( 'Цвет текста' ),
+				'radius'     => ilus_f_num( 'Скругление', '', 0, 999, 'px' ),
+			),
+		),
 		'label'     => array(
 			'title'   => 'Метка',
 			'group'   => 'text',

@@ -33,6 +33,12 @@ $check( 'button drops javascript urls', false === strpos( $btn, 'javascript' ) )
 $check( 'button maps su sizes and styles', false !== strpos( $btn, 'ilus-btn--ghost' ) && false !== strpos( $btn, 'ilus-btn--l' ) );
 $check( 'button text not double wrapped', false !== strpos( $btn, '<span>Go</span>' ) );
 
+$callout = do_shortcode( '[ilu_text_callout type="success" animation="wave" background="#237742" radius="12"]Готово &amp; проверено[/ilu_text_callout]' );
+$check( 'text callout renders its type, motion and custom appearance', false !== strpos( $callout, 'ilus-text-callout--success ilus-text-callout--filled' ) && false !== strpos( $callout, 'data-ilus-text-motion="wave"' ) && false !== strpos( $callout, '--ilus-text-bg:#237742;--ilus-text-radius:12px;' ) && false !== strpos( $callout, 'Готово &amp; проверено' ) );
+$callout = do_shortcode( '[ilu_text_callout type="bad" animation="bad" fill="no" background="red" radius="30"]<b>Текст</b>[/ilu_text_callout]' );
+$check( 'text callout falls back to info and works without fill or motion', '<span class="ilus-text-callout ilus-text-callout--info">Текст</span>' === $callout );
+$check( 'empty text callout renders nothing', '' === do_shortcode( '[ilu_text_callout]' ) );
+
 $tabs = do_shortcode( '[ilu_tabs active="2"][ilu_tab title="A"]one[/ilu_tab][ilu_tab title="B"]two[/ilu_tab][/ilu_tabs]' );
 $check( 'tabs build two tab buttons', 2 === substr_count( $tabs, 'role="tab"' ) );
 $check( 'second tab active', 1 === preg_match( '#aria-selected="true"[^>]*>B<#', $tabs ) );
@@ -127,7 +133,8 @@ if ( ! function_exists( 'ilus_schema' ) && file_exists( ILUS_DIR . '/inc/schema.
 	require_once ILUS_DIR . '/inc/schema.php';
 }
 $schema = function_exists( 'ilus_schema' ) ? ilus_schema() : array();
-$check( 'schema has 22 entries', 22 === count( $schema ) );
+$check( 'schema has 23 entries', 23 === count( $schema ) );
+$check( 'text callout offers four types and eight animations plus no motion', 4 === count( $schema['text_callout']['fields']['type']['options'] ) && 9 === count( $schema['text_callout']['fields']['animation']['options'] ) );
 $check( 'app is in the actions group', isset( $schema['app'] ) && 'actions' === $schema['app']['group'] );
 $bad = array();
 foreach ( $schema as $tag => $e ) {
@@ -161,6 +168,8 @@ $check( 'preview renders own tags', $own && false !== strpos( ilus_render_own( '
 $check( 'shortcode tags restored after preview', shortcode_exists( 'gallery' ) );
 $check( 'preview document links module css', $own && false !== strpos( ilus_preview_document( ilus_render_own( '[ilu_spoiler]x[/ilu_spoiler]' ) ), 'shortcodes.css' ) );
 $check( 'preview document has the slider script when a slider renders', $own && false !== strpos( ilus_preview_document( ilus_render_own( '[ilu_text_slider][ilu_text_slide]a[/ilu_text_slide][ilu_text_slide]b[/ilu_text_slide][/ilu_text_slider]' ) ), 'slider.js' ) );
+$callout_preview = $own ? ilus_preview_document( ilus_render_own( '[ilu_text_callout animation="pulse"]Привет[/ilu_text_callout]' ) ) : '';
+$check( 'builder preview renders the text motion and includes the script', false !== strpos( $callout_preview, 'data-ilus-text-motion="pulse"' ) && false !== strpos( $callout_preview, 'shortcodes.js' ) );
 $check( 'block registered', WP_Block_Type_Registry::get_instance()->is_registered( 'iluhin/shortcode' ) );
 $check( 'preview needs a nonce', false === check_ajax_referer( 'ilus_preview', false, false ) );
 

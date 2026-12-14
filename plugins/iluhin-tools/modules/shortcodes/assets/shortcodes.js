@@ -100,3 +100,80 @@
     x0 = null;
   });
 })();
+
+/* Iluhin Shortcodes: animate a short phrase once when it comes into view. */
+(() => {
+  const callouts = document.querySelectorAll("[data-ilus-text-motion]");
+  if (!callouts.length || typeof Intl.Segmenter !== "function" || !Element.prototype.animate) return;
+
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+  const transforms = (...values) => values.map((transform) => ({ transform }));
+  const effects = {
+    flip: transforms("perspective(8em) rotateX(0deg)", "perspective(8em) rotateX(360deg)"),
+    wave: transforms("none", "scale(1.25)", "none"),
+    pulse: transforms("none", "scale(.9)", "scale(1.12)", "none"),
+    bounce: transforms("none", "translateY(-.28em)", "none", "translateY(-.11em)", "none"),
+    swing: transforms("none", "rotate(-16deg)", "rotate(12deg)", "rotate(-6deg)", "none"),
+    glide: transforms("translateX(-.2em)", "translateX(.08em)", "none"),
+    fade: [{ opacity: 1 }, { opacity: .25 }, { opacity: 1 }],
+    shake: transforms("none", "translateX(-.09em)", "translateX(.09em)", "translateX(-.05em)", "none"),
+  };
+
+  const play = (callout) => {
+    const effect = callout.dataset.ilusTextMotion;
+    const frames = effects[effect];
+    if (reducedMotion.matches || !Array.isArray(frames)) return;
+
+    const text = callout.textContent;
+    const source = document.createElement("span");
+    source.className = "ilus-text-callout__source";
+    source.textContent = text;
+
+    const visual = document.createElement("span");
+    visual.className = "ilus-text-callout__motion";
+    visual.setAttribute("aria-hidden", "true");
+    const letters = [];
+    text.split(/( +)/).filter(Boolean).forEach((part) => {
+      if (part.startsWith(" ")) {
+        visual.append(part);
+        return;
+      }
+      const word = document.createElement("span");
+      word.className = "ilus-text-callout__word";
+      for (const { segment } of graphemes.segment(part)) {
+        const letter = document.createElement("span");
+        letter.className = "ilus-text-callout__letter";
+        letter.textContent = segment;
+        word.append(letter);
+        letters.push(letter);
+      }
+      visual.append(word);
+    });
+
+    callout.replaceChildren(source, visual);
+    const pulse = effect === "pulse";
+    const stagger = pulse ? 0 : Math.min(45, 850 / Math.max(1, letters.length - 1));
+    const animations = letters.map((letter, index) => letter.animate(frames, {
+      duration: 650,
+      delay: index * stagger,
+      iterations: pulse ? 2 : 1,
+      easing: "ease-in-out",
+    }).finished);
+
+    Promise.allSettled(animations).then(() => callout.replaceChildren(...source.childNodes));
+  };
+
+  if (typeof IntersectionObserver !== "function") {
+    callouts.forEach(play);
+    return;
+  }
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(({ target, isIntersecting }) => {
+      if (!isIntersecting) return;
+      observer.unobserve(target);
+      play(target);
+    });
+  });
+  callouts.forEach((callout) => observer.observe(callout));
+})();
