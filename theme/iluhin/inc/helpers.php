@@ -233,8 +233,9 @@ function iluhin_freelance_badge() {
 	$s  = iluhin_get( 'about' );
 	$on = 'off' !== ( isset( $s['freelance'] ) ? $s['freelance'] : 'on' );
 	return sprintf(
-		'<p class="avail avail--%s glass"><span class="avail__dot" aria-hidden="true"></span><small>Фриланс</small><b>%s</b></p>',
+		'<p class="avail avail--%s avail--%s"><span class="avail__dot" aria-hidden="true"></span><span class="avail__t"><small>Фриланс</small><b>%s</b></span></p>',
 		$on ? 'on' : 'off',
+		esc_attr( isset( $s['freelance_look'] ) ? $s['freelance_look'] : 'pill' ),
 		esc_html( $on ? $s['freelance_on'] : $s['freelance_off'] )
 	);
 }
@@ -289,12 +290,13 @@ function iluhin_form_topics() {
 
 /** Side of the blog sidebar on this page, 'left' or 'right', or '' when there is none. */
 function iluhin_blog_side() {
-	$side = iluhin_get( 'blog', 'sidebar' );
+	// posts have their own setting, the blog list, rubrics and search share the other
+	$side = iluhin_get( 'blog', is_singular( 'post' ) ? 'sidebar_post' : 'sidebar' );
 	if ( ! in_array( $side, array( 'left', 'right' ), true ) ) {
 		return '';
 	}
 	if ( is_singular( 'post' ) ) {
-		return iluhin_get( 'blog', 'sidebar_posts' ) ? $side : '';
+		return $side;
 	}
 	return is_home() || is_search() || is_category() || is_tag() || is_date() || is_author() || is_page_template( 'page-blog.php' ) || is_page( 'blog' ) ? $side : '';
 }

@@ -1462,6 +1462,29 @@ html.has-modal { overflow: hidden; }
 }
 @keyframes avail-pulse { from { opacity: .6; scale: 1; } to { opacity: 0; scale: 3; } }
 .cvhero .avail { margin: 22px 0 0; }
+/* freelance badge looks; --st is the status colour */
+.avail { --st: #4cc38a; }
+.avail--off { --st: var(--dim); }
+.avail__t { display: contents; }
+.avail--pill { padding: 8px 18px 8px 14px; border: 1px solid color-mix(in oklab, var(--st) 38%, transparent); background: color-mix(in oklab, var(--st) 11%, var(--bg2)); }
+.avail--pill small { color: color-mix(in oklab, var(--st) 70%, var(--ink)); }
+.avail--tag { gap: 0; padding: 0; border-radius: 10px; overflow: hidden; border: 1px solid color-mix(in oklab, var(--st) 50%, transparent); background: color-mix(in oklab, var(--bg2) 85%, transparent); }
+.avail--tag .avail__dot { display: none; }
+.avail--tag small { align-self: stretch; display: flex; align-items: center; padding: 9px 12px; background: var(--st); color: #0c1a12; letter-spacing: .14em; }
+.avail--off.avail--tag small { color: var(--bg); }
+.avail--tag b { padding: 9px 14px; }
+.avail--signal { padding: 0; gap: 14px; font-size: 16px; }
+.avail--signal .avail__dot { width: 12px; height: 12px; }
+.avail--signal .avail__t, .avail--ticket .avail__t { display: flex; flex-direction: column; gap: 4px; }
+.avail--signal b { color: color-mix(in oklab, var(--st) 78%, var(--ink)); font-weight: 600; }
+.avail--off.avail--signal b { color: var(--soft); }
+.avail--ticket { padding: 11px 20px 11px 16px; border-radius: 14px; border: 1px solid var(--line); border-left: 3px solid var(--st); background: color-mix(in oklab, var(--bg2) 70%, transparent); }
+.avail--ticket b { font-size: 15px; }
+.avail--neon { padding: 8px 18px 8px 14px; border: 1px solid var(--st); background: color-mix(in oklab, var(--st) 7%, transparent); box-shadow: 0 0 22px -6px color-mix(in oklab, var(--st) 70%, transparent), inset 0 0 14px -8px var(--st); }
+.avail--neon small, .avail--neon b { color: color-mix(in oklab, var(--st) 78%, var(--ink)); }
+.avail--neon b { text-shadow: 0 0 12px color-mix(in oklab, var(--st) 55%, transparent); }
+.avail--off.avail--neon { box-shadow: none; }
+.avail--off.avail--neon b { text-shadow: none; color: var(--soft); }
 
 /* ---------- services page: header with numbers, quick links, a numbered block per service ---------- */
 .spage { max-width: 1180px; }

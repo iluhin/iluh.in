@@ -67,6 +67,23 @@ function iluhin_upgrade_plans() {
 }
 add_action( 'init', 'iluhin_upgrade_plans' );
 
+/**
+ * One-time move from "Сайдбар и внутри записей" (a checkbox that copied the blog side) to its
+ * own side for posts, so a saved site keeps showing posts as before.
+ */
+function iluhin_upgrade_post_sidebar() {
+	$saved = get_option( ILUHIN_OPTION, array() );
+	if ( empty( $saved['blog'] ) || ! is_array( $saved['blog'] ) || isset( $saved['blog']['sidebar_post'] ) ) {
+		return;
+	}
+	$list = isset( $saved['blog']['sidebar'] ) ? $saved['blog']['sidebar'] : 'off';
+	$on   = ! isset( $saved['blog']['sidebar_posts'] ) || ! empty( $saved['blog']['sidebar_posts'] ); // the old box was on by default
+	$saved['blog']['sidebar_post'] = $on && in_array( $list, array( 'left', 'right' ), true ) ? $list : 'off';
+	unset( $saved['blog']['sidebar_posts'] );
+	update_option( ILUHIN_OPTION, $saved );
+}
+add_action( 'init', 'iluhin_upgrade_post_sidebar' );
+
 /** One-time move from the old loader checkbox to the preloader style: off stays off. */
 function iluhin_upgrade_preloader() {
 	if ( get_option( 'iluhin_preloader_v1' ) ) {
