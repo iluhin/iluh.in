@@ -65,6 +65,20 @@ function iluhin_tariff_fields() {
 			'label' => 'Текст под ценой',
 			'help'  => 'Пара предложений о тарифе. Пусто: первый абзац текста страницы или её отрывок.',
 		),
+		'look'  => array(
+			'type'    => 'select',
+			'label'   => 'Вид слайдера «Примеры»',
+			'default' => 'band',
+			'pics'    => true,
+			'options' => array(
+				'band'   => 'Лента',
+				'over'   => 'Поверх картинки',
+				'thumbs' => 'С превью',
+				'peek'   => 'Соседи видны',
+				'window' => 'Окно браузера',
+			),
+			'help'    => 'Лента: подпись и стрелки под картинкой. Поверх: стрелки и подпись на самой картинке. С превью: ряд маленьких картинок снизу. Соседи видны: края соседних слайдов по бокам. Окно браузера: слайдер в рамке окна, подпись в адресной строке.',
+		),
 		'shots' => array(
 			'type'   => 'repeater',
 			'label'  => 'Скриншоты',
@@ -92,8 +106,10 @@ function iluhin_tariff_clean( $raw ) {
 			);
 		}
 	}
+	$looks = iluhin_tariff_fields()['look']['options'];
 	return array(
 		'lead'  => sanitize_textarea_field( isset( $raw['lead'] ) ? (string) $raw['lead'] : '' ),
+		'look'  => isset( $raw['look'] ) && isset( $looks[ $raw['look'] ] ) ? (string) $raw['look'] : 'band',
 		'shots' => $shots,
 	);
 }

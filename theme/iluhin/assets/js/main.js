@@ -420,31 +420,64 @@
     if (go.dataset.when) bar.textContent += ` · ${go.dataset.when}`;
   });
 
-  // tariff page sliders: a scroll-snap strip of full-width slides with arrows, dots and an optional autoplay
+  // tariff page sliders: a scroll-snap strip with arrows, dots, a caption, thumbnails and an optional autoplay
   $$("[data-slider]").forEach((root) => {
-    const track = root.querySelector("[data-track]"), total = track.children.length;
-    const dots = root.querySelector("[data-dots]"), count = root.querySelector("[data-count]");
+    const track = root.querySelector("[data-track]"), slides = [...track.children], total = slides.length;
+    const dots = root.querySelector("[data-dots]"), count = root.querySelector("[data-count]"), cap = root.querySelector("[data-caption]");
+    const thumbs = [...(root.querySelector("[data-thumbs]")?.children || [])];
     if (total < 2 || !dots) return;
-    const now = () => Math.round(track.scrollLeft / track.clientWidth);
-    const go = (i) => track.scrollTo({ left: ((i + total) % total) * track.clientWidth, behavior: reduced ? "instant" : "smooth" });
-    const marks = [...track.children].map((_, i) => {
+    // the slide whose centre is nearest the strip's centre; slides may be narrower than the strip
+    const mid = (el) => el.offsetLeft + el.offsetWidth / 2;
+    const now = () => {
+      const c = track.scrollLeft + track.clientWidth / 2;
+      return slides.reduce((best, s, i) => (Math.abs(mid(s) - c) < Math.abs(mid(slides[best]) - c) ? i : best), 0);
+    };
+    const go = (i) => {
+      const s = slides[(i + total) % total];
+      track.scrollTo({ left: mid(s) - track.clientWidth / 2, behavior: reduced ? "instant" : "smooth" });
+    };
+    const marks = slides.map((_, i) => {
       const b = document.createElement("button");
       b.type = "button";
       b.setAttribute("aria-label", `${root.dataset.what || ""} ${i + 1}`.trim());
       b.addEventListener("click", () => go(i));
       return dots.appendChild(b);
     });
+    thumbs.forEach((b, i) => b.addEventListener("click", () => go(i)));
+    let shown = -1;
     const tell = () => {
       const at = now();
+      if (at === shown) return;
+      shown = at;
       marks.forEach((b, i) => b.setAttribute("aria-current", String(i === at)));
+      thumbs.forEach((b, i) => b.setAttribute("aria-current", String(i === at)));
+      slides.forEach((s, i) => s.classList.toggle("is-on", i === at));
       if (count) count.textContent = `${at + 1} / ${total}`;
+      if (cap) {
+        const n = document.createElement("b"), t = document.createElement("span");
+        n.textContent = String(at + 1).padStart(2, "0");
+        t.textContent = slides[at].dataset.cap || "";
+        cap.replaceChildren(n, t);
+        cap.classList.remove("is-new");
+        void cap.offsetWidth; // restarts the fade
+        cap.classList.add("is-new");
+      }
     };
     root.querySelector("[data-prev]").addEventListener("click", () => go(now() - 1));
     root.querySelector("[data-next]").addEventListener("click", () => go(now() + 1));
     track.addEventListener("scroll", tell, { passive: true });
+    addEventListener("resize", () => { shown = -1; tell(); }, { passive: true });
     track.addEventListener("keydown", (e) => {
       if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); go(now() + (e.key === "ArrowRight" ? 1 : -1)); }
     });
+    // a side slide peeking in is brought to the middle first; only the middle one opens the viewer
+    track.addEventListener("click", (e) => {
+      const s = e.target.closest("[data-track] > *");
+      if (!s || s.classList.contains("is-on")) return;
+      e.preventDefault();
+      e.stopPropagation();
+      go(slides.indexOf(s));
+    }, true);
     tell();
     const ms = Number(root.dataset.auto);
     if (!ms || reduced) return;

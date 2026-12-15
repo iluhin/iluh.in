@@ -140,13 +140,21 @@ $head = static function ( $key, $title ) use ( $blocks ) {
 		<section class="cvs">
 			<?php $head( 'shots', 'Примеры' ); ?>
 			<div class="cvs__body">
-				<div class="tslider" data-slider data-what="Пример">
+				<div class="tslider tslider--<?php echo esc_attr( $meta['look'] ); ?>" data-slider data-what="Пример">
 					<ul class="tshots" data-track tabindex="0" aria-label="Примеры сайтов, листаются вбок">
 						<?php foreach ( $shots as $i => $shot ) : ?>
-							<li><button type="button" class="tshots__open" data-shot="<?php echo (int) $i; ?>" aria-label="<?php echo esc_attr( sprintf( 'Открыть пример %d из %d', $i + 1, count( $shots ) ) . ( $shot[1] ? ': ' . $shot[1] : '' ) ); ?>"><img src="<?php echo esc_url( $shot[0] ); ?>" alt="" loading="lazy" decoding="async"></button><?php echo $shot[1] ? '<p class="tshots__cap">' . esc_html( $shot[1] ) . '</p>' : ''; // phpcs:ignore -- escaped ?></li>
+							<li data-cap="<?php echo esc_attr( $shot[1] ); ?>"><button type="button" class="tshots__open" data-shot="<?php echo (int) $i; ?>" aria-label="<?php echo esc_attr( sprintf( 'Открыть пример %d из %d', $i + 1, count( $shots ) ) . ( $shot[1] ? ': ' . $shot[1] : '' ) ); ?>"><img src="<?php echo esc_url( $shot[0] ); ?>" alt="" loading="lazy" decoding="async"></button></li>
 						<?php endforeach; ?>
 					</ul>
+					<p class="tslider__cap" data-caption aria-live="polite"></p>
 					<?php $slider_nav( 'пример' ); ?>
+					<?php if ( 'thumbs' === $meta['look'] ) : ?>
+						<div class="tslider__thumbs" data-thumbs>
+							<?php foreach ( $shots as $i => $shot ) : ?>
+								<button type="button" aria-label="<?php echo esc_attr( sprintf( 'Пример %d', $i + 1 ) ); ?>"><img src="<?php echo esc_url( $shot[0] ); ?>" alt="" loading="lazy" decoding="async"></button>
+							<?php endforeach; ?>
+						</div>
+					<?php endif; ?>
 				</div>
 			</div>
 		</section>

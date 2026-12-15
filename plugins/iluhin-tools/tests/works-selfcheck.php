@@ -137,7 +137,9 @@ if ( function_exists( 'iluhin_tariff_relink' ) ) {
 	$clean = iluhin_tariff_clean( array( 'lead' => '<b>hi</b>', 'shots' => array( array( 'image' => '7' ), array( 'image' => '0', 'title' => 'no image' ), 'junk' ) ) );
 	$check( 'tariff: a screenshot without caption is kept', array( array( 'title' => '', 'image' => 7 ) ) === $clean['shots'] );
 	$check( 'tariff: lead is plain text', 'hi' === $clean['lead'] );
-	$check( 'tariff: junk meta is empty', array( 'lead' => '', 'shots' => array() ) === iluhin_tariff_clean( 'x' ) );
+	$check( 'tariff: junk meta is empty', array( 'lead' => '', 'look' => 'band', 'shots' => array() ) === iluhin_tariff_clean( 'x' ) );
+	$check( 'tariff: a known slider look is kept', 'peek' === iluhin_tariff_clean( array( 'look' => 'peek' ) )['look'] );
+	$check( 'tariff: an unknown slider look falls back', 'band' === iluhin_tariff_clean( array( 'look' => 'evil' ) )['look'] );
 }
 
 echo $fails ? "\n{$fails} failed\n" : "\nall passed\n";

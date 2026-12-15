@@ -1383,7 +1383,80 @@ html.has-modal { overflow: hidden; }
 .tinc__next:hover { text-decoration: underline; text-underline-offset: 4px; }
 .tshots { list-style: none; display: grid; grid-auto-flow: column; grid-auto-columns: 100%; margin: 0; padding: 0; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: 14px; }
 .tshots::-webkit-scrollbar, .trev__track::-webkit-scrollbar { display: none; }
-.tshots__cap { margin: 10px 2px 0; font-size: 14px; color: var(--soft); }
+.tslider { position: relative; }
+.tslider [data-track] { position: relative; }
+.tshots > li { min-width: 0; }
+/* caption of the current slide: number and text, fades in on change */
+.tslider__cap { display: flex; align-items: baseline; gap: 14px; min-width: 0; margin: 0; }
+.tslider__cap:empty { display: none; }
+.tslider__cap b { flex: none; font: 600 clamp(26px, 2.4vw, 34px)/1 Oswald, sans-serif; color: var(--acc-ink); letter-spacing: .02em; }
+.tslider__cap span { min-width: 0; font-size: 18px; font-weight: 500; line-height: 1.35; color: var(--ink); }
+.tslider__cap span:empty { display: none; }
+.tslider__cap.is-new { animation: tcap .45s var(--ease) both; }
+@keyframes tcap { from { opacity: 0; translate: 0 6px; } }
+/* Лента: caption on the left under the picture, controls on the right */
+.tslider--band { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 18px 24px; }
+.tslider--band [data-track] { grid-column: 1 / -1; }
+.tslider--band .tslider__nav { margin: 0; }
+.tslider--band .tslider__dots { flex: none; }
+.tslider--band .tslider__count { display: none; }
+/* Поверх картинки: arrows on the sides, caption and dots on a dark gradient at the bottom */
+.tslider--over .tslider__nav { position: absolute; inset: 0; margin: 0; pointer-events: none; }
+.tslider--over .tslider__nav > * { pointer-events: auto; }
+.tslider--over .tslider__btn { position: absolute; top: 50%; translate: 0 -50%; border-color: rgba(255,255,255,.25); background: rgba(10,10,12,.45); color: #fff; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); opacity: .85; transition: opacity .25s, border-color .25s; }
+.tslider--over .tslider__btn[data-prev] { left: 16px; }
+.tslider--over .tslider__btn[data-next] { right: 16px; }
+.tslider--over:hover .tslider__btn { opacity: 1; }
+.tslider--over .tslider__dots { position: absolute; right: 20px; bottom: 16px; flex: none; }
+.tslider--over .tslider__dots button::before { background: rgba(255,255,255,.45); }
+.tslider--over .tslider__dots button[aria-current="true"]::before { background: var(--acc); }
+.tslider--over .tslider__count { position: absolute; top: 14px; right: 16px; padding: 5px 11px; border-radius: 999px; background: rgba(10,10,12,.5); color: #fff; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.tslider--over .tslider__cap { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; padding: 60px 140px 18px 22px; border-radius: 0 0 14px 14px; background: linear-gradient(transparent, rgba(8,8,10,.82)); pointer-events: none; }
+.tslider--over .tslider__cap span { color: #fff; }
+.tslider--over .tslider__dots { z-index: 2; }
+/* С превью: caption and arrows in a row, thumbnails under them */
+.tslider--thumbs { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px 24px; }
+.tslider--thumbs [data-track], .tslider--thumbs .tslider__thumbs { grid-column: 1 / -1; }
+.tslider--thumbs .tslider__nav { margin: 0; }
+.tslider--thumbs .tslider__dots { display: none; }
+.tslider__thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
+.tslider__thumbs button { padding: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: none; cursor: pointer; opacity: .55; transition: opacity .25s, border-color .25s, translate .25s var(--ease); }
+.tslider__thumbs button:hover { opacity: .85; }
+.tslider__thumbs button[aria-current="true"] { opacity: 1; border-color: var(--acc); translate: 0 -2px; }
+.tslider__thumbs img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top center; }
+/* Соседи видны: the middle slide is large, the neighbours peek in dimmed */
+.tslider--peek .tshots { grid-auto-columns: 100%; gap: 16px; padding-inline: 11%; scroll-padding-inline: 11%; border-radius: 0; }
+.tslider--peek .tshots > li { scroll-snap-align: center; opacity: .38; scale: .92; transition: opacity .45s, scale .45s var(--ease); }
+.tslider--peek .tshots > li.is-on { opacity: 1; scale: 1; }
+.tslider--peek .tshots > li:not(.is-on) .tshots__open { cursor: pointer; }
+.tslider--peek { display: grid; justify-items: center; gap: 16px; }
+.tslider--peek .tslider__cap { justify-content: center; text-align: center; }
+.tslider--peek .tslider__nav { margin: 0; }
+.tslider--peek .tslider__dots { flex: none; }
+.tslider--peek .tslider__count { display: none; }
+/* Окно браузера: the slider sits in a window frame, the caption reads like the address bar */
+.tslider--window { overflow: hidden; padding-top: 44px; border-radius: 16px; border: 1px solid var(--glass-b); background: var(--bg2); box-shadow: 0 40px 80px -40px rgba(0,0,0,.7); }
+.tslider--window::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 44px; border-bottom: 1px solid var(--line); background: radial-gradient(circle 5px at 20px 50%, #ff5f57 98%, transparent) , radial-gradient(circle 5px at 38px 50%, #febc2e 98%, transparent), radial-gradient(circle 5px at 56px 50%, #28c840 98%, transparent), color-mix(in oklab, var(--bg) 70%, transparent); }
+.tslider--window .tshots, .tslider--window .tshots__open { border-radius: 0; border: 0; }
+.tslider--window .tslider__cap { position: absolute; top: 8px; left: 50%; translate: -50% 0; max-width: calc(100% - 180px); padding: 5px 16px; border-radius: 8px; background: color-mix(in oklab, var(--bg) 55%, var(--bg2)); border: 1px solid var(--line); gap: 8px; align-items: center; white-space: nowrap; }
+.tslider--window .tslider__cap.is-new { animation: none; }
+.tslider--window .tslider__cap b { font-size: 13px; letter-spacing: .08em; }
+.tslider--window .tslider__cap span { overflow: hidden; text-overflow: ellipsis; font-size: 13px; color: var(--soft); }
+.tslider--window .tslider__nav { margin: 0; padding: 12px 14px; border-top: 1px solid var(--line); }
+@media (max-width: 640px) {
+  .tslider--band, .tslider--thumbs { grid-template-columns: minmax(0, 1fr); }
+  .tslider--band .tslider__nav { justify-content: space-between; }
+  .tslider--over .tslider__cap { position: static; padding: 12px 0 0; background: none; }
+  .tslider--over .tslider__cap span { color: var(--ink); }
+  .tslider--over .tslider__nav { bottom: auto; aspect-ratio: 16 / 10; } /* covers only the picture, the caption sits below */
+  .tslider--over .tslider__dots { left: 0; right: 0; bottom: 8px; justify-content: center; }
+  .tslider--over .tslider__btn { width: 34px; height: 34px; }
+  .tslider--over .tslider__btn[data-prev] { left: 8px; }
+  .tslider--over .tslider__btn[data-next] { right: 8px; }
+  .tslider--peek .tshots { grid-auto-columns: 100%; gap: 10px; padding-inline: 8%; scroll-padding-inline: 8%; }
+  .tslider--window .tslider__cap { max-width: calc(100% - 96px); left: auto; right: 10px; translate: none; }
+  .tslider__thumbs { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+}
 .tshots li { scroll-snap-align: start; }
 .tshots__open { display: block; width: 100%; padding: 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: none; cursor: zoom-in; }
 .tshots img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top center; transition: transform .8s var(--ease); }
