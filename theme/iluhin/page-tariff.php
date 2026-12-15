@@ -32,16 +32,40 @@ $own    = array();
 foreach ( $meta['shots'] as $row ) {
 	$src = wp_get_attachment_image_url( $row['image'], 'large' );
 	if ( $src ) {
-		$own[] = array( $src, $row['title'] );
+		$own[] = array( $src, $row['title'], wp_get_attachment_image_url( $row['image'], 'full' ) );
 	}
 }
-$shots = $own ? $own : array_map( static fn( $src ) => array( $src, '' ), $legacy ? $legacy['shots'] : array() );
+// each shot: picture, caption, full size for the viewer
+$shots = $own ? $own : array_map( static fn( $src ) => array( $src, '', $src ), $legacy ? $legacy['shots'] : array() );
 $text  = $legacy ? $legacy['text'] : array();
 $lead  = '' !== $meta['lead'] ? $meta['lead'] : ( $text ? array_shift( $text ) : get_the_excerpt() );
 $topic  = 'Тариф «' . $plan['name'] . '»';
 $back   = iluhin_url( '/#prices' );
 
-$reviews = array_slice( array_values( array_filter( (array) iluhin_get( 'reviews', 'items' ), static fn( $r ) => ! empty( $r['text'] ) ) ), 0, 3 );
+// three reviews picked at random on each visit, the rest turn in a slider card after them
+$pool    = array_values( array_filter( (array) iluhin_get( 'reviews', 'items' ), static fn( $r ) => ! empty( $r['text'] ) ) );
+$picked  = $pool ? (array) array_rand( $pool, min( 3, count( $pool ) ) ) : array();
+shuffle( $picked );
+$reviews = array_map( static fn( $k ) => $pool[ $k ], $picked );
+$rest    = array_values( array_diff_key( $pool, array_flip( $picked ) ) );
+$review  = static function ( $r ) {
+	printf(
+		'<blockquote>%s</blockquote><p class="trev__who">%s<span><b>%s</b><small>%s</small></span></p>',
+		esc_html( wp_trim_words( $r['text'], 40 ) ),
+		iluhin_face( $r, 40 ), // phpcs:ignore -- escaped inside
+		esc_html( $r['name'] ),
+		esc_html( $r['company'] )
+	);
+};
+/** Arrows, dots and a counter under a slider; the dots are added by main.js. */
+$slider_nav = static function ( $what ) {
+	printf(
+		'<div class="tslider__nav"><button type="button" class="tslider__btn" data-prev aria-label="%1$s">%3$s</button><span class="tslider__dots" data-dots></span><span class="tslider__count" data-count aria-live="polite"></span><button type="button" class="tslider__btn" data-next aria-label="%2$s">%3$s</button></div>',
+		esc_attr( 'Предыдущий ' . $what ),
+		esc_attr( 'Следующий ' . $what ),
+		iluhin_icon( 'arrow-right' ) // phpcs:ignore -- fixed markup
+	);
+};
 
 $blocks = array_keys(
 	array_filter(
@@ -116,11 +140,14 @@ $head = static function ( $key, $title ) use ( $blocks ) {
 		<section class="cvs">
 			<?php $head( 'shots', 'Примеры' ); ?>
 			<div class="cvs__body">
-				<ul class="tshots" tabindex="0" aria-label="Примеры сайтов, лента листается вбок">
-					<?php foreach ( $shots as $i => $shot ) : ?>
-						<li><a href="<?php echo esc_url( $shot[0] ); ?>" target="_blank" rel="noopener" aria-label="<?php echo esc_attr( $shot[1] ? $shot[1] : sprintf( 'Пример %d в полном размере', $i + 1 ) ); ?>"><img src="<?php echo esc_url( $shot[0] ); ?>" alt="" loading="lazy" decoding="async"></a></li>
-					<?php endforeach; ?>
-				</ul>
+				<div class="tslider" data-slider data-what="Пример">
+					<ul class="tshots" data-track tabindex="0" aria-label="Примеры сайтов, листаются вбок">
+						<?php foreach ( $shots as $i => $shot ) : ?>
+							<li><button type="button" class="tshots__open" data-shot="<?php echo (int) $i; ?>" aria-label="<?php echo esc_attr( sprintf( 'Открыть пример %d из %d', $i + 1, count( $shots ) ) . ( $shot[1] ? ': ' . $shot[1] : '' ) ); ?>"><img src="<?php echo esc_url( $shot[0] ); ?>" alt="" loading="lazy" decoding="async"></button><?php echo $shot[1] ? '<p class="tshots__cap">' . esc_html( $shot[1] ) . '</p>' : ''; // phpcs:ignore -- escaped ?></li>
+						<?php endforeach; ?>
+					</ul>
+					<?php $slider_nav( 'пример' ); ?>
+				</div>
 			</div>
 		</section>
 	<?php endif; ?>
@@ -146,11 +173,20 @@ $head = static function ( $key, $title ) use ( $blocks ) {
 			<div class="cvs__body">
 				<ul class="trev">
 					<?php foreach ( $reviews as $r ) : ?>
-						<li data-r>
-							<blockquote><?php echo esc_html( wp_trim_words( $r['text'], 40 ) ); ?></blockquote>
-							<p class="trev__who"><?php echo iluhin_face( $r, 40 ); // phpcs:ignore -- escaped inside ?><span><b><?php echo esc_html( $r['name'] ); ?></b><small><?php echo esc_html( $r['company'] ); ?></small></span></p>
-						</li>
+						<li data-r><?php $review( $r ); ?></li>
 					<?php endforeach; ?>
+					<?php if ( $rest ) : ?>
+						<li class="trev__more tslider" data-r data-slider data-what="Отзыв" data-auto="7000">
+							<ul class="trev__track" data-track tabindex="0" aria-label="Ещё отзывы, листаются вбок">
+								<?php foreach ( $rest as $r ) : ?>
+									<li><?php $review( $r ); ?></li>
+								<?php endforeach; ?>
+							</ul>
+							<?php if ( count( $rest ) > 1 ) : ?>
+								<?php $slider_nav( 'отзыв' ); ?>
+							<?php endif; ?>
+						</li>
+					<?php endif; ?>
 				</ul>
 			</div>
 		</section>
@@ -190,6 +226,21 @@ $head = static function ( $key, $title ) use ( $blocks ) {
 		</div>
 		<a class="btn btn--acc" href="#discuss" data-discuss="<?php echo esc_attr( $topic ); ?>">Обсудить тариф <?php echo iluhin_icon( 'arrow-right' ); // phpcs:ignore ?></a>
 	</section>
+	<?php if ( $shots ) : ?>
+		<dialog class="mdl mdl--shots" id="shotDlg" aria-label="Примеры">
+			<div class="shots__strip" tabindex="-1">
+				<?php foreach ( $shots as $shot ) : ?>
+					<figure><img src="<?php echo esc_url( $shot[2] ); ?>" alt="<?php echo esc_attr( $shot[1] ); ?>" loading="lazy" decoding="async"></figure>
+				<?php endforeach; ?>
+			</div>
+			<button type="button" class="mdl__x glass" data-close aria-label="Закрыть"><?php echo iluhin_icon( 'x' ); // phpcs:ignore ?></button>
+			<?php if ( count( $shots ) > 1 ) : ?>
+				<span class="shots__count glass" aria-live="polite"></span>
+				<button type="button" class="wdlg__step wdlg__step--prev glass" data-go="-1" aria-label="Предыдущая картинка"><?php echo iluhin_icon( 'arrow-right' ); // phpcs:ignore ?></button>
+				<button type="button" class="wdlg__step wdlg__step--next glass" data-go="1" aria-label="Следующая картинка"><?php echo iluhin_icon( 'arrow-right' ); // phpcs:ignore ?></button>
+			<?php endif; ?>
+		</dialog>
+	<?php endif; ?>
 </article>
 <?php
 get_footer();

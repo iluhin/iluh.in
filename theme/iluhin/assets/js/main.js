@@ -420,6 +420,41 @@
     if (go.dataset.when) bar.textContent += ` · ${go.dataset.when}`;
   });
 
+  // tariff page sliders: a scroll-snap strip of full-width slides with arrows, dots and an optional autoplay
+  $$("[data-slider]").forEach((root) => {
+    const track = root.querySelector("[data-track]"), total = track.children.length;
+    const dots = root.querySelector("[data-dots]"), count = root.querySelector("[data-count]");
+    if (total < 2 || !dots) return;
+    const now = () => Math.round(track.scrollLeft / track.clientWidth);
+    const go = (i) => track.scrollTo({ left: ((i + total) % total) * track.clientWidth, behavior: reduced ? "instant" : "smooth" });
+    const marks = [...track.children].map((_, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.setAttribute("aria-label", `${root.dataset.what || ""} ${i + 1}`.trim());
+      b.addEventListener("click", () => go(i));
+      return dots.appendChild(b);
+    });
+    const tell = () => {
+      const at = now();
+      marks.forEach((b, i) => b.setAttribute("aria-current", String(i === at)));
+      if (count) count.textContent = `${at + 1} / ${total}`;
+    };
+    root.querySelector("[data-prev]").addEventListener("click", () => go(now() - 1));
+    root.querySelector("[data-next]").addEventListener("click", () => go(now() + 1));
+    track.addEventListener("scroll", tell, { passive: true });
+    track.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); go(now() + (e.key === "ArrowRight" ? 1 : -1)); }
+    });
+    tell();
+    const ms = Number(root.dataset.auto);
+    if (!ms || reduced) return;
+    // turns on its own, but waits while the pointer or focus is inside or the tab is hidden
+    let held = false;
+    ["pointerenter", "focusin"].forEach((t) => root.addEventListener(t, () => { held = true; }));
+    ["pointerleave", "focusout"].forEach((t) => root.addEventListener(t, () => { held = false; }));
+    setInterval(() => { if (!held && !document.hidden) go(now() + 1); }, ms);
+  });
+
   // work page: every picture opens the full-screen viewer; a scroll-snap strip gives swipe for free
   const sdlg = $("#shotDlg");
   if (sdlg) {
