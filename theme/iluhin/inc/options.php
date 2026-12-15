@@ -271,8 +271,11 @@ add_action( 'admin_init', 'iluhin_upgrade_resume_page' );
 
 /** The /tariffs/ page with all plans, made once if the site has none. */
 function iluhin_upgrade_tariffs_page() {
-	// the file check: a visit in the middle of an upload must not make a page without its template
-	if ( get_option( 'iluhin_tariffs_v1' ) || ! is_file( ILUHIN_DIR . '/page-tariffs.php' ) || ! add_option( 'iluhin_tariffs_v1', 1 ) ) {
+	// files are uploaded one by one: a visit in the middle must not spend the flag (v1 was lost that way)
+	if ( ! function_exists( 'iluhin_tariffs_page_id' ) || ! is_file( ILUHIN_DIR . '/page-tariffs.php' ) || ! is_file( ILUHIN_DIR . '/template-parts/plans.php' ) ) {
+		return;
+	}
+	if ( get_option( 'iluhin_tariffs_v2' ) || ! add_option( 'iluhin_tariffs_v2', 1 ) ) {
 		return;
 	}
 	if ( iluhin_tariffs_page_id() || get_page_by_path( 'tariffs' ) ) {
