@@ -168,6 +168,8 @@
 .ilu-seg--pics [data-v="peek"] span::before { background-image: linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)); background-size: 18px 16px, 4px 11px, 4px 11px; background-position: 8px 4px, 2px 6.5px, 28px 6.5px; }
 .ilu-seg--pics [data-v="window"] span::before { background-image: radial-gradient(circle 1.5px, var(--c) 98%, transparent), radial-gradient(circle 1.5px, var(--c) 98%, transparent), linear-gradient(var(--c), var(--c)); background-size: 4px 4px, 4px 4px, 28px 14px; background-position: 3px 2px, 8px 2px, 3px 7px; }
 .ilu-seg--pics [data-v="rows"] span::before { background-image: linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)); background-size: 27px 4px; background-position: 3px 3px, 3px 9.5px, 3px 16px; }
+.ilu-seg--pics [data-v="steps"] span::before { background-image: linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)); background-size: 8px 7px, 8px 12px, 8px 17px; background-position: 3px 13px, 13px 8px, 23px 3px; }
+.ilu-seg--pics [data-v="pick"] span::before { background-image: linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)); background-size: 8px 4px, 8px 4px, 8px 4px, 17px 16px; background-position: 3px 3px, 3px 9px, 3px 15px, 14px 3px; }
 .ilu-seg--swatch .ilu-seg__o span::before { content: ""; flex: none; width: 18px; height: 18px; border-radius: 50%; background: var(--sw); box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
 
 /* ---------- rebuilt layout: grouped side menu with search, fields on folding cards ---------- */

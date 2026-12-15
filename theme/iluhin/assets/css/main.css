@@ -1516,6 +1516,7 @@ html.has-modal { overflow: hidden; }
 .pplan__items .is-off { color: var(--dim, var(--soft)); opacity: .6; text-decoration: line-through; text-decoration-color: color-mix(in oklab, currentColor 50%, transparent); }
 .pplan__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: auto; }
 .pplan__acts .ptable__more { margin: 0; }
+.pplan__acts .btn { justify-content: center; }
 .pplans--cards .pplan__acts .btn { flex: 1 1 auto; }
 .pplans--rows .pplan { display: grid; grid-template-columns: minmax(130px, 170px) minmax(0, 1fr) auto; align-items: center; gap: 14px 24px; padding: 18px 22px; }
 .pplans--rows .pplan__items { display: flex; flex-wrap: wrap; gap: 6px; font-size: 13px; }
@@ -1536,6 +1537,41 @@ html.has-modal { overflow: hidden; }
   .pplans--cards::-webkit-scrollbar { display: none; }
   .pplans--cards .pplan { scroll-snap-align: start; }
 }
+/* steps: every next plan stands higher and lists what it adds */
+.pplans--steps { grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); align-items: stretch; }
+.pplans--steps .pplan { margin-top: calc((var(--n) - 1 - var(--i)) * 46px); }
+.pplans--steps .pplan__items .is-base { padding-bottom: 9px; border-bottom: 1px dashed var(--line); color: var(--soft); }
+.pplans--steps .pplan__acts .btn { flex: 1 1 auto; }
+@media (max-width: 1000px) {
+  .pplans--steps { grid-template-columns: minmax(0, 1fr); }
+  .pplans--steps .pplan { margin-top: 0; }
+}
+/* picker: plans on the left, the open one large on the right */
+.ppick { display: grid; grid-template-columns: minmax(210px, 270px) minmax(0, 1fr); gap: 14px; align-items: start; }
+.ppick__tabs { display: grid; gap: 10px; }
+.ppick__tabs button { padding: 18px 20px; border-radius: 18px; border: 1px solid var(--line); background: color-mix(in oklab, var(--bg2) 55%, transparent); color: var(--ink); text-align: left; cursor: pointer; transition: border-color .3s, background .3s; }
+.ppick__tabs button:hover { border-color: color-mix(in oklab, var(--acc) 55%, transparent); }
+.ppick__tabs button[aria-selected="true"] { border-color: var(--acc); background: color-mix(in oklab, var(--acc) 12%, transparent); }
+.ppick__tabs button[aria-selected="true"] .ptable__name { color: var(--acc-ink); }
+.ppick__tabs b { display: block; margin-top: 4px; font: 500 22px/1.1 Oswald, sans-serif; white-space: nowrap; }
+.ppick__panel { padding: 32px; border-radius: 24px; }
+.ppick__panel:not([hidden]) { display: grid; gap: 28px; animation: tcap .45s var(--ease); }
+.ppick__top.has-shot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 24px 32px; align-items: start; }
+.ppick__top h2 { margin: 0; font: 600 clamp(40px, 5vw, 68px)/1 Oswald, sans-serif; text-transform: uppercase; }
+.ppick__top .thero__price { margin-top: 14px; }
+.ppick__lead { margin-top: 16px; max-width: 60ch; line-height: 1.6; color: var(--soft); }
+.ppick .pplan__items { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px 24px; font-size: 15px; }
+.ppick .pplan__acts { margin: 0; }
+@media (max-width: 900px) {
+  .ppick { grid-template-columns: minmax(0, 1fr); }
+  .ppick__tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ppick__tabs button { padding: 14px 16px; }
+  .ppick__panel { padding: 22px 20px; }
+}
+@media (max-width: 640px) {
+  .ppick__top.has-shot, .ppick .pplan__items { grid-template-columns: minmax(0, 1fr); }
+}
+.tfpage__plans { padding-bottom: 40px; scroll-margin-top: calc(var(--f) + var(--g) + 70px); }
 @media (max-width: 900px) {
   .thero { grid-template-columns: 1fr; }
   .thero__shot { rotate: 0deg; }

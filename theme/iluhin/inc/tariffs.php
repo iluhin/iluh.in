@@ -172,6 +172,58 @@ function iluhin_tariff_legacy( $html ) {
 	);
 }
 
+/** What a tariff page shows besides the plan: rendered text, screenshots, lead, old-builder paragraphs. */
+function iluhin_tariff_page( $page_id ) {
+	$html   = apply_filters( 'the_content', get_post_field( 'post_content', $page_id ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
+	$legacy = iluhin_tariff_legacy( $html );
+	$meta   = iluhin_tariff_meta( $page_id );
+	$own    = array();
+	foreach ( $meta['shots'] as $row ) {
+		$src = wp_get_attachment_image_url( $row['image'], 'large' );
+		if ( $src ) {
+			$own[] = array( $src, $row['title'], wp_get_attachment_image_url( $row['image'], 'full' ) );
+		}
+	}
+	$text = $legacy ? $legacy['text'] : array();
+	$lead = '' !== $meta['lead'] ? $meta['lead'] : ( $text ? array_shift( $text ) : get_the_excerpt( $page_id ) );
+	return array(
+		'html'   => $html,
+		'legacy' => (bool) $legacy,
+		'text'   => $text,
+		'lead'   => $lead,
+		'look'   => $meta['look'],
+		// each shot: picture, caption, full size for the viewer
+		'shots'  => $own ? $own : array_map( static fn( $src ) => array( $src, '', $src ), $legacy ? $legacy['shots'] : array() ),
+	);
+}
+
+/** Id of the published page with all plans (page-tariffs.php), 0 if none. */
+function iluhin_tariffs_page_id() {
+	static $id = null;
+	if ( null === $id ) {
+		$found = get_posts(
+			array(
+				'post_type'   => 'page',
+				'post_status' => 'publish',
+				'numberposts' => 1,
+				'orderby'     => 'ID',
+				'order'       => 'ASC',
+				'fields'      => 'ids',
+				'meta_key'    => '_wp_page_template', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+				'meta_value'  => 'page-tariffs.php', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+			)
+		);
+		$id = $found ? (int) $found[0] : 0;
+	}
+	return $id;
+}
+
+/** Address of "all plans": their page, else the section on the front page. */
+function iluhin_tariffs_url() {
+	$id = iluhin_tariffs_page_id();
+	return $id ? get_permalink( $id ) : iluhin_url( '/#prices' );
+}
+
 /** Old builder pages fall back to page.php: show the plan's page instead. */
 add_filter(
 	'template_include',

@@ -488,6 +488,26 @@
     setInterval(() => { if (!held && !document.hidden) go(now() + 1); }, ms);
   });
 
+  // tariffs page, "Витрина": the plan tabs switch the open panel
+  $$("[data-pick]").forEach((root) => {
+    const tabs = [...root.querySelectorAll("[role=tab]")], panels = [...root.querySelectorAll("[role=tabpanel]")];
+    const show = (at) => {
+      tabs.forEach((t, i) => { t.setAttribute("aria-selected", String(i === at)); t.tabIndex = i === at ? 0 : -1; });
+      panels.forEach((p, i) => { p.hidden = i !== at; });
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener("click", () => show(i));
+      t.addEventListener("keydown", (e) => {
+        const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+        if (!step) return;
+        e.preventDefault();
+        const to = (i + step + tabs.length) % tabs.length;
+        show(to);
+        tabs[to].focus();
+      });
+    });
+  });
+
   // work page: every picture opens the full-screen viewer; a scroll-snap strip gives swipe for free
   const sdlg = $("#shotDlg");
   if (sdlg) {

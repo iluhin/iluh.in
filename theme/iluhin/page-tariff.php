@@ -25,22 +25,14 @@ $on    = array_filter( $items, static fn( $it ) => $it[1] );
 $off   = array_filter( $items, static fn( $it ) => ! $it[1] );
 $next  = isset( $plans[ $at + 1 ] ) && $at >= 0 ? $plans[ $at + 1 ] : null;
 
-$html   = apply_filters( 'the_content', get_post_field( 'post_content', get_queried_object_id() ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
-$legacy = iluhin_tariff_legacy( $html );
-$meta   = iluhin_tariff_meta( get_queried_object_id() );
-$own    = array();
-foreach ( $meta['shots'] as $row ) {
-	$src = wp_get_attachment_image_url( $row['image'], 'large' );
-	if ( $src ) {
-		$own[] = array( $src, $row['title'], wp_get_attachment_image_url( $row['image'], 'full' ) );
-	}
-}
-// each shot: picture, caption, full size for the viewer
-$shots = $own ? $own : array_map( static fn( $src ) => array( $src, '', $src ), $legacy ? $legacy['shots'] : array() );
-$text  = $legacy ? $legacy['text'] : array();
-$lead  = '' !== $meta['lead'] ? $meta['lead'] : ( $text ? array_shift( $text ) : get_the_excerpt() );
+$about  = iluhin_tariff_page( get_queried_object_id() );
+$html   = $about['html'];
+$legacy = $about['legacy'];
+$shots  = $about['shots'];
+$text   = $about['text'];
+$lead   = $about['lead'];
 $topic  = 'Тариф «' . $plan['name'] . '»';
-$back   = iluhin_url( '/#prices' );
+$back   = iluhin_tariffs_url();
 
 // three reviews picked at random on each visit, the rest turn in a slider card after them
 $pool    = array_values( array_filter( (array) iluhin_get( 'reviews', 'items' ), static fn( $r ) => ! empty( $r['text'] ) ) );
@@ -140,7 +132,7 @@ $head = static function ( $key, $title ) use ( $blocks ) {
 		<section class="cvs">
 			<?php $head( 'shots', 'Примеры' ); ?>
 			<div class="cvs__body">
-				<div class="tslider tslider--<?php echo esc_attr( $meta['look'] ); ?>" data-slider data-what="Пример">
+				<div class="tslider tslider--<?php echo esc_attr( $about['look'] ); ?>" data-slider data-what="Пример">
 					<ul class="tshots" data-track tabindex="0" aria-label="Примеры сайтов, листаются вбок">
 						<?php foreach ( $shots as $i => $shot ) : ?>
 							<li data-cap="<?php echo esc_attr( $shot[1] ); ?>"><button type="button" class="tshots__open" data-shot="<?php echo (int) $i; ?>" aria-label="<?php echo esc_attr( sprintf( 'Открыть пример %d из %d', $i + 1, count( $shots ) ) . ( $shot[1] ? ': ' . $shot[1] : '' ) ); ?>"><img src="<?php echo esc_url( $shot[0] ); ?>" alt="" loading="lazy" decoding="async"></button></li>
@@ -148,7 +140,7 @@ $head = static function ( $key, $title ) use ( $blocks ) {
 					</ul>
 					<p class="tslider__cap" data-caption aria-live="polite"></p>
 					<?php $slider_nav( 'пример' ); ?>
-					<?php if ( 'thumbs' === $meta['look'] ) : ?>
+					<?php if ( 'thumbs' === $about['look'] ) : ?>
 						<div class="tslider__thumbs" data-thumbs>
 							<?php foreach ( $shots as $i => $shot ) : ?>
 								<button type="button" aria-label="<?php echo esc_attr( sprintf( 'Пример %d', $i + 1 ) ); ?>"><img src="<?php echo esc_url( $shot[0] ); ?>" alt="" loading="lazy" decoding="async"></button>

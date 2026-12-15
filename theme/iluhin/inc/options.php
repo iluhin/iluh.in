@@ -269,6 +269,29 @@ function iluhin_upgrade_resume_page() {
 }
 add_action( 'admin_init', 'iluhin_upgrade_resume_page' );
 
+/** The /tariffs/ page with all plans, made once if the site has none. */
+function iluhin_upgrade_tariffs_page() {
+	// the file check: a visit in the middle of an upload must not make a page without its template
+	if ( get_option( 'iluhin_tariffs_v1' ) || ! is_file( ILUHIN_DIR . '/page-tariffs.php' ) || ! add_option( 'iluhin_tariffs_v1', 1 ) ) {
+		return;
+	}
+	if ( iluhin_tariffs_page_id() || get_page_by_path( 'tariffs' ) ) {
+		return;
+	}
+	$admins = get_users( array( 'role' => 'administrator', 'number' => 1, 'orderby' => 'ID', 'fields' => 'ID' ) );
+	wp_insert_post(
+		array(
+			'post_type'   => 'page',
+			'post_status' => 'publish',
+			'post_title'  => 'Тарифы',
+			'post_name'   => 'tariffs',
+			'post_author' => $admins ? (int) $admins[0] : 0,
+			'meta_input'  => array( '_wp_page_template' => 'page-tariffs.php' ),
+		)
+	);
+}
+add_action( 'init', 'iluhin_upgrade_tariffs_page', 20 );
+
 /** Read one value: iluhin_get( 'hero', 'role' ). */
 function iluhin_get( $sec, $key = null ) {
 	$all = iluhin_settings();

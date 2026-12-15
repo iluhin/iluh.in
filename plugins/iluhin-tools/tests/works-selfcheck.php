@@ -140,6 +140,9 @@ if ( function_exists( 'iluhin_tariff_relink' ) ) {
 	$check( 'tariff: junk meta is empty', array( 'lead' => '', 'look' => 'band', 'shots' => array() ) === iluhin_tariff_clean( 'x' ) );
 	$check( 'tariff: a known slider look is kept', 'peek' === iluhin_tariff_clean( array( 'look' => 'peek' ) )['look'] );
 	$check( 'tariff: an unknown slider look falls back', 'band' === iluhin_tariff_clean( array( 'look' => 'evil' ) )['look'] );
+	$all = iluhin_tariffs_page_id();
+	$check( 'tariffs: the page with all plans has its own boxes', ! $all || 'tariffs' === iluhin_page_kind( get_post( $all ) ) );
+	$check( 'tariffs: without the page the link leads to the section', $all ? get_permalink( $all ) === iluhin_tariffs_url() : home_url( '/#prices' ) === iluhin_tariffs_url() );
 }
 
 echo $fails ? "\n{$fails} failed\n" : "\nall passed\n";

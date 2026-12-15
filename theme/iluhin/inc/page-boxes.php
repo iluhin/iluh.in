@@ -1,7 +1,7 @@
 <?php
 /**
  * The theme settings a special page shows, editable right in "Редактировать страницу":
- * the Резюме and Услуги pages get boxes with the same fields and the same stored values as
+ * the Резюме, Услуги and Тарифы pages get boxes with the same fields and the same stored values as
  * "Мой сайт". Saving the page saves those fields into the one theme option.
  *
  * @package   Iluhin
@@ -27,6 +27,9 @@ function iluhin_page_box_fields() {
 		),
 		'services' => array(
 			'services' => array( 'card_title', 'page_lead', 'page_photo', 'card_image', 'stats', 'items' ),
+		),
+		'tariffs'  => array(
+			'prices' => array( 'card_title', 'page_lead', 'page_photo', 'page_view', 'plans', 'button', 'note' ),
 		),
 		'tariff'   => array(), // its own boxes, inc/tariff-boxes.php
 	);
@@ -55,13 +58,13 @@ function iluhin_page_kind( $post ) {
 		return '';
 	}
 	$tpl = get_page_template_slug( $post );
-	if ( preg_match( '/^page-(resume|services|tariff)\.php$/', $tpl, $m ) ) {
+	if ( preg_match( '/^page-(resume|services|tariffs|tariff)\.php$/', $tpl, $m ) ) {
 		return $m[1];
 	}
 	if ( '' !== $tpl && 'default' !== $tpl ) {
 		return '';
 	}
-	if ( in_array( $post->post_name, array( 'resume', 'services' ), true ) ) {
+	if ( in_array( $post->post_name, array( 'resume', 'services', 'tariffs' ), true ) ) {
 		return $post->post_name;
 	}
 	return iluhin_page_plan( $post->ID ) >= 0 ? 'tariff' : ''; // old plan pages, routed to the tariff template
