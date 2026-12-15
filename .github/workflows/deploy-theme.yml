@@ -7,7 +7,7 @@ name: Deploy theme
 on:
   push:
     branches: [prototype]
-    paths: ["theme/**", "plugins/**", ".github/workflows/deploy-theme.yml"]
+    paths: ["theme/**", "plugins/**", ".github/workflows/deploy-theme.yml", ".github/ftp-mirror.sh"]
   workflow_dispatch:
 
 concurrency: deploy-theme
@@ -29,6 +29,7 @@ jobs:
   deploy:
     needs: lint
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     env:
       FTP_HOST: ${{ secrets.FTP_HOST }}
       FTP_USER: ${{ secrets.FTP_USER }}
@@ -59,7 +60,7 @@ jobs:
         run: |
           # the build id lets open pages notice a newer deploy (theme setting "Всегда показывать свежую версию")
           echo "${GITHUB_SHA::7}" > theme/iluhin/build.txt
-          lftp --env-password -u "$FTP_USER" "$FTP_HOST" -e "set ftp:ssl-allow yes; set net:max-retries 2; mirror --reverse --delete --verbose theme/iluhin ${{ steps.root.outputs.dir }}/wp-content/themes/iluhin; bye"
+          bash .github/ftp-mirror.sh theme/iluhin "${{ steps.root.outputs.dir }}/wp-content/themes/iluhin"
           echo "Uploaded. Activate it in WP admin: Appearance > Themes > Iluhin"
 
       - name: Upload plugins
@@ -67,6 +68,6 @@ jobs:
         run: |
           for dir in plugins/*/; do
             name=$(basename "$dir")
-            lftp --env-password -u "$FTP_USER" "$FTP_HOST" -e "set ftp:ssl-allow yes; set net:max-retries 2; mirror --reverse --delete --verbose --exclude '(^|/)tests/$' plugins/$name ${{ steps.root.outputs.dir }}/wp-content/plugins/$name; bye"
+            bash .github/ftp-mirror.sh "plugins/$name" "${{ steps.root.outputs.dir }}/wp-content/plugins/$name" "--exclude '(^|/)tests/$'"
             echo "Uploaded plugin $name. Activate it in WP admin: Plugins"
           done
