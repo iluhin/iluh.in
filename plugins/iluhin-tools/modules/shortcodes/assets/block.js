@@ -9,10 +9,18 @@
   const Edit = ({ attributes, setAttributes }) => {
     const props = blockEditor.useBlockProps({ className: "ilus-sc" });
     const text = attributes.text || "";
-    const add = () => window.IlusBuilder?.open({
-      // Adds rather than replaces, so a shortcode already in the field is never lost.
-      onInsert: (code) => setAttributes({ text: text.trim() ? `${text.replace(/\s+$/, "")}\n${code}` : code }),
-    });
+    const [error, setError] = element.useState(false);
+    const add = () => {
+      const builder = window.IlusBuilder;
+      if (!builder || typeof builder.open !== "function") {
+        setError(true);
+        return;
+      }
+      setError(false);
+      builder.open({
+        onInsert: (code) => setAttributes({ text: text.trim() ? text.trimEnd() + "\n" + code : code }),
+      });
+    };
     return el("div", props,
       el("div", { className: "ilus-sc__label" },
         el("span", { className: "dashicons dashicons-editor-code", "aria-hidden": "true" }), "Шорткод ILUHIN"),
@@ -24,9 +32,11 @@
           placeholder: "Введите шорткод здесь…",
           "aria-label": "Шорткод",
         }),
-        window.IlusBuilder
-          ? el("button", { type: "button", className: "ilus-sc__add", onClick: add, title: "Выбрать шорткод", "aria-label": "Выбрать шорткод" }, "+")
-          : null));
+        el("button", {
+          type: "button", className: "ilus-sc__add", onClick: add,
+          title: "Выбрать шорткод", "aria-label": "Выбрать шорткод", "aria-haspopup": "dialog",
+        }, "+")),
+      error && el("div", { role: "alert" }, "Конструктор шорткодов не загрузился. Сохраните изменения и обновите страницу."));
   };
 
   blocks.registerBlockType("iluhin/shortcode", {

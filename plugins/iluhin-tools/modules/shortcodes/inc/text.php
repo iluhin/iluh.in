@@ -307,6 +307,15 @@ function ilus_label( $atts, $content, $tag ) {
 	return sprintf( '<span class="%s">%s</span>', ilus_class( 'ilus-label ilus-label--' . $type, $a['class'] ), ilus_content( $content ) );
 }
 
+/** Strip editor-inserted boundary tags before formatting plain shortcode text. */
+function ilus_quote_content( $content ) {
+	$content = preg_replace( '#^\s*(?:</p>|<br\s*/?>)\s*#i', '', (string) $content );
+	$content = preg_replace( '#\s*(?:<p>|<br\s*/?>)\s*$#i', '', $content );
+
+	// Format before expanding nested shortcodes so their HTML stays intact.
+	return ilus_content( wpautop( $content ) );
+}
+
 function ilus_quote( $atts, $content, $tag ) {
 	$a = ilus_atts(
 		array(
@@ -326,7 +335,7 @@ function ilus_quote( $atts, $content, $tag ) {
 	return sprintf(
 		'<figure class="%s"><blockquote>%s</blockquote>%s</figure>',
 		ilus_class( 'ilus-quote', $a['class'] ),
-		ilus_content( $content ),
+		ilus_quote_content( $content ),
 		$cite ? '<figcaption>' . $cite . '</figcaption>' : ''
 	);
 }

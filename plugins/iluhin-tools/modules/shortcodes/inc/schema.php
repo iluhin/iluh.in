@@ -8,13 +8,16 @@
 
 defined( 'ABSPATH' ) || exit;
 
+require_once __DIR__ . '/extra-schema.php';
+
 function ilus_schema_groups() {
 	return array(
-		'text'    => 'Текст',
-		'blocks'  => 'Блоки',
-		'toggles' => 'Раскрывающиеся',
+		'actions' => 'Услуги и продажи',
 		'media'   => 'Медиа',
-		'actions' => 'Действия',
+		'reading' => 'Чтение и навигация',
+		'blocks'  => 'Структура',
+		'text'    => 'Текст и акценты',
+		'tools'   => 'Инструменты',
 	);
 }
 
@@ -221,7 +224,7 @@ function ilus_schema_text() {
 			'title'   => 'Цитата',
 			'group'   => 'text',
 			'icon'    => 'format-quote',
-			'desc'    => 'Цитата с автором.',
+			'desc'    => 'Пустая строка разделяет абзацы. Для выделения текста используйте HTML-теги <strong>, <em>, <u>.',
 			'content' => 'Делаю уже не первый сайт его руками и головой.',
 			'fields'  => array(
 				'cite' => ilus_f( 'text', 'Автор' ),
@@ -519,6 +522,7 @@ function ilus_schema_media() {
 					array(
 						'center' => 'По центру',
 						'left'   => 'Слева',
+						'right'  => 'Справа',
 					)
 				),
 				'icon_shape' => ilus_f_select(
@@ -689,5 +693,20 @@ function ilus_schema_actions() {
  * for containers, child (tag, title, items, content, fields).
  */
 function ilus_schema() {
-	return array_merge( ilus_schema_text(), ilus_schema_blocks(), ilus_schema_toggles(), ilus_schema_media(), ilus_schema_actions() );
+	$all = array_merge( ilus_schema_text(), ilus_schema_blocks(), ilus_schema_toggles(), ilus_schema_media(), ilus_schema_actions(), ilus_extra_schema() );
+	$order = array(
+		'actions' => array( 'pricing', 'button', 'discuss', 'countdown', 'app' ),
+		'media' => array( 'compare', 'slider', 'text_slider', 'lightbox', 'youtube' ),
+		'reading' => array( 'related', 'expand', 'accordion', 'spoiler', 'tabs', 'tooltip' ),
+		'blocks' => array( 'box', 'note', 'row', 'divider', 'spacer' ),
+		'text' => array( 'quote', 'text_callout', 'heading', 'highlight', 'label', 'list', 'dropcap' ),
+		'tools' => array( 'goal', 'qr', 'schedule' ),
+	);
+	$sorted = array();
+	foreach ( $order as $group => $tags ) {
+		foreach ( $tags as $tag ) {
+			$sorted[ $tag ] = array( 'group' => $group ) + $all[ $tag ];
+		}
+	}
+	return $sorted + $all;
 }

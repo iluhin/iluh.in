@@ -10,13 +10,14 @@ defined( 'ABSPATH' ) || exit;
 
 add_action( 'init', 'ilus_builder_register', 21 );
 add_action( 'admin_enqueue_scripts', 'ilus_builder_editor_assets' );
+add_action( 'enqueue_block_editor_assets', 'ilus_builder_block_assets' );
 add_action( 'media_buttons', 'ilus_builder_media_button', 20 );
 add_action( 'wp_ajax_ilus_preview', 'ilus_preview_ajax' );
 
 function ilus_builder_register() {
 	wp_register_style( 'ilus-builder', ILUS_URI . '/assets/builder.css', array( 'dashicons' ), ilus_ver( 'assets/builder.css' ) );
 	wp_register_script( 'ilus-builder', ILUS_URI . '/assets/builder.js', array(), ilus_ver( 'assets/builder.js' ), true );
-	wp_register_script( 'ilus-block', ILUS_URI . '/assets/block.js', array( 'wp-blocks', 'wp-element', 'wp-block-editor' ), ilus_ver( 'assets/block.js' ), true );
+	wp_register_script( 'ilus-block', ILUS_URI . '/assets/block.js', array( 'wp-blocks', 'wp-element', 'wp-block-editor', 'ilus-builder' ), ilus_ver( 'assets/block.js' ), true );
 	register_block_type(
 		'iluhin/shortcode',
 		array(
@@ -28,6 +29,11 @@ function ilus_builder_register() {
 
 /** The builder window: assets and its data. $mode is 'editor' (can insert) or 'reference' (copy only). */
 function ilus_builder_enqueue( $mode ) {
+	static $loaded = false;
+	if ( $loaded ) {
+		return;
+	}
+	$loaded = true;
 	if ( ! function_exists( 'ilus_schema' ) ) {
 		require_once ILUS_DIR . '/inc/schema.php';
 	}
@@ -50,6 +56,13 @@ function ilus_builder_enqueue( $mode ) {
 			'mode'   => $mode,
 		)
 	);
+}
+
+// Block editors can also be hosted on screens outside the classic hook list.
+function ilus_builder_block_assets() {
+	if ( current_user_can( 'edit_posts' ) ) {
+		ilus_builder_enqueue( 'editor' );
+	}
 }
 
 function ilus_builder_editor_assets( $hook ) {

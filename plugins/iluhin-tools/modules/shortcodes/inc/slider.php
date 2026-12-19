@@ -27,6 +27,19 @@ function ilus_icons() {
 		'phone'  => '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/>',
 		'mail'   => '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
 		'globe'  => '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z"/>',
+		'woman' => '<path d="M4 21c0-6 16-6 16 0M7 15l-3-1c2-3 0-12 8-12s6 9 8 12l-3 1M7.5 8Q11 8 12 5Q13 8 16.5 8C16.5 16 7.5 16 7.5 8Z"/>',
+		'users' => '<path d="M2 21c0-7 14-7 14 0M13 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M16 4a4 4 0 0 1 0 8M17 16q5 1 5 5"/>',
+		'smile' => '<path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M8 14q4 5 8 0M9 9h.1M15 9h.1"/>',
+		'like' => '<path d="M7 10H3v11h4ZM7 10c3-2 4-5 5-8 3 0 3 3 2 7h5q3 0 2 4l-1.5 6q-.5 2-3 2H7Z"/>',
+		'home' => '<path d="M2 11l10-9 10 9M5 9v12h5v-6h4v6h5V9"/>',
+		'briefcase' => '<path d="M2 7h20v13H2ZM8 7V4h8v3M2 11q10 5 20 0M12 13v2"/>',
+		'calendar' => '<path d="M3 5h18v16H3ZM7 3v4M17 3v4M3 10h18"/>',
+		'bookmark' => '<path d="M5 3h14v18l-7-5-7 5Z"/>',
+		'flag' => '<path d="M5 22V3q4-2 8 0t8 0v11q-4 2-8 0t-8 0"/>',
+		'sun' => '<path d="M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1 1M18 18l1 1M5 19l1-1M18 6l1-1"/>',
+		'moon' => '<path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"/>',
+		'camera' => '<path d="M2 7h5l2-3h6l2 3h5v13H2ZM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/>',
+		'gift' => '<path d="M2 8h20v4H2ZM4 12v9h16v-9M12 8v13M12 8C-1 8 8-5 12 8C25 8 16-5 12 8"/>',
 		'code'   => '<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/>',
 	);
 }
@@ -402,7 +415,7 @@ function ilus_text_slider( $atts, $content, $tag ) {
 		'--ilus-ts-icon' => ilus_color( $a['icon_color'] ),
 	);
 	$classes = 'ilus-slider ilus-slider--text ilus-slider--' . $a['view'] . $c
-		. ( 'left' === $a['align'] ? ' ilus-slider--align-left' : '' )
+		. ( in_array( $a['align'], array( 'left', 'right' ), true ) ? ' ilus-slider--align-' . $a['align'] : '' )
 		. ' ilus-slider--icon-' . ilus_pick( $a['icon_shape'], array( 'circle', 'square', 'none' ), 'circle' );
 	$html = '';
 	foreach ( $slides as $i => $slide ) {

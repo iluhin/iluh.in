@@ -8,7 +8,7 @@
   if (!data) return;
   const { schema, groups, icons } = data;
   // Kinds the visitor types: written whenever filled. Choices: written only when they differ from the default.
-  const FREE = ["text", "textarea", "url", "icon", "image", "media"];
+  const FREE = ["text", "textarea", "url", "icon", "image", "media", "datetime-local"];
 
   const h = (tag, attrs = {}, ...kids) => {
     const el = document.createElement(tag);
@@ -59,7 +59,7 @@
       : "";
     const content = e.content === false || (e.child && !inner && !state.content) ? false : state.content;
     // Stories have their own server defaults (9:16, autoplay), so the form's values must be written out.
-    const always = state.tag === "slider" && state.values.view === "stories" ? ["ratio", "autoplay"] : [];
+    const always = state.tag === "goal" ? ["value", "max"] : state.tag === "slider" && state.values.view === "stories" ? ["ratio", "autoplay"] : [];
     return tagText(state.tag, e.fields, state.values, content, inner, always);
   };
 
@@ -67,6 +67,7 @@
 
   const refresh = () => {
     if (!state) return;
+    previewSeq++;
     codeBox.value = code();
     clearTimeout(previewTimer);
     previewTimer = setTimeout(preview, 300);
@@ -94,6 +95,66 @@
 
   /* ---------- fields ---------- */
 
+  const iconLabels = { none: "Без иконки", user: "Аватар", woman: "Женский аватар", users: "Группа людей", quote: "Цитата", chat: "Сообщение", smile: "Смайлик", star: "Звезда", heart: "Сердце", like: "Нравится", check: "Галочка", award: "Медаль", shield: "Щит", rocket: "Ракета", phone: "Телефон", mail: "Письмо", globe: "Глобус", clock: "Часы", bulb: "Лампа", bolt: "Молния", more: "Ещё иконки", home: "Дом", briefcase: "Портфель", calendar: "Календарь", bookmark: "Закладка", flag: "Флаг", sun: "Солнце", moon: "Луна", camera: "Камера", gift: "Подарок", code: "Код" };
+  const mainIcons = ["", "user", "woman", "users", "quote", "chat", "smile",
+    "star", "heart", "like", "check", "award", "shield", "rocket",
+    "phone", "mail", "globe", "clock", "bulb", "bolt"];
+  const extraIcons = ["home", "briefcase", "calendar", "bookmark", "flag", "sun", "moon", "camera", "gift", "code"];
+  const iconField = (id, value, set) => {
+    const grid = h("div", { class: "ilb-icons" });
+    const extra = h("div", { class: "ilb-icons ilb-icons--extra" });
+    const pop = h("div", { id: id + "-pop", class: "ilb-icon-pop", hidden: true, role: "group", "aria-label": iconLabels.more },
+      h("strong", {}, "Дополнительные иконки"), extra);
+    const wrap = h("div", { class: "ilb-picker", role: "group", "aria-labelledby": id + "-l" }, grid, pop);
+    const more = h("button", { type: "button", class: "ilb-more", "aria-controls": pop.id, "aria-expanded": "false" });
+    const toggle = open => {
+      pop.hidden = !open;
+      more.setAttribute("aria-expanded", String(open));
+      if (!open) return;
+      const form = wrap.closest(".ilb-form");
+      const pane = getComputedStyle(form).overflowY === "auto" ? form : wrap.closest(".ilb-main");
+      const bounds = pane.getBoundingClientRect();
+      const rect = more.getBoundingClientRect();
+      pop.classList.toggle("is-above", rect.bottom + pop.offsetHeight + 10 > bounds.bottom && rect.top - bounds.top > pop.offsetHeight + 10);
+      pop.scrollIntoView({ block: "nearest" });
+      (extra.querySelector('[aria-pressed="true"]') || extra.firstElementChild).focus({preventScroll: true});
+    };
+    const select = name => {
+      wrap.querySelectorAll("[data-icon]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.icon === name)));
+      const custom = extraIcons.includes(name);
+      more.classList.toggle("is-picked", custom);
+      more.innerHTML = custom ? icons[name] : '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>';
+      more.title = custom ? iconLabels.more + " · " + iconLabels[name] : iconLabels.more;
+      more.setAttribute("aria-label", more.title);
+    };
+    [...mainIcons, ...extraIcons].forEach(name => {
+      const title = iconLabels[name || "none"];
+      const b = h("button", { type: "button", title, "aria-label": title, "data-icon": name, onclick: () => {
+        select(name);
+        set(name);
+        toggle(false);
+        if (extra.contains(b)) more.focus({preventScroll: true});
+      }});
+      b.innerHTML = name ? icons[name] : '<span class="ilb-none">—</span>';
+      (mainIcons.includes(name) ? grid : extra).append(b);
+    });
+    grid.append(more);
+    more.onclick = () => toggle(pop.hidden);
+    wrap.onkeydown = e => {
+      if (e.key === "Escape" && !pop.hidden) {
+        e.preventDefault();
+        e.stopPropagation();
+        toggle(false);
+        more.focus();
+      }
+    };
+    wrap.onfocusout = e => {
+      if (e.relatedTarget && !wrap.contains(e.relatedTarget) && !pop.hidden) toggle(false);
+    };
+    select(value);
+    return wrap;
+  };
+
   let uid = 0;
   const control = (f, value, set) => {
     const id = `ilb-f${++uid}`;
@@ -103,7 +164,7 @@
     if (type === "select") {
       const opts = Object.entries(f.options);
       const short = opts.length <= 4 && opts.every(([, label]) => label.length <= 14);
-      if (short) {
+      if (short && !f.compact) {
         labelFor = null;
         input = h("div", { class: "ilb-seg", role: "radiogroup", "aria-labelledby": `${id}-l` },
           opts.map(([v, label]) => h("button", {
@@ -122,7 +183,7 @@
         h("input", { type: "checkbox", id, checked: value === "yes", onchange: (e) => set(e.target.checked ? "yes" : "no") }),
         h("span", { "aria-hidden": "true" }));
     } else if (type === "textarea") {
-      input = h("textarea", { id, rows: 4, oninput: (e) => set(e.target.value) }, value);
+      input = h("textarea", { id, rows: 2, oninput: (e) => set(e.target.value) }, value);
     } else if (type === "number") {
       input = h("span", { class: "ilb-num" },
         h("input", { type: "number", id, value, min: f.min, max: f.max, step: f.step || 1, oninput: (e) => set(e.target.value) }),
@@ -133,24 +194,16 @@
         oninput: (e) => { set(e.target.value); text.textContent = e.target.value; wrap.classList.remove("is-empty"); } });
       const wrap = h("span", { class: `ilb-color${value ? "" : " is-empty"}` },
         h("label", { class: "ilb-color__pick" }, swatch, text),
-        h("button", { type: "button", class: "ilb-link", onclick: () => { set(""); text.textContent = "По умолчанию"; wrap.classList.add("is-empty"); } }, "Сбросить"));
+        h("button", { type: "button", class: "ilb-link", title: "Сбросить цвет", "aria-label": "Сбросить цвет — " + f.label, onclick: () => { set(""); text.textContent = "По умолчанию"; wrap.classList.add("is-empty"); } }, "↺"));
       input = wrap;
     } else if (type === "icon") {
       labelFor = null;
-      input = h("div", { class: "ilb-icons", role: "radiogroup", "aria-labelledby": `${id}-l` },
-        ["", ...Object.keys(icons)].map((name) => {
-          const b = h("button", {
-            type: "button", role: "radio", "aria-checked": String(name === value), title: name || "Без иконки", "aria-label": name || "Без иконки",
-            onclick: () => { b.parentNode.querySelectorAll("button").forEach((x) => x.setAttribute("aria-checked", String(x === b))); set(name); },
-          });
-          b.innerHTML = name ? icons[name] : '<span class="ilb-none">—</span>';
-          return b;
-        }));
+      input = iconField(id, value, set);
     } else if (type === "media" || type === "image") {
       labelFor = null;
       input = mediaField(f, value, set, type === "media");
     } else {
-      input = h("input", { type: type === "url" ? "url" : "text", id, value, oninput: (e) => set(e.target.value) });
+      input = h("input", { type: ["url","datetime-local"].includes(type) ? type : "text", id, value, oninput: (e) => set(e.target.value) });
     }
     return h("div", { class: `ilb-field ilb-field--${type}` },
       h("label", { class: "ilb-label", id: `${id}-l`, for: labelFor }, f.label),
@@ -191,8 +244,92 @@
     return h("div", { class: "ilb-mediafield" }, list, h("button", { type: "button", class: "ilb-btn ilb-btn--ghost", onclick: pick }, many ? "Выбрать в медиатеке" : "Выбрать картинку"));
   };
 
-  const fieldsOf = (fields, vals, onChange) => Object.entries(fields).map(([n, f]) => control(f, vals[n] ?? f.default, (v) => { vals[n] = v; onChange(); }));
+  // Row definitions affect presentation only. Attribute order still comes from the PHP schema.
+  const spoilerRows = ["style radius", "icon icon_pos", "title_color title_bg", "body_color body_bg", "accent"];
+  const navigationRows = ["arrows arrow_style", "dots loop", "autoplay interval",
+    "arrow_bg arrow_color", "accent dot_color"];
+  const layouts = {
+    plan: ["title price","badge","button url"],
+    goal: ["title","value max","unit color"],
+    qr: ["url","caption size"],
+    compare: ["before after","left right","position"],
+    expand: ["intro","more less"],
+    related: ["title","by","limit photos"],
+    heading: ["level align", "size margin"],
+    highlight: ["background color"],
+    text_callout: ["type", "animation", "repeat pause", "fill radius", "background color"],
+    quote: ["cite url"],
+    list: ["icon icon_color"],
+    tooltip: ["text", "title position"],
+    box: ["title radius", "box_color title_color"],
+    note: ["type radius", "note_color text_color"],
+    divider: ["top text", "style", "size margin", "divider_color link_color"],
+    column: ["size center"],
+    tabs: ["active vertical"],
+    tab: ["title disabled"],
+    spoiler: ["title open", "anchor", ...spoilerRows],
+    accordion: ["single gap", ...spoilerRows],
+    slider: ["ids", "view", "ratio fit", "captions radius", "background", ...navigationRows],
+    slide: ["src caption"],
+    text_slider: ["view per_view", "align radius", "icon_shape icon_color", "background color",
+       ...navigationRows],
+    text_slide: ["icon", "image", "title caption"],
+    youtube: ["url", "title", "autoplay mute", "responsive", "width height"],
+    lightbox: ["src", "type title"],
+    button: ["url target", "desc", "style size", "wide center", "background color"],
+    discuss: ["topic", "style size", "center"],
+    app: ["google_play app_store", "rustore appgallery", "microsoft_store apk",
+      "chrome firefox", "edge opera", "file", "name note", "version version_url",
+      "filesize bits", "md5", "theme align", "background color"]
+  };
 
+  const fieldsOf = (tag, fields, vals, onChange) => {
+    const unused = new Set(Object.keys(fields));
+    const nodes = new Map();
+    const rows = [];
+    const update = () => {
+      const show = (keys, visible) => keys.split(" ").forEach(k => {
+        if (nodes.has(k)) nodes.get(k).hidden = !visible;
+      });
+      if (tag === "slider" || tag === "text_slider") {
+        show("per_view", vals.view === "cards");
+        show("interval", vals.autoplay === "yes");
+        show("arrow_style", vals.arrows === "yes");
+        show("arrow_bg arrow_color", vals.arrows === "yes" || vals.autoplay === "yes");
+        show("dot_color", vals.dots !== "none");
+      }
+      if (tag === "youtube") show("width height", vals.responsive !== "yes");
+      if (tag === "text_callout") show("repeat pause", vals.animation !== "none");
+      if (tag === "spoiler" || tag === "accordion") show("icon_pos accent", vals.icon !== "none");
+      rows.forEach(row => {
+        const count = Array.from(row.children).filter(el => !el.hidden).length;
+        row.hidden = !count;
+        row.classList.toggle("is-pair", count === 2);
+      });
+    };
+    const addRow = spec => {
+      const names = spec.split(" ").filter(n => unused.delete(n));
+      if (!names.length) return;
+      const row = h("div", { class: "ilb-settings-row", "data-row": spec });
+      names.forEach(n => {
+        const f = fields[n];
+        const node = control({...f, compact: names.length > 1 && spec !== "level align" && spec !== "align radius"}, vals[n] ?? f.default, v => {
+          vals[n] = v;
+          update();
+          onChange();
+        });
+        node.dataset.field = n;
+        nodes.set(n, node);
+        row.append(node);
+      });
+      rows.push(row);
+    };
+    (layouts[tag] || []).forEach(addRow);
+    // New fields must remain available even before their layout is specified.
+    Array.from(unused).forEach(addRow);
+    update();
+    return rows;
+  };
   /* ---------- children list ---------- */
 
   const childList = (e) => {
@@ -212,29 +349,37 @@
               h("span", { class: "ilb-item__tools" },
                 h("button", { type: "button", "aria-label": "Выше", disabled: k === 0, onclick: (ev) => { ev.preventDefault(); move(-1); } }, "↑"),
                 h("button", { type: "button", "aria-label": "Ниже", disabled: k === state.items.length - 1, onclick: (ev) => { ev.preventDefault(); move(1); } }, "↓"),
-                h("button", { type: "button", "aria-label": "Удалить", onclick: (ev) => { ev.preventDefault(); state.items.splice(k, 1); draw(); refresh(); } }, "×"))),
+                h("button", { type: "button", "aria-label": "Удалить", disabled: state.tag === "pricing" && state.items.length === 1, onclick: (ev) => { ev.preventDefault(); state.items.splice(k, 1); draw(); refresh(); } }, "×"))),
             h("div", { class: "ilb-item__body" },
-              fieldsOf(c.fields, it.values, () => { nameEl.textContent = label(); refresh(); }),
+              fieldsOf(c.tag, c.fields, it.values, () => { nameEl.textContent = label(); refresh(); }),
               c.content === false ? null : control({ type: "textarea", label: "Текст" }, it.content, (v) => { it.content = v; refresh(); })));
         }),
         h("button", { type: "button", class: "ilb-btn ilb-btn--ghost ilb-items__add", onclick: () => { state.items.push(newItem(e, true)); draw(); refresh(); } }, `+ Добавить: ${c.title.toLowerCase()}`));
-      box.querySelectorAll("details").forEach((d, k) => d.addEventListener("toggle", () => { state.items[k].open = d.open; }));
+      box.querySelectorAll("details").forEach((d, k) => {
+        const item = state.items[k];
+        d.addEventListener("toggle", () => { if (d.isConnected) item.open = d.open; });
+      });
     };
     draw();
     return box;
   };
-  const newItem = (e, open = false) => ({ values: defaults(e.child.fields), content: e.child.content === false ? "" : e.child.content, open });
+  const newItem = (e, open = false, i = -1) => {
+    const {content = e.child.content, ...preset} = e.child.presets?.[i] || {};
+    return {values: {...defaults(e.child.fields), ...preset}, content: content || "", open};
+  };
 
   /* ---------- views ---------- */
 
   const list = () => {
+    clearTimeout(previewTimer);
+    previewSeq++;
     state = null;
     dlg.classList.remove("is-form");
     insertBtn.closest(".ilb-foot").hidden = true;
     main.replaceChildren(h("div", { class: "ilb-list" },
       Object.entries(groups).map(([g, label]) => {
         const tiles = Object.entries(schema).filter(([, e]) => e.group === g)
-          .map(([tag, e]) => h("button", { type: "button", class: "ilb-tile", "data-find": `${e.title} ${e.desc}`.toLowerCase(), onclick: () => form(tag) },
+          .map(([tag, e]) => h("button", { type: "button", class: "ilb-tile", "data-find": `${e.title} ${e.desc} ilu_${tag} ${e.child?.tag || ""}`.toLowerCase(), onclick: () => form(tag) },
             dashicon(e.icon), h("span", {}, e.title)));
         return h("section", { class: "ilb-group" }, h("h3", {}, label), h("div", { class: "ilb-tiles" }, tiles));
       }),
@@ -251,13 +396,173 @@
     if (empty) empty.hidden = !!main.querySelector(".ilb-tile:not([hidden])");
   };
 
+  // Visual editor used only by ilu_quote. Keep the saved code portable between editors.
+  const quoteEditor = (value, set) => {
+    const id = 'ilb-quote-' + (++uid);
+    const toolbar = h('div', {class:'ilb-qbar', role:'group', 'aria-label':'Форматирование текста'});
+    const editor = h('div', {class:'ilb-qtext', id, contenteditable:'true', role:'textbox',
+      'aria-multiline':'true', 'aria-labelledby':id+'-label'});
+    const p = h('p', {}, value);
+    editor.append(p);
+    const url = h('input', {type:'text', placeholder:'https://', 'aria-label':'Адрес ссылки'});
+    const linkRow = h('div', {class:'ilb-qurl', hidden:true}, url);
+    const buttons = new Map();
+    const allowedURL = v => /^(?:https?:\/\/|mailto:|tel:|\/|#|\.\.?\/)/i.test(v) && !/\s/.test(v);
+    // Keep only the tags and paragraph alignment the toolbar produces.
+    const serialize = () => {
+      if (!editor.textContent.trim()) return '';
+      const copy = editor.cloneNode(true);
+      const tags = {b:'strong',i:'em',strike:'s',div:'p'};
+      Array.from(copy.querySelectorAll('*')).reverse().forEach(node => {
+        const tag = tags[node.localName] || node.localName;
+        if (!['p','br','strong','em','u','s','ol','ul','li','a'].includes(tag)) {
+          node.replaceWith(...node.childNodes);
+          return;
+        }
+        const clean = document.createElement(tag);
+        if (tag === 'a') {
+          const href = node.getAttribute('href') || '';
+          if (!allowedURL(href)) { node.replaceWith(...node.childNodes); return; }
+          clean.setAttribute('href', href);
+        }
+        const align = node.style.textAlign || node.getAttribute('align');
+        if (/^(p|li|ul|ol)$/.test(tag) && /^(left|right|center|justify)$/.test(align)) {
+          clean.setAttribute('style', 'text-align: ' + align);
+        }
+        clean.append(...node.childNodes);
+        if (tag === 'p' && clean.querySelector('p,ul,ol')) node.replaceWith(...clean.childNodes);
+        else node.replaceWith(clean);
+      });
+      return copy.innerHTML;
+    };
+    let saved;
+    const remember = () => {
+      const selection = window.getSelection();
+      if (!selection.rangeCount || !editor.contains(selection.getRangeAt(0).commonAncestorContainer)) return;
+      saved = selection.getRangeAt(0).cloneRange();
+      buttons.forEach((b,cmd) => b.setAttribute('aria-pressed',String(document.queryCommandState(cmd))));
+    };
+    const restore = () => {
+      const range = saved;
+      editor.focus({preventScroll:true});
+      if (range && editor.contains(range.commonAncestorContainer)) {
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+      }
+    };
+    let last = value;
+    const sync = () => {
+      remember();
+      const html = serialize();
+      if (html !== last) { last = html; set(html); }
+    };
+    const run = (cmd, arg = null) => {
+      restore();
+      document.execCommand(cmd, false, arg);
+      sync();
+    };
+    const closeLink = () => { linkRow.hidden = true; restore(); remember(); };
+    const applyLink = () => {
+      let href = url.value.trim();
+      if (href && !allowedURL(href) && /^[^\s:/]+\.[^\s:/]+(?:\/|$)/.test(href)) href = 'https://' + href;
+      if (href && !allowedURL(href)) {
+        url.setCustomValidity('Укажите адрес сайта, почту с mailto: или телефон с tel:.');
+        url.reportValidity();
+        return;
+      }
+      closeLink();
+      if (!href) run('unlink');
+      else if (window.getSelection().isCollapsed) {
+        const a = h('a', {href}, href);
+        run('insertHTML',a.outerHTML);
+      } else run('createLink',href);
+    };
+    const openLink = () => {
+      restore();
+      const sel = window.getSelection();
+      const anchor = sel.anchorNode;
+      const link = (anchor?.parentElement?.closest('a') || anchor?.closest?.('a'));
+      if (link && editor.contains(link) && sel.isCollapsed) {
+        const range = document.createRange();
+        range.selectNodeContents(link);
+        sel.removeAllRanges();
+        sel.addRange(range);
+      }
+      remember();
+      url.value = link?.getAttribute('href') || '';
+      url.setCustomValidity('');
+      linkRow.hidden = false;
+      url.focus();
+      url.select();
+    };
+    url.oninput = () => url.setCustomValidity('');
+    linkRow.onkeydown = e => {
+      if (e.key === 'Escape' || e.key === 'Enter') {
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.key === 'Escape') closeLink(); else applyLink();
+      }
+    };
+    linkRow.append(h('button',{type:'button',onclick:applyLink},'OK'),
+      h('button',{type:'button','aria-label':'Отмена',onclick:closeLink},'×'));
+    const draw = (d) => '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="'+d+'"/></svg>';
+    const controls = [
+      ['bold','Жирный','<b>B</b>'], ['italic','Курсив','<i>I</i>'],
+      ['underline','Подчёркнутый','<u>U</u>'], ['strikeThrough','Зачёркнутый','<s>S</s>'],
+      ['justifyLeft','По левому краю',draw('M2 4h16M2 8h10M2 12h16M2 16h10')],
+      ['justifyCenter','По центру',draw('M2 4h16M5 8h10M2 12h16M5 16h10')],
+      ['justifyRight','По правому краю',draw('M2 4h16M8 8h10M2 12h16M8 16h10')],
+      ['justifyFull','По ширине',draw('M2 4h16M2 8h16M2 12h16M2 16h16')],
+      ['insertUnorderedList','Маркированный список',draw('M3 5h.3M3 10h.3M3 15h.3M7 5h11M7 10h11M7 15h11')],
+      ['insertOrderedList','Нумерованный список',draw('M2 4l1-1v5M2 12q3-2 2 1l-2 3h3M8 5h10M8 10h10M8 15h10')],
+      ['link','Ссылка',draw('M7 10l-2 2a3 3 0 0 0 4 4l3-3M13 10l2-2a3 3 0 0 0-4-4L8 7M7 13l6-6')],
+      ['clear','Очистить форматирование','T<sub>×</sub>']
+    ];
+    controls.forEach(([cmd,title,html],index) => {
+      const b = h('button',{type:'button',title,'aria-label':title,
+        onmousedown:e=>e.preventDefault(), onclick:()=>{
+          linkRow.hidden = true;
+          if (cmd === 'link') openLink();
+          else if (cmd === 'clear') {
+            if (document.queryCommandState('insertUnorderedList')) run('insertUnorderedList');
+            if (document.queryCommandState('insertOrderedList')) run('insertOrderedList');
+            run('unlink');
+            run('removeFormat');
+            run('justifyLeft');
+          } else run(cmd);
+        }});
+      b.innerHTML = html;
+      if (index < 10) buttons.set(cmd,b);
+      toolbar.append(b);
+    });
+    editor.oninput = sync;
+    editor.onfocus = () => { linkRow.hidden = true; };
+    editor.onkeyup = editor.onmouseup = editor.ontouchend = remember;
+    editor.onkeydown = e => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase()==='k') {
+        e.preventDefault();
+        openLink();
+      }
+    };
+    editor.onpaste = e => {
+      e.preventDefault();
+      document.execCommand('insertText',false,e.clipboardData.getData('text/plain'));
+      sync();
+    };
+    editor.ondrop = e => e.preventDefault();
+    return h('div',{class:'ilb-field'},
+      h('span',{class:'ilb-label',id:id+'-label',onclick:()=>editor.focus()},'Текст'),
+      h('div',{class:'ilb-qbox'},toolbar,linkRow,editor));
+  };
+
   const form = (tag) => {
     const e = schema[tag];
     state = state && state.tag === tag ? state : {
       tag,
       values: defaults(e.fields),
       content: e.content === false ? "" : e.content,
-      items: e.child ? Array.from({ length: e.child.items }, () => newItem(e)) : [],
+      items: e.child ? Array.from({ length: e.child.items }, (_,i) => newItem(e,tag === "pricing" && i === 0,i)) : [],
     };
     dlg.classList.add("is-form");
     insertBtn.closest(".ilb-foot").hidden = false;
@@ -271,13 +576,14 @@
       onclick: () => { clearTimeout(previewTimer); preview(); },
     }, "Повторить") : null;
     main.replaceChildren(
-      h("div", { class: "ilb-form" },
+      h("div", { class: "ilb-form", "data-tag": tag },
         h("nav", { class: "ilb-crumbs" },
           h("button", { type: "button", class: "ilb-link", onclick: () => { search.value = ""; list(); } }, "Все шорткоды"),
           h("span", { "aria-hidden": "true" }, " / "), h("strong", {}, e.title)),
-        h("p", { class: "ilb-desc" }, e.desc),
-        e.content === false || e.child ? null : control({ type: "textarea", label: "Текст" }, state.content, (v) => { state.content = v; refresh(); }),
-        fieldsOf(e.fields, state.values, () => {
+        h("p", { class: "ilb-desc" }, tag === "quote" ? "Выделите текст и выберите форматирование. Enter — новый абзац, Shift + Enter — перенос строки." : e.desc),
+        tag === "quote" ? quoteEditor(state.content, v => { state.content = v; refresh(); }) :
+        e.content === false || e.child ? null : control({ type: "textarea", label: tag === "expand" ? "Продолжение" : "Текст" }, state.content, (v) => { state.content = v; refresh(); }),
+        fieldsOf(tag, e.fields, state.values, () => {
           if (replay) replay.disabled = state.values.animation === "none";
           refresh();
         }),
@@ -294,7 +600,7 @@
         frame,
         codeBox));
     refresh();
-    main.querySelector(".ilb-form input, .ilb-form textarea, .ilb-form select, .ilb-form button:not(.ilb-link)")?.focus();
+    main.querySelector(tag === "quote" ? ".ilb-qtext" : ".ilb-form input, .ilb-form textarea, .ilb-form select, .ilb-form button:not(.ilb-link)")?.focus();
   };
 
   /* ---------- window ---------- */
@@ -331,6 +637,14 @@
         h("button", { type: "button", class: "ilb-close", "aria-label": "Закрыть", onclick: () => dlg.close() }, "×")),
       main,
       h("footer", { class: "ilb-foot", hidden: true }, insertBtn, copyBtn, resetBtn));
+    dlg.addEventListener("pointerdown", e => {
+      dlg.querySelectorAll(".ilb-icon-pop:not([hidden])").forEach(pop => {
+        if (!pop.parentElement.contains(e.target)) {
+          pop.hidden = true;
+          pop.parentElement.querySelector(".ilb-more").setAttribute("aria-expanded", "false");
+        }
+      });
+    });
     dlg.addEventListener("close", () => { if (suspended) return; clearTimeout(previewTimer); opener?.focus?.(); });
     document.body.append(dlg);
   };

@@ -120,7 +120,7 @@ $check( 'unsupported su source: nothing for visitors', '' === do_shortcode( '[su
 $check( 'empty slider renders no section', false === strpos( do_shortcode( '[ilu_slider ids="999999"]' ), '<section' ) );
 $check( 'slide stack empty after use', empty( $GLOBALS['ilus_slides'] ) );
 $check( 'slider loads its own assets', wp_style_is( 'iluhin-slider', 'enqueued' ) && wp_script_is( 'iluhin-slider', 'enqueued' ) );
-$check( 'icon set has 16 icons', 16 === count( ilus_icons() ) && '' === ilus_icon( 'nope' ) && 0 === strpos( ilus_icon( 'star' ), '<svg class="ilus-icon"' ) );
+$check( 'icon set has 29 icons (7 x 3 grid and the more menu)', 29 === count( ilus_icons() ) && '' === ilus_icon( 'nope' ) && 0 === strpos( ilus_icon( 'star' ), '<svg class="ilus-icon"' ) );
 wp_delete_attachment( $img, true );
 wp_delete_attachment( $vid, true );
 
@@ -140,7 +140,7 @@ if ( ! function_exists( 'ilus_schema' ) && file_exists( ILUS_DIR . '/inc/schema.
 	require_once ILUS_DIR . '/inc/schema.php';
 }
 $schema = function_exists( 'ilus_schema' ) ? ilus_schema() : array();
-$check( 'schema has 23 entries', 23 === count( $schema ) );
+$check( 'schema has 31 entries (23 old, 8 new in 1.2.0)', 31 === count( $schema ) );
 $check( 'text callout offers four types and sixteen animations plus no motion', 4 === count( $schema['text_callout']['fields']['type']['options'] ) && 17 === count( $schema['text_callout']['fields']['animation']['options'] ) );
 $check( 'app is in the actions group', isset( $schema['app'] ) && 'actions' === $schema['app']['group'] );
 $bad = array();

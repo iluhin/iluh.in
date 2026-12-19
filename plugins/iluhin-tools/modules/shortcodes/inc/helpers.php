@@ -50,6 +50,10 @@ function ilus_register_all() {
 			add_shortcode( 'su_' . $name, $callback );
 		}
 	}
+	// Extra tags have their own parameters. Leave any su_* implementations untouched.
+	foreach ( ilus_extra_tags() as $name ) {
+		add_shortcode( 'ilu_' . $name, 'ilus_' . $name );
+	}
 	wp_register_style( 'iluhin-shortcodes', ILUS_URI . '/assets/shortcodes.css', array(), ilus_ver( 'assets/shortcodes.css' ) );
 	wp_register_script( 'iluhin-shortcodes', ILUS_URI . '/assets/shortcodes.js', array(), ilus_ver( 'assets/shortcodes.js' ), true );
 	wp_register_style( 'iluhin-slider', ILUS_URI . '/assets/slider.css', array( 'iluhin-shortcodes' ), ilus_ver( 'assets/slider.css' ) );
@@ -58,7 +62,7 @@ function ilus_register_all() {
 
 function ilus_ver( $file ) {
 	$path = ILUS_DIR . '/' . $file;
-	return file_exists( $path ) ? (string) filemtime( $path ) : ILUS_VERSION;
+	return file_exists( $path ) ? ILUS_VERSION . '-' . filemtime( $path ) : ILUS_VERSION;
 }
 
 /** Load the shared styles and, for interactive shortcodes, the shared script. */
