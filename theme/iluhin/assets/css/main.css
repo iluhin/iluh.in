@@ -625,6 +625,7 @@ html.is-loading .hero__photo, html.is-loading .hero__photo img { animation-play-
 .soc sup { position: absolute; top: 2px; right: 6px; font-size: 12px; color: var(--dim); }
 .soc:hover, .soc:focus-visible { color: #fff; background: var(--brand); border-color: var(--brand); transform: translateY(-2px); }
 .soc--vk { --brand: #0077FF; }
+.soc--github { --brand: #24292F; }
 .soc--youtube { --brand: #E62117; }
 .soc--instagram { --brand: #D6249F; }
 .soc--instagram:hover, .soc--instagram:focus-visible { background: radial-gradient(circle at 20% 110%, #fdcb52 0%, #fd5949 30%, #d6249f 60%, #285AEB 100%); }
