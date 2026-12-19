@@ -203,6 +203,17 @@ function iluhin_admin_blocks( $sec, $fields ) {
 			'Анимация'              => array( 'preloader' ),
 			'Уведомление о работах' => array( 'wip', 'wip_text' ),
 		);
+	} elseif ( 'contact' === $sec ) {
+		// by what the visitor sees, top to bottom: the card, ways to reach, networks, the form, the footer
+		$cards = array(
+			'Карточка на главной'  => array( 'nav', 'heading', 'card_title', 'card_image', 'card_video' ),
+			'Плитки для связи'     => array( 'lead', 'email', 'phone', 'whatsapp', 'telegram', 'zoom', 'teams', 'teams_url', 'github' ),
+			'Соцсети'              => array( 'social_title', 'vk', 'youtube', 'instagram', 'facebook', 'twitter', 'nowapp' ),
+			'Ещё контакты'         => array( 'more' ),
+			'Форма заявки'         => array( 'form_to', 'ask_title', 'ask_text', 'topics' ),
+			'Подвал'               => array( 'copyright', 'chip', 'privacy_url' ),
+			'Плашка про cookie'    => array( 'cookie_on', 'cookie_text', 'cookie_link', 'cookie_btn' ),
+		);
 	} else {
 		$kind = array(
 			'image'    => 'Фото',
