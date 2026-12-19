@@ -14,7 +14,7 @@
 		},
 		"typography": {
 			"fontFamilies": [
-				{ "slug": "body", "name": "Onest", "fontFamily": "Onest, system-ui, sans-serif" },
+				{ "slug": "body", "name": "Medeo Sans", "fontFamily": "'Medeo Sans', system-ui, sans-serif" },
 				{ "slug": "display", "name": "Oswald", "fontFamily": "Oswald, 'Arial Narrow', sans-serif" }
 			]
 		}

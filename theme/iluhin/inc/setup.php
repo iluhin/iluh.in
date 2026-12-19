@@ -19,7 +19,7 @@ add_action(
 		add_theme_support( 'html5', array( 'search-form', 'comment-form', 'comment-list', 'gallery', 'caption', 'style', 'script' ) );
 		if ( iluhin_get( 'look', 'editor_style' ) ) {
 			add_theme_support( 'editor-styles' );
-			add_editor_style( 'assets/css/editor-style.css' );
+			add_editor_style( array( 'assets/fonts/medeo/medeo.css', 'assets/css/editor-style.css' ) );
 		}
 		add_image_size( 'iluhin-card', 1000, 1400, true );
 		add_image_size( 'iluhin-wide', 1024, 640, true );
@@ -76,7 +76,9 @@ add_action(
 add_action(
 	'wp_enqueue_scripts',
 	function () {
-		wp_enqueue_style( 'iluhin', ILUHIN_URI . '/assets/css/main.css', array(), iluhin_ver( '/assets/css/main.css' ) );
+		// Medeo Sans — шрифт текста экосистемы iluh.in (копия из iluhin/eco design/fonts/medeo, SIL OFL 1.1).
+		wp_enqueue_style( 'iluhin-medeo', ILUHIN_URI . '/assets/fonts/medeo/medeo.css', array(), iluhin_ver( '/assets/fonts/medeo/medeo.css' ) );
+		wp_enqueue_style( 'iluhin', ILUHIN_URI . '/assets/css/main.css', array( 'iluhin-medeo' ), iluhin_ver( '/assets/css/main.css' ) );
 		wp_enqueue_script( 'iluhin', ILUHIN_URI . '/assets/js/main.js', array(), iluhin_ver( '/assets/js/main.js' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
 		wp_localize_script(
 			'iluhin',
@@ -123,7 +125,7 @@ add_action(
 add_action(
 	'wp_head',
 	function () {
-		foreach ( array( 'oswald-cyrillic', 'onest-cyrillic' ) as $font ) {
+		foreach ( array( 'oswald-cyrillic', 'medeo/MedeoSansVariable' ) as $font ) {
 			printf( '<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n", esc_url( ILUHIN_URI . '/assets/fonts/' . $font . '.woff2' ) );
 		}
 		if ( is_front_page() ) {

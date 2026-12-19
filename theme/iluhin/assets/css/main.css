@@ -5,8 +5,6 @@
 
 @font-face { font-family: Oswald; font-weight: 400 600; font-display: swap; src: url(../fonts/oswald-cyrillic.woff2) format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
 @font-face { font-family: Oswald; font-weight: 400 600; font-display: swap; src: url(../fonts/oswald-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: Onest; font-weight: 400 600; font-display: swap; src: url(../fonts/onest-cyrillic.woff2) format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
-@font-face { font-family: Onest; font-weight: 400 600; font-display: swap; src: url(../fonts/onest-latin.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 
 /* ---------- tokens: three schemes ---------- */
 :root { --acc: var(--acc-custom, #ffb627); --f: 14px; --rail: 78px; --pad: clamp(28px, 2.6vw, 52px); --g: clamp(12px, 1.1vw, 22px); --r: 18px; --ease: cubic-bezier(.16,1,.3,1); }
@@ -36,7 +34,7 @@ html[data-scheme="light"] {
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { background: var(--frame); scroll-behavior: smooth; overflow-x: clip; }
 body {
-  background: var(--bg); color: var(--ink); font: 400 16px/1.6 Onest, system-ui, sans-serif;
+  background: var(--bg); color: var(--ink); font: 400 16px/1.6 "Medeo Sans", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased; overflow-x: clip; /* clip, not hidden: anchor jumps must not scroll the ribbon sideways */
   transition: background-color .5s var(--ease), color .5s var(--ease);
 }
@@ -151,7 +149,7 @@ html[data-menu="overlay"] { --sl: 0px; --st: 60px; }
 .rail nav { position: relative; flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 2px; width: 100%; padding: 0 8px; overflow: auto; scrollbar-width: none; }
 .rail nav::-webkit-scrollbar { display: none; }
 .rail nav a { position: relative; z-index: 1; display: block; padding: 10px 6px; border-radius: 999px; text-align: center; text-decoration: none; white-space: nowrap;
-  font: 500 14px/1.1 Onest, system-ui, sans-serif; color: var(--soft); transition: color .3s; }
+  font: 500 14px/1.1 "Medeo Sans", system-ui, sans-serif; color: var(--soft); transition: color .3s; }
 .rail nav a:hover { color: var(--ink); }
 .rail nav a.is-on { color: var(--on-acc); }
 /* the active section marker: the same liquid drop as in the dock */
@@ -210,7 +208,7 @@ html.mm-vt::view-transition-old(root), html.mm-vt::view-transition-new(root) { a
 }
 .dock__menu .i-close, .dock__menu[aria-expanded="true"] .i-open { display: none; }
 .dock__menu[aria-expanded="true"] .i-close { display: block; }
-.dock__menu-t { display: none; font: 500 14px Onest, sans-serif; }
+.dock__menu-t { display: none; font: 500 14px "Medeo Sans", sans-serif; }
 /* the word fits only in the wide desktop button; phones keep the icon, the name stays in aria-label */
 @media (min-width: 1024px) { html[data-menu="overlay"] .dock__menu-t { display: inline; } }
 
@@ -220,7 +218,7 @@ html.mm-vt::view-transition-old(root), html.mm-vt::view-transition-new(root) { a
 .dock__group { display: flex; gap: 2px; }
 .dock__sep { width: 1px; height: 22px; margin: 0 6px; background: var(--glass-b); }
 .dock button { width: 40px; height: 40px; border: 0; border-radius: 50%; background: transparent; cursor: pointer; display: grid; place-items: center; font-size: 19px; color: var(--soft); transition: background-color .3s, color .3s, transform .2s; }
-.dock a { position: relative; z-index: 1; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font: 600 12px/1 Onest, sans-serif; letter-spacing: .04em; text-decoration: none; color: var(--soft); transition: color .3s; }
+.dock a { position: relative; z-index: 1; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font: 600 12px/1 "Medeo Sans", sans-serif; letter-spacing: .04em; text-decoration: none; color: var(--soft); transition: color .3s; }
 .dock a[aria-current="true"], .dock a[aria-current="true"]:hover { color: var(--on-acc); }
 .dock button:hover, .dock a:not([aria-current="true"]):hover { color: var(--ink); }
 .dock button:active { transform: scale(.94); }
@@ -239,7 +237,7 @@ html.mm-vt::view-transition-old(root), html.mm-vt::view-transition-new(root) { a
 @media (min-width: 1024px) { html[data-menu="overlay"] .dock.dock { display: flex; } }
 
 /* language switch (Iluhin Translate): an amber drop with the current code opens a glass list */
-.dock .dock__lang { width: auto; min-width: 40px; padding: 0 12px 0 14px; gap: 7px; display: flex; align-items: center; border-radius: 999px; font: 600 12px/1 Onest, sans-serif; letter-spacing: .05em; color: var(--on-acc);
+.dock .dock__lang { width: auto; min-width: 40px; padding: 0 12px 0 14px; gap: 7px; display: flex; align-items: center; border-radius: 999px; font: 600 12px/1 "Medeo Sans", sans-serif; letter-spacing: .05em; color: var(--on-acc);
   background: radial-gradient(120% 90% at 30% 15%, color-mix(in oklab, var(--acc) 55%, #fff) 0%, var(--acc) 45%, color-mix(in oklab, var(--acc) 80%, #000) 100%);
   box-shadow: inset 0 1px 1px rgba(255,255,255,.7), inset 0 -3px 6px rgba(0,0,0,.18), 0 6px 18px -6px var(--acc); }
 .dock .dock__lang:hover { color: var(--on-acc); }
@@ -248,13 +246,13 @@ html.mm-vt::view-transition-old(root), html.mm-vt::view-transition-new(root) { a
 .dock__langlist { position: fixed; inset: auto; top: calc(var(--f) + var(--g) + var(--ab, 0px) + 60px); right: calc(var(--f) + var(--g)); margin: 0; padding: 6px; min-width: 190px; border-radius: 20px; color: var(--ink); overflow: visible; }
 .dock__langlist:popover-open { animation: menuIn .25s var(--ease); }
 .dock__langlist ul { list-style: none; display: grid; gap: 2px; }
-.dock .dock__langlist a { width: auto; height: auto; display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 14px; font: 500 15px/1.2 Onest, sans-serif; letter-spacing: 0; color: var(--ink); }
+.dock .dock__langlist a { width: auto; height: auto; display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 14px; font: 500 15px/1.2 "Medeo Sans", sans-serif; letter-spacing: 0; color: var(--ink); }
 .dock .dock__langlist a:hover { color: var(--ink); background: color-mix(in oklab, var(--ink) 8%, transparent); }
 .dock .dock__langlist a[aria-current="true"] { color: var(--acc-ink); }
 .dock .dock__langlist a[aria-current="true"]::after { content: ""; margin-left: auto; width: 9px; height: 5px; border-left: 2px solid currentColor; border-bottom: 2px solid currentColor; rotate: -45deg; translate: 0 -2px; }
 .ilt-flag { flex: none; width: 20px; height: 20px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; box-shadow: 0 0 0 1.5px rgba(255,255,255,.55), 0 1px 3px rgba(0,0,0,.3); }
 .ilt-flag svg { width: 100%; height: 100%; display: block; }
-.ilt-flag--code { font: 700 9px/1 Onest, sans-serif; background: var(--ink); color: var(--bg); }
+.ilt-flag--code { font: 700 9px/1 "Medeo Sans", sans-serif; background: var(--ink); color: var(--bg); }
 .dock .dock__lang { padding-left: 6px; }
 @supports not selector(:popover-open) {
   .dock__langlist { display: none; }
@@ -276,7 +274,7 @@ html.mm-vt::view-transition-old(root), html.mm-vt::view-transition-new(root) { a
 .dock__panel:popover-open { display: grid; gap: 8px; animation: menuIn .25s var(--ease); }
 .dock__panel-t { margin: 2px 8px 0; font: 500 11px/1 Oswald, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
 .dock__panel .dock__group { padding: 3px; border-radius: 999px; background: color-mix(in oklab, var(--ink) 6%, transparent); }
-.dock .dock__panel button { width: auto; height: 38px; padding: 0 15px 0 12px; border-radius: 999px; display: flex; align-items: center; gap: 8px; font: 500 13.5px/1 Onest, sans-serif; white-space: nowrap; }
+.dock .dock__panel button { width: auto; height: 38px; padding: 0 15px 0 12px; border-radius: 999px; display: flex; align-items: center; gap: 8px; font: 500 13.5px/1 "Medeo Sans", sans-serif; white-space: nowrap; }
 .dock__panel button .i { font-size: 17px; }
 @supports not selector(:popover-open) {
   .dock__panel { display: none; }
@@ -548,7 +546,7 @@ html.is-loading .hero__photo, html.is-loading .hero__photo img { animation-play-
 .quote__mark { font-size: 30px; color: var(--acc-ink); }
 .quote blockquote { margin: 8px 0 18px; font-size: 17px; line-height: 1.6; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 8; overflow: hidden; }
 .quote.is-open blockquote { display: block; }
-.quote__more { align-self: flex-start; margin: -10px 0 18px; padding: 0; border: 0; background: none; color: var(--acc-ink); font: 500 13.5px Onest, sans-serif; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.quote__more { align-self: flex-start; margin: -10px 0 18px; padding: 0; border: 0; background: none; color: var(--acc-ink); font: 500 13.5px "Medeo Sans", sans-serif; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .quote figcaption { margin-top: auto; display: flex; align-items: center; gap: 14px; font-size: 14.5px; line-height: 1.35; }
 .quote b { display: block; font-weight: 600; }
 .quote em { font-style: normal; color: var(--dim); }
@@ -865,7 +863,7 @@ html.is-dragging, html.is-dragging * { cursor: grabbing !important; user-select:
 .comment-form .submit { min-height: 46px; padding: 0 24px; border: 0; border-radius: 999px; background: var(--acc); color: var(--on-acc); font: 500 15px Oswald, sans-serif; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
 /* footer: a faint "©" chip; the full line grows out of it after a deliberate hover, on focus or on a tap */
 .site-foot { position: fixed; z-index: 55; left: 50%; bottom: calc(var(--f) + 10px + var(--sb, 0px)); translate: -50% 0; font-size: 12.5px; color: var(--soft); }
-.site-foot__chip { display: grid; place-items: center; min-width: 30px; height: 28px; padding: 0 11px; border-radius: 999px; font: 500 12.5px/1 Onest, system-ui, sans-serif; letter-spacing: .02em; white-space: nowrap; color: inherit; cursor: pointer; opacity: .45; transition: opacity .3s, scale .3s var(--ease); }
+.site-foot__chip { display: grid; place-items: center; min-width: 30px; height: 28px; padding: 0 11px; border-radius: 999px; font: 500 12.5px/1 "Medeo Sans", system-ui, sans-serif; letter-spacing: .02em; white-space: nowrap; color: inherit; cursor: pointer; opacity: .45; transition: opacity .3s, scale .3s var(--ease); }
 .site-foot__full { position: absolute; left: 50%; bottom: 0; translate: -50% 0; display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 2 * var(--f) - 24px); padding: 7px 16px; border-radius: 999px; white-space: nowrap;
   opacity: 0; visibility: hidden; scale: .6; transform-origin: 50% 100%; transition: opacity .25s, scale .35s var(--ease), visibility 0s .35s; }
 /* the pause before opening filters out a pointer that only passes by */
@@ -1305,7 +1303,7 @@ html.has-modal { overflow: hidden; }
 .roles__text { margin-top: 6px; font-size: 14.5px; line-height: 1.55; color: var(--soft); }
 .roles__text p + p { margin-top: 8px; }
 .roles__text.is-clamped:not(.is-open) { max-height: calc(1.55em * 1); overflow: hidden; -webkit-mask-image: linear-gradient(90deg, #000 70%, transparent); mask-image: linear-gradient(90deg, #000 70%, transparent); }
-.roles__more { margin-top: 4px; padding: 0; border: 0; background: none; font: 500 13px Onest, system-ui, sans-serif; color: var(--acc-ink); cursor: pointer; text-underline-offset: 3px; }
+.roles__more { margin-top: 4px; padding: 0; border: 0; background: none; font: 500 13px "Medeo Sans", system-ui, sans-serif; color: var(--acc-ink); cursor: pointer; text-underline-offset: 3px; }
 .roles__more:hover { text-decoration: underline; }
 /* pointer devices: logos wait in grey, the hovered job lights up; touch screens keep the colour */
 @media (hover: hover) {
@@ -1695,7 +1693,7 @@ html[data-eff] .card .ilu-scene--services .ilu-art,
 html .card .ilu-scene--services .ilu-art,
 html .card .ilu-scene--services .ilu-devices {
  position:absolute; inset:0; width:100%; height:100%; object-fit:fill;
- transform:none; scale:1; color:var(--acc); font-family:Onest,sans-serif;
+ transform:none; scale:1; color:var(--acc); font-family:"Medeo Sans",sans-serif;
  transition:scale .85s var(--ease),color .2s;
 }
 html .card.ilu-lit .ilu-scene--services .ilu-devices {scale:1.04}

@@ -21,7 +21,7 @@ $src   = $art . ( $paper && 0 === stripos( get_bloginfo( 'language' ), 'en' ) ? 
     <path d="M244 731h2v13h-2zM62 552h2v28h-2z"/>
   </g>
   <path d="M468 574h10m-5-5v10" stroke="#181819" stroke-width="1.7"/>
-  <g fill="#121213" text-anchor="middle" font-family="Onest,sans-serif" font-weight="600">
+  <g fill="#121213" text-anchor="middle" font-family="Medeo Sans,sans-serif" font-weight="600">
     <g class="ilu-device-ru"><text x="688" y="577" font-size="8">Обновить</text><text x="472" y="712" font-size="10">Начать</text></g>
     <g class="ilu-device-en"><text x="688" y="577" font-size="9">Update</text><text x="472" y="712" font-size="10">Get Started</text></g>
   </g>

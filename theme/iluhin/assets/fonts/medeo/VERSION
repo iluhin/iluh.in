@@ -1,0 +1,16 @@
+source   https://github.com/DNFDEVS/medeo-font
+version  1.1 (Version 1.100)
+commit   dafdc89b1be3defeb0b702d1d6d27b3f7a8c3beb
+license  SIL Open Font License 1.1 (OFL.txt рядом)
+pinned   2026-12-19
+sha256   MedeoSansVariable.woff2 2da22be06e4f870960e0d79d5a2c517240e3005c6624bccc4b16e17d11d33e06
+sha256   MedeoSansVariable-Italic.woff2 579fcc211fe5dd4992d62b1345f2a2c6fc1afcc6b758c376ad2c9a0e7948336a
+sha256   MedeoMonoVariable.woff2 383aa9f9a263b67ebb9fc4c466bd4114868ee1d2fbac48c2da08a41504b94224
+sha256   medeo.css 3cf0c6c04af4eee97532dc4033781b825d702b7c9e1c214f59d5f447456f918a
+sha256   OFL.txt b2d6011c8cea0ff4c53767ece9ca6c39bc6f562d17bdb4d60099932dd809ddfe
+sha256   ttf/MedeoMono-Medium.ttf f3d877d12e0e6c2bad0042dcf894db6f598933f9edc7ee71b199848e7a786c51
+sha256   ttf/MedeoSans-Bold.ttf de81e36cbd95497e7cbef2de677ebb2e5fdbc1dcd28a3734a0b6f1d6aba19339
+sha256   ttf/MedeoSans-ExtraBold.ttf 213a375165820382ce142b6b859a0d7e8e656033559a1d9a5eef65f3f894d0b5
+sha256   ttf/MedeoSans-Medium.ttf 97e24deb98c6d65b237ffd1ceaaea58fb19062a071f3ef0f09aed5bfff6ddd5a
+sha256   ttf/MedeoSans-Regular.ttf adf05472f1e123bc5536fe8038cd470de930852ae94e1fb1dbb8a501e65bbf9a
+sha256   ttf/MedeoSans-SemiBold.ttf 9ff7a7568803b71eb25319ee8dd2fa2f472f2551f5cf89e04123691e8029f853
