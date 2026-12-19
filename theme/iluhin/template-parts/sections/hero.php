@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
 
 $h     = iluhin_get( 'hero' );
 $photo = iluhin_field_image( 'hero', 'photo' );
-$name  = trim( $h['first_name'] . ' ' . $h['last_name'] );
+$name  = trim( wp_strip_all_tags( $h['first_name'] . ' ' . $h['last_name'] ) );
 ?>
 <?php
 $fx   = 'none' === $h['effect'] ? '' : $h['effect'];
@@ -23,18 +23,18 @@ $dots = 'particles' === $fx;
 	<div class="hero__photo"><img src="<?php echo esc_url( $photo ); ?>" alt="<?php echo esc_attr( $name ); ?>" fetchpriority="high"></div>
 	<div class="hero__text">
 		<?php if ( $h['hi'] ) : ?>
-			<p class="hero__hi up"><?php echo esc_html( $h['hi'] ); ?></p>
+			<p class="hero__hi up"><?php echo iluhin_kses_inline( $h['hi'], 'format' ); ?></p>
 		<?php endif; ?>
-		<h1 class="up" style="--d:1"><span><?php echo esc_html( $h['first_name'] ); ?></span><span><?php echo esc_html( $h['last_name'] ); ?></span></h1>
+		<h1 class="up" style="--d:1"><span><?php echo iluhin_kses_inline( $h['first_name'], 'format' ); ?></span><span><?php echo iluhin_kses_inline( $h['last_name'], 'format' ); ?></span></h1>
 		<?php if ( $h['role'] ) : ?>
-			<p class="hero__role up" style="--d:2"><?php echo esc_html( $h['role'] ); ?></p>
+			<p class="hero__role up" style="--d:2"><?php echo iluhin_kses_inline( $h['role'], 'inline' ); ?></p>
 		<?php endif; ?>
 		<div class="hero__cta up" style="--d:3">
 			<?php if ( iluhin_get( 'contact', 'enabled' ) && $h['cta'] ) : ?>
-				<a class="btn btn--acc" href="#contact"><?php echo esc_html( $h['cta'] ); ?> <?php echo iluhin_icon( 'arrow-right' ); // phpcs:ignore ?></a>
+				<a class="btn btn--acc" href="#contact"><?php echo iluhin_kses_inline( $h['cta'], 'format' ); ?> <?php echo iluhin_icon( 'arrow-right' ); // phpcs:ignore ?></a>
 			<?php endif; ?>
 			<?php if ( iluhin_get( 'cases', 'enabled' ) && $h['cta2'] ) : ?>
-				<a class="btn btn--glass glass" href="#cases"><?php echo esc_html( $h['cta2'] ); ?></a>
+				<a class="btn btn--glass glass" href="#cases"><?php echo iluhin_kses_inline( $h['cta2'], 'format' ); ?></a>
 			<?php endif; ?>
 		</div>
 	</div>

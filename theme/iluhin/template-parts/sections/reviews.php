@@ -17,11 +17,11 @@ iluhin_panel_open( 'reviews' );
 	<?php foreach ( $items as $q ) : ?>
 		<figure class="quote glass">
 			<?php echo iluhin_icon( 'quotes', 'quote__mark' ); // phpcs:ignore ?>
-			<blockquote><?php echo esc_html( $q['text'] ); ?></blockquote>
+			<blockquote><?php echo iluhin_kses_inline( $q['text'], 'inline' ); ?></blockquote>
 			<button type="button" class="quote__more" hidden aria-expanded="false">Читать полностью</button>
 			<figcaption>
 				<?php echo iluhin_face( $q, 52 ); // phpcs:ignore ?>
-				<div><b><?php echo esc_html( $q['name'] ); ?></b><?php if ( $q['company'] ) : ?><em><?php echo esc_html( $q['company'] ); ?></em><?php endif; ?></div>
+				<div><b><?php echo esc_html( $q['name'] ); ?></b><?php if ( $q['company'] ) : ?><em><?php echo iluhin_kses_inline( $q['company'], 'format' ); ?></em><?php endif; ?></div>
 			</figcaption>
 		</figure>
 	<?php endforeach; ?>
@@ -42,10 +42,10 @@ iluhin_panel_open( 'reviews' );
 <?php if ( $s['cta_title'] && $s['cta_label'] && iluhin_get( 'contact', 'enabled' ) ) : ?>
 	<div class="quotes-cta" data-r>
 		<div>
-			<h4><?php echo esc_html( $s['cta_title'] ); ?></h4>
-			<?php if ( $s['cta_text'] ) : ?><p><?php echo esc_html( $s['cta_text'] ); ?></p><?php endif; ?>
+			<h4><?php echo iluhin_kses_inline( $s['cta_title'], 'format' ); ?></h4>
+			<?php if ( $s['cta_text'] ) : ?><p><?php echo iluhin_kses_inline( $s['cta_text'], 'inline' ); ?></p><?php endif; ?>
 		</div>
-		<a class="btn btn--acc" href="#contact" data-plan="Отзыв"><?php echo esc_html( $s['cta_label'] ); ?> <?php echo iluhin_icon( 'arrow-right' ); // phpcs:ignore ?></a>
+		<a class="btn btn--acc" href="#contact" data-plan="Отзыв"><?php echo iluhin_kses_inline( $s['cta_label'], 'format' ); ?> <?php echo iluhin_icon( 'arrow-right' ); // phpcs:ignore ?></a>
 	</div>
 <?php endif; ?>
 <?php

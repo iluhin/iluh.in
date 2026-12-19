@@ -45,7 +45,7 @@ function iluhin_bside_body( $kind ) {
 		case 'about':
 			$text = iluhin_get( 'blog', 'sidebar_about' );
 			if ( $text ) {
-				echo '<p>' . esc_html( $text ) . '</p>';
+				echo '<p>' . iluhin_kses_inline( $text ) . '</p>';
 			}
 			echo '<a class="btn btn--acc" href="#discuss" data-discuss="Из блога">Обсудить задачу</a>';
 			break;

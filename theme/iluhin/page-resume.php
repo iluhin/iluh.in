@@ -24,7 +24,7 @@ $facts  = array_values(
 	array_filter(
 		iluhin_about_facts(),
 		static function ( $f ) use ( $hero ) {
-			return ! is_email( $f['value'] ) && trim( $hero['first_name'] . ' ' . $hero['last_name'] ) !== trim( $f['value'] );
+			return ! is_email( $f['value'] ) && trim( wp_strip_all_tags( $hero['first_name'] . ' ' . $hero['last_name'] ) ) !== trim( $f['value'] );
 		}
 	)
 );
@@ -67,9 +67,9 @@ $head = static function ( $key, $title ) use ( $num ) {
 	<header class="cvhero">
 		<div class="cvhero__text">
 			<p class="page-head__kicker"><?php echo esc_html( get_the_title() ); ?></p>
-			<h1><span><?php echo esc_html( $hero['first_name'] ); ?></span> <span><?php echo esc_html( $hero['last_name'] ); ?></span></h1>
+			<h1><span><?php echo iluhin_kses_inline( $hero['first_name'], 'format' ); ?></span> <span><?php echo iluhin_kses_inline( $hero['last_name'], 'format' ); ?></span></h1>
 			<?php if ( $hero['role'] ) : ?>
-				<p class="cvhero__role"><?php echo esc_html( $hero['role'] ); ?></p>
+				<p class="cvhero__role"><?php echo iluhin_kses_inline( $hero['role'], 'inline' ); ?></p>
 			<?php endif; ?>
 			<?php echo iluhin_freelance_badge(); // phpcs:ignore -- escaped inside ?>
 			<div class="cvhero__acts">
@@ -78,11 +78,11 @@ $head = static function ( $key, $title ) use ( $num ) {
 				<a class="btn btn--glass glass" href="<?php echo esc_url( $pdf ); ?>" download="Anisimov-Ilya-resume.pdf">Сохранить в PDF</a>
 			</div>
 		</div>
-		<figure class="cvhero__photo"><img src="<?php echo esc_url( (int) iluhin_get( 'resume', 'photo' ) > 0 ? iluhin_image( iluhin_get( 'resume', 'photo' ), 'large' ) : iluhin_field_image( 'about', 'card_image', 'large' ) ); ?>" alt="<?php echo esc_attr( trim( $hero['first_name'] . ' ' . $hero['last_name'] ) ); ?>"></figure>
+		<figure class="cvhero__photo"><img src="<?php echo esc_url( (int) iluhin_get( 'resume', 'photo' ) > 0 ? iluhin_image( iluhin_get( 'resume', 'photo' ), 'large' ) : iluhin_field_image( 'about', 'card_image', 'large' ) ); ?>" alt="<?php echo esc_attr( trim( wp_strip_all_tags( $hero['first_name'] . ' ' . $hero['last_name'] ) ) ); ?>"></figure>
 		<?php if ( $stats ) : ?>
 			<div class="cvhero__stats stats" data-r>
 				<?php foreach ( $stats as $st ) : ?>
-					<div><b><?php echo esc_html( isset( $st['prefix'] ) ? $st['prefix'] : '' ); ?><span data-count="<?php echo (int) $st['number']; ?>"><?php echo (int) $st['number']; ?></span><?php echo esc_html( isset( $st['suffix'] ) ? $st['suffix'] : '' ); ?></b><span><?php echo esc_html( $st['label'] ); ?></span></div>
+					<div><b><?php echo esc_html( isset( $st['prefix'] ) ? $st['prefix'] : '' ); ?><span data-count="<?php echo (int) $st['number']; ?>"><?php echo (int) $st['number']; ?></span><?php echo esc_html( isset( $st['suffix'] ) ? $st['suffix'] : '' ); ?></b><span><?php echo iluhin_kses_inline( $st['label'], 'format' ); ?></span></div>
 				<?php endforeach; ?>
 			</div>
 		<?php endif; ?>
@@ -93,12 +93,12 @@ $head = static function ( $key, $title ) use ( $num ) {
 			<?php $head( 'about', 'Обо мне' ); ?>
 			<div class="cvs__body">
 				<?php if ( $about['lead'] ) : ?>
-					<div class="cvs__lead"><?php echo wp_kses_post( wpautop( esc_html( $about['lead'] ) ) ); ?></div>
+					<div class="cvs__lead"><?php echo wp_kses_post( wpautop( iluhin_kses_inline( $about['lead'], 'block' ) ) ); ?></div>
 				<?php endif; ?>
 				<?php if ( $facts ) : ?>
 					<dl class="cvfacts">
 						<?php foreach ( $facts as $f ) : ?>
-							<div><dt><?php echo esc_html( $f['label'] ); ?></dt><dd><?php echo esc_html( $f['value'] ); ?></dd></div>
+							<div><dt><?php echo iluhin_kses_inline( $f['label'], 'format' ); ?></dt><dd><?php echo esc_html( $f['value'] ); ?></dd></div>
 						<?php endforeach; ?>
 					</dl>
 				<?php endif; ?>
@@ -142,8 +142,8 @@ $head = static function ( $key, $title ) use ( $num ) {
 						<li data-r>
 							<span class="num"><?php echo esc_html( $e['year'] ); ?></span>
 							<div>
-								<h4><?php echo esc_html( $e['title'] ); ?></h4>
-								<?php if ( $e['text'] ) : ?><p><?php echo esc_html( $e['text'] ); ?></p><?php endif; ?>
+								<h4><?php echo iluhin_kses_inline( $e['title'], 'format' ); ?></h4>
+								<?php if ( $e['text'] ) : ?><p><?php echo iluhin_kses_inline( $e['text'], 'inline' ); ?></p><?php endif; ?>
 								<?php if ( $doc ) : ?>
 									<a class="roles__doc" href="<?php echo esc_url( $doc ); ?>" target="_blank" rel="noopener"><?php echo iluhin_icon( 'arrow-up-right' ); // phpcs:ignore ?> Документ</a>
 								<?php endif; ?>

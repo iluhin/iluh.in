@@ -17,7 +17,10 @@ add_action(
 		add_theme_support( 'automatic-feed-links' );
 		add_theme_support( 'responsive-embeds' );
 		add_theme_support( 'html5', array( 'search-form', 'comment-form', 'comment-list', 'gallery', 'caption', 'style', 'script' ) );
-		add_theme_support( 'editor-styles' );
+		if ( iluhin_get( 'look', 'editor_style' ) ) {
+			add_theme_support( 'editor-styles' );
+			add_editor_style( 'assets/css/editor-style.css' );
+		}
 		add_image_size( 'iluhin-card', 1000, 1400, true );
 		add_image_size( 'iluhin-wide', 1024, 640, true );
 	}

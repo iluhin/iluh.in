@@ -15,7 +15,7 @@ iluhin_panel_open( 'prices' );
 ?>
 <?php get_template_part( 'template-parts/plans', null, array( 'view' => $s['view'] ) ); ?>
 <?php if ( $s['note'] ) : ?>
-	<p class="note" data-r><?php echo esc_html( $s['note'] ); ?></p>
+	<p class="note" data-r><?php echo iluhin_kses_inline( $s['note'], 'inline' ); ?></p>
 <?php endif; ?>
 <?php if ( $all ) : ?>
 	<div class="about__cta" data-r>

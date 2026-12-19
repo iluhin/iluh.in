@@ -148,7 +148,7 @@ function iluhin_nav_items() {
 }
 
 /** Opening markup of a photo-card panel. */
-function iluhin_panel_open( $key, $class = '' ) {
+function iluhin_panel_open( $key, $class = '', $projects = array() ) {
 	$sec = iluhin_get( $key );
 	$img = iluhin_field_image( $key, 'card_image', 'iluhin-card' );
 	?>
@@ -161,15 +161,17 @@ function iluhin_panel_open( $key, $class = '' ) {
 				// the theme's own sample ships with a still of its first frame; an upload shows its own first frame
 				$poster = 0 < (int) ( isset( $sec['card_video'] ) ? $sec['card_video'] : 0 ) ? '' : preg_replace( '/\.mp4$/', '.webp', $video );
 				?>
-				<?php if ( $video ) : ?>
+				<?php if ( ! empty( $sec['card_scene'] ) ) : ?>
+					<?php get_template_part( 'template-parts/card-scene', null, array( 'panel' => $key ) ); ?>
+				<?php elseif ( $video ) : ?>
 					<video src="<?php echo esc_url( $video ); ?>#t=0.001"<?php echo $poster ? ' poster="' . esc_url( $poster ) . '"' : ''; ?> muted loop playsinline preload="metadata" aria-hidden="true" data-card-video></video>
 				<?php else : ?>
 					<img src="<?php echo esc_url( $img ); ?>" alt="" loading="lazy" decoding="async">
 				<?php endif; ?>
-				<figcaption class="glass"><span></span><h2><?php echo esc_html( $sec['card_title'] ); ?></h2></figcaption>
+				<figcaption class="glass"><span></span><h2><?php echo iluhin_kses_inline( $sec['card_title'], 'format' ); ?></h2></figcaption>
 			</figure>
 			<div class="body">
-				<div class="head"><h3><?php echo esc_html( $sec['heading'] ); ?></h3></div>
+				<div class="head"><h3><?php echo iluhin_kses_inline( $sec['heading'], 'format' ); ?></h3></div>
 	<?php
 }
 
@@ -206,7 +208,7 @@ function iluhin_about_facts() {
 	$s   = iluhin_get( 'about' );
 	$out = array();
 	foreach ( (array) $s['facts'] as $f ) {
-		if ( 'фриланс' === mb_strtolower( trim( $f['label'] ) ) ) {
+		if ( 'фриланс' === mb_strtolower( trim( wp_strip_all_tags( $f['label'] ) ) ) ) {
 			continue; // shown as the status badge, iluhin_freelance_badge()
 		}
 		if ( false !== strpos( $f['value'], '{age}' ) ) {
@@ -236,7 +238,7 @@ function iluhin_freelance_badge() {
 		'<p class="avail avail--%s avail--%s"><span class="avail__dot" aria-hidden="true"></span><span class="avail__t"><small>Фриланс</small><b>%s</b></span></p>',
 		$on ? 'on' : 'off',
 		esc_attr( isset( $s['freelance_look'] ) ? $s['freelance_look'] : 'pill' ),
-		esc_html( $on ? $s['freelance_on'] : $s['freelance_off'] )
+		iluhin_kses_inline( $on ? $s['freelance_on'] : $s['freelance_off'], 'format' )
 	);
 }
 

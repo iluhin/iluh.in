@@ -7,6 +7,14 @@
   // in the page editor the fields sit in boxes inside the editor's own form
   const root = form || document.querySelector(".ilu--box")?.closest("form");
   if (!root) return;
+  root.querySelectorAll('.ilu-field input[type="range"]').forEach(slider => {
+    const output = slider.nextElementSibling;
+    if (!output?.matches("output")) return;
+    const show = () => { output.value = slider.value + "%"; };
+    slider.addEventListener("input", show);
+    root.addEventListener("reset", () => requestAnimationFrame(show));
+    show();
+  });
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const tabs = $$(".ilu-tabs [role=tab]");
   const state = document.getElementById("iluState");
@@ -204,10 +212,55 @@
     show(t.dataset.sec);
   }));
 
-  // Ctrl+S saves
-  if (form) addEventListener("keydown", (e) => {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); form.requestSubmit(); }
-  });
+  // Settings only. Use the physical S key in either keyboard layout.
+  if (form) {
+    const hint = form.querySelector(".ilu-bar__key");
+    if (hint) hint.textContent = "Удерживайте S · 1,5 с";
+    const save = document.getElementById("iluSave");
+    const busy = () => !save || save.disabled || save.getAttribute("aria-busy") === "true";
+    const blocked = el => el?.isContentEditable ||
+      el?.closest?.('textarea, select, input:not([type=radio]):not([type=checkbox]):not([type=range]):not([type=button]):not([type=submit]), [role="textbox"], [role="combobox"], [role="searchbox"]');
+    const modal = () => document.body.classList.contains("modal-open") ||
+      document.querySelector('dialog[open], [role="dialog"][aria-modal="true"]:not([hidden])');
+    let timer = null, count = null;
+    function cancelHold() {
+      if (timer === null) return;
+      clearTimeout(timer);
+      clearInterval(count);
+      timer = count = null;
+      setDirty(dirty);
+    }
+    function submit() {
+      if (!busy() && !document.hidden && document.hasFocus() && !modal()) form.requestSubmit(save);
+    }
+    addEventListener("keydown", e => {
+      const isS = e.code === "KeyS" || (!e.code && /^[sы]$/i.test(e.key));
+      if (!isS || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.isComposing) cancelHold();
+      if (!isS || e.isComposing || e.defaultPrevented || e.altKey || e.shiftKey || modal()) return;
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+        if (!e.repeat) submit();
+        return;
+      }
+      if (e.repeat || timer !== null || busy() || blocked(e.target) || blocked(document.activeElement)) return;
+      let seconds = 1.5;
+      const show = () => { if (state) state.textContent = "До сохранения · " + seconds.toFixed(1).replace(".", ",") + " с"; };
+      show();
+      count = setInterval(() => { if (seconds > 0.5) { seconds -= 0.5; show(); } }, 500);
+      timer = setTimeout(() => {
+        cancelHold();
+        if (!blocked(document.activeElement)) submit();
+      }, 1500);
+    }, true);
+    addEventListener("keyup", cancelHold, true);
+    addEventListener("blur", cancelHold);
+    addEventListener("pagehide", cancelHold);
+    document.addEventListener("visibilitychange", cancelHold);
+    document.addEventListener("focusin", cancelHold, true);
+    document.addEventListener("pointerdown", cancelHold, true);
+    document.addEventListener("compositionstart", cancelHold, true);
+    form.addEventListener("submit", cancelHold, true);
+  }
 
   // ---------- media picker ----------
   function pick(m) {

@@ -22,9 +22,9 @@ $items = array_values( (array) $s['items'] );
 	<header class="cvhero shero">
 		<div class="cvhero__text">
 			<p class="page-head__kicker"><?php echo esc_html( get_the_title() ); ?></p>
-			<h1><?php echo esc_html( $s['card_title'] ); ?></h1>
+			<h1><?php echo iluhin_kses_inline( $s['card_title'], 'format' ); ?></h1>
 			<?php if ( $s['page_lead'] ) : ?>
-				<p class="cvhero__role"><?php echo esc_html( $s['page_lead'] ); ?></p>
+				<p class="cvhero__role"><?php echo iluhin_kses_inline( $s['page_lead'], 'inline' ); ?></p>
 			<?php endif; ?>
 			<div class="cvhero__acts">
 				<a class="btn btn--acc" href="#discuss" data-discuss="Задача">Обсудить задачу <?php echo iluhin_icon( 'arrow-right' ); // phpcs:ignore ?></a>
@@ -37,7 +37,7 @@ $items = array_values( (array) $s['items'] );
 		<?php if ( $s['stats'] ) : ?>
 			<div class="cvhero__stats stats" data-r>
 				<?php foreach ( $s['stats'] as $st ) : ?>
-					<div><b><?php echo esc_html( isset( $st['prefix'] ) ? $st['prefix'] : '' ); ?><span data-count="<?php echo (int) $st['number']; ?>"><?php echo (int) $st['number']; ?></span><?php echo esc_html( isset( $st['suffix'] ) ? $st['suffix'] : '' ); ?></b><span><?php echo esc_html( $st['label'] ); ?></span></div>
+					<div><b><?php echo esc_html( isset( $st['prefix'] ) ? $st['prefix'] : '' ); ?><span data-count="<?php echo (int) $st['number']; ?>"><?php echo (int) $st['number']; ?></span><?php echo esc_html( isset( $st['suffix'] ) ? $st['suffix'] : '' ); ?></b><span><?php echo iluhin_kses_inline( $st['label'], 'format' ); ?></span></div>
 				<?php endforeach; ?>
 			</div>
 		<?php endif; ?>
@@ -46,7 +46,7 @@ $items = array_values( (array) $s['items'] );
 	<?php if ( count( $items ) > 1 ) : ?>
 		<nav class="snav" aria-label="Услуги на странице">
 			<?php foreach ( $items as $i => $it ) : ?>
-				<a class="glass" href="#svc-<?php echo (int) $i + 1; ?>"><?php echo iluhin_icon( $it['icon'] ); // phpcs:ignore ?><?php echo esc_html( $it['title'] ); ?></a>
+				<a class="glass" href="#svc-<?php echo (int) $i + 1; ?>"><?php echo iluhin_icon( $it['icon'] ); // phpcs:ignore ?><?php echo iluhin_kses_inline( $it['title'], 'format' ); ?></a>
 			<?php endforeach; ?>
 		</nav>
 	<?php endif; ?>
@@ -62,20 +62,20 @@ $items = array_values( (array) $s['items'] );
 			<header class="cvs__head">
 				<span class="cvs__n"><?php echo esc_html( sprintf( '%02d', $i + 1 ) ); ?></span>
 				<span class="svc__i"><?php echo iluhin_icon( $it['icon'] ); // phpcs:ignore ?></span>
-				<h2><?php echo esc_html( $it['title'] ); ?></h2>
+				<h2><?php echo iluhin_kses_inline( $it['title'], 'format' ); ?></h2>
 			</header>
 			<div class="cvs__body">
 				<?php echo $iluhin_pic; // phpcs:ignore -- core markup ?>
 				<?php if ( $it['text'] ) : ?>
-					<p class="cvs__lead"><?php echo esc_html( $it['text'] ); ?></p>
+					<p class="cvs__lead"><?php echo iluhin_kses_inline( $it['text'], 'inline' ); ?></p>
 				<?php endif; ?>
 				<?php if ( ! empty( $it['desc'] ) ) : ?>
-					<div class="ssvc__desc"><?php echo wp_kses_post( wpautop( esc_html( $it['desc'] ) ) ); ?></div>
+					<div class="ssvc__desc"><?php echo wp_kses_post( wpautop( iluhin_kses_inline( $it['desc'], 'block' ) ) ); ?></div>
 				<?php endif; ?>
 				<?php if ( $more ) : ?>
 					<ul class="tinc ssvc__list">
 						<?php foreach ( $more as $line ) : ?>
-							<li data-r><?php echo iluhin_icon( 'check' ); // phpcs:ignore ?><?php echo esc_html( $line ); ?></li>
+							<li data-r><?php echo iluhin_icon( 'check' ); // phpcs:ignore ?><?php echo iluhin_kses_inline( $line ); ?></li>
 						<?php endforeach; ?>
 					</ul>
 				<?php endif; ?>
@@ -83,9 +83,9 @@ $items = array_values( (array) $s['items'] );
 					<?php if ( $it['price'] ) : ?>
 						<span class="thero__price"><?php echo esc_html( $it['price'] ); ?></span>
 					<?php endif; ?>
-					<a class="btn btn--acc" href="#discuss" data-discuss="<?php echo esc_attr( $it['title'] ); ?>">Обсудить <?php echo iluhin_icon( 'arrow-right' ); // phpcs:ignore ?></a>
+					<a class="btn btn--acc" href="#discuss" data-discuss="<?php echo esc_attr( wp_strip_all_tags( $it['title'] ) ); ?>">Обсудить <?php echo iluhin_icon( 'arrow-right' ); // phpcs:ignore ?></a>
 					<?php if ( ! empty( $it['link'] ) ) : ?>
-						<a class="btn btn--glass glass" href="<?php echo esc_url( iluhin_url( $it['link'] ) ); ?>"><?php echo esc_html( ! empty( $it['link_label'] ) ? $it['link_label'] : 'Подробнее' ); ?></a>
+						<a class="btn btn--glass glass" href="<?php echo esc_url( iluhin_url( $it['link'] ) ); ?>"><?php echo iluhin_kses_inline( ! empty( $it['link_label'] ) ? $it['link_label'] : 'Подробнее', 'format' ); ?></a>
 					<?php endif; ?>
 				</div>
 			</div>

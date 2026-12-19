@@ -14,7 +14,7 @@ iluhin_panel_open( 'path' );
 <div class="cv"><div class="cv__grid">
 <div class="cv__col">
 <?php if ( ! empty( $s['work_title'] ) && ! empty( $s['education'] ) ) : ?>
-	<h3 class="roles__title" data-r><?php echo esc_html( $s['work_title'] ); ?></h3>
+	<h3 class="roles__title" data-r><?php echo iluhin_kses_inline( $s['work_title'], 'format' ); ?></h3>
 <?php endif; ?>
 <ol class="roles roles--jobs">
 	<?php foreach ( $s['roles'] as $r ) : ?>
@@ -31,7 +31,7 @@ iluhin_panel_open( 'path' );
 	}
 	?>
 	<?php if ( $s['edu_title'] ) : ?>
-		<h3 class="roles__title" data-r><?php echo esc_html( $s['edu_title'] ); ?></h3>
+		<h3 class="roles__title" data-r><?php echo iluhin_kses_inline( $s['edu_title'], 'format' ); ?></h3>
 	<?php endif; ?>
 	<ol class="roles roles--edu">
 		<?php foreach ( $s['education'] as $e ) : ?>
@@ -39,8 +39,8 @@ iluhin_panel_open( 'path' );
 			<li data-r>
 				<span class="num"><?php echo esc_html( $e['year'] ); ?></span>
 				<div>
-					<h4><?php echo esc_html( $e['title'] ); ?></h4>
-					<?php if ( $e['text'] ) : ?><p><?php echo esc_html( $e['text'] ); ?></p><?php endif; ?>
+					<h4><?php echo iluhin_kses_inline( $e['title'], 'format' ); ?></h4>
+					<?php if ( $e['text'] ) : ?><p><?php echo iluhin_kses_inline( $e['text'], 'inline' ); ?></p><?php endif; ?>
 					<?php if ( $doc ) : ?>
 						<a class="roles__doc" href="<?php echo esc_url( $doc ); ?>" data-ilus-lightbox="image" data-title="<?php echo esc_attr( $e['title'] ); ?>"><?php echo iluhin_icon( 'arrow-up-right' ); // phpcs:ignore ?> Документ</a>
 					<?php endif; ?>
@@ -53,7 +53,7 @@ iluhin_panel_open( 'path' );
 </div></div>
 <?php if ( $s['link_label'] && $s['link_url'] ) : ?>
 	<div class="about__cta" data-r>
-		<a class="btn btn--glass glass" href="<?php echo esc_url( iluhin_url( $s['link_url'] ) ); ?>"><?php echo esc_html( $s['link_label'] ); ?> <?php echo iluhin_icon( 'arrow-right' ); // phpcs:ignore ?></a>
+		<a class="btn btn--glass glass" href="<?php echo esc_url( iluhin_url( $s['link_url'] ) ); ?>"><?php echo iluhin_kses_inline( $s['link_label'], 'format' ); ?> <?php echo iluhin_icon( 'arrow-right' ); // phpcs:ignore ?></a>
 	</div>
 <?php endif; ?>
 <?php

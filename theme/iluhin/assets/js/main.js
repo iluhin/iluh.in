@@ -623,6 +623,74 @@
     addEventListener("pageshow", (e) => e.persisted && checkBuild());
   }
 
+  // The handwritten notes follow the page language, including in-place switches.
+  const papers = $$("img[data-ink-ru]");
+  if (papers.length) {
+    const syncPaper = () => {
+      const english = /^en(?:[-_]|$)/i.test(d.lang);
+      for (const img of papers) {
+        const src = english ? img.dataset.inkEn : img.dataset.inkRu;
+        if (src && img.getAttribute("src") !== src) img.src = src;
+      }
+    };
+    syncPaper();
+    new MutationObserver(syncPaper).observe(d, { attributes:true, attributeFilter:["lang"] });
+  }
+
+  // Each visit to the visible card selects one decorative note.
+  $$(".ilu-letter").forEach(letter => {
+    const card = letter.closest(".card");
+    const notes = [
+      [["Илья, спасибо!", "Теперь я сам меняю", "фото и тексты на сайте.", "Всё оказалось просто!"],
+       ["Thank you, Ilya!", "Now I can update photos", "and text on my own.", "It’s so easy!"]],
+      [["Илья, у нас заказ!", "Клиент нашёл сайт", "и уже через пять минут", "записался на завтра."],
+       ["Our first booking!", "Five minutes after finding", "our site, a client booked", "a slot for tomorrow."]],
+      [["Спасибо за терпение!", "Вы даже записали видео", "о том, как добавлять", "товары. Очень удобно!"],
+       ["Thanks for your patience!", "You even made a video", "showing how to add items.", "That really helped!"]],
+      [["Илья, всё работает!", "Теперь заявки приходят", "прямо в телефон.", "Почту можно не трогать."],
+       ["It works, Ilya!", "New requests go straight", "to my phone. No more", "checking my inbox!"]]
+    ];
+    let current = Math.floor(Math.random() * notes.length);
+    const render = () => {
+      const lines = notes[current][/^en(?:[-_]|$)/i.test(d.lang) ? 1 : 0];
+      letter.querySelectorAll("text").forEach((el,i) => { el.textContent = lines[i]; });
+    };
+    const next = () => {
+      current = (current + 1 + Math.floor(Math.random() * (notes.length - 1))) % notes.length;
+      render();
+      if (letter.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+        letter.animate([{opacity:.15},{opacity:1}], {duration:420,easing:"ease-out"});
+    };
+    render();
+    new MutationObserver(render).observe(d,{attributes:true,attributeFilter:["lang"]});
+    let visible = false, visited = false;
+    if ("IntersectionObserver" in window) new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting || entry.intersectionRatio < .08) visible = false;
+      else if (!visible && entry.intersectionRatio >= .4) {
+        visible = true;
+        if (visited) next();
+        visited = true;
+      }
+    }, {threshold:[0,.08,.4]}).observe(card);
+
+  });
+
+  // Light and depth on hover or tap. Never replace the original caption.
+  $$(".ilu-scene").forEach(scene => {
+    
+    const card = scene.closest(".card");
+    const stop = () => card.classList.remove("ilu-lit");
+    card.addEventListener("pointerenter", e => {
+      if (e.pointerType === "mouse") card.classList.add("ilu-lit");
+    });
+    card.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") stop(); });
+    card.addEventListener("click", e => {
+      if (e.pointerType === "touch" || matchMedia("(hover:none)").matches) card.classList.toggle("ilu-lit");
+    });
+    if ("IntersectionObserver" in window) new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) stop();
+    }).observe(card);
+  });
   // card videos rest on their first frame: they play while the mouse is over the card, on touch
   // screens a tap starts and stops them, and they stop once scrolled away
   $$("video[data-card-video]").forEach((v) => {
@@ -741,7 +809,7 @@
 
   // one frame loop: horizontal pan with easing, card parallax, progress bar
   const bar = $("#progress");
-  const imgs = panels.map((p) => p.querySelector(".card img, .card video"));
+  const imgs = panels.map((p) => p.querySelector(".card > .ilu-scene, .card > img, .card > video"));
   // vertical parallax: frames scroll with the page, the picture inside drifts up to 5% of the frame; the hero lags only slightly
   const heroPhoto = $(".hero__photo");
   const drift = () => {
@@ -766,7 +834,7 @@
       const w = innerWidth;
       panels.forEach((p, i) => {
         const off = p.offsetLeft - x;
-        if (imgs[i] && off > -w && off < w) imgs[i].style.setProperty("--px", `${(off / w) * -70}px`);
+        if (!reduced && imgs[i] && off > -w && off < w) imgs[i].style.setProperty("--px", `${(off / w) * -70}px`);
       });
       setActive(Math.min(panels.length - 1, Math.round(x / w)));
     } else if (!reduced) drift();
@@ -910,4 +978,160 @@
   };
   if (location.hash) { requestAnimationFrame(jump); addEventListener("load", jump); }
   requestAnimationFrame(tick);
+})();
+
+/* Section backgrounds. The existing controls own data-bg and data-scheme. */
+(() => {
+  const root = document.documentElement;
+  const ambient = document.querySelector('.ambient');
+  if (!ambient) return;
+  const panels = [...document.querySelectorAll('.panel:not(.hero)')];
+  let hosts, layers = [], separate;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  // Precompute wave samples once. The browser scales the small light map.
+  const table = new Float32Array(4096);
+  for(let i=0;i<4096;i++) table[i]=Math.sin(i*Math.PI/2048);
+  const s = x => table[(x*651.89865)&4095];
+  const glow = x => 1/(1+x*x);
+  const fields = {
+    liquid(x,y,t) {
+      // Cross waves and narrow caustics.
+      const a=13*x+3*y+.95*t+1.6*s(8*y-t)+.65*s(16*y+.7*t);
+      const b=12*y-5*x-.74*t+1.2*s(9*x+1.1*t)+.72*s(a);
+      const u=s(a)+.46*s(1.7*b+t), v=s(b)+.48*s(a*1.6-t);
+      return .84*glow(4.4*u)+.73*glow(4*v)+.19*s(a+b)-.32;
+    },
+    aurora(x,y,t) {
+      const u=x+.13*y+.065*s(6*y+t);
+      const f=y-.54-.17*s(7*u+t)-.077*s(15*u-.8*t)-.028*s(32*u+t);
+      const folds=.72+.19*s(54*u+3*t)+.09*s(116*u-2*t);
+      return folds*(.69*glow(31*f)+.63*glow((f+.12)*6))+.46*glow(14*(f-.23-.08*s(9*x-t)))-.26;
+    },
+    drift(x,y,t) {
+      const u=x+.37*y-.62-.52*s(t);
+      const v=y-.54+.35*s(t*1.37);
+      return .88*glow(4*u)*glow(2*v)+.48*glow(13*(u-.21))-.63*glow(5*(u+.37))+.18*s(8*y+4*x+t);
+    },
+    breathe(x,y,t) {
+      const a=x-.59-.09*s(t), b=y-.49+.06*s(.79*t);
+      const pulse=.5+.5*s(t), r=a*a*1.4+b*b;
+      const edge=r-.055-.33*pulse;
+      return .65*glow(14*edge)+(.27+.67*pulse)*glow(6*r)-.36*glow(10*(edge-.17))-.13;
+    },
+    rays(x,y,t) {
+      const u=(x-.86+.09*s(.73*t))/(y+.46)+.19*s(t);
+      const bands=.53*s(18*u+t)+.29*s(33*u-.72*t)+.18*s(69*u+t);
+      return (.36+bands)*glow(1.7*(u+.36))*(1-.46*y)-.13;
+    }
+  };
+  const effects = Object.keys(fields);
+  let picked;
+  const percent = Number(root.dataset.bgIntensity ?? 85);
+  const intensity = Number.isFinite(percent) ? Math.max(0, Math.min(100, percent)) / 100 : .85;
+  const speeds = { liquid:.73, aurora:.64, drift:.48, breathe:.89, rays:.42 };
+  const style = document.createElement('style');
+  style.textContent = `
+    html.ilu-motion .ambient, html[data-bg="off"] .ambient { background:none }
+    html.ilu-motion .ambient, html.ilu-motion .ambient::before, html.ilu-motion .ambient::after { animation:none!important }
+    html.ilu-motion .ambient::before, html.ilu-motion .ambient::after { content:none }
+    html.ilu-motion[data-eff="h"] .panel:not(.hero) { isolation:isolate }
+    .ilu-field { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:-1; border-radius:inherit }
+    .ambient > .ilu-field { z-index:0 }
+    @media print { .ilu-field { display:none } }
+  `;
+  document.head.append(style);
+  if (!("IntersectionObserver" in window)) return;
+  function makeLayer(host,i) {
+    const c = document.createElement('canvas');
+    c.className = 'ilu-field';
+    c.setAttribute('aria-hidden','true');
+    c.width = 176; c.height = 108;
+    const ctx = c.getContext('2d');
+    return ctx && {host,c,ctx,img:ctx.createImageData(c.width,c.height),phase:i*2.4};
+  }
+  const visible = new Set();
+  let frame = 0, last = -100, time = 0, mode;
+  function paint({ctx,img,phase}) {
+    const light=root.dataset.scheme==='light', grey=root.dataset.scheme==='grey';
+    const fn=fields[mode], t=time*speeds[mode]+phase;
+    const {width:w,height:h,data}=img;
+    const warm=mode==='rays'||mode==='drift', polar=mode==='aurora';
+    const peak=light?69:grey?62:55;
+    for(let j=0,k=0;j<h;j++) {
+      const y=j/(h-1), fade=separate?Math.min(1,10*y,10*(1-y)):1;
+      const tint=polar ? .5+.5*s(6*y+t):0;
+      for(let i=0;i<w;i++) {
+        const x=i/(w-1), f=fn(x,y,t);
+        const bright=f>0;
+        const alpha=bright?peak:(light?166:144);
+        const edge=.72+.28*(2*x-1)**2;
+        if(light) {
+          data[k++]=bright?(warm?112:polar?48+53*tint:48):255;
+          data[k++]=bright?(warm?75:polar?132-57*tint:83):255;
+          data[k++]=bright?(warm?30:148):255;
+        } else {
+          data[k++]=bright?(warm?255:polar?115+77*tint:178):5;
+          data[k++]=bright?(warm?223:polar?249-75*tint:220):9;
+          data[k++]=bright?(warm?177:255):17;
+        }
+        data[k++]=Math.min(1,Math.abs(f)*1.24)*fade*alpha*edge*intensity;
+      }
+    }
+    ctx.putImageData(img,0,0);
+  }
+  let interval = 48;
+  function tick(now) {
+    if(now-last>=interval) {
+      time += Math.min(100,now-last)/1000;
+      last = now;
+      const start = performance.now();
+      visible.forEach(paint);
+      interval = Math.max(48, Math.min(100, (performance.now()-start)*13));
+    }
+    frame = requestAnimationFrame(tick);
+  }
+  function sync() {
+    cancelAnimationFrame(frame);
+    mode = intensity > 0 ? root.dataset.bg : 'off';
+    if (mode === 'random') {
+      if (!picked) picked = effects[Math.floor(Math.random() * effects.length)];
+      mode = picked;
+    }
+    const active = Object.prototype.hasOwnProperty.call(fields,mode) && !reduce.matches;
+    // Use the effective layout, including the theme's automatic mobile fallback.
+    const perPanel = root.dataset.eff === 'h' && panels.length > 0;
+    if(active && separate !== perPanel) {
+      obs.disconnect();
+      obs.takeRecords();
+      visible.clear();
+      layers.forEach(l => l.c.remove());
+      separate = perPanel;
+      hosts = separate ? panels : [ambient];
+      layers = hosts.map(makeLayer).filter(Boolean);
+      layers.forEach(l => obs.observe(l.host));
+      if(!separate && layers.length) visible.add(layers[0]);
+    }
+    root.classList.toggle('ilu-motion',active && layers.length > 0);
+    for(const l of layers) {
+      if(!active) l.c.remove();
+      else if(!l.c.parentNode) l.host.append(l.c);
+    }
+    if(active && visible.size && !document.hidden) {
+      visible.forEach(paint);
+      last = performance.now();
+      frame = requestAnimationFrame(tick);
+    }
+  }
+  const obs = new IntersectionObserver(entries => {
+    for(const e of entries) {
+      const layer = layers.find(l => l.host === e.target);
+      if(!layer) continue;
+      if(e.isIntersecting) visible.add(layer); else visible.delete(layer);
+    }
+    sync();
+  });
+  new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['data-bg','data-scheme','data-eff']});
+  reduce.addEventListener('change',sync);
+  document.addEventListener('visibilitychange',sync);
+  sync();
 })();

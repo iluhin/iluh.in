@@ -474,6 +474,12 @@ function iluhin_schema() {
 			'title'  => 'Внешний вид',
 			'icon'   => 'admin-appearance',
 			'fields' => array(
+				'editor_style' => array(
+					'type'    => 'checkbox',
+					'label'   => 'Использовать стиль сайта в редакторе',
+					'default' => false,
+					'help'    => 'Шрифты, интервалы и цвета сайта в записях, страницах и работах. После сохранения обновите открытые редакторы. Если выключено, используется оформление WordPress.',
+				),
 				'fresh'     => array( 'type' => 'checkbox', 'label' => 'Всегда показывать свежую версию сайта', 'default' => true, 'help' => 'Браузер не берёт страницы из своего кеша, не спросив сайт. А если посетитель всё же открыл старую копию (кнопка «Назад», сохранённая вкладка), страница сама перезагрузится после выкладки правок.' ),
 				'scheme'    => array(
 					'type'    => 'select',
@@ -528,8 +534,17 @@ function iluhin_schema() {
 					'type'    => 'select',
 					'label'   => 'Движение фона',
 					'default' => 'liquid',
-					'options' => array( 'liquid' => 'Жидкая вода', 'aurora' => 'Северное сияние', 'drift' => 'Дрейф света', 'breathe' => 'Дыхание', 'rays' => 'Лучи', 'off' => 'Отключено' ),
-					'help'    => 'Едва заметное движение подсветки за блоками. У посетителей, которые отключили анимацию в системе, фон всегда неподвижен.',
+					'options' => array( 'liquid' => 'Жидкая вода', 'aurora' => 'Северное сияние', 'drift' => 'Дрейф света', 'breathe' => 'Дыхание', 'rays' => 'Лучи', 'random' => 'Случайно', 'off' => 'Отключено' ),
+					'help'    => '«Случайно» выбирает один из пяти эффектов при каждой загрузке страницы. У посетителей, которые отключили анимацию в системе, фон всегда неподвижен.',
+				),
+				'bg_intensity' => array(
+					'type'    => 'number',
+					'range'   => true,
+					'label'   => 'Интенсивность',
+					'default' => 85,
+					'min'     => 0,
+					'max'     => 100,
+					'help'    => 'Чем выше значение, тем заметнее эффект. При 0% анимация отключается. Скорость остаётся прежней.',
 				),
 				'wip'       => array(
 					'type'    => 'select',
@@ -567,6 +582,44 @@ function iluhin_schema() {
 		),
 	);
 
+	foreach ( array( 'services', 'path', 'cases', 'prices', 'reviews' ) as $panel ) {
+		$schema[ $panel ]['fields']['card_scene'] = array(
+			'type'    => 'checkbox',
+			'label'   => 'Тематическая карточка',
+			'default' => true,
+			'help'    => 'На главной показывается тематическая композиция. Снимите галочку, чтобы вернуть выбранное фото или видео.',
+		);
+	}
+	// Use a restricted markup profile for each display context.
+	$formats = array(
+		'format' => array( 'nav', 'first_name', 'last_name', 'hi', 'cta', 'cta2', 'card_title', 'heading', 'btn_label', 'all_label', 'link_label', 'cta_label', 'button', 'cookie_link', 'cookie_btn', 'freelance_on', 'freelance_off', 'ask_title', 'stats_title', 'social_title', 'work_title', 'edu_title', 'lead_title', 'cta_title' ),
+		'inline' => array( 'role', 'lead', 'page_lead', 'ask_text', 'cookie_text', 'cta_text', 'note', 'sidebar_about', 'copyright' ),
+	);
+	foreach ( $schema as $section => $group ) {
+		foreach ( $formats as $profile => $keys ) {
+			foreach ( $keys as $key ) {
+				if ( isset( $group['fields'][ $key ] ) && in_array( $group['fields'][ $key ]['type'], array( 'text', 'textarea' ), true ) ) {
+					$schema[ $section ]['fields'][ $key ]['html'] = $profile;
+				}
+			}
+		}
+	}
+	$schema['about']['fields']['lead']['html'] = 'block';
+	$rows = array(
+		array( 'services', 'items', array( 'title' => 'format', 'text' => 'inline', 'desc' => 'block', 'more' => 'inline', 'link_label' => 'format' ) ),
+		array( 'services', 'stats', array( 'label' => 'format' ) ),
+		array( 'path', 'roles', array( 'title' => 'format', 'text' => 'block' ) ),
+		array( 'path', 'education', array( 'title' => 'format', 'text' => 'inline' ) ),
+		array( 'reviews', 'items', array( 'text' => 'inline', 'company' => 'format' ) ),
+		array( 'about', 'facts', array( 'label' => 'format' ) ),
+	);
+	foreach ( $rows as $row ) {
+		foreach ( $row[2] as $key => $profile ) {
+			if ( isset( $schema[ $row[0] ]['fields'][ $row[1] ]['fields'][ $key ]['type'] ) ) {
+				$schema[ $row[0] ]['fields'][ $row[1] ]['fields'][ $key ]['html'] = $profile;
+			}
+		}
+	}
 	return $schema;
 }
 

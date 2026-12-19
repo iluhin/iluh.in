@@ -21,9 +21,9 @@ $photo = (int) $s['page_photo'] > 0 ? iluhin_image( $s['page_photo'], 'large' ) 
 	<header class="cvhero shero">
 		<div class="cvhero__text">
 			<p class="page-head__kicker"><?php echo esc_html( get_the_title() ); ?></p>
-			<h1><?php echo esc_html( $s['card_title'] ); ?></h1>
+			<h1><?php echo iluhin_kses_inline( $s['card_title'], 'format' ); ?></h1>
 			<?php if ( $s['page_lead'] ) : ?>
-				<p class="cvhero__role"><?php echo esc_html( $s['page_lead'] ); ?></p>
+				<p class="cvhero__role"><?php echo iluhin_kses_inline( $s['page_lead'], 'inline' ); ?></p>
 			<?php endif; ?>
 			<div class="cvhero__acts">
 				<a class="btn btn--acc" href="#plans">Выбрать тариф</a>
@@ -53,7 +53,7 @@ $photo = (int) $s['page_photo'] > 0 ? iluhin_image( $s['page_photo'], 'large' ) 
 	<section class="tcta glass" data-r>
 		<div>
 			<h2>Не нашли подходящий?</h2>
-			<p><?php echo esc_html( $s['note'] ? $s['note'] : 'Опишите задачу, предложу состав и сроки.' ); ?></p>
+			<p><?php echo iluhin_kses_inline( $s['note'] ? $s['note'] : 'Опишите задачу, предложу состав и сроки.' ); ?></p>
 		</div>
 		<a class="btn btn--acc" href="#discuss" data-discuss="Тариф под задачу">Обсудить задачу <?php echo iluhin_icon( 'arrow-right' ); // phpcs:ignore ?></a>
 	</section>

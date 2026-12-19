@@ -10,6 +10,24 @@ defined( 'ABSPATH' ) || exit;
 
 const ILUHIN_OPTION = 'iluhin_settings';
 
+/**
+ * 2.0 takes over the settings of the yellow test theme (iluhin_yellow_settings), which ran the site
+ * while 2.0 was made. Once; the settings it replaces are kept in iluhin_settings_v1.
+ */
+function iluhin_upgrade_from_yellow() {
+	if ( get_option( 'iluhin_v2_from_yellow' ) ) {
+		return;
+	}
+	update_option( 'iluhin_v2_from_yellow', 1, true );
+	$yellow = get_option( 'iluhin_yellow_settings' );
+	if ( ! is_array( $yellow ) || ! $yellow ) {
+		return;
+	}
+	add_option( 'iluhin_settings_v1', get_option( ILUHIN_OPTION, array() ), '', false );
+	update_option( ILUHIN_OPTION, $yellow );
+}
+add_action( 'init', 'iluhin_upgrade_from_yellow', 1 );
+
 function iluhin_defaults() {
 	$out = array();
 	foreach ( iluhin_schema() as $sec => $def ) {
@@ -24,7 +42,10 @@ function iluhin_defaults() {
 function iluhin_settings() {
 	static $cache = null;
 	if ( null === $cache ) {
-		$saved    = get_option( ILUHIN_OPTION, array() );
+		$saved = get_option( ILUHIN_OPTION, false );
+        if ( ! is_array( $saved ) ) {
+            $saved = array();
+        }
 		$defaults = iluhin_defaults();
 		$cache    = array();
 		foreach ( $defaults as $sec => $fields ) {
@@ -305,27 +326,33 @@ function iluhin_get( $sec, $key = null ) {
 }
 
 /** Text with the inline HTML of iluhin_inline_html(); #discuss:Topic links survive (kses reads "#discuss:" as a scheme). */
-function iluhin_kses_inline( $html ) {
-	return wp_kses( (string) $html, iluhin_inline_html(), array_merge( wp_allowed_protocols(), array( '#discuss' ) ) );
+function iluhin_kses_inline( $html, $profile = 'inline' ) {
+	$tags = iluhin_inline_html();
+	if ( 'format' === $profile ) {
+		unset( $tags['a'] );
+	} elseif ( 'block' === $profile ) {
+		foreach ( array( 'p', 'div', 'ul', 'ol', 'li', 'blockquote', 'h3', 'h4', 'hr', 'pre' ) as $tag ) {
+			$tags[ $tag ] = array( 'class' => true, 'style' => true );
+		}
+	}
+	$protocols = array_merge( wp_allowed_protocols(), array( '#discuss' ) );
+	return wp_kses( force_balance_tags( wp_kses( (string) $html, $tags, $protocols ) ), $tags, $protocols );
 }
 
-/** Tags allowed in text fields marked 'html'. */
 function iluhin_inline_html() {
-	return array(
-		'a'      => array( 'href' => true, 'target' => true, 'rel' => true, 'title' => true, 'data-discuss' => true ),
-		'strong' => array(),
-		'b'      => array(),
-		'em'     => array(),
-		'i'      => array(),
-		'br'     => array(),
-	);
+	$tags = array( 'br' => array(), 'wbr' => array() );
+	foreach ( array( 'strong', 'b', 'em', 'i', 'u', 's', 'span', 'small', 'sub', 'sup', 'mark', 'code', 'abbr', 'del', 'ins', 'kbd' ) as $tag ) {
+		$tags[ $tag ] = array( 'class' => true, 'style' => true, 'title' => true );
+	}
+	$tags['a'] = array( 'href' => true, 'target' => true, 'rel' => true, 'title' => true, 'class' => true, 'style' => true, 'data-discuss' => true );
+	return $tags;
 }
 
 function iluhin_sanitize_field( $field, $raw ) {
 	if ( ! empty( $field['html'] ) ) {
 		// a bare <a> after a link is a mistyped </a>
 		$html = preg_replace( '~(<a\s[^>]*>[^<]*)<a>~i', '$1</a>', trim( (string) $raw ) );
-		return force_balance_tags( iluhin_kses_inline( $html ) );
+		return iluhin_kses_inline( $html, $field['html'] );
 	}
 	switch ( $field['type'] ) {
 		case 'checkbox':

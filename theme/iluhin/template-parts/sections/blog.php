@@ -61,7 +61,7 @@ iluhin_panel_open( 'blog' );
 <?php wp_reset_postdata(); ?>
 <?php if ( $s['all_label'] && $s['all_url'] ) : ?>
 	<div class="about__cta" data-r>
-		<a class="btn btn--glass glass" href="<?php echo esc_url( iluhin_url( $s['all_url'] ) ); ?>"><?php echo esc_html( $s['all_label'] ); ?> <?php echo iluhin_icon( 'arrow-right' ); // phpcs:ignore ?></a>
+		<a class="btn btn--glass glass" href="<?php echo esc_url( iluhin_url( $s['all_url'] ) ); ?>"><?php echo iluhin_kses_inline( $s['all_label'], 'format' ); ?> <?php echo iluhin_icon( 'arrow-right' ); // phpcs:ignore ?></a>
 	</div>
 <?php endif; ?>
 <?php

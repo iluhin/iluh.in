@@ -15,9 +15,9 @@ defined( 'ABSPATH' ) || exit;
 // so a passing pointer never lands on the privacy link by accident. With the bottom dock it moves to the right edge.
 ?>
 <footer class="site-foot" id="siteFoot">
-	<button type="button" class="site-foot__chip glass" aria-expanded="false" aria-controls="siteFootFull" aria-label="<?php echo esc_attr( iluhin_copyright() ); ?>"><?php echo esc_html( iluhin_get( 'contact', 'chip' ) ? iluhin_get( 'contact', 'chip' ) : '©' ); ?></button>
+	<button type="button" class="site-foot__chip glass" aria-expanded="false" aria-controls="siteFootFull" aria-label="<?php echo esc_attr( wp_strip_all_tags( iluhin_copyright() ) ); ?>"><?php echo esc_html( iluhin_get( 'contact', 'chip' ) ? iluhin_get( 'contact', 'chip' ) : '©' ); ?></button>
 	<div class="site-foot__full glass" id="siteFootFull">
-		<span><?php echo esc_html( iluhin_copyright() ); ?></span>
+		<span><?php echo iluhin_kses_inline( iluhin_copyright() ); ?></span>
 		<span class="foot-ver" title="Версия сайта">v<?php echo esc_html( ILUHIN_VERSION ); ?></span>
 		<?php if ( iluhin_get( 'contact', 'privacy_url' ) ) : ?>
 			<span class="foot-dot" aria-hidden="true"></span>
@@ -29,12 +29,12 @@ defined( 'ABSPATH' ) || exit;
 <?php if ( $c['cookie_on'] && $c['cookie_text'] ) : // shown by main.js until the visitor accepts ?>
 	<div class="cnote glass" id="cnote" role="region" aria-label="Уведомление о файлах" hidden>
 		<p>
-			<?php echo esc_html( $c['cookie_text'] ); ?>
+			<?php echo iluhin_kses_inline( $c['cookie_text'], 'inline' ); ?>
 			<?php if ( $c['cookie_link'] && $c['privacy_url'] ) : ?>
-				<a href="<?php echo esc_url( iluhin_url( $c['privacy_url'] ) ); ?>"><?php echo esc_html( $c['cookie_link'] ); ?></a>
+				<a href="<?php echo esc_url( iluhin_url( $c['privacy_url'] ) ); ?>"><?php echo iluhin_kses_inline( $c['cookie_link'], 'format' ); ?></a>
 			<?php endif; ?>
 		</p>
-		<button type="button" class="btn btn--acc" id="cnoteOk"><?php echo esc_html( $c['cookie_btn'] ? $c['cookie_btn'] : 'OK' ); ?></button>
+		<button type="button" class="btn btn--acc" id="cnoteOk"><?php echo iluhin_kses_inline( $c['cookie_btn'] ? $c['cookie_btn'] : 'OK', 'format' ); ?></button>
 	</div>
 <?php endif; ?>
 <?php
@@ -83,9 +83,9 @@ if ( 'off' === $wip && isset( $_GET['wip'] ) ) { // phpcs:ignore WordPress.Secur
 	<div class="mdl__in glass">
 		<button type="button" class="mdl__x glass" data-close aria-label="Закрыть"><?php echo iluhin_icon( 'x' ); // phpcs:ignore ?></button>
 		<div class="ask__head">
-			<h2 class="ask__title" id="discussTitle"><?php echo esc_html( iluhin_get( 'contact', 'ask_title' ) ); ?></h2>
+			<h2 class="ask__title" id="discussTitle"><?php echo iluhin_kses_inline( iluhin_get( 'contact', 'ask_title' ), 'format' ); ?></h2>
 			<?php if ( iluhin_get( 'contact', 'ask_text' ) ) : ?>
-				<p class="ask__text"><?php echo esc_html( iluhin_get( 'contact', 'ask_text' ) ); ?></p>
+				<p class="ask__text"><?php echo iluhin_kses_inline( iluhin_get( 'contact', 'ask_text' ), 'inline' ); ?></p>
 			<?php endif; ?>
 		</div>
 		<?php get_template_part( 'template-parts/contact-form', null, array( 'id' => 'askForm', 'free_topic' => true ) ); ?>

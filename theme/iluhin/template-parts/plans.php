@@ -62,7 +62,7 @@ $open    = (int) array_search( true, array_map( static fn( $p ) => ! empty( $p['
 				</ul>
 				<div class="pplan__acts">
 					<?php if ( $buttons ) : ?>
-						<a class="btn btn--acc" href="#discuss" data-discuss="<?php echo esc_attr( $p['name'] ); ?>" aria-label="<?php echo esc_attr( $s['button'] . ': ' . $p['name'] ); ?>"><?php echo esc_html( $s['button'] ); ?></a>
+						<a class="btn btn--acc" href="#discuss" data-discuss="<?php echo esc_attr( $p['name'] ); ?>" aria-label="<?php echo esc_attr( wp_strip_all_tags( $s['button'] ) . ': ' . $p['name'] ); ?>"><?php echo iluhin_kses_inline( $s['button'], 'format' ); ?></a>
 					<?php endif; ?>
 					<?php if ( $page_id ) : ?>
 						<a class="btn btn--glass glass" href="<?php echo esc_url( get_permalink( $page_id ) ); ?>">Подробнее<span class="screen-reader-text"> о тарифе «<?php echo esc_html( $p['name'] ); ?>»</span></a>
@@ -103,7 +103,7 @@ $open    = (int) array_search( true, array_map( static fn( $p ) => ! empty( $p['
 				<?php if ( $buttons || $page_id ) : ?>
 					<div class="pplan__acts">
 						<?php if ( $buttons ) : ?>
-							<a class="btn <?php echo $p['featured'] ? 'btn--acc' : 'btn--glass glass'; ?>" href="#discuss" data-discuss="<?php echo esc_attr( $p['name'] ); ?>" aria-label="<?php echo esc_attr( $s['button'] . ': ' . $p['name'] ); ?>"><?php echo esc_html( $s['button'] ); ?></a>
+							<a class="btn <?php echo $p['featured'] ? 'btn--acc' : 'btn--glass glass'; ?>" href="#discuss" data-discuss="<?php echo esc_attr( $p['name'] ); ?>" aria-label="<?php echo esc_attr( wp_strip_all_tags( $s['button'] ) . ': ' . $p['name'] ); ?>"><?php echo iluhin_kses_inline( $s['button'], 'format' ); ?></a>
 						<?php endif; ?>
 						<?php if ( $page_id ) : ?>
 							<a class="ptable__more" href="<?php echo esc_url( get_permalink( $page_id ) ); ?>">Подробнее<span class="screen-reader-text"> о тарифе «<?php echo esc_html( $p['name'] ); ?>»</span></a>
@@ -161,7 +161,7 @@ $open    = (int) array_search( true, array_map( static fn( $p ) => ! empty( $p['
 					<td></td>
 					<?php foreach ( $plans as $p ) : ?>
 						<td<?php echo $p['featured'] ? ' class="is-pro"' : ''; ?>>
-							<a class="btn <?php echo $p['featured'] ? 'btn--acc' : 'btn--glass glass'; ?>" href="#discuss" data-discuss="<?php echo esc_attr( $p['name'] ); ?>" aria-label="<?php echo esc_attr( $s['button'] . ': ' . $p['name'] ); ?>"><?php echo esc_html( $s['button'] ); ?></a>
+							<a class="btn <?php echo $p['featured'] ? 'btn--acc' : 'btn--glass glass'; ?>" href="#discuss" data-discuss="<?php echo esc_attr( $p['name'] ); ?>" aria-label="<?php echo esc_attr( wp_strip_all_tags( $s['button'] ) . ': ' . $p['name'] ); ?>"><?php echo iluhin_kses_inline( $s['button'], 'format' ); ?></a>
 						</td>
 					<?php endforeach; ?>
 				</tr>

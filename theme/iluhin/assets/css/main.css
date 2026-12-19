@@ -300,7 +300,7 @@ html.mm-vt::view-transition-old(root), html.mm-vt::view-transition-new(root) { a
 .in .card::after { clip-path: inset(0 0 0 0); }
 .card figcaption { position: absolute; z-index: 2; left: 44px; right: 44px; bottom: 44px; padding: 16px 22px 18px; border-radius: 14px; opacity: 0; translate: 0 24px; transition: opacity .8s var(--ease) .35s, translate .8s var(--ease) .35s; }
 .in .card figcaption { opacity: 1; translate: 0 0; }
-.card figcaption span { display: block; width: 36px; height: 3px; margin-bottom: 10px; border-radius: 2px; background: rgba(255,255,255,.6); }
+.card figcaption > span { display: block; width: 36px; height: 3px; margin-bottom: 10px; border-radius: 2px; background: rgba(255,255,255,.6); }
 .card { container-type: inline-size; aspect-ratio: 3 / 4; }
 /* sized by the card, not the window: one long Russian word must fit a narrow card */
 .card h2 { color: var(--acc); font-size: clamp(22px, 8.5cqi, 42px); line-height: 1.02; font-weight: 600; overflow-wrap: break-word; hyphens: auto; }
@@ -328,7 +328,7 @@ html.mm-vt::view-transition-old(root), html.mm-vt::view-transition-new(root) { a
 .hero__text { position: relative; z-index: 2; max-width: 760px; }
 .hero__hi { font: 500 clamp(18px, 1.5vw, 24px)/1 Oswald, sans-serif; letter-spacing: .1em; text-transform: uppercase; }
 .hero h1 { margin: 12px 0 14px; font-size: clamp(64px, 8.6vw, 148px); line-height: .92; font-weight: 600; color: var(--acc); letter-spacing: 0; }
-.hero h1 span { display: block; }
+.hero h1 > span { display: block; }
 .hero__role { font: 400 clamp(18px, 1.6vw, 24px)/1.35 Oswald, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: #c9c7c2; max-width: 30ch; }
 .hero__cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
 .up { opacity: 0; translate: 0 30px; animation: up 1s var(--ease) forwards; animation-delay: calc(.15s + var(--d, 0) * .12s); }
@@ -1660,4 +1660,58 @@ html.has-modal { overflow: hidden; }
   .roles__img { filter: none !important; opacity: 1 !important; }
   .roles__text.is-clamped { max-height: none !important; -webkit-mask-image: none !important; mask-image: none !important; }
   .roles__more { display: none !important; }
+}
+
+
+
+
+
+/* Iluhin 1.6.2 – thematic frames */
+.ilu-scene { position:absolute; inset:0; overflow:hidden; pointer-events:none; background:#101114; }
+html .card .ilu-scene img { transform:none; filter:none; object-position:center; }
+html .card .ilu-scene .ilu-art { position:absolute; inset:-6%; width:112%; height:112%; object-fit:cover; }
+html[data-eff="h"] .card .ilu-scene .ilu-art { transform:translateX(clamp(-4%,var(--px,0px),4%)); }
+html[data-eff="v"] .card .ilu-scene .ilu-art { transform:translateY(clamp(-4%,var(--py,0px),4%)); }
+
+.ilu-accent {color:var(--acc)}
+
+.ilu-scene {isolation:isolate;color:#f7f5ef}
+html .card .ilu-scene .ilu-art {background-color:var(--acc);object-position:50% 40%}
+.card figcaption > span {background:var(--acc)}
+
+html[data-eff] .card .ilu-scene:not(.ilu-scene--services) .ilu-art {inset:0;width:100%;height:100%;object-fit:fill;transform:none;scale:1}
+@media(prefers-reduced-motion:no-preference){
+ html .card .ilu-scene .ilu-art {transition:scale .85s var(--ease),background-color .2s}
+ html[data-eff] .card.ilu-lit .ilu-scene:not(.ilu-scene--reviews) .ilu-art {scale:1.04}
+}
+
+
+.card:has(> .ilu-scene) figcaption.glass {background:rgba(15,16,19,.89)}
+.card:has(> .ilu-scene) figcaption h2 {color:var(--acc); color:color-mix(in srgb,var(--acc) 78%,white)}
+
+
+/* Keep screen and pen coordinates registered to the LG photograph. */
+html[data-eff] .card .ilu-scene--services .ilu-art,
+html .card .ilu-scene--services .ilu-art,
+html .card .ilu-scene--services .ilu-devices {
+ position:absolute; inset:0; width:100%; height:100%; object-fit:fill;
+ transform:none; scale:1; color:var(--acc); font-family:Onest,sans-serif;
+ transition:scale .85s var(--ease),color .2s;
+}
+html .card.ilu-lit .ilu-scene--services .ilu-devices {scale:1.04}
+.ilu-device-en,html:lang(en) .ilu-device-ru {display:none}
+html:lang(en) .ilu-device-en {display:inline}
+.card:has(> .ilu-scene--services) figcaption {left:7%;right:34%;padding:3% 4%}
+.card:has(> .ilu-scene--services) figcaption h2 {font-size:clamp(16px,7cqi,36px)}
+html[data-eff] .card.ilu-lit .ilu-scene.ilu-scene--services .ilu-art {scale:1.04}
+
+@font-face{font-family:IluCaveat;src:url(../fonts/caveat.woff) format("woff");font-display:swap}
+.ilu-letter{position:absolute;inset:0;width:100%;height:100%;font:35px IluCaveat,cursive;fill:#35251e;mix-blend-mode:multiply;pointer-events:none}
+.ilu-scene--reviews::before{content:"";position:absolute;inset:0;z-index:1;clip-path:polygon(72.5% 25.2%,87% 24%,90.8% 35.6%,76.1% 37%);background:var(--acc);mix-blend-mode:color}
+@media (prefers-reduced-motion:no-preference){
+}
+
+@media (prefers-reduced-motion:no-preference) {
+ .card .ilu-scene--reviews {scale:1;transition:scale .85s var(--ease)}
+ .card.ilu-lit .ilu-scene--reviews {scale:1.04}
 }

@@ -57,7 +57,7 @@ $meta     = array_intersect_key( $networks, array( 'instagram' => 1, 'facebook' 
 <div class="cwrap"><div class="cwrap__grid">
 <div class="cinfo">
 <?php if ( $s['lead'] ) : ?>
-	<p class="lead" data-r><?php echo esc_html( $s['lead'] ); ?></p>
+	<p class="lead" data-r><?php echo iluhin_kses_inline( $s['lead'], 'inline' ); ?></p>
 <?php endif; ?>
 <?php if ( $ways || $s['email'] ) : ?>
 	<ul class="cways" data-r>
@@ -87,7 +87,7 @@ $meta     = array_intersect_key( $networks, array( 'instagram' => 1, 'facebook' 
 <?php if ( $networks ) : ?>
 	<div class="socials" data-r>
 		<?php if ( $s['social_title'] ) : ?>
-			<h3 class="socials__title"><?php echo esc_html( $s['social_title'] ); ?></h3>
+			<h3 class="socials__title"><?php echo iluhin_kses_inline( $s['social_title'], 'format' ); ?></h3>
 		<?php endif; ?>
 		<div class="socials__list">
 			<?php foreach ( $networks as $key => $label ) : ?>

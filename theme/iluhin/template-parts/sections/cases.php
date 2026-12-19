@@ -18,9 +18,9 @@ $works = new WP_Query(
 		'no_found_rows'       => true,
 	)
 );
-$total = (int) wp_count_posts( 'portfolio' )->publish;
+$total = (int) ( wp_count_posts( 'portfolio' )->publish ?? 0 );
 
-iluhin_panel_open( 'cases' );
+iluhin_panel_open( 'cases', '', $works->posts );
 ?>
 <div class="works works--<?php echo esc_attr( $s['view'] ); ?>">
 	<?php
@@ -33,7 +33,7 @@ iluhin_panel_open( 'cases' );
 	<?php if ( $s['all_label'] && $s['all_url'] ) : ?>
 		<a class="work work--all glass" href="<?php echo esc_url( iluhin_url( $s['all_url'] ) ); ?>" data-r>
 			<?php if ( $total > 0 ) : ?><b><?php echo (int) $total; ?></b><?php endif; ?>
-			<span><?php echo esc_html( $s['all_label'] ); ?> <?php echo iluhin_icon( 'arrow-right' ); // phpcs:ignore ?></span>
+			<span><?php echo iluhin_kses_inline( $s['all_label'], 'format' ); ?> <?php echo iluhin_icon( 'arrow-right' ); // phpcs:ignore ?></span>
 		</a>
 	<?php endif; ?>
 </div>

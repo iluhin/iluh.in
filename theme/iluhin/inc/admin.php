@@ -44,7 +44,7 @@ add_filter(
 add_filter(
 	'theme_action_links',
 	function ( $links, $theme ) {
-		if ( 'iluhin' === $theme->get_stylesheet() ) {
+		if ( get_stylesheet() === $theme->get_stylesheet() ) {
 			array_unshift( $links, '<a href="' . esc_url( admin_url( 'admin.php?page=' . ILUHIN_PAGE ) ) . '">Настройки</a>' );
 		}
 		return $links;
@@ -143,7 +143,7 @@ function iluhin_admin_page() {
 
 			<div class="ilu-bar">
 				<span class="ilu-bar__state" id="iluState" aria-live="polite"></span>
-				<span class="ilu-bar__key">Ctrl + S</span>
+				<span class="ilu-bar__key">Удерживайте S · 1,5 с</span>
 				<button type="submit" class="ilu-btn" id="iluSave"><span>Сохранить</span></button>
 			</div>
 		</form>
@@ -197,8 +197,9 @@ function iluhin_admin_blocks( $sec, $fields ) {
 	$cards = array();
 	if ( 'look' === $sec ) {
 		$cards = array(
-			'Цвет и тема'           => array( 'scheme', 'accent', 'accent_custom', 'bg', 'refract' ),
+			'Цвет и тема'           => array( 'scheme', 'accent', 'accent_custom', 'bg', 'bg_intensity', 'refract' ),
 			'Меню и навигация'      => array( 'layout', 'menu', 'mmenu', 'dock', 'drag' ),
+			'Редактор'              => array( 'editor_style' ),
 			'Анимация'              => array( 'preloader' ),
 			'Уведомление о работах' => array( 'wip', 'wip_text' ),
 		);
@@ -250,6 +251,12 @@ function iluhin_admin_field( $name, $field, $value, $id ) {
 	$class = 'ilu-field ilu-field--' . $type . ( iluhin_admin_is_wide( $field ) ? ' is-wide' : '' );
 	$label = isset( $field['label'] ) ? $field['label'] : '';
 	$help  = isset( $field['help'] ) ? '<p class="ilu-help">' . esc_html( $field['help'] ) . '</p>' : '';
+	if ( ! empty( $field['html'] ) ) {
+		$label .= ' · HTML';
+		$help .= '<p class="ilu-help">Оформление: &lt;strong&gt;, &lt;em&gt;, &lt;br&gt;, &lt;span class="ilu-accent"&gt;текст&lt;/span&gt;'
+			. ( 'format' === $field['html'] ? '. Без ссылок.' : ', &lt;a href="/portfolio/"&gt;ссылка&lt;/a&gt;.' )
+			. ( 'block' === $field['html'] ? ' Также доступны абзацы, списки и цитаты.' : '' ) . '</p>';
+	}
 	$cond  = '';
 	if ( isset( $field['show_if'] ) ) {
 		// shown only while a sibling select has a given value, e.g. the custom accent colour
@@ -257,6 +264,20 @@ function iluhin_admin_field( $name, $field, $value, $id ) {
 	}
 
 	echo '<div class="' . esc_attr( $class ) . '"' . $cond . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above
+
+	if ( 'number' === $type && ! empty( $field['range'] ) ) {
+		printf(
+			'<label for="%1$s">%2$s</label><div style="display:flex;align-items:center;gap:12px"><input type="range" id="%1$s" name="%3$s" min="%4$d" max="%5$d" step="1" value="%6$d" style="flex:1;min-width:0;margin:0;cursor:pointer"><output for="%1$s" style="min-width:5ch;text-align:right;font-variant-numeric:tabular-nums">%6$d%%</output></div>',
+			esc_attr( $id ),
+			esc_html( $label ),
+			esc_attr( $name ),
+			(int) $field['min'],
+			(int) $field['max'],
+			(int) $value
+		);
+		echo $help . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above
+		return;
+	}
 
 	switch ( $type ) {
 		case 'checkbox':
