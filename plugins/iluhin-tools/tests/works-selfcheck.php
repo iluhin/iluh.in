@@ -122,6 +122,16 @@ if ( function_exists( 'iluhin_settings' ) ) {
 	$check( 'boxes: defaults survive saving (names stay)', iluhin_get( 'hero', 'first_name' ) === $clean['hero']['first_name'] && '' !== $clean['hero']['first_name'] );
 }
 
+// theme: work dates typed any way read the same on the site
+if ( function_exists( 'iluhin_work_date' ) ) {
+	$check( 'date: dots', '12 мая 2026 г.' === iluhin_work_date( '12.05.2026' ) );
+	$check( 'date: slashes, short year', '9 января 2024 г.' === iluhin_work_date( '09/01/24' ) );
+	$check( 'date: dashes, old short year', '1 декабря 1998 г.' === iluhin_work_date( '1-12-98' ) );
+	$check( 'date: ISO', '29 сентября 2024 г.' === iluhin_work_date( '2024-09-29' ) );
+	$check( 'date: words stay', 'март 2016' === iluhin_work_date( 'март 2016' ) );
+	$check( 'date: impossible date stays', '31.02.2024' === iluhin_work_date( '31.02.2024' ) );
+}
+
 // theme: the resume page's "Контакты" box and the photo box both edit the resume section
 if ( function_exists( 'iluhin_resume_default_ways' ) ) {
 	$base   = iluhin_settings();

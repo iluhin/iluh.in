@@ -33,7 +33,7 @@ while ( have_posts() ) :
 	$iluhin_arch  = iluhin_work_archive( $iluhin_meta['archive'] );
 	// own copy from a ZIP: opens in the built-in browser (#archDlg); a Wayback link stays as a second button
 	$iluhin_zip   = 'site' === $iluhin_kind && function_exists( 'iluhin_work_zip' ) ? iluhin_work_zip( $iluhin_id ) : null;
-	$iluhin_when  = $iluhin_zip ? trim( $iluhin_meta['release'] ) : '';
+	$iluhin_when  = $iluhin_zip ? iluhin_work_date( $iluhin_meta['release'] ) : '';
 	$iluhin_tone  = iluhin_work_state_tone( $iluhin_meta['state'] );
 	// a site that is off and has its archive copy does not send visitors to the dead address
 	$iluhin_links = ( $iluhin_arch || $iluhin_zip ) && 'off' === $iluhin_tone ? array() : iluhin_work_links( $iluhin_id );
