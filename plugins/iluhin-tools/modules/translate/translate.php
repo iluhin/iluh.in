@@ -1,6 +1,6 @@
 <?php
 /**
- * ILUHIN TOOLS module "Перевод сайта ИИ": AI translation of the site: pages, posts, works and every
+ * ILUHIN TOOLS module "Локальный перевод": AI translation of the site: pages, posts, works and every
  * text of the theme, with addresses like /en/. Formerly the Iluhin Translate plugin; its settings,
  * translations and option names are kept as they were.
  *
@@ -10,11 +10,10 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ILT_VERSION', '1.3.0' );
+define( 'ILT_VERSION', '1.6.1' );
 define( 'ILT_DIR', __DIR__ );
 define( 'ILT_URI', plugins_url( '', __FILE__ ) );
 
-require ILT_DIR . '/inc/services.php';
 require ILT_DIR . '/inc/settings.php';
 require ILT_DIR . '/inc/langs.php';
 
@@ -23,14 +22,21 @@ ilt_route();
 
 require ILT_DIR . '/inc/store.php';
 require ILT_DIR . '/inc/html.php';
-require ILT_DIR . '/inc/ai.php';
-require ILT_DIR . '/inc/jobs.php';
-require ILT_DIR . '/inc/bulk.php';
+// The interactive plan owns publication. Legacy cron workers bypassed review.
 require ILT_DIR . '/inc/flags.php';
 require ILT_DIR . '/inc/front.php';
 require ILT_DIR . '/inc/sitemap.php';
 
 if ( is_admin() ) {
 	require ILT_DIR . '/inc/admin.php';
+	require ILT_DIR . '/inc/studio.php';
 	require ILT_DIR . '/inc/metabox.php';
+}
+
+// An active standalone Local plugin already registered its AJAX and front-end hooks.
+if ( ! function_exists( 'iluq_ready' ) ) {
+	require ILT_DIR . '/local/queue.php';
+}
+if ( is_admin() ) {
+	require ILT_DIR . '/local/screen.php';
 }

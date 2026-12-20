@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ILUS_VERSION', '1.2.0' );
+define( 'ILUS_VERSION', '1.2.2' );
 define( 'ILUS_DIR', __DIR__ );
 define( 'ILUS_URI', plugins_url( '', __FILE__ ) );
 

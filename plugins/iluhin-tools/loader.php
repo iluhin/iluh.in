@@ -1,7 +1,7 @@
 <?php
 /**
  * Module list and loader. The Iluhin theme also loads this file itself while the plugin is
- * switched off, so its required modules (works, posts, requests, mail, shortcodes) never go missing.
+ * switched off, so its required modules (works, posts, requests, mail) never go missing.
  *
  * @package   IluhinTools
  * @copyright 2026 Ilya Anisimov. All rights reserved.
@@ -9,7 +9,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ILUHIN_TOOLS_VERSION', '1.2.0' );
+define( 'ILUHIN_TOOLS_VERSION', '1.5.2' );
 define( 'ILUHIN_TOOLS_DIR', __DIR__ );
 const ILUHIN_TOOLS_OPTION = 'iluhin_tools_modules';
 
@@ -53,21 +53,9 @@ function iluhin_tools_modules() {
 			'page'     => 'ilm',
 			'nav'      => 'Почта',
 		),
-		'shortcodes' => array(
-			'title'    => 'Шорткоды',
-			'desc'     => 'Кнопки, блоки, колонки, вкладки, галереи и лайтбокс в тексте записей и работ. Понимает шорткоды Shortcodes Ultimate.',
-			'file'     => 'shortcodes/shortcodes.php',
-			'icon'     => 'editor-code',
-			'nav'      => 'Шорткоды',
-			'cap'      => 'edit_posts',
-			'cta'      => 'Справка',
-			'required' => true,
-			'legacy'   => 'ILUS_VERSION',
-			'page'     => 'ilus',
-		),
 		'translate'  => array(
-			'title'    => 'Перевод сайта ИИ',
-			'desc'     => 'Переводит весь сайт на другие языки с помощью ИИ: страницы, записи, работы, меню и тексты темы. Адреса вида /en/.',
+			'title'    => 'Локальный перевод',
+			'desc'     => 'Переводит страницы, записи и интерфейс сайта с помощью модели на вашем компьютере. Поддерживает проверку черновиков.',
 			'file'     => 'translate/translate.php',
 			'icon'     => 'translation',
 			'nav'      => 'Перевод',
@@ -82,6 +70,18 @@ function iluhin_tools_modules() {
 			'icon'     => 'share',
 			'required' => false,
 		),
+		'shortcodes' => array(
+			'title'    => 'Шорткоды',
+			'desc'     => 'Кнопки, блоки, колонки, вкладки, галереи и лайтбокс в тексте записей и работ. Понимает шорткоды Shortcodes Ultimate.',
+			'file'     => 'shortcodes/shortcodes.php',
+			'icon'     => 'editor-code',
+			'nav'      => 'Шорткоды',
+			'cap'      => 'edit_posts',
+			'cta'      => 'Справка',
+			'required' => false,
+			'legacy'   => 'ILUS_VERSION',
+			'page'     => 'ilus',
+		),
 	);
 }
 
@@ -95,7 +95,7 @@ function iluhin_tools_legacy_plugins() {
 
 /** Keys of the optional modules switched on. */
 function iluhin_tools_enabled() {
-	$on = get_option( ILUHIN_TOOLS_OPTION, array( 'seo' ) );
+	$on = get_option( ILUHIN_TOOLS_OPTION, array( 'seo', 'shortcodes' ) );
 	return is_array( $on ) ? $on : array();
 }
 
@@ -119,6 +119,17 @@ function iluhin_tools_boot( $required_only = false ) {
 		return;
 	}
 	$done = true;
+
+	// Before 1.5.0 shortcodes were mandatory and absent from saved module lists.
+	if ( ! get_option( 'iluhin_tools_shortcodes_migrated' ) ) {
+		$enabled = iluhin_tools_enabled();
+		if ( ! in_array( 'shortcodes', $enabled, true ) ) {
+			$enabled[] = 'shortcodes';
+			update_option( ILUHIN_TOOLS_OPTION, $enabled );
+		}
+		add_option( 'iluhin_tools_shortcodes_migrated', 1 );
+	}
+
 	foreach ( iluhin_tools_modules() as $key => $module ) {
 		if ( ! $module['required'] && ( $required_only || ! iluhin_tools_is_on( $key ) ) ) {
 			continue;

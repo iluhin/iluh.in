@@ -57,10 +57,15 @@ function ilt_metabox( $post ) {
 			// What the box showed: a field counts as edited only if the person changed it here.
 			printf( '<input type="hidden" name="ilt_was[%s][%s]" value="%s"></label></p>', esc_attr( $lang ), esc_attr( $field ), esc_attr( md5( $tr[ $field ] ) ) );
 		}
-		printf(
-			'<p><label><input type="checkbox" name="ilt_again[%s]" value="1"> Перевести заново при сохранении (ручные правки этого языка сбросятся)</label></p>',
-			esc_attr( $lang )
-		);
+		if ( current_user_can( 'manage_options' ) && 'publish' === $post->post_status && function_exists( 'ilt_local_status' ) ) {
+			list( $status, $label ) = ilt_local_status( $post, $lang );
+			$url = ilt_admin_url( 'plan', array( 'material' => $post->ID, 'kind' => $post->post_type, 'target' => $lang, 'view' => $status ) );
+			if ( in_array( $status, array( 'missing', 'changed' ), true ) ) {
+				printf( '<button class="button" type="submit" form="ilt-quick-form" formtarget="_blank" formmethod="post" formaction="%s" name="ilt_quick" value="%s">Перевести сохранённую версию · %s</button>', esc_url( $url ), esc_attr( wp_create_nonce( 'ilt_quick_' . $post->ID . '_' . $lang ) ), esc_html( strtoupper( $lang ) ) );
+			} elseif ( in_array( $status, array( 'review', 'dictionary' ), true ) ) {
+				printf( '<a class="button" target="_blank" rel="noopener" href="%s">Проверить · %s</a>', esc_url( $url ), esc_html( strtoupper( $lang ) ) );
+			}
+		}
 	}
 	echo '</div>';
 }
@@ -84,17 +89,9 @@ function ilt_metabox_save( $post_id ) {
 	}
 	$posted = isset( $_POST['ilt'] ) && is_array( $_POST['ilt'] ) ? wp_unslash( $_POST['ilt'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized per field below
 	$was    = isset( $_POST['ilt_was'] ) && is_array( $_POST['ilt_was'] ) ? wp_unslash( $_POST['ilt_was'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-	$again  = isset( $_POST['ilt_again'] ) && is_array( $_POST['ilt_again'] ) ? wp_unslash( $_POST['ilt_again'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-
 	foreach ( array_keys( ilt_targets() ) as $lang ) {
 		$tr      = ilt_get_tr( $post_id, $lang );
 		$changed = false;
-		if ( ! empty( $again[ $lang ] ) ) {
-			$tr['edited'] = array();
-			$tr['src']    = array();
-			ilt_put_tr( $post_id, $lang, $tr );
-			continue;
-		}
 		foreach ( ILT_FIELDS as $field ) {
 			if ( ! isset( $posted[ $lang ][ $field ] ) ) {
 				continue;
@@ -107,6 +104,7 @@ function ilt_metabox_save( $post_id ) {
 			}
 			$tr[ $field ]            = $value;
 			$tr['edited'][ $field ] = '' !== $value;
+			$tr['src'][ $field ] = '' !== $value ? md5( ilt_source_fields( $post_id )[ $field ] ?? '' ) : '';
 			$tr['time']              = time();
 			$changed                 = true;
 		}

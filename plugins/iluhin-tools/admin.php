@@ -28,7 +28,7 @@ add_action(
 			array(
 				'type'              => 'array',
 				'sanitize_callback' => 'iluhin_tools_sanitize',
-				'default'           => array( 'seo' ),
+				'default'           => array( 'seo', 'shortcodes' ),
 			)
 		);
 	}

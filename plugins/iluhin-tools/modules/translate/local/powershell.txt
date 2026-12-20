@@ -1,0 +1,13 @@
+& {
+ $ErrorActionPreference = 'Stop'
+ $job = Get-Content -Raw -Encoding UTF8 .\job.json | ConvertFrom-Json
+ $answers = @{}
+ foreach ($item in $job.items) {
+   $json = $item.body | ConvertTo-Json -Depth 10 -Compress
+   $r = Invoke-RestMethod -Uri 'http://127.0.0.1:8080/v1/chat/completions' -Method Post -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($json)) -TimeoutSec 300 -MaximumRedirection 0
+   if ($r.choices[0].finish_reason -eq 'length' -or !$r.choices[0].message.content) { throw 'Incomplete response' }
+   $answers[$item.key] = $r.choices[0].message.content
+   Write-Host $answers.Count / $job.items.Count
+ }
+ @{hash=$job.hash;answers=$answers} | ConvertTo-Json -Depth 5 | Set-Content -Encoding UTF8 .\result.json
+}

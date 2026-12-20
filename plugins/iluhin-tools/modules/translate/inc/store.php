@@ -67,6 +67,10 @@ function ilt_field( $post_id, $field, $lang = null ) {
 		return '';
 	}
 	$tr = ilt_get_tr( $post_id, $lang ? $lang : ilt_lang() );
+	// A deleted source must not leave the old excerpt or content on the public page.
+	if ( ! isset( ilt_source_fields( $post_id )[ $field ] ) ) {
+		return '';
+	}
 	return (string) $tr[ $field ];
 }
 
@@ -94,7 +98,7 @@ function ilt_stale_fields( $post_id, $lang ) {
 /** none | queued | error | outdated | ok */
 function ilt_post_state( $post_id, $lang ) {
 	$tr = ilt_get_tr( $post_id, $lang );
-	if ( 'queued' === $tr['status'] || 'error' === $tr['status'] ) {
+	if ( 'error' === $tr['status'] ) {
 		return $tr['status'];
 	}
 	if ( ! ilt_has_tr( $post_id, $lang ) ) {
@@ -159,7 +163,7 @@ function ilt_t_deep( $value ) {
 	return is_array( $value ) ? array_map( 'ilt_t_deep', $value ) : ilt_t( $value );
 }
 
-/** Puts texts into the queue and wakes the background job. */
+/** Collect texts for the next local run. */
 function ilt_enqueue_strings( $texts ) {
 	$texts = array_filter( (array) $texts, 'ilt_has_source_letters' );
 	if ( ! $texts ) {
@@ -176,13 +180,12 @@ function ilt_enqueue_strings( $texts ) {
 	if ( count( $pending ) !== $before ) {
 		update_option( ILT_PENDING, $pending, false );
 	}
-	ilt_schedule_strings();
 	return count( $pending );
 }
 
 /**
  * At the end of a translated page: queue what was missing in the dictionary.
- * Visitors control search pages and 404 addresses, so those never feed the paid queue;
+ * Visitors control search pages and 404 addresses, so those never feed the local queue;
  * long or numerous strings are page content, not interface texts.
  */
 function ilt_flush_new_strings() {

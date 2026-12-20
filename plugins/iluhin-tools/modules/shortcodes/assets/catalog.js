@@ -24,7 +24,7 @@
     qr:'куар qr код телефон ссылка', countdown:'таймер акция время дата срок дедлайн',
     compare:'до после before after фото сравнение', text_slider:'отзывы слайды цитаты карусель',
     slider:'галерея фото слайды карусель', expand:'скрыть длинный текст раскрыть продолжение',
-    accordion:'faq вопросы ответы', app:'скачать файл приложение', button:'ссылка призыв действие',
+    accordion:'faq вопросы ответы', app:'скачать файл приложение github гитхаб', button:'ссылка призыв действие',
     discuss:'контакты обратная связь заявка', lightbox:'увеличить изображение фото', quote:'отзыв автор'
   };
   // Small non-interactive samples. Only the constructor loads the full demo and embeds.

@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       ILUHIN TOOLS
  * Plugin URI:        https://iluh.in
- * Description:       Tools of the Iluhin site in one plugin. Required modules keep the theme working (works, requests, mail, shortcodes); the other ones (AI translation, link previews) are switched on in ILUHIN TOOLS and suit any site.
- * Version:           1.2.0
+ * Description:       Tools of the Iluhin site in one plugin. Required modules keep the theme working (works, requests, mail); the other ones (shortcodes, local translation, link previews) are switched on in ILUHIN TOOLS and suit any site.
+ * Version:           1.5.2
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Author:            Илья Анисимов
@@ -30,7 +30,7 @@ function iluhin_tools_activate() {
 	$legacy = array_filter( iluhin_tools_legacy_plugins(), 'is_plugin_active' );
 	// an explicit default: the registered setting would otherwise answer with its own default
 	if ( null === get_option( ILUHIN_TOOLS_OPTION, null ) ) {
-		add_option( ILUHIN_TOOLS_OPTION, isset( $legacy['translate'] ) ? array( 'seo', 'translate' ) : array( 'seo' ) );
+		add_option( ILUHIN_TOOLS_OPTION, isset( $legacy['translate'] ) ? array( 'seo', 'translate', 'shortcodes' ) : array( 'seo', 'shortcodes' ) );
 	}
 	deactivate_plugins( array_values( $legacy ), true );
 }

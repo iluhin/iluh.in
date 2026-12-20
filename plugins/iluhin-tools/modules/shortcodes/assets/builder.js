@@ -278,7 +278,7 @@
     lightbox: ["src", "type title"],
     button: ["url target", "desc", "style size", "wide center", "background color"],
     discuss: ["topic", "style size", "center"],
-    app: ["google_play app_store", "rustore appgallery", "microsoft_store apk",
+    app: ["google_play app_store", "rustore appgallery", "microsoft_store github", "apk",
       "chrome firefox", "edge opera", "file", "name note", "version version_url",
       "filesize bits", "md5", "theme align", "background color"]
   };

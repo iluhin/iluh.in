@@ -643,7 +643,7 @@ function ilus_schema_actions() {
 			'title'   => 'Приложение',
 			'group'   => 'actions',
 			'icon'    => 'download',
-			'desc'    => 'Кнопки магазинов и расширений и сведения о файле для тех, кто скачивает его сам.',
+			'desc'    => 'Кнопки магазинов, GitHub и расширений и сведения о файле для тех, кто скачивает его сам.',
 			'content' => false,
 			'fields'  => array(
 				'google_play'     => ilus_f( 'url', 'Google Play' ),
@@ -651,6 +651,7 @@ function ilus_schema_actions() {
 				'rustore'         => ilus_f( 'url', 'RuStore' ),
 				'appgallery'      => ilus_f( 'url', 'AppGallery' ),
 				'microsoft_store' => ilus_f( 'url', 'Microsoft Store' ),
+				'github'          => ilus_f( 'url', 'GitHub', '', array( 'hint' => 'Ссылка на репозиторий или страницу релизов.' ) ),
 				'chrome'          => ilus_f( 'url', 'Расширение для Chrome' ),
 				'firefox'         => ilus_f( 'url', 'Расширение для Firefox' ),
 				'edge'            => ilus_f( 'url', 'Расширение для Edge' ),
