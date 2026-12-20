@@ -884,12 +884,12 @@ html.is-dragging, html.is-dragging * { cursor: grabbing !important; user-select:
 @media (max-width: 480px) { .foot-full { display: none; } .foot-short { display: inline; } }
 @media (max-width: 640px) { .site-foot { bottom: calc(var(--f) + 4px + var(--sb, 0px)); } .site-foot__full { gap: 8px; padding: 5px 12px; font-size: 12px; } }
 .foot-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--acc); opacity: .7; }
-/* with the bottom dock the bottom centre is taken: the chip sits on the right edge and the line reads upwards */
+/* with the bottom dock the bottom centre is taken: the chip sits in the bottom right corner, level with the
+   dock, and the full line opens above it, clear of the dock; the dock leaves room for it */
 @media (min-width: 1024px) {
-  html[data-menu="dock"] .site-foot { left: auto; bottom: auto; right: calc(var(--f) + 6px); top: 50%; translate: 0 -50%; }
-  html[data-menu="dock"] .site-foot__full { left: auto; right: 0; bottom: auto; top: 50%; translate: 0 -50%; writing-mode: vertical-rl; rotate: 180deg; padding: 16px 7px; transform-origin: 50% 50%; max-width: none; max-height: calc(100vh - 2 * var(--f) - 24px); }
-  html[data-menu="dock"] .foot-dot { margin: 0; }
-  html[data-menu="dock"] .site-foot__chip { writing-mode: vertical-rl; rotate: 180deg; height: auto; min-height: 30px; width: 28px; padding: 11px 0; }
+  html[data-menu="dock"] .rail { max-width: calc(100vw - 2 * (var(--f) + var(--g) + 86px)); } /* 86px: the chip and a gap on each side */
+  html[data-menu="dock"] .site-foot { left: auto; right: calc(var(--f) + var(--g)); bottom: calc(var(--f) + var(--g) + 14px); translate: none; }
+  html[data-menu="dock"] .site-foot__full { left: auto; right: 0; bottom: calc(100% + 8px); translate: none; transform-origin: 100% 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .site-foot__full { scale: 1; } }
 
