@@ -36,9 +36,6 @@ if ( $s['zoom'] ) {
 if ( $s['teams'] ) {
 	$ways['teams'] = array( 'teams', 'Microsoft Teams', $s['teams'], $s['teams_url'] );
 }
-if ( $s['github'] ) {
-	$ways['github'] = array( 'github', 'GitHub', preg_match( '~github\.com/([A-Za-z0-9-]+)~i', $s['github'], $m ) ? '@' . $m[1] : 'Открыть', $s['github'] );
-}
 // the order set in the settings; "Ещё контакты" rows follow
 $fields = iluhin_schema()['contact']['fields'];
 $ways   = array_values( array_filter( array_map( fn( $k ) => isset( $ways[ $k ] ) ? $ways[ $k ] : null, iluhin_order_keys( $fields['ways_order'], $s['ways_order'] ) ) ) );
@@ -62,6 +59,8 @@ $networks = array(
 	'instagram' => 'Instagram',
 	'facebook'  => 'Facebook',
 	'twitter'   => 'X',
+	'github'    => 'GitHub',
+	'pinterest' => 'Pinterest',
 	'nowapp'    => 'Now',
 );
 $networks = array_merge( array_flip( iluhin_order_keys( $fields['social_order'], $s['social_order'] ) ), $networks );

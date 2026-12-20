@@ -632,6 +632,7 @@ html.is-loading .hero__photo, html.is-loading .hero__photo img { animation-play-
 .soc--facebook { --brand: #0866FF; }
 .soc--twitter { --brand: #000; }
 .soc--nowapp { --brand: #111; }
+.soc--pinterest { --brand: #E60023; }
 .socials__note { margin-top: 10px; font-size: 11.5px; line-height: 1.45; color: var(--dim); }
 /* cookie notice above the footer pill */
 .cnote { position: fixed; z-index: 71; left: 50%; bottom: calc(var(--f) + 56px + var(--sb, 0px)); translate: -50% 0; display: flex; align-items: center; gap: 16px; width: min(620px, calc(100vw - 2 * var(--f) - 24px)); padding: 14px 14px 14px 20px; border-radius: 20px; font-size: 13.5px; line-height: 1.45; color: var(--soft); animation: rise .5s var(--ease) both; }
