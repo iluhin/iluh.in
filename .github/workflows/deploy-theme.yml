@@ -1,14 +1,20 @@
 name: Deploy theme
 
-# Lints the Iluhin theme and plugins, uploads theme/iluhin to <web root>/wp-content/themes/iluhin
-# and each plugins/<name> to <web root>/wp-content/plugins/<name> via FTP (tests/ folders stay local).
+# Lints the Iluhin theme and plugins and uploads theme/iluhin to <web root>/wp-content/themes/iluhin via FTP.
+# Plugins are installed on the site by hand: a push never uploads them. Only a manual run with
+# "plugins" ticked uploads each plugins/<name> to <web root>/wp-content/plugins/<name> (tests/ stay local).
 # The old iluhin-translate and iluhin-shortcodes folders stay on the server: ILUHIN TOOLS switches them off.
 # Uploading does not switch the site: a theme or plugin goes live only when activated in WP admin.
 on:
   push:
     branches: [prototype]
-    paths: ["theme/**", "plugins/**", ".github/workflows/deploy-theme.yml", ".github/ftp-mirror.sh"]
+    paths: ["theme/**", ".github/workflows/deploy-theme.yml", ".github/ftp-mirror.sh"]
   workflow_dispatch:
+    inputs:
+      plugins:
+        description: "Also upload plugins/* over the plugins on the site"
+        type: boolean
+        default: false
 
 concurrency: deploy-theme
 
@@ -64,6 +70,7 @@ jobs:
           echo "Uploaded. Activate it in WP admin: Appearance > Themes > Iluhin"
 
       - name: Upload plugins
+        if: github.event_name == 'workflow_dispatch' && inputs.plugins
         # --delete only touches files inside each wp-content/plugins/<name>
         run: |
           for dir in plugins/*/; do
