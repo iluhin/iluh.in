@@ -121,15 +121,9 @@ function iluhin_page_box( $post, $box ) {
 		);
 	}
 	foreach ( iluhin_admin_blocks( $sec, $fields ) as $title => $keys ) {
-		echo '<details class="ilu-block" open><summary><span>' . esc_html( $title ) . '</span><span class="dashicons dashicons-arrow-down-alt2" aria-hidden="true"></span></summary><div class="ilu-grid">';
-		foreach ( $keys as $key ) {
-			$field = $fields[ $key ];
-			if ( 'repeater' === $field['type'] ) {
-				$field['label'] = ''; // the card title already names the list
-			}
-			iluhin_admin_field( ILUHIN_OPTION . "[$sec][$key]", $field, $values[ $sec ][ $key ], "$sec-$key" );
-		}
-		echo '</div></details>';
+		echo '<details class="ilu-block" open><summary><span>' . esc_html( $title ) . '</span><span class="dashicons dashicons-arrow-down-alt2" aria-hidden="true"></span></summary>';
+		iluhin_admin_block_fields( $sec, $fields, $keys, $values );
+		echo '</details>';
 	}
 	echo '</div>';
 }

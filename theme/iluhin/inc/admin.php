@@ -123,17 +123,7 @@ function iluhin_admin_page() {
 							<?php foreach ( iluhin_admin_blocks( $sec, $def['fields'] ) as $title => $keys ) : ?>
 								<details class="ilu-block" open>
 									<summary><span><?php echo esc_html( $title ); ?></span><span class="dashicons dashicons-arrow-down-alt2" aria-hidden="true"></span></summary>
-									<div class="ilu-grid">
-										<?php
-										foreach ( $keys as $key ) {
-											$field = $def['fields'][ $key ];
-											if ( 'repeater' === $field['type'] ) {
-												$field['label'] = ''; // the card title already names the list
-											}
-											iluhin_admin_field( ILUHIN_OPTION . "[$sec][$key]", $field, $values[ $sec ][ $key ], "$sec-$key" );
-										}
-										?>
-									</div>
+									<?php iluhin_admin_block_fields( $sec, $def['fields'], $keys, $values ); ?>
 								</details>
 							<?php endforeach; ?>
 						</section>
@@ -207,8 +197,13 @@ function iluhin_admin_blocks( $sec, $fields ) {
 		// by what the visitor sees, top to bottom: the card, ways to reach, networks, the form, the footer
 		$cards = array(
 			'Карточка на главной'  => array( 'nav', 'heading', 'card_title', 'card_image', 'card_video' ),
-			'Плитки для связи'     => array( 'lead', 'email', 'phone', 'whatsapp', 'telegram', 'zoom', 'teams', 'teams_url', 'github' ),
-			'Соцсети'              => array( 'social_title', 'vk', 'youtube', 'instagram', 'facebook', 'twitter', 'nowapp' ),
+			'Плитки для связи'     => array(
+				'lead',
+				array(
+					'Контакты' => array( 'email', 'phone', 'whatsapp', 'telegram', 'zoom', 'teams', 'teams_url', 'github' ),
+					'Соцсети'  => array( 'social_title', 'vk', 'youtube', 'instagram', 'facebook', 'twitter', 'nowapp' ),
+				),
+			),
 			'Ещё контакты'         => array( 'more' ),
 			'Форма заявки'         => array( 'form_to', 'ask_title', 'ask_text', 'topics' ),
 			'Подвал'               => array( 'copyright', 'chip', 'privacy_url' ),
@@ -234,8 +229,18 @@ function iluhin_admin_blocks( $sec, $fields ) {
 	}
 	$placed = array();
 	foreach ( $cards as $t => $keys ) {
-		$cards[ $t ] = array_values( array_filter( $keys, fn( $k ) => isset( $fields[ $k ] ) ) );
-		$placed      = array_merge( $placed, $cards[ $t ] );
+		$cards[ $t ] = array();
+		foreach ( $keys as $k ) {
+			if ( is_array( $k ) ) {
+				// side-by-side columns: column title => field keys
+				$cols = array_filter( array_map( fn( $c ) => array_values( array_filter( $c, fn( $ck ) => isset( $fields[ $ck ] ) ) ), $k ) );
+				$cards[ $t ][] = $cols;
+				$placed        = array_merge( $placed, ...array_values( $cols ) );
+			} elseif ( isset( $fields[ $k ] ) ) {
+				$cards[ $t ][] = $k;
+				$placed[]      = $k;
+			}
+		}
 	}
 	$rest = array_diff( array_keys( $fields ), $placed );
 	if ( $rest ) {
@@ -244,9 +249,41 @@ function iluhin_admin_blocks( $sec, $fields ) {
 	return array_filter( $cards );
 }
 
+/**
+ * The fields of one card: keys render in the two-column grid, a nested array renders as titled columns.
+ *
+ * @param string $sec    Section key.
+ * @param array  $fields Section fields.
+ * @param array  $keys   Field keys or column arrays from iluhin_admin_blocks().
+ * @param array  $values Saved settings.
+ */
+function iluhin_admin_block_fields( $sec, $fields, $keys, $values ) {
+	echo '<div class="ilu-grid">';
+	foreach ( $keys as $key ) {
+		if ( is_array( $key ) ) {
+			echo '<div class="ilu-cols is-wide">';
+			foreach ( $key as $title => $col ) {
+				echo '<div class="ilu-col"><h4 class="ilu-col__title">' . esc_html( $title ) . '</h4><div class="ilu-grid ilu-grid--one">';
+				foreach ( $col as $ck ) {
+					iluhin_admin_field( ILUHIN_OPTION . "[$sec][$ck]", $fields[ $ck ], $values[ $sec ][ $ck ], "$sec-$ck" );
+				}
+				echo '</div></div>';
+			}
+			echo '</div>';
+			continue;
+		}
+		$field = $fields[ $key ];
+		if ( 'repeater' === $field['type'] ) {
+			$field['label'] = ''; // the card title already names the list
+		}
+		iluhin_admin_field( ILUHIN_OPTION . "[$sec][$key]", $field, $values[ $sec ][ $key ], "$sec-$key" );
+	}
+	echo '</div>';
+}
+
 /** Wide fields take the full row of the two-column grid. */
 function iluhin_admin_is_wide( $field ) {
-	return in_array( $field['type'], array( 'textarea', 'repeater', 'image', 'icon' ), true ) || ( 'select' === $field['type'] );
+	return in_array( $field['type'], array( 'textarea', 'repeater', 'image', 'icon', 'select' ), true ) || ! empty( $field['wide'] );
 }
 
 /**

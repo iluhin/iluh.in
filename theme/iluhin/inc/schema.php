@@ -409,7 +409,7 @@ function iluhin_schema() {
 			'title'  => 'Контакты',
 			'icon'   => 'email-alt',
 			'fields' => iluhin_panel_fields( 'Контакты', 'Давайте знакомиться', 'portrait-hero.webp', 'Контакты', 'contact.mp4' ) + array(
-				'lead'        => array( 'type' => 'text', 'label' => 'Текст над плитками', 'default' => 'Встреча в Мурманске или видеозвонок. Отвечаю сам, обычно в тот же день.' ),
+				'lead'        => array( 'type' => 'text', 'wide' => true, 'label' => 'Текст над плитками', 'default' => 'Встреча в Мурманске или видеозвонок. Отвечаю сам, обычно в тот же день.' ),
 				'email'       => array( 'type' => 'email', 'label' => 'Почта на сайте', 'default' => 'web@iluh.in' ),
 				'phone'       => array( 'type' => 'text', 'label' => 'Телефон', 'default' => '+7 (911) 333 96 33', 'help' => 'Пустое поле скрывает строку.' ),
 				'whatsapp'    => array( 'type' => 'text', 'label' => 'WhatsApp (номер)', 'default' => '+7 (911) 333 96 33', 'help' => 'Ссылка на чат соберётся из номера. Пустое поле скрывает строку.' ),

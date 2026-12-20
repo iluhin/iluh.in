@@ -59,7 +59,11 @@
 
 /* fields */
 .ilu-field { display: grid; gap: 7px; align-content: start; min-width: 0; }
-.ilu-field.is-wide { grid-column: 1 / -1; }
+.ilu-field.is-wide, .ilu-cols { grid-column: 1 / -1; }
+.ilu-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 22px; align-items: start; }
+.ilu-col__title { margin: 0 0 10px; padding-bottom: 8px; border-bottom: 1px solid #e5e5e5; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #646970; }
+.ilu-grid.ilu-grid--one { grid-template-columns: 1fr; padding: 0; }
+@media (max-width: 960px) { .ilu-cols { grid-template-columns: 1fr; } }
 .ilu-field > label, .ilu-label { font-weight: 600; color: var(--ink); }
 .ilu input[type="text"], .ilu input[type="email"], .ilu input[type="number"], .ilu textarea { width: 100%; min-height: 42px; padding: 9px 12px; border: 1px solid #cfd3d9; border-radius: 10px; background: #fff; color: var(--ink); font-size: 14px; box-shadow: none; transition: border-color .2s, box-shadow .2s; }
 .ilu textarea { line-height: 1.5; resize: vertical; }
