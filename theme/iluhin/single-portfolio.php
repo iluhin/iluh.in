@@ -134,7 +134,7 @@ while ( have_posts() ) :
 					<a class="btn btn--glass glass" href="<?php echo esc_url( $iluhin_snap ? $iluhin_snap['url'] : $iluhin_url ); ?>" target="_blank" rel="noopener"><?php echo esc_html( iluhin_work_link_label( $iluhin_url, $iluhin_kind ) ); ?> <?php echo iluhin_icon( 'arrow-up-right' ); // phpcs:ignore ?></a>
 				<?php endforeach; ?>
 				<?php if ( $iluhin_zip ) : ?>
-					<button type="button" class="btn btn--glass glass" data-arch-open><?php echo esc_html( 'Открыть архив' . ( $iluhin_when ? ' · ' . $iluhin_when : '' ) ); ?> <?php echo iluhin_icon( 'arrow-up-right' ); // phpcs:ignore ?></button>
+					<button type="button" class="btn btn--glass glass" data-arch-open><?php echo esc_html( 'Архив' . ( $iluhin_when ? ' · ' . $iluhin_when : '' ) ); ?> <?php echo iluhin_icon( 'arrow-up-right' ); // phpcs:ignore ?></button>
 				<?php endif; ?>
 				<?php if ( $iluhin_arch ) : ?>
 					<a class="btn btn--glass glass" href="<?php echo esc_url( $iluhin_arch['url'] ); ?>" target="_blank" rel="noopener"><?php echo esc_html( 'Архивная копия' . ( $iluhin_arch['when'] ? ' · ' . $iluhin_arch['when'] : '' ) ); ?> <?php echo iluhin_icon( 'arrow-up-right' ); // phpcs:ignore ?></a>
