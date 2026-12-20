@@ -38,4 +38,7 @@ $dots = 'particles' === $fx;
 			<?php endif; ?>
 		</div>
 	</div>
+	<?php if ( isset( $h['scroll_hint'] ) && 'none' !== $h['scroll_hint'] ) : // assets/js/main.js shows it after an idle pause ?>
+		<div class="shint shint--<?php echo esc_attr( $h['scroll_hint'] ); ?>" aria-hidden="true"><span class="shint__ico"></span><span class="shint__t shint__t--v">Листайте вниз</span><span class="shint__t shint__t--h">Листайте вправо</span></div>
+	<?php endif; ?>
 </section>

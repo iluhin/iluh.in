@@ -474,6 +474,20 @@
   // the still preview of the copy in the work page window: a 1280 px page scaled to the window
   $$(".mock-b__screen--peek").forEach((el) => new ResizeObserver(() => el.style.setProperty("--k", el.clientWidth / 1280)).observe(el));
 
+  // "scroll down" hint: after a few idle seconds on the first screen; the first scroll, tap or key hides it for good
+  const shint = $(".shint");
+  if (shint) {
+    const evs = ["scroll", "wheel", "touchstart", "keydown", "pointerdown"];
+    let timer = 0;
+    const done = () => {
+      clearTimeout(timer);
+      shint.classList.remove("is-on");
+      evs.forEach((ev) => removeEventListener(ev, done, true));
+    };
+    evs.forEach((ev) => addEventListener(ev, done, { capture: true, passive: true }));
+    if (!location.hash) timer = setTimeout(() => shint.classList.add("is-on"), 4500);
+  }
+
   // tariff page sliders: a scroll-snap strip with arrows, dots, a caption, thumbnails and an optional autoplay
   $$("[data-slider]").forEach((root) => {
     const track = root.querySelector("[data-track]"), slides = [...track.children], total = slides.length;
