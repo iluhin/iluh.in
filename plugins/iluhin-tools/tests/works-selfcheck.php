@@ -122,6 +122,20 @@ if ( function_exists( 'iluhin_settings' ) ) {
 	$check( 'boxes: defaults survive saving (names stay)', iluhin_get( 'hero', 'first_name' ) === $clean['hero']['first_name'] && '' !== $clean['hero']['first_name'] );
 }
 
+// theme: the resume page's "Контакты" box and the photo box both edit the resume section
+if ( function_exists( 'iluhin_resume_default_ways' ) ) {
+	$base   = iluhin_settings();
+	$row    = array( 'kind' => 'pinterest', 'value' => '', 'label' => '', 'link' => 'https://www.pinterest.com/iluhin/' );
+	$posted = array( 'resume' => array( '__shown' => '1', 'photo' => '7', 'ways' => array( $row ) ) );
+	$merged = iluhin_page_box_merge( $base, $posted, 'resume' );
+	$check( 'resume boxes: photo and contacts both saved', '7' === $merged['resume']['photo'] && array( $row ) === $merged['resume']['ways'] );
+	$check( 'resume boxes: emptied contacts empty', array() === iluhin_page_box_merge( $base, array( 'resume' => array( '__shown' => '1', 'photo' => '' ) ), 'resume' )['resume']['ways'] );
+	$kinds = array_column( iluhin_resume_default_ways(), 'kind' );
+	$check( 'resume contacts default: phone, mail, Telegram', array_slice( array( 'phone', 'email', 'telegram' ), 0, count( $kinds ) ) === $kinds );
+	$way = iluhin_resume_way( $row );
+	$check( 'resume contacts: Pinterest tile', 'pinterest' === $way[0] && 'www.pinterest.com' === $way[2] );
+}
+
 // theme: tariff page box
 if ( function_exists( 'iluhin_tariff_relink' ) ) {
 	$plans = array(

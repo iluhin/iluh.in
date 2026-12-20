@@ -341,6 +341,23 @@ function iluhin_pagination( $query = null ) {
  * when the row has nothing to show. A missing link is built from the value for mail, phone,
  * WhatsApp, Telegram and site.
  */
+/** Resume contacts when none are set: phone, mail and Telegram from the Contacts settings, as "resume.ways" rows. */
+function iluhin_resume_default_ways() {
+	$c    = iluhin_get( 'contact' );
+	$rows = array();
+	if ( $c['phone'] ) {
+		$rows[] = array( 'kind' => 'phone', 'value' => $c['phone'], 'label' => '', 'link' => '' );
+	}
+	if ( $c['email'] ) {
+		$rows[] = array( 'kind' => 'email', 'value' => $c['email'], 'label' => '', 'link' => '' );
+	}
+	if ( $c['telegram'] ) {
+		$tg     = preg_match( '~t(?:elegram)?\.me/([A-Za-z0-9_]{3,})~', $c['telegram'], $m ) ? '@' . $m[1] : '';
+		$rows[] = array( 'kind' => 'telegram', 'value' => $tg, 'label' => '', 'link' => $c['telegram'] );
+	}
+	return $rows;
+}
+
 function iluhin_resume_way( $row ) {
 	$kinds = iluhin_resume_ways();
 	$kind  = isset( $row['kind'] ) && isset( $kinds[ $row['kind'] ] ) ? $row['kind'] : 'link';

@@ -11,19 +11,20 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Settings fields a special page is built from: section => field keys ('*' for all).
+ * Settings fields a special page is built from, one box each: section => field keys ('*' for all).
+ * "section:part" splits one section over two boxes.
  *
- * @return array<string, array<string, string[]|string>> Page kind => its sections.
+ * @return array<string, array<string, string[]|string>> Page kind => its boxes.
  */
 function iluhin_page_box_fields() {
 	return array(
 		'resume'   => array(
-			'resume'   => '*',
-			'hero'     => array( 'first_name', 'last_name', 'role' ),
-			'about'    => array( 'lead', 'facts', 'birth', 'freelance', 'freelance_on', 'freelance_off' ),
-			'path'     => array( 'work_title', 'roles', 'edu_title', 'education', 'skills', 'cv_pdf' ),
-			'contact'  => array( 'email', 'phone', 'telegram' ),
-			'services' => array( 'stats' ),
+			'hero'         => array( 'first_name', 'last_name', 'role' ),
+			'resume:photo' => array( 'photo' ),
+			'services'     => array( 'stats' ),
+			'about'        => array( 'lead', 'facts', 'birth', 'freelance', 'freelance_on', 'freelance_off' ),
+			'path'         => array( 'work_title', 'roles', 'skills', 'edu_title', 'education', 'cv_pdf' ),
+			'resume'       => array( 'ways' ),
 		),
 		'services' => array(
 			'services' => array( 'card_title', 'page_lead', 'page_photo', 'card_image', 'stats', 'items' ),
@@ -35,21 +36,28 @@ function iluhin_page_box_fields() {
 	);
 }
 
-/** Box titles where the section's own name would mislead on that page. */
-function iluhin_page_box_title( $kind, $sec ) {
+/** Box titles where the section's own name would mislead on that page: the resume boxes are named as its blocks. */
+function iluhin_page_box_title( $kind, $box ) {
 	$titles = array(
 		'resume' => array(
-			'resume'   => 'Фото и контакты резюме',
-			'hero'     => 'Имя и роль',
-			'contact'  => 'Почта, телефон, Telegram',
-			'services' => 'Цифры в шапке',
+			'hero'         => 'Шапка: имя и роль',
+			'resume:photo' => 'Шапка: фото',
+			'services'     => 'Шапка: цифры',
+			'about'        => 'Обо мне',
+			'path'         => 'Опыт работы, навыки и образование',
+			'resume'       => 'Контакты',
 		),
 	);
-	if ( isset( $titles[ $kind ][ $sec ] ) ) {
-		return $titles[ $kind ][ $sec ];
+	if ( isset( $titles[ $kind ][ $box ] ) ) {
+		return $titles[ $kind ][ $box ];
 	}
 	$schema = iluhin_schema();
-	return $schema[ $sec ]['title'];
+	return $schema[ iluhin_page_box_sec( $box ) ]['title'];
+}
+
+/** The settings section a box edits: "resume:photo" => "resume". */
+function iluhin_page_box_sec( $box ) {
+	return strtok( $box, ':' );
 }
 
 /** Which special page this is: by its chosen template, else by its address. '' for any other page. */
@@ -85,16 +93,16 @@ add_action(
 			return;
 		}
 		$first = true;
-		foreach ( iluhin_page_box_fields()[ $kind ] as $sec => $keys ) {
+		foreach ( iluhin_page_box_fields()[ $kind ] as $box => $keys ) {
 			add_meta_box(
-				'iluhin-sec-' . $sec,
-				iluhin_page_box_title( $kind, $sec ),
+				'iluhin-sec-' . str_replace( ':', '-', $box ),
+				iluhin_page_box_title( $kind, $box ),
 				'iluhin_page_box',
 				'page',
 				'normal',
 				'high',
 				array(
-					'sec'   => $sec,
+					'sec'   => iluhin_page_box_sec( $box ),
 					'keys'  => $keys,
 					'first' => $first,
 				)
@@ -109,6 +117,9 @@ function iluhin_page_box( $post, $box ) {
 	$sec    = $box['args']['sec'];
 	$fields = iluhin_page_box_section( $sec, $box['args']['keys'] );
 	$values = iluhin_settings();
+	if ( 'resume' === $sec && isset( $fields['ways'] ) && empty( $values['resume']['ways'] ) ) {
+		$values['resume']['ways'] = iluhin_resume_default_ways(); // shown as rows, so they can be edited and added to
+	}
 	echo '<div class="ilu ilu--box">';
 	// marks the section as shown: a list emptied in the box posts nothing else
 	printf( '<input type="hidden" name="%s" value="1">', esc_attr( ILUHIN_OPTION . "[$sec][__shown]" ) );
@@ -147,7 +158,8 @@ add_action(
  */
 function iluhin_page_box_merge( $saved, $posted, $kind ) {
 	$saved = is_array( $saved ) ? $saved : array();
-	foreach ( iluhin_page_box_fields()[ $kind ] as $sec => $keys ) {
+	foreach ( iluhin_page_box_fields()[ $kind ] as $box => $keys ) {
+		$sec = iluhin_page_box_sec( $box );
 		if ( empty( $posted[ $sec ]['__shown'] ) || ! is_array( $posted[ $sec ] ) ) {
 			continue;
 		}
