@@ -408,7 +408,7 @@
   // The frame is sandboxed: archived pages run their own scripts but cannot navigate this page away.
   document.addEventListener("click", (e) => {
     const go = e.target.closest(".mock-b__live");
-    if (!go || !matchMedia("(min-width: 641px)").matches) return;
+    if (!go || go.hasAttribute("data-arch-open") || !matchMedia("(min-width: 641px)").matches) return;
     e.preventDefault();
     const win = go.closest(".mock-b");
     const frame = Object.assign(document.createElement("iframe"), { className: "mock-b__frame is-loading", src: go.href, title: go.textContent.trim(), referrerPolicy: "no-referrer" });
@@ -419,6 +419,60 @@
     const bar = win.querySelector(".mock-b__bar span");
     if (go.dataset.when) bar.textContent += ` · ${go.dataset.when}`;
   });
+
+  // work page, own archive copy (#archDlg): a full-screen browser over the page. The copy runs in a frame
+  // sandboxed without same-origin, so it cannot touch this page or the site's cookies; a bridge script in
+  // every archived page (ILUHIN TOOLS) reports the open page and takes back, forward and reload.
+  const adlg = $("#archDlg");
+  if (adlg) {
+    const open = modal(adlg);
+    const stage = adlg.querySelector(".abro__stage"), path = adlg.querySelector("[data-path]"), tab = adlg.querySelector('[data-ab="tab"]');
+    const base = new URL(".", new URL(adlg.dataset.src, location.href)).pathname; // the folder of the start page
+    let frame = null, width = 0; // 0: the full width of the window
+    const shown = () => { frame.classList.remove("is-loading"); stage.classList.add("is-on"); };
+    const fit = () => {
+      if (!frame) return;
+      const w = width ? Math.max(width, 320) : stage.clientWidth, k = Math.min(1, stage.clientWidth / w);
+      Object.assign(frame.style, { width: `${w}px`, height: `${stage.clientHeight / k}px`, transform: `scale(${k})` });
+      stage.classList.toggle("is-narrow", w < stage.clientWidth);
+    };
+    const pick = (w) => {
+      width = w;
+      adlg.querySelectorAll("[data-dev]").forEach((b) => b.setAttribute("aria-checked", String(+b.dataset.dev === w)));
+      fit();
+    };
+    const send = (cmd) => frame?.contentWindow?.postMessage({ iluArch: cmd }, "*");
+    addEventListener("message", (e) => {
+      if (!frame || e.source !== frame.contentWindow || e.data?.iluArch !== "nav") return;
+      shown();
+      const p = String(e.data.path || "/");
+      const rel = p.startsWith(base) ? "/" + p.slice(base.length) : p;
+      path.textContent = rel.replace(/(^|\/)index\.html?$/i, "$1") || "/";
+      tab.href = new URL(p, location.href).href;
+    });
+    document.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-arch-open]");
+      if (!b) return;
+      open(b);
+      if (!frame) {
+        frame = Object.assign(document.createElement("iframe"), { className: "abro__frame is-loading", src: adlg.dataset.src, title: adlg.getAttribute("aria-label"), referrerPolicy: "no-referrer" });
+        frame.setAttribute("sandbox", "allow-scripts");
+        frame.addEventListener("load", shown); // pages without the bridge (an old dead counter can hold "load" back, the bridge reports earlier)
+        stage.append(frame);
+        pick(0);
+      }
+      requestAnimationFrame(fit);
+    });
+    adlg.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-ab],[data-dev]");
+      if (!b) return;
+      if (b.hasAttribute("data-dev")) pick(+b.dataset.dev);
+      else if (b.dataset.ab !== "tab") send(b.dataset.ab);
+    });
+    addEventListener("resize", fit);
+  }
+  // the still preview of the copy in the work page window: a 1280 px page scaled to the window
+  $$(".mock-b__screen--peek").forEach((el) => new ResizeObserver(() => el.style.setProperty("--k", el.clientWidth / 1280)).observe(el));
 
   // tariff page sliders: a scroll-snap strip with arrows, dots, a caption, thumbnails and an optional autoplay
   $$("[data-slider]").forEach((root) => {

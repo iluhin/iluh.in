@@ -31,10 +31,13 @@ while ( have_posts() ) :
 	);
 	$iluhin_cats  = iluhin_work_cats( $iluhin_id );
 	$iluhin_arch  = iluhin_work_archive( $iluhin_meta['archive'] );
+	// own copy from a ZIP: opens in the built-in browser (#archDlg); a Wayback link stays as a second button
+	$iluhin_zip   = 'site' === $iluhin_kind && function_exists( 'iluhin_work_zip' ) ? iluhin_work_zip( $iluhin_id ) : null;
+	$iluhin_when  = $iluhin_zip ? trim( $iluhin_meta['release'] ) : '';
 	$iluhin_tone  = iluhin_work_state_tone( $iluhin_meta['state'] );
 	// a site that is off and has its archive copy does not send visitors to the dead address
-	$iluhin_links = $iluhin_arch && 'off' === $iluhin_tone ? array() : iluhin_work_links( $iluhin_id );
-	$iluhin_frame = 'site' === $iluhin_kind && $iluhin_arch && $iluhin_arch['frame'];
+	$iluhin_links = ( $iluhin_arch || $iluhin_zip ) && 'off' === $iluhin_tone ? array() : iluhin_work_links( $iluhin_id );
+	$iluhin_frame = 'site' === $iluhin_kind && ( $iluhin_zip || ( $iluhin_arch && $iluhin_arch['frame'] ) );
 	$iluhin_stack = array_filter( array_map( 'trim', explode( ',', $iluhin_meta['stack'] ) ) );
 	// an app with no phone screens and a site with no picture show the cover as it is
 	$iluhin_show  = 'app' === $iluhin_kind && ! $iluhin_tall ? 'other' : $iluhin_kind;
@@ -70,16 +73,20 @@ while ( have_posts() ) :
 					$iluhin_main  = $iluhin_wide ? $iluhin_wide[0] : ( $iluhin_all ? $iluhin_all[0] : 0 );
 					$iluhin_phone = $iluhin_tall && $iluhin_tall[0] !== $iluhin_main ? $iluhin_tall[0] : 0;
 					$iluhin_host  = $iluhin_meta['link'] ? iluhin_work_site_host( $iluhin_meta['link'] ) : '';
-					$iluhin_host  = $iluhin_frame ? $iluhin_arch['host'] : $iluhin_host;
+					$iluhin_host  = $iluhin_frame && ! $iluhin_zip ? $iluhin_arch['host'] : $iluhin_host;
 					?>
 					<div class="mock-b">
 						<div class="mock-b__bar" aria-hidden="true"><i></i><i></i><i></i><span><?php echo esc_html( $iluhin_host ? $iluhin_host : get_the_title() ); ?></span></div>
 						<?php if ( $iluhin_main ) : ?>
 							<?php echo $iluhin_shot( $iluhin_main, 'mock-b__screen', '(max-width: 900px) 100vw, 1100px' ); // phpcs:ignore -- built from escaped parts ?>
+						<?php elseif ( $iluhin_zip ) : // no screenshot: the copy itself, small and still, loads when scrolled to ?>
+							<div class="mock-b__screen mock-b__screen--peek" aria-hidden="true"><iframe src="<?php echo esc_url( $iluhin_zip['url'] ); ?>" sandbox="allow-scripts" loading="lazy" tabindex="-1" scrolling="no" title=""></iframe></div>
 						<?php else : ?>
 							<div class="mock-b__screen mock-b__screen--empty"></div>
 						<?php endif; ?>
-						<?php if ( $iluhin_frame ) : // the copy loads in the window on a click (nothing from the archive before it); phones open it in a tab ?>
+						<?php if ( $iluhin_zip ) : ?>
+							<button type="button" class="mock-b__live btn btn--acc" data-arch-open><?php echo esc_html( 'Открыть сайт как он был' . ( $iluhin_when ? ' · ' . $iluhin_when : '' ) ); ?></button>
+						<?php elseif ( $iluhin_frame ) : // the copy loads in the window on a click (nothing from the archive before it); phones open it in a tab ?>
 							<a class="mock-b__live btn btn--acc" href="<?php echo esc_url( $iluhin_arch['url'] ); ?>" target="_blank" rel="noopener" data-when="<?php echo esc_attr( $iluhin_arch['when'] ); ?>">
 								<?php echo esc_html( 'Открыть сайт как он был' . ( $iluhin_arch['when'] ? ' · ' . $iluhin_arch['when'] : '' ) ); ?>
 							</a>
@@ -126,6 +133,9 @@ while ( have_posts() ) :
 					<?php $iluhin_snap = iluhin_wayback_parse( $iluhin_url ) ? iluhin_work_archive( $iluhin_url ) : null; // old links to the archive open without its toolbar too ?>
 					<a class="btn btn--glass glass" href="<?php echo esc_url( $iluhin_snap ? $iluhin_snap['url'] : $iluhin_url ); ?>" target="_blank" rel="noopener"><?php echo esc_html( iluhin_work_link_label( $iluhin_url, $iluhin_kind ) ); ?> <?php echo iluhin_icon( 'arrow-up-right' ); // phpcs:ignore ?></a>
 				<?php endforeach; ?>
+				<?php if ( $iluhin_zip ) : ?>
+					<button type="button" class="btn btn--glass glass" data-arch-open><?php echo esc_html( 'Открыть архив' . ( $iluhin_when ? ' · ' . $iluhin_when : '' ) ); ?> <?php echo iluhin_icon( 'arrow-up-right' ); // phpcs:ignore ?></button>
+				<?php endif; ?>
 				<?php if ( $iluhin_arch ) : ?>
 					<a class="btn btn--glass glass" href="<?php echo esc_url( $iluhin_arch['url'] ); ?>" target="_blank" rel="noopener"><?php echo esc_html( 'Архивная копия' . ( $iluhin_arch['when'] ? ' · ' . $iluhin_arch['when'] : '' ) ); ?> <?php echo iluhin_icon( 'arrow-up-right' ); // phpcs:ignore ?></a>
 				<?php endif; ?>
@@ -196,6 +206,10 @@ while ( have_posts() ) :
 					?>
 				</div>
 			</section>
+		<?php endif; ?>
+
+		<?php if ( $iluhin_zip ) : ?>
+			<?php get_template_part( 'template-parts/archive-browser', null, array( 'zip' => $iluhin_zip, 'host' => $iluhin_meta['link'] ? iluhin_work_site_host( $iluhin_meta['link'] ) : get_the_title(), 'when' => $iluhin_when ) ); ?>
 		<?php endif; ?>
 
 		<?php if ( $iluhin_all ) : ?>
