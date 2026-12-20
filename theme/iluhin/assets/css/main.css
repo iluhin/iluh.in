@@ -845,8 +845,10 @@ html.is-dragging, html.is-dragging * { cursor: grabbing !important; user-select:
 .prose table { width: 100%; border-collapse: collapse; font-size: 15px; }
 .prose th, .prose td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; }
 .prose .alignwide { max-width: none; }
-.tags { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 8px; }
-.tags__label { align-self: center; margin-right: 4px; font: 500 13px Oswald, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
+/* post tags: an accent strip on the left, a faint accent tint, the label in the accent colour */
+.tags { margin-top: 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 14px 16px 14px 18px; border-left: 3px solid var(--acc); border-radius: 0 16px 16px 0; background: linear-gradient(90deg, color-mix(in oklab, var(--acc) 12%, transparent), color-mix(in oklab, var(--acc) 3%, transparent) 70%); }
+.tags__label { margin-right: 6px; font: 600 13px Oswald, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--acc-ink); }
+.tags a::before { content: "#"; margin-right: 1px; color: var(--acc-ink); opacity: .7; }
 .tags a { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); text-decoration: none; font-size: 14px; color: var(--soft); transition: color .25s, border-color .25s, background-color .25s; }
 .tags a:hover, .tags a:focus-visible { color: var(--acc-ink); border-color: var(--acc); background: color-mix(in oklab, var(--acc) 12%, transparent); }
 .post-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 48px; }
