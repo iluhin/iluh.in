@@ -145,4 +145,51 @@ if ( function_exists( 'iluhin_tariff_relink' ) ) {
 	$check( 'tariffs: without the page the link leads to the section', $all ? get_permalink( $all ) === iluhin_tariffs_url() : home_url( '/#prices' ) === iluhin_tariffs_url() );
 }
 
+// archive copy from a ZIP: only the files of a static site, never outside its folder
+$check( 'zip: a page is kept', 'site/index.html' === iluhin_zip_entry_path( 'site/index.html' ) );
+$check( 'zip: backslashes become slashes', 'a/b.css' === iluhin_zip_entry_path( 'a\\b.css' ) );
+$check( 'zip: climbing out is dropped', '' === iluhin_zip_entry_path( '../evil.html' ) );
+$check( 'zip: climbing out midway is dropped', '' === iluhin_zip_entry_path( 'a/../../evil.html' ) );
+$check( 'zip: absolute path is dropped', '' === iluhin_zip_entry_path( '/etc/x.html' ) );
+$check( 'zip: drive path is dropped', '' === iluhin_zip_entry_path( 'C:/x.html' ) );
+$check( 'zip: php is dropped', '' === iluhin_zip_entry_path( 'send.php' ) );
+$check( 'zip: php hidden as page is dropped', '' === iluhin_zip_entry_path( 'x.php.' ) );
+$check( 'zip: .htaccess is dropped', '' === iluhin_zip_entry_path( 'site/.htaccess' ) );
+$check( 'zip: Mac folder is dropped', '' === iluhin_zip_entry_path( '__MACOSX/site/._index.html' ) );
+$check( 'zip: folder entry is dropped', '' === iluhin_zip_entry_path( 'site/' ) );
+$check( 'zip: index is the shallowest', 'site/index.html' === iluhin_zip_index( array( 'site/news/index.html', 'site/index.html', 'site/a.html' ) ) );
+$check( 'zip: a single page is the index', 'home.htm' === iluhin_zip_index( array( 'home.htm', 'a.css' ) ) );
+$check( 'zip: no index among pages', '' === iluhin_zip_index( array( 'a.html', 'b.html' ) ) );
+$check( 'zip: bridge goes after <head>', 0 === strpos( iluhin_zip_inject( '<html><head lang="ru"><title>x</title>' ), '<html><head lang="ru"><script>' ) );
+$check( 'zip: bridge is added once', 1 === substr_count( iluhin_zip_inject( iluhin_zip_inject( '<head>' ) ), '/*iluhin-archive*/' ) );
+$check( 'zip: page without head gets the bridge first', 0 === strpos( iluhin_zip_inject( '<p>x</p>' ), '<script>' ) );
+$check( 'zip: root links point into the copy', '<img src="/up/c/1.jpg"><a href=\'/up/c/a.html\'><a href="//cdn.x/y.js">' === iluhin_zip_rebase( '<img src="/1.jpg"><a href=\'/a.html\'><a href="//cdn.x/y.js">', '/up/c/' ) );
+$check( 'zip: root urls in styles point into the copy', 'a{background:url(/up/c/i.png)} b{background:url("//cdn/x.png")}' === iluhin_zip_rebase( 'a{background:url(/i.png)} b{background:url("//cdn/x.png")}', '/up/c/', true ) );
+$check( 'zip: relative links stay', '<img src="img/1.jpg">' === iluhin_zip_rebase( '<img src="img/1.jpg">', '/up/c/' ) );
+if ( class_exists( 'ZipArchive' ) ) {
+	$tmp = get_temp_dir() . 'iluhin-zip-' . wp_generate_password( 6, false );
+	wp_mkdir_p( $tmp );
+	$za = new ZipArchive();
+	$za->open( $tmp . '/t.zip', ZipArchive::CREATE );
+	$za->addFromString( 'site/index.html', '<html><head></head><body><img src="/i.png"></body></html>' );
+	$za->addFromString( 'site/i.png', 'png' );
+	$za->addFromString( 'site/mail.php', '<?php echo 1;' );
+	$za->addFromString( '../evil.html', 'x' );
+	$za->close();
+	$res = iluhin_zip_unpack( $tmp . '/t.zip', $tmp . '/out', '/arch/' );
+	$check( 'zip: unpacks the site', is_array( $res ) && 'site/index.html' === $res['index'] && 2 === $res['files'] );
+	$check( 'zip: php is not written', ! file_exists( $tmp . '/out/site/mail.php' ) );
+	$check( 'zip: nothing lands outside', ! file_exists( $tmp . '/evil.html' ) );
+	$page = (string) file_get_contents( $tmp . '/out/site/index.html' );
+	$check( 'zip: page has the bridge and the root link moved', false !== strpos( $page, '/*iluhin-archive*/' ) && false !== strpos( $page, 'src="/arch/site/i.png"' ) );
+	$bad = iluhin_zip_unpack( $tmp . '/t.zip.none', $tmp . '/out2', '/arch/' );
+	$check( 'zip: a missing file is an error', is_wp_error( $bad ) );
+	array_map( 'unlink', array_filter( array( $tmp . '/t.zip', $tmp . '/out/site/index.html', $tmp . '/out/site/i.png' ), 'file_exists' ) );
+	@rmdir( $tmp . '/out/site' );
+	@rmdir( $tmp . '/out' );
+	@rmdir( $tmp );
+} else {
+	echo "skip zip unpack: no ZipArchive\n";
+}
+
 echo $fails ? "\n{$fails} failed\n" : "\nall passed\n";

@@ -61,6 +61,7 @@ add_action(
 const ILUHIN_WORK_META = '_iluhin_work';
 
 require_once __DIR__ . '/fields.php';
+require_once __DIR__ . '/archive-zip.php';
 
 /**
  * Detail fields of a work (see fields.php): each shows for the categories of its groups.
@@ -194,6 +195,7 @@ function iluhin_work_archive_field( $value ) {
 	printf( '<input class="widefat" id="iluhin_work-archive" type="url" name="iluhin_work[archive]" value="%s" placeholder="https://web.archive.org/web/…">', esc_attr( $value ) );
 	echo '<span style="display:flex;align-items:center;gap:8px;margin-top:6px"><button type="button" class="button" id="iluhin-work-find">Найти в архиве</button><span id="iluhin-work-found" style="color:#646970" aria-live="polite"></span></span>';
 	echo '<span style="display:block;margin-top:4px;color:#646970">Для сайтов, которые больше не работают: на странице работы его можно будет открыть таким, каким он был. Ищется копия, ближайшая к дате релиза; адрес сайта берётся из «Ссылки».</span>';
+	iluhin_work_zip_field( get_the_ID() );
 	?>
 	<script>
 	( () => {
@@ -232,6 +234,53 @@ function iluhin_work_archive_field( $value ) {
 				say.textContent = 'Архив не ответил, попробуйте позже';
 			}
 		} );
+	} )();
+	</script>
+	<?php
+}
+
+/**
+ * Own copy of the site: a ZIP from the media library, unpacked when the work is saved. Shown before the
+ * Wayback copy on the work page, in its built-in browser.
+ */
+function iluhin_work_zip_field( $post_id ) {
+	wp_enqueue_media();
+	$z   = get_post_meta( $post_id, ILUHIN_WORK_ZIP_META, true );
+	$z   = is_array( $z ) ? $z : array();
+	$att = isset( $z['att'] ) ? (int) $z['att'] : 0;
+	$zip = iluhin_work_zip( $post_id );
+	echo '<span style="display:block;margin-top:12px;padding-top:10px;border-top:1px solid #dcdcde;font-weight:600">Свой архив сайта (ZIP)</span>';
+	printf( '<input type="hidden" id="iluhin-work-zip" name="iluhin_work_zip" value="%d">', esc_attr( $att ) );
+	echo '<span id="iluhin-work-zip-name" style="display:block;margin:4px 0;word-break:break-all">' . esc_html( $att ? basename( (string) get_attached_file( $att ) ) : 'Не выбран' ) . '</span>';
+	if ( ! empty( $z['error'] ) ) {
+		echo '<span style="display:block;color:#b32d2e">' . esc_html( $z['error'] ) . '</span>';
+	} elseif ( $zip ) {
+		printf(
+			'<span style="display:block;color:#646970">Распаковано: %s, %s. <a href="%s" target="_blank" rel="noopener">Посмотреть</a></span>',
+			esc_html( sprintf( _n( '%d файл', '%d файлов', $zip['files'] ), $zip['files'] ) ),
+			esc_html( size_format( $zip['bytes'] ) ),
+			esc_url( $zip['url'] )
+		);
+	}
+	echo '<span style="display:flex;gap:6px;margin-top:6px"><button type="button" class="button" id="iluhin-work-zip-pick">Загрузить ZIP</button>';
+	echo '<button type="button" class="button-link" id="iluhin-work-zip-clear"' . ( $att ? '' : ' hidden' ) . '>Убрать</button></span>';
+	echo '<span style="display:block;margin-top:4px;color:#646970">Папка сайта в ZIP с index.html. Распакуется при сохранении работы. Остаются только файлы сайта (страницы, стили, скрипты, картинки, шрифты, видео), PHP отбрасывается. Дата на кнопке берётся из «Релиза».</span>';
+	?>
+	<script>
+	( () => {
+		const input = document.getElementById( 'iluhin-work-zip' ), name = document.getElementById( 'iluhin-work-zip-name' ), clear = document.getElementById( 'iluhin-work-zip-clear' );
+		let frame;
+		document.getElementById( 'iluhin-work-zip-pick' ).addEventListener( 'click', () => {
+			frame = frame || wp.media( { title: 'ZIP с сайтом', button: { text: 'Выбрать' }, library: { type: 'application/zip' }, multiple: false } );
+			frame.off( 'select' ).on( 'select', () => {
+				const a = frame.state().get( 'selection' ).first().toJSON();
+				input.value = a.id;
+				name.textContent = ( a.filename || a.title ) + ' — сохраните работу, чтобы распаковать';
+				clear.hidden = false;
+			} );
+			frame.open();
+		} );
+		clear.addEventListener( 'click', () => { input.value = '0'; name.textContent = 'Не выбран — сохраните работу'; clear.hidden = true; } );
 	} )();
 	</script>
 	<?php
@@ -285,6 +334,9 @@ add_action(
 			return;
 		}
 		iluhin_field_save( $post_id, 'iluhin_work', ILUHIN_WORK_META, iluhin_work_fields() );
+		if ( isset( $_POST['iluhin_work_zip'] ) ) {
+			iluhin_work_zip_sync( $post_id, absint( $_POST['iluhin_work_zip'] ) );
+		}
 	}
 );
 
