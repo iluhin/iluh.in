@@ -44,8 +44,9 @@ function iluhin_work_date( $value ) {
 	if ( ! checkdate( (int) $mo, (int) $d, (int) $y ) ) {
 		return $value;
 	}
-	$months = array( 'января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря' );
-	return (int) $d . ' ' . $months[ (int) $mo - 1 ] . ' ' . (int) $y . ' г.';
+	// the usual short month names (May, June, July stay whole); no-break spaces keep the date on one line
+	$months = array( 'янв.', 'февр.', 'марта', 'апр.', 'мая', 'июня', 'июля', 'авг.', 'сент.', 'окт.', 'нояб.', 'дек.' );
+	return (int) $d . "\u{00A0}" . $months[ (int) $mo - 1 ] . "\u{00A0}" . (int) $y . "\u{00A0}г.";
 }
 
 /**

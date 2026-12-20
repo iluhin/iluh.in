@@ -124,10 +124,10 @@ if ( function_exists( 'iluhin_settings' ) ) {
 
 // theme: work dates typed any way read the same on the site
 if ( function_exists( 'iluhin_work_date' ) ) {
-	$check( 'date: dots', '12 мая 2026 г.' === iluhin_work_date( '12.05.2026' ) );
-	$check( 'date: slashes, short year', '9 января 2024 г.' === iluhin_work_date( '09/01/24' ) );
-	$check( 'date: dashes, old short year', '1 декабря 1998 г.' === iluhin_work_date( '1-12-98' ) );
-	$check( 'date: ISO', '29 сентября 2024 г.' === iluhin_work_date( '2024-09-29' ) );
+	$check( 'date: dots', "12\u{00A0}мая\u{00A0}2026\u{00A0}г." === iluhin_work_date( '12.05.2026' ) );
+	$check( 'date: slashes, short year', "9\u{00A0}янв.\u{00A0}2024\u{00A0}г." === iluhin_work_date( '09/01/24' ) );
+	$check( 'date: dashes, old short year', "1\u{00A0}дек.\u{00A0}1998\u{00A0}г." === iluhin_work_date( '1-12-98' ) );
+	$check( 'date: ISO', "29\u{00A0}сент.\u{00A0}2024\u{00A0}г." === iluhin_work_date( '2024-09-29' ) );
 	$check( 'date: words stay', 'март 2016' === iluhin_work_date( 'март 2016' ) );
 	$check( 'date: impossible date stays', '31.02.2024' === iluhin_work_date( '31.02.2024' ) );
 }
