@@ -200,8 +200,8 @@ function iluhin_admin_blocks( $sec, $fields ) {
 			'Плитки для связи'     => array(
 				'lead',
 				array(
-					'Контакты' => array( 'email', 'phone', 'whatsapp', 'telegram', 'zoom', 'teams', 'teams_url', 'github' ),
-					'Соцсети'  => array( 'social_title', 'vk', 'youtube', 'instagram', 'facebook', 'twitter', 'nowapp' ),
+					'Контакты' => array( 'ways_order' ),
+					'Соцсети'  => array( 'social_title', 'social_order' ),
 				),
 			),
 			'Ещё контакты'         => array( 'more' ),
@@ -235,7 +235,11 @@ function iluhin_admin_blocks( $sec, $fields ) {
 				// side-by-side columns: column title => field keys
 				$cols = array_filter( array_map( fn( $c ) => array_values( array_filter( $c, fn( $ck ) => isset( $fields[ $ck ] ) ) ), $k ) );
 				$cards[ $t ][] = $cols;
-				$placed        = array_merge( $placed, ...array_values( $cols ) );
+				foreach ( $cols as $col ) {
+					foreach ( $col as $ck ) {
+						$placed = array_merge( $placed, array( $ck ), iluhin_admin_order_fields( $fields[ $ck ] ) );
+					}
+				}
 			} elseif ( isset( $fields[ $k ] ) ) {
 				$cards[ $t ][] = $k;
 				$placed[]      = $k;
@@ -265,7 +269,11 @@ function iluhin_admin_block_fields( $sec, $fields, $keys, $values ) {
 			foreach ( $key as $title => $col ) {
 				echo '<div class="ilu-col"><h4 class="ilu-col__title">' . esc_html( $title ) . '</h4><div class="ilu-grid ilu-grid--one">';
 				foreach ( $col as $ck ) {
-					iluhin_admin_field( ILUHIN_OPTION . "[$sec][$ck]", $fields[ $ck ], $values[ $sec ][ $ck ], "$sec-$ck" );
+					if ( 'order' === $fields[ $ck ]['type'] ) {
+						iluhin_admin_order( $sec, $ck, $fields, $values );
+					} else {
+						iluhin_admin_field( ILUHIN_OPTION . "[$sec][$ck]", $fields[ $ck ], $values[ $sec ][ $ck ], "$sec-$ck" );
+					}
 				}
 				echo '</div></div>';
 			}
@@ -277,6 +285,34 @@ function iluhin_admin_block_fields( $sec, $fields, $keys, $values ) {
 			$field['label'] = ''; // the card title already names the list
 		}
 		iluhin_admin_field( ILUHIN_OPTION . "[$sec][$key]", $field, $values[ $sec ][ $key ], "$sec-$key" );
+	}
+	echo '</div>';
+}
+
+/** Field keys an "order" field moves around; none for other fields. */
+function iluhin_admin_order_fields( $field ) {
+	return 'order' === $field['type'] ? array_merge( ...array_values( $field['items'] ) ) : array();
+}
+
+/**
+ * An "order" field: its items' fields in the saved order, each with up/down buttons; the order
+ * itself travels in a hidden input that admin.js rewrites on every move.
+ */
+function iluhin_admin_order( $sec, $key, $fields, $values ) {
+	$field = $fields[ $key ];
+	$keys  = iluhin_order_keys( $field, $values[ $sec ][ $key ] );
+	printf( '<div class="ilu-order" data-order><input type="hidden" name="%s" value="%s">', esc_attr( ILUHIN_OPTION . "[$sec][$key]" ), esc_attr( implode( ',', $keys ) ) );
+	foreach ( $keys as $item ) {
+		printf( '<div class="ilu-order__item" data-key="%s"><div class="ilu-order__btns">', esc_attr( $item ) );
+		echo '<button type="button" class="ilu-ico" data-oup title="Выше" aria-label="Поднять выше"><span class="dashicons dashicons-arrow-up-alt2"></span></button>';
+		echo '<button type="button" class="ilu-ico" data-odown title="Ниже" aria-label="Опустить ниже"><span class="dashicons dashicons-arrow-down-alt2"></span></button>';
+		echo '</div><div class="ilu-order__fields">';
+		foreach ( $field['items'][ $item ] as $fk ) {
+			if ( isset( $fields[ $fk ] ) ) {
+				iluhin_admin_field( ILUHIN_OPTION . "[$sec][$fk]", $fields[ $fk ], $values[ $sec ][ $fk ], "$sec-$fk" );
+			}
+		}
+		echo '</div></div>';
 	}
 	echo '</div>';
 }

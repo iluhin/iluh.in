@@ -429,6 +429,18 @@ function iluhin_schema() {
 				'facebook'     => array( 'type' => 'url', 'label' => 'Facebook', 'default' => 'https://facebook.com/iluhin' ),
 				'twitter'      => array( 'type' => 'url', 'label' => 'X (Twitter)', 'default' => '', 'help' => 'Ссылка вида https://x.com/имя. Пустое поле скрывает кнопку.' ),
 				'nowapp'       => array( 'type' => 'url', 'label' => 'Now', 'default' => 'https://nowapp.me/iluhin' ),
+				'ways_order'   => array(
+					'type'    => 'order',
+					'label'   => 'Порядок плиток',
+					'default' => 'email,phone,whatsapp,telegram,zoom,teams,github',
+					'items'   => array( 'email' => array( 'email' ), 'phone' => array( 'phone' ), 'whatsapp' => array( 'whatsapp' ), 'telegram' => array( 'telegram' ), 'zoom' => array( 'zoom' ), 'teams' => array( 'teams', 'teams_url' ), 'github' => array( 'github' ) ),
+				),
+				'social_order' => array(
+					'type'    => 'order',
+					'label'   => 'Порядок соцсетей',
+					'default' => 'vk,youtube,instagram,facebook,twitter,nowapp',
+					'items'   => array( 'vk' => array( 'vk' ), 'youtube' => array( 'youtube' ), 'instagram' => array( 'instagram' ), 'facebook' => array( 'facebook' ), 'twitter' => array( 'twitter' ), 'nowapp' => array( 'nowapp' ) ),
+				),
 				'more'         => array(
 					'type'    => 'repeater',
 					'label'   => 'Ещё контакты',

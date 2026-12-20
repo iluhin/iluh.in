@@ -16,26 +16,32 @@ $digits = static function ( $number ) {
 $phone  = $digits( $s['phone'] );
 $wa     = $digits( $s['whatsapp'] );
 $ways   = array();
+if ( $s['email'] ) {
+	$ways['email'] = array( 'mail', 'Скопировать почту', $s['email'], '' );
+}
 if ( $s['phone'] && $phone ) {
-	$ways[] = array( 'phone', 'Позвонить', $s['phone'], 'tel:+' . $phone );
+	$ways['phone'] = array( 'phone', 'Позвонить', $s['phone'], 'tel:+' . $phone );
 }
 if ( $s['whatsapp'] && $wa ) {
 	// the same number twice reads as a typo, so the chat tile then says what it does instead
-	$ways[] = array( 'whatsapp', 'WhatsApp', $wa === $phone ? 'Написать в чат' : $s['whatsapp'], 'https://wa.me/' . $wa );
+	$ways['whatsapp'] = array( 'whatsapp', 'WhatsApp', $wa === $phone ? 'Написать в чат' : $s['whatsapp'], 'https://wa.me/' . $wa );
 }
 if ( $s['telegram'] ) {
 	$tg     = preg_match( '~t(?:elegram)?\.me/([A-Za-z0-9_]{3,})~', $s['telegram'], $m ) ? '@' . $m[1] : 'Написать';
-	$ways[] = array( 'telegram', 'Telegram', $tg, $s['telegram'] );
+	$ways['telegram'] = array( 'telegram', 'Telegram', $tg, $s['telegram'] );
 }
 if ( $s['zoom'] ) {
-	$ways[] = array( 'video-camera', 'Zoom', 'Войти в комнату', $s['zoom'] );
+	$ways['zoom'] = array( 'video-camera', 'Zoom', 'Войти в комнату', $s['zoom'] );
 }
 if ( $s['teams'] ) {
-	$ways[] = array( 'teams', 'Microsoft Teams', $s['teams'], $s['teams_url'] );
+	$ways['teams'] = array( 'teams', 'Microsoft Teams', $s['teams'], $s['teams_url'] );
 }
 if ( $s['github'] ) {
-	$ways[] = array( 'github', 'GitHub', preg_match( '~github\.com/([A-Za-z0-9-]+)~i', $s['github'], $m ) ? '@' . $m[1] : 'Открыть', $s['github'] );
+	$ways['github'] = array( 'github', 'GitHub', preg_match( '~github\.com/([A-Za-z0-9-]+)~i', $s['github'], $m ) ? '@' . $m[1] : 'Открыть', $s['github'] );
 }
+// the order set in the settings; "Ещё контакты" rows follow
+$fields = iluhin_schema()['contact']['fields'];
+$ways   = array_values( array_filter( array_map( fn( $k ) => isset( $ways[ $k ] ) ? $ways[ $k ] : null, iluhin_order_keys( $fields['ways_order'], $s['ways_order'] ) ) ) );
 // "Ещё контакты" rows: tiles go after the built-in ones, social buttons after the networks
 $more_socials = array();
 foreach ( (array) $s['more'] as $row ) {
@@ -58,6 +64,7 @@ $networks = array(
 	'twitter'   => 'X',
 	'nowapp'    => 'Now',
 );
+$networks = array_merge( array_flip( iluhin_order_keys( $fields['social_order'], $s['social_order'] ) ), $networks );
 $networks = array_filter(
 	$networks,
 	function ( $key ) use ( $s ) {
@@ -72,17 +79,18 @@ $meta     = array_intersect_key( $networks, array( 'instagram' => 1, 'facebook' 
 <?php if ( $s['lead'] ) : ?>
 	<p class="lead" data-r><?php echo iluhin_kses_inline( $s['lead'], 'inline' ); ?></p>
 <?php endif; ?>
-<?php if ( $ways || $s['email'] ) : ?>
+<?php if ( $ways ) : ?>
 	<ul class="cways" data-r>
-		<?php if ( $s['email'] ) : ?>
+		<?php foreach ( $ways as $way ) : ?>
+			<?php if ( 'mail' === $way[0] ) : ?>
 			<li>
 				<button class="cway cway--mail" id="mail" type="button" data-email="<?php echo esc_attr( $s['email'] ); ?>" aria-label="Скопировать почту <?php echo esc_attr( $s['email'] ); ?>">
 					<?php echo iluhin_icon( 'envelope' ); // phpcs:ignore ?>
 					<span><small>Скопировать почту</small><b><?php echo esc_html( $s['email'] ); ?></b></span>
 				</button>
 			</li>
-		<?php endif; ?>
-		<?php foreach ( $ways as $way ) : ?>
+				<?php continue; ?>
+			<?php endif; ?>
 			<li>
 				<?php
 				// a link pasted as http:// (Teams invites, Zoom rooms) still opens: these services all serve https

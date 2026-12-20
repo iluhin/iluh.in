@@ -112,6 +112,15 @@
       row.remove();
       syncRep(list.closest(".ilu-rep"));
       setDirty(true);
+    } else if (b.matches("[data-oup],[data-odown]")) {
+      const item = b.closest(".ilu-order__item");
+      const up = b.hasAttribute("data-oup");
+      const sib = up ? item.previousElementSibling : item.nextElementSibling;
+      if (!sib || !sib.matches(".ilu-order__item")) return;
+      if (up) sib.before(item); else sib.after(item);
+      const box = item.closest("[data-order]");
+      box.querySelector(":scope > input").value = [...box.querySelectorAll(":scope > .ilu-order__item")].map((el) => el.dataset.key).join(",");
+      b.focus(); setDirty(true);
     } else if (b.hasAttribute("data-up") && row.previousElementSibling) {
       row.previousElementSibling.before(row); b.focus(); setDirty(true);
     } else if (b.hasAttribute("data-down") && row.nextElementSibling) {

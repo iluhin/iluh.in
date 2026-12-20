@@ -62,6 +62,11 @@
 .ilu-field.is-wide, .ilu-cols { grid-column: 1 / -1; }
 .ilu-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 22px; align-items: start; }
 .ilu-col__title { margin: 0 0 10px; padding-bottom: 8px; border-bottom: 1px solid #e5e5e5; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #646970; }
+.ilu-order { display: grid; gap: 10px; }
+.ilu-order__item { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px 12px 8px; border: 1px solid #e5e5e5; border-radius: 12px; background: #fafafa; }
+.ilu-order__btns { display: flex; flex-direction: column; gap: 2px; padding-top: 18px; }
+.ilu-order__item:first-child [data-oup], .ilu-order__item:last-child [data-odown] { opacity: .3; pointer-events: none; }
+.ilu-order__fields { flex: 1; min-width: 0; display: grid; gap: 12px; }
 .ilu-grid.ilu-grid--one { grid-template-columns: 1fr; padding: 0; }
 @media (max-width: 960px) { .ilu-cols { grid-template-columns: 1fr; } }
 .ilu-field > label, .ilu-label { font-weight: 600; color: var(--ink); }

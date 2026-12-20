@@ -348,6 +348,19 @@ function iluhin_inline_html() {
 	return $tags;
 }
 
+/**
+ * Item keys of an "order" field in the saved order: unknown keys dropped, missing ones appended
+ * in the default order, so a contact added in an update still shows.
+ *
+ * @return string[]
+ */
+function iluhin_order_keys( $field, $value ) {
+	$known = array_keys( $field['items'] );
+	$keys  = array_values( array_intersect( array_unique( array_map( 'trim', explode( ',', (string) $value ) ) ), $known ) );
+	$all   = array_merge( explode( ',', $field['default'] ), $known );
+	return array_values( array_unique( array_merge( $keys, array_intersect( $all, $known ) ) ) );
+}
+
 function iluhin_sanitize_field( $field, $raw ) {
 	if ( ! empty( $field['html'] ) ) {
 		// a bare <a> after a link is a mistyped </a>
@@ -388,6 +401,8 @@ function iluhin_sanitize_field( $field, $raw ) {
 			return $c ? $c : ( isset( $field['default'] ) ? $field['default'] : '' );
 		case 'select':
 			return array_key_exists( (string) $raw, $field['options'] ) ? (string) $raw : $field['default'];
+		case 'order':
+			return implode( ',', iluhin_order_keys( $field, $raw ) );
 		case 'icon':
 			return array_key_exists( (string) $raw, iluhin_service_icons() ) ? (string) $raw : 'globe';
 		case 'repeater':
