@@ -263,3 +263,21 @@
 .ilu-box__note { margin: 0; color: var(--soft); font-size: 13px; }
 @media (max-width: 782px) { .ilu--box .ilu-grid { grid-template-columns: 1fr; } }
 .ilu-media img[hidden] { display: none; }
+
+/* cards in two columns packed top to bottom, so a short card does not hold a whole row; one column on narrow screens */
+.ilu-cards { columns: 2 430px; column-gap: 14px; }
+.ilu-cards > .ilu-block { break-inside: avoid; margin: 0 0 14px; container-type: inline-size; }
+.ilu-cards > .ilu-block.is-miss { display: none; }
+@container (max-width: 560px) { .ilu-grid, .ilu-cols { grid-template-columns: 1fr; } }
+/* card titles: a thin accent edge and tint, so each card's start is easy to spot */
+.ilu-block > summary { box-shadow: inset 3px 0 0 var(--acc); background: linear-gradient(90deg, color-mix(in oklab, var(--acc) 11%, var(--card)), var(--card) 75%); }
+.ilu-block[open] > summary { border-radius: var(--r) var(--r) 0 0; margin-bottom: 14px; border-bottom: 1px solid color-mix(in oklab, var(--acc) 18%, var(--line)); }
+.ilu-block > summary:hover { background: linear-gradient(90deg, color-mix(in oklab, var(--acc) 17%, var(--card)), var(--card) 80%); }
+.ilu-block > summary > span:first-child { color: color-mix(in oklab, var(--acc) 55%, var(--ink)); }
+/* order lists (contact tiles, networks): compact rows, two per line on a wide card */
+.ilu-cards .ilu-order { gap: 6px; }
+.ilu-cards .ilu-order__item { padding: 6px 10px 8px 4px; gap: 6px; }
+.ilu-cards .ilu-order__btns { padding-top: 14px; gap: 0; }
+.ilu-cards .ilu-order__fields { gap: 6px; }
+.ilu-cards .ilu-order__fields .ilu-field { gap: 4px; }
+@container (min-width: 700px) { .ilu-cards .ilu-order { grid-template-columns: 1fr 1fr; } .ilu-cards .ilu-cols .ilu-order { grid-template-columns: 1fr; } }

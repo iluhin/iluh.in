@@ -120,12 +120,14 @@ function iluhin_admin_page() {
 									</label>
 								<?php endif; ?>
 							</div>
+							<div class="ilu-cards">
 							<?php foreach ( iluhin_admin_blocks( $sec, $def['fields'] ) as $title => $keys ) : ?>
 								<details class="ilu-block" open>
 									<summary><span><?php echo esc_html( $title ); ?></span><span class="dashicons dashicons-arrow-down-alt2" aria-hidden="true"></span></summary>
 									<?php iluhin_admin_block_fields( $sec, $def['fields'], $keys, $values ); ?>
 								</details>
 							<?php endforeach; ?>
+							</div>
 						</section>
 					<?php endforeach; ?>
 				</div>
@@ -187,11 +189,11 @@ function iluhin_admin_blocks( $sec, $fields ) {
 	$cards = array();
 	if ( 'look' === $sec ) {
 		$cards = array(
-			'Цвет и тема'           => array( 'scheme', 'accent', 'accent_custom', 'bg', 'bg_intensity', 'refract' ),
-			'Меню и навигация'      => array( 'layout', 'menu', 'mmenu', 'dock', 'drag' ),
-			'Редактор'              => array( 'editor_style' ),
-			'Анимация'              => array( 'preloader' ),
-			'Уведомление о работах' => array( 'wip', 'wip_text' ),
+			'Цвет и фон'             => array( 'scheme', 'accent', 'accent_custom', 'bg', 'bg_intensity', 'refract' ),
+			'Меню и навигация'       => array( 'layout', 'menu', 'mmenu', 'dock', 'drag' ),
+			'Загрузка и редактор'    => array( 'preloader', 'fresh', 'editor_style' ),
+			'Уведомление о работах'  => array( 'wip', 'wip_text' ),
+			'Замок закрытых записей' => array( 'lock', 'lock_mode' ),
 		);
 	} elseif ( 'contact' === $sec ) {
 		// by what the visitor sees, top to bottom: the card, ways to reach, networks, the form, the footer
@@ -210,21 +212,21 @@ function iluhin_admin_blocks( $sec, $fields ) {
 			'Плашка про cookie'    => array( 'cookie_on', 'cookie_text', 'cookie_link', 'cookie_btn' ),
 		);
 	} else {
-		$kind = array(
-			'image'    => 'Фото',
-			'select'   => 'Вид',
-			'checkbox' => 'Вид',
-			'icon'     => 'Вид',
+		// texts on one card, photos and look switches on another; a section this small gets one card
+		$kind = array_fill_keys( array( 'image', 'select', 'checkbox', 'icon' ), 'Фото и вид' );
+		$cards = array(
+			'Тексты'     => array(),
+			'Фото и вид' => array(),
 		);
-		foreach ( array( 'Тексты', 'Фото', 'Вид' ) as $t ) {
-			$cards[ $t ] = array();
-		}
 		foreach ( $fields as $key => $f ) {
 			if ( 'repeater' === $f['type'] ) {
 				$cards[ $f['label'] ] = array( $key );
 			} else {
 				$cards[ isset( $kind[ $f['type'] ] ) ? $kind[ $f['type'] ] : 'Тексты' ][] = $key;
 			}
+		}
+		if ( count( $cards['Тексты'] ) + count( $cards['Фото и вид'] ) <= 3 ) {
+			$cards = array( 'Настройки' => array_merge( $cards['Тексты'], $cards['Фото и вид'] ) ) + array_slice( $cards, 2, null, true );
 		}
 	}
 	$placed = array();
