@@ -1078,6 +1078,19 @@
     const d = 1 - (dx*dx + dy*dy)/(size*size);
     return d > 0 ? d*d : 0;
   }
+  // drops that land on the screen glass, sit a while, then slowly run down leaving a thin trail; one per column at a time
+  function drops(x, y, t) {
+    const n=16, u=x*n, i=Math.floor(u);
+    if (R(i+40) > .7) return 0;
+    const c=t/9+3*R(i+11), k=Math.floor(c), p=c-k, id=i*13+k*7;
+    const x0=i+.3+.4*R(id), y0=.05+.55*R(id+3);
+    const slide=p<.4 ? 0 : (p-.4)*(p-.4)*1.4, yd=y0+slide;
+    const r=.016*Math.min(1,p*14), fade=p>.88 ? (1-p)/.12 : 1;
+    const dx=(u-x0)/n*1.63, dy=(y-yd)*(slide>0 ? .75 : 1), d=r>0 ? (dx*dx+dy*dy)/(r*r) : 2;
+    let v=d<1 ? .45+.75*d : 0; // a lens: darker middle, bright rim
+    if (slide>0 && y<yd && y>y0 && Math.abs(dx)<.0035) v+=.3*(y-y0)/(yd-y0);
+    return v*fade;
+  }
   // one layer of petals: carried by the wind to the right, swaying, and turning (flat, then full face)
   function petals(x, y, t, n, speed, share, size, seed) {
     const X = (x*1.63 - t*speed*.7)*n + .6*s(3*y + .5*t + seed), Y = (y - t*speed)*n;
@@ -1110,12 +1123,13 @@
       }
       return Math.min(1,sun)*(1-.6*cloud)+spot-.3*cloud-.06;
     },
-    // autumn: thin slanted rain under a dimmer, overcast sky
+    // autumn: thin slanted rain falling under an overcast sky, and drops on the glass
     autumn(x,y,t) {
+      const sky=-.14+.05*s(2*x+.1*t)+drops(x,y,t);
       const u=x*1.63*46+y*9, i=Math.floor(u), r=R(i);
-      if(r>.5) return -.14+.05*s(2*x+.1*t);
-      const q=y*2.4+t*(1.6+.8*r)+r*9, f=q-Math.floor(q), w=1-Math.abs(u-i-.5)*4;
-      return (f<.16&&w>0 ? (f/.16)*w*.85 : 0)-.14+.05*s(2*x+.1*t);
+      if(r>.5) return sky;
+      const q=y*2.4-t*(1.6+.8*r)+r*9, f=q-Math.floor(q), w=1-Math.abs(u-i-.5)*4;
+      return (f>.84&&w>0 ? ((f-.84)/.16)*w*.85 : 0)+sky;
     },
     // winter: snow in three depths, near flakes larger and faster
     winter(x,y,t) {
