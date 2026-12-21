@@ -1059,8 +1059,8 @@
   const ask = new URLSearchParams(location.search);
   if (/^(season|aurora|drift|breathe|rays|random)$/.test(ask.get('bg') || '')) root.dataset.bg = ask.get('bg');
   const month = new Date().getMonth();
-  const season = /^(summer|autumn|winter)$/.test(ask.get('season') || '') ? ask.get('season')
-    : month < 2 || month === 11 ? 'winter' : month > 7 ? 'autumn' : 'summer';
+  const season = /^(spring|summer|autumn|winter)$/.test(ask.get('season') || '') ? ask.get('season')
+    : ['winter','winter','spring','spring','spring','summer','summer','summer','autumn','autumn','autumn','winter'][month];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   // Precompute wave samples once. The browser scales the small light map.
   const table = new Float32Array(4096);
@@ -1078,14 +1078,37 @@
     const d = 1 - (dx*dx + dy*dy)/(size*size);
     return d > 0 ? d*d : 0;
   }
+  // one layer of petals: carried by the wind to the right, swaying, and turning (flat, then full face)
+  function petals(x, y, t, n, speed, share, size, seed) {
+    const X = (x*1.63 - t*speed*.7)*n + .6*s(3*y + .5*t + seed), Y = (y - t*speed)*n;
+    const i = Math.floor(X), j = Math.floor(Y), id = i*31 + j*17 + seed;
+    if (R(id) > share) return 0;
+    const turn = .25 + .75*Math.abs(s(.8*t + 20*R(id + 7)));
+    const dx = (X - i - .25 - .5*R(id + 101))*1.5, dy = (Y - j - .25 - .5*R(id + 53))/turn;
+    const d = 1 - (dx*dx + dy*dy)/(size*size);
+    return d > 0 ? d*(.6 + .4*turn) : 0;
+  }
   const fields = {
-    // summer: the sun in the upper right corner; now and then soft cloud shadows drift over it
+    // spring: blossom petals drift on the wind under a soft low sun in the upper left
+    spring(x,y,t) {
+      const a=x-.12, b=(y-.1)*.62, r=a*a+b*b;
+      return .5*glow(r*6)+petals(x,y,t,5,.05,.4,.26,5)+.75*petals(x,y,t,9,.035,.35,.24,2)+.5*petals(x,y,t,15,.025,.3,.22,9)-.08;
+    },
+    // summer: a hot sun with shimmering rays; now and then a sun spot (a reflection off glass) darts
+    // across the page, and soft cloud shadows pass over
     summer(x,y,t) {
       const a=x-.84, b=(y-.16)*.62, r=a*a+b*b;
-      const sun=1.5*glow(r*22)+.65*glow(r*4)+.12*s(30*Math.atan2(b,a)+.4*t)*glow(r*2.5);
+      const sun=1.5*glow(r*22)+.65*glow(r*4)+.16*s(30*Math.atan2(b,a)+.6*t)*glow(r*2.5);
       const cover=Math.max(0,s(.045*t+1.3));
       const cloud=Math.max(0,(.5+.5*s(2.4*x-.11*t+.7*s(3*y+.05*t)))*(.5+.5*s(4*y+1.2*x+.06*t))-.42)*2.4*cover;
-      return sun*(1-.6*cloud)-.3*cloud-.06;
+      const k=Math.floor(t/7), f=t/7-k;
+      let spot=0;
+      if(f<.5) {
+        const env=s(f*4096/651.89865), bx=.15+.7*R(k)+.12*s(2.1*t+k), by=.2+.6*R(k+7)+.1*s(2.9*t+k);
+        const dx=(x-bx)*1.63, dy=y-by, d=dx*dx*(1.3+.3*s(5*t))+dy*dy;
+        spot=env*(2.6*glow(d*900)+.5*glow(d*110));
+      }
+      return Math.min(1,sun)*(1-.6*cloud)+spot-.3*cloud-.06;
     },
     // autumn: thin slanted rain under a dimmer, overcast sky
     autumn(x,y,t) {
@@ -1125,7 +1148,7 @@
   let picked;
   const percent = Number(root.dataset.bgIntensity ?? 85);
   const intensity = Number.isFinite(percent) ? Math.max(0, Math.min(100, percent)) / 100 : .85;
-  const speeds = { summer:.6, autumn:1, winter:1, aurora:.64, drift:.48, breathe:.89, rays:.42 };
+  const speeds = { spring:1, summer:.6, autumn:1, winter:1, aurora:.64, drift:.48, breathe:.89, rays:.42 };
   const style = document.createElement('style');
   style.textContent = `
     html.ilu-motion .ambient, html[data-bg="off"] .ambient { background:none }
@@ -1152,7 +1175,7 @@
     const light=root.dataset.scheme==='light', grey=root.dataset.scheme==='grey';
     const fn=fields[mode], t=time*speeds[mode]+phase;
     const {width:w,height:h,data}=img;
-    const warm=mode==='rays'||mode==='drift'||mode==='summer', polar=mode==='aurora';
+    const warm=mode==='rays'||mode==='drift'||mode==='summer', polar=mode==='aurora', bloom=mode==='spring', sunny=mode==='summer';
     const peak=light?69:grey?62:55;
     for(let j=0,k=0;j<h;j++) {
       const y=j/(h-1), fade=separate?Math.min(1,10*y,10*(1-y)):1;
@@ -1163,15 +1186,16 @@
         const alpha=bright?peak:(light?166:144);
         const edge=.72+.28*(2*x-1)**2;
         if(light) {
-          data[k++]=bright?(warm?112:polar?48+53*tint:48):255;
-          data[k++]=bright?(warm?75:polar?132-57*tint:83):255;
-          data[k++]=bright?(warm?30:148):255;
+          // summer on a light page is golden sunlight, not the brown of the other warm effects
+          data[k++]=bright?(sunny?236:warm?112:bloom?158:polar?48+53*tint:48):255;
+          data[k++]=bright?(sunny?160:warm?75:bloom?62:polar?132-57*tint:83):255;
+          data[k++]=bright?(sunny?40:warm?30:bloom?98:148):255;
         } else {
-          data[k++]=bright?(warm?255:polar?115+77*tint:178):5;
-          data[k++]=bright?(warm?223:polar?249-75*tint:220):9;
-          data[k++]=bright?(warm?177:255):17;
+          data[k++]=bright?(warm?255:bloom?255:polar?115+77*tint:178):5;
+          data[k++]=bright?(warm?223:bloom?196:polar?249-75*tint:220):9;
+          data[k++]=bright?(warm?177:bloom?222:255):17;
         }
-        data[k++]=Math.min(1,Math.abs(f)*1.24)*fade*alpha*edge*intensity;
+        data[k++]=Math.min(mode==='summer'?2.6:1,Math.abs(f)*1.24)*fade*alpha*edge*intensity; // the summer sun spot may outshine the rest
       }
     }
     ctx.putImageData(img,0,0);
