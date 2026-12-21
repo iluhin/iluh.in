@@ -1078,19 +1078,6 @@
     const d = 1 - (dx*dx + dy*dy)/(size*size);
     return d > 0 ? d*d : 0;
   }
-  // drops that land on the screen glass, sit a while, then slowly run down leaving a thin trail; one per column at a time
-  function drops(x, y, t) {
-    const n=16, u=x*n, i=Math.floor(u);
-    if (R(i+40) > .7) return 0;
-    const c=t/9+3*R(i+11), k=Math.floor(c), p=c-k, id=i*13+k*7;
-    const x0=i+.3+.4*R(id), y0=.05+.55*R(id+3);
-    const slide=p<.4 ? 0 : (p-.4)*(p-.4)*1.4, yd=y0+slide;
-    const r=.016*Math.min(1,p*14), fade=p>.88 ? (1-p)/.12 : 1;
-    const dx=(u-x0)/n*1.63, dy=(y-yd)*(slide>0 ? .75 : 1), d=r>0 ? (dx*dx+dy*dy)/(r*r) : 2;
-    let v=d<1 ? .45+.75*d : 0; // a lens: darker middle, bright rim
-    if (slide>0 && y<yd && y>y0 && Math.abs(dx)<.0035) v+=.3*(y-y0)/(yd-y0);
-    return v*fade;
-  }
   // one layer of petals: carried by the wind to the right, swaying, and turning (flat, then full face)
   function petals(x, y, t, n, speed, share, size, seed) {
     const X = (x*1.63 - t*speed*.7)*n + .6*s(3*y + .5*t + seed), Y = (y - t*speed)*n;
@@ -1123,9 +1110,9 @@
       }
       return Math.min(1,sun)*(1-.6*cloud)+spot-.3*cloud-.06;
     },
-    // autumn: thin slanted rain falling under an overcast sky, and drops on the glass
+    // autumn: thin slanted rain falling under an overcast sky (drops on the glass: rainGlass)
     autumn(x,y,t) {
-      const sky=-.14+.05*s(2*x+.1*t)+drops(x,y,t);
+      const sky=-.14+.05*s(2*x+.1*t);
       const u=x*1.63*46+y*9, i=Math.floor(u), r=R(i);
       if(r>.5) return sky;
       const q=y*2.4-t*(1.6+.8*r)+r*9, f=q-Math.floor(q), w=1-Math.abs(u-i-.5)*4;
@@ -1171,6 +1158,17 @@
     html.ilu-motion[data-eff="h"] .panel:not(.hero) { isolation:isolate }
     .ilu-field { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:-1; border-radius:inherit }
     .ambient > .ilu-field { z-index:0 }
+    .rain-glass { position:fixed; inset:0; z-index:55; pointer-events:none; overflow:hidden }
+    .rain-glass i { position:absolute; border-radius:50% 50% 47% 47% / 54% 54% 46% 46%;
+      background:radial-gradient(circle at 33% 27%, rgba(255,255,255,.85) 0 6%, transparent 16%), radial-gradient(ellipse 60% 35% at 50% 82%, rgba(255,255,255,.3), transparent 70%), rgba(255,255,255,.05);
+      -webkit-backdrop-filter:blur(1.4px) brightness(1.22) saturate(1.3); backdrop-filter:blur(1.4px) brightness(1.22) saturate(1.3);
+      box-shadow:inset 0 2px 4px rgba(0,0,0,.4), inset 0 -1.5px 1.5px rgba(255,255,255,.5), 0 0 0 .5px rgba(255,255,255,.14), 0 2px 3px rgba(0,0,0,.45) }
+    html[data-scheme="light"] .rain-glass i { -webkit-backdrop-filter:blur(1.4px) brightness(.96) contrast(1.2) saturate(1.3); backdrop-filter:blur(1.4px) brightness(.96) contrast(1.2) saturate(1.3);
+      box-shadow:inset 0 2px 4px rgba(40,50,70,.28), inset 0 -2px 2px rgba(255,255,255,.95), 0 0 0 .5px rgba(40,50,70,.18), 0 2px 4px rgba(40,50,70,.22) }
+    html[data-scheme="light"] .rain-glass b { background:linear-gradient(rgba(40,50,70,0), rgba(40,50,70,.07)) }
+    .rain-glass b { position:absolute; border-radius:2px; transform-origin:top;
+      background:linear-gradient(rgba(255,255,255,0), rgba(255,255,255,.16)); -webkit-backdrop-filter:blur(.7px); backdrop-filter:blur(.7px) }
+    @media print { .rain-glass { display:none } }
     @media print { .ilu-field { display:none } }
   `;
   document.head.append(style);
@@ -1214,6 +1212,44 @@
     }
     ctx.putImageData(img,0,0);
   }
+  // autumn: drops land on the screen glass, sit, and some of them run down leaving a wet trail.
+  // Real elements, so each one refracts (blurs and brightens) whatever is under it like a small lens.
+  let glassLayer = null, glassTimer = 0;
+  function rainDrop() {
+    if (document.hidden || glassLayer.childElementCount > 44) return;
+    const size = 7 + Math.random()**1.6 * 20, x = Math.random() * innerWidth, y = Math.random() * innerHeight * .85;
+    const hold = 1500 + Math.random() * 6000, runs = size > 12 && Math.random() < .7;
+    const run = runs ? 60 + Math.random() * 320 : 0, slide = run * 14, total = 350 + hold + slide + 700;
+    const at = (ms) => ms / total, drop = document.createElement('i');
+    drop.style.cssText = `left:${x - size/2}px;top:${y - size/2}px;width:${size}px;height:${size * 1.06}px`;
+    glassLayer.append(drop);
+    drop.animate([
+      { transform:'scale(.2)', opacity:0 },
+      { transform:'scale(1)', opacity:1, offset:at(350) },
+      { transform:'translateY(0) scale(1)', opacity:1, offset:at(350 + hold), easing:'cubic-bezier(.55,0,.85,.6)' },
+      { transform:`translateY(${run}px) scale(.92,1.12)`, opacity:1, offset:at(350 + hold + slide) },
+      { transform:`translateY(${run}px) scale(.6,.7)`, opacity:0 }
+    ], { duration:total, fill:'forwards' }).finished.then(() => drop.remove(), () => drop.remove());
+    if (!runs) return;
+    const trail = document.createElement('b'), w = Math.max(1.5, size * .28);
+    trail.style.cssText = `left:${x - w/2}px;top:${y}px;width:${w}px;height:${run}px`;
+    glassLayer.prepend(trail);
+    trail.animate([
+      { transform:'scaleY(0)', opacity:1 },
+      { transform:'scaleY(0)', opacity:1, offset:at(350 + hold), easing:'cubic-bezier(.55,0,.85,.6)' },
+      { transform:'scaleY(1)', opacity:1, offset:at(350 + hold + slide) },
+      { transform:'scaleY(1)', opacity:0 }
+    ], { duration:total + 2500, fill:'forwards' }).finished.then(() => trail.remove(), () => trail.remove());
+  }
+  function rainGlass(on) {
+    if (!on) { clearInterval(glassTimer); glassTimer = 0; glassLayer?.remove(); glassLayer = null; return; }
+    if (glassLayer) return;
+    glassLayer = document.createElement('div');
+    glassLayer.className = 'rain-glass';
+    glassLayer.setAttribute('aria-hidden', 'true');
+    document.body.append(glassLayer);
+    glassTimer = setInterval(rainDrop, 450);
+  }
   let interval = 48;
   function tick(now) {
     if(now-last>=interval) {
@@ -1248,6 +1284,7 @@
       if(!separate && layers.length) visible.add(layers[0]);
     }
     root.classList.toggle('ilu-motion',active && layers.length > 0);
+    rainGlass(active && mode === 'autumn');
     for(const l of layers) {
       if(!active) l.c.remove();
       else if(!l.c.parentNode) l.host.append(l.c);
