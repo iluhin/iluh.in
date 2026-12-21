@@ -3,6 +3,12 @@
  * Copyright (c) 2026 Ilya Anisimov (https://iluh.in). All rights reserved.
  */
 (() => {
+  // a select's note follows the picked option
+  document.addEventListener("change", (e) => {
+    const field = e.target.closest?.(".ilu-field");
+    if (e.target.type !== "radio" || !field) return;
+    field.querySelectorAll(".ilu-note").forEach((n) => { n.hidden = n.dataset.note !== e.target.value; });
+  });
   const form = document.getElementById("iluForm");
   // in the page editor the fields sit in boxes inside the editor's own form
   const root = form || document.querySelector(".ilu--box")?.closest("form");

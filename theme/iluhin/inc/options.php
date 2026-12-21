@@ -51,6 +51,9 @@ function iluhin_settings() {
 		foreach ( $defaults as $sec => $fields ) {
 			$cache[ $sec ] = array_merge( $fields, isset( $saved[ $sec ] ) && is_array( $saved[ $sec ] ) ? $saved[ $sec ] : array() );
 		}
+		if ( 'liquid' === $cache['look']['bg'] ) {
+			$cache['look']['bg'] = 'season'; // "Жидкая вода" was replaced by "Время года"
+		}
 	}
 	return $cache;
 }

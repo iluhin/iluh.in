@@ -392,7 +392,11 @@ function iluhin_admin_field( $name, $field, $value, $id ) {
 					empty( $field['swatch'] ) ? '' : ' style="--sw:' . esc_attr( 'custom' === $opt ? 'conic-gradient(#f43f5e, #f59e0b, #a3e635, #22b8cf, #6366f1, #ec4899, #f43f5e)' : $opt ) . '"'
 				);
 			}
-			echo '</div>' . $help; // phpcs:ignore
+			echo '</div>';
+			foreach ( isset( $field['notes'] ) ? $field['notes'] : array() as $opt => $note ) {
+				printf( '<p class="ilu-note" data-note="%s"%s>%s</p>', esc_attr( $opt ), (string) $value === (string) $opt ? '' : ' hidden', wp_kses( $note, array( 'a' => array( 'href' => true, 'target' => true ) ) ) );
+			}
+			echo $help; // phpcs:ignore
 			break;
 
 		case 'icon':

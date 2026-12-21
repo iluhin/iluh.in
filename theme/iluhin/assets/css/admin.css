@@ -281,3 +281,7 @@
 .ilu-cards .ilu-order__fields { gap: 6px; }
 .ilu-cards .ilu-order__fields .ilu-field { gap: 4px; }
 @container (min-width: 700px) { .ilu-cards .ilu-order { grid-template-columns: 1fr 1fr; } .ilu-cards .ilu-cols .ilu-order { grid-template-columns: 1fr; } }
+
+/* the note of the picked option (background motion): always visible, links in the accent colour */
+.ilu-note { margin: 2px 0 0; padding: 8px 12px; border-left: 3px solid var(--acc); border-radius: 0 8px 8px 0; background: color-mix(in oklab, var(--acc) 7%, var(--card)); color: var(--soft); font-size: 12.5px; line-height: 1.5; }
+.ilu-note a { color: color-mix(in oklab, var(--acc) 70%, var(--ink)); font-weight: 600; }

@@ -1055,19 +1055,48 @@
   if (!ambient) return;
   const panels = [...document.querySelectorAll('.panel:not(.hero)')];
   let hosts, layers = [], separate;
+  // ?bg=aurora (and ?season=winter) shows an effect without changing the setting: the admin notes link here
+  const ask = new URLSearchParams(location.search);
+  if (/^(season|aurora|drift|breathe|rays|random)$/.test(ask.get('bg') || '')) root.dataset.bg = ask.get('bg');
+  const month = new Date().getMonth();
+  const season = /^(summer|autumn|winter)$/.test(ask.get('season') || '') ? ask.get('season')
+    : month < 2 || month === 11 ? 'winter' : month > 7 ? 'autumn' : 'summer';
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   // Precompute wave samples once. The browser scales the small light map.
   const table = new Float32Array(4096);
   for(let i=0;i<4096;i++) table[i]=Math.sin(i*Math.PI/2048);
   const s = x => table[(x*651.89865)&4095];
   const glow = x => 1/(1+x*x);
+  const rnd = new Float32Array(256).map(() => Math.random());
+  const R = n => rnd[n & 255];
+  // one layer of falling flakes: n cells across, fall speed in screens per second, share of filled cells
+  function flakes(x, y, t, n, speed, share, size, seed) {
+    const X = x*1.63*n + .35*s(5*y + .3*t + seed), Y = (y - t*speed)*n;
+    const i = Math.floor(X), j = Math.floor(Y), id = i*31 + j*17 + seed;
+    if (R(id) > share) return 0;
+    const dx = X - i - .2 - .6*R(id + 101), dy = Y - j - .2 - .6*R(id + 53);
+    const d = 1 - (dx*dx + dy*dy)/(size*size);
+    return d > 0 ? d*d : 0;
+  }
   const fields = {
-    liquid(x,y,t) {
-      // Cross waves and narrow caustics.
-      const a=13*x+3*y+.95*t+1.6*s(8*y-t)+.65*s(16*y+.7*t);
-      const b=12*y-5*x-.74*t+1.2*s(9*x+1.1*t)+.72*s(a);
-      const u=s(a)+.46*s(1.7*b+t), v=s(b)+.48*s(a*1.6-t);
-      return .84*glow(4.4*u)+.73*glow(4*v)+.19*s(a+b)-.32;
+    // summer: the sun in the upper right corner; now and then soft cloud shadows drift over it
+    summer(x,y,t) {
+      const a=x-.84, b=(y-.16)*.62, r=a*a+b*b;
+      const sun=1.5*glow(r*22)+.65*glow(r*4)+.12*s(30*Math.atan2(b,a)+.4*t)*glow(r*2.5);
+      const cover=Math.max(0,s(.045*t+1.3));
+      const cloud=Math.max(0,(.5+.5*s(2.4*x-.11*t+.7*s(3*y+.05*t)))*(.5+.5*s(4*y+1.2*x+.06*t))-.42)*2.4*cover;
+      return sun*(1-.6*cloud)-.3*cloud-.06;
+    },
+    // autumn: thin slanted rain under a dimmer, overcast sky
+    autumn(x,y,t) {
+      const u=x*1.63*46+y*9, i=Math.floor(u), r=R(i);
+      if(r>.5) return -.14+.05*s(2*x+.1*t);
+      const q=y*2.4+t*(1.6+.8*r)+r*9, f=q-Math.floor(q), w=1-Math.abs(u-i-.5)*4;
+      return (f<.16&&w>0 ? (f/.16)*w*.85 : 0)-.14+.05*s(2*x+.1*t);
+    },
+    // winter: snow in three depths, near flakes larger and faster
+    winter(x,y,t) {
+      return .95*flakes(x,y,t,6,.09,.55,.2,7)+.7*flakes(x,y,t,11,.06,.5,.18,3)+.45*flakes(x,y,t,19,.035,.45,.16,1)-.08;
     },
     aurora(x,y,t) {
       const u=x+.13*y+.065*s(6*y+t);
@@ -1092,11 +1121,11 @@
       return (.36+bands)*glow(1.7*(u+.36))*(1-.46*y)-.13;
     }
   };
-  const effects = Object.keys(fields);
+  const effects = ['season','aurora','drift','breathe','rays'];
   let picked;
   const percent = Number(root.dataset.bgIntensity ?? 85);
   const intensity = Number.isFinite(percent) ? Math.max(0, Math.min(100, percent)) / 100 : .85;
-  const speeds = { liquid:.73, aurora:.64, drift:.48, breathe:.89, rays:.42 };
+  const speeds = { summer:.6, autumn:1, winter:1, aurora:.64, drift:.48, breathe:.89, rays:.42 };
   const style = document.createElement('style');
   style.textContent = `
     html.ilu-motion .ambient, html[data-bg="off"] .ambient { background:none }
@@ -1123,7 +1152,7 @@
     const light=root.dataset.scheme==='light', grey=root.dataset.scheme==='grey';
     const fn=fields[mode], t=time*speeds[mode]+phase;
     const {width:w,height:h,data}=img;
-    const warm=mode==='rays'||mode==='drift', polar=mode==='aurora';
+    const warm=mode==='rays'||mode==='drift'||mode==='summer', polar=mode==='aurora';
     const peak=light?69:grey?62:55;
     for(let j=0,k=0;j<h;j++) {
       const y=j/(h-1), fade=separate?Math.min(1,10*y,10*(1-y)):1;
@@ -1165,6 +1194,7 @@
       if (!picked) picked = effects[Math.floor(Math.random() * effects.length)];
       mode = picked;
     }
+    if (mode === 'season') mode = season;
     const active = Object.prototype.hasOwnProperty.call(fields,mode) && !reduce.matches;
     // Use the effective layout, including the theme's automatic mobile fallback.
     const perPanel = root.dataset.eff === 'h' && panels.length > 0;

@@ -1003,10 +1003,6 @@ html[data-eff="h"] .body > * { flex-shrink: 0; }
 
 /* ---------- background motion: barely visible drift of the accent light behind the panels ---------- */
 .ambient::before, .ambient::after { content: ""; position: absolute; pointer-events: none; }
-html[data-bg="liquid"] .ambient::before, html[data-bg="liquid"] .ambient::after { inset: -30%; animation: bg-swirl 52s linear infinite; }
-html[data-bg="liquid"] .ambient::before { background: radial-gradient(26% 22% at 32% 40%, var(--amb1), transparent 70%), radial-gradient(22% 28% at 68% 62%, var(--amb2), transparent 70%), radial-gradient(16% 14% at 56% 30%, var(--amb1), transparent 70%); }
-html[data-bg="liquid"] .ambient::after { background: radial-gradient(20% 24% at 42% 66%, var(--amb1), transparent 70%), radial-gradient(24% 18% at 64% 36%, var(--amb2), transparent 70%); animation-duration: 71s; animation-direction: reverse; }
-@keyframes bg-swirl { 0% { transform: rotate(0) scale(1); } 50% { transform: rotate(180deg) scale(1.18); } 100% { transform: rotate(360deg) scale(1); } }
 html[data-bg="aurora"] .ambient::before { inset: -10% -60%; background: linear-gradient(105deg, transparent 22%, var(--amb1) 36%, transparent 46%, var(--amb2) 60%, transparent 76%); filter: blur(40px); animation: bg-aurora 38s ease-in-out infinite alternate; }
 @keyframes bg-aurora { to { transform: translateX(30%) skewX(-10deg); } }
 html[data-bg="drift"] .ambient { background: none; }
