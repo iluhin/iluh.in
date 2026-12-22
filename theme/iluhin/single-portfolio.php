@@ -39,8 +39,8 @@ while ( have_posts() ) :
 	$iluhin_links = 'app' === $iluhin_kind || ( $iluhin_arch || $iluhin_zip ) && 'off' === $iluhin_tone ? array() : iluhin_work_links( $iluhin_id );
 	$iluhin_frame = 'site' === $iluhin_kind && ( $iluhin_zip || ( $iluhin_arch && $iluhin_arch['frame'] ) );
 	$iluhin_stack = 'app' === $iluhin_kind ? array() : array_filter( array_map( 'trim', explode( ',', $iluhin_meta['stack'] ) ) );
-	// an app with no phone screens and a site with no picture show the cover as it is
-	$iluhin_show  = 'app' === $iluhin_kind && ! $iluhin_tall ? 'other' : $iluhin_kind;
+	// software shows its cover as it is; without one its phone screens stand in phone frames
+	$iluhin_show  = 'app' === $iluhin_kind && ( $iluhin_cover || ! $iluhin_tall ) ? 'other' : $iluhin_kind;
 	$iluhin_shot  = static function ( $att, $class, $sizes ) use ( $iluhin_all ) {
 		$at = array_search( $att, $iluhin_all, true );
 		return sprintf(
@@ -101,7 +101,7 @@ while ( have_posts() ) :
 					<?php endforeach; ?>
 				<?php else : ?>
 					<?php $iluhin_src = wp_get_attachment_image_url( $iluhin_all[0], 'medium' ); ?>
-					<div class="wshow__photo" style="<?php echo esc_attr( '--blur: url("' . esc_url( (string) $iluhin_src ) . '")' ); ?>">
+					<div class="wshow__photo<?php echo 'app' === $iluhin_kind && ! iluhin_is_portrait( $iluhin_all[0] ) ? ' wshow__photo--wide' : ''; ?>" style="<?php echo esc_attr( '--blur: url("' . esc_url( (string) $iluhin_src ) . '")' ); ?>">
 						<?php echo $iluhin_shot( $iluhin_all[0], 'wshow__pic', '(max-width: 1180px) 100vw, 1100px' ); // phpcs:ignore ?>
 					</div>
 				<?php endif; ?>
@@ -129,7 +129,7 @@ while ( have_posts() ) :
 				</ul>
 			<?php endif; ?>
 			<div class="wbar__acts">
-				<?php // software: its site and the two official stores; the texts stay in the markup, the translation reads them from here ?>
+				<?php // software: its site and the official stores; the texts stay in the markup, the translation reads them from here ?>
 				<?php if ( 'app' === $iluhin_kind && $iluhin_meta['link'] ) : ?>
 					<a class="btn btn--glass glass wbar__site" href="<?php echo esc_url( $iluhin_meta['link'] ); ?>" target="_blank" rel="noopener"><?php echo iluhin_icon( 'globe' ); // phpcs:ignore ?> <?php if ( preg_match( '/игра/iu', $iluhin_meta['soft'] ?? '' ) ) : ?>Сайт игры<?php else : ?>Сайт приложения<?php endif; ?> <?php echo iluhin_icon( 'arrow-up-right' ); // phpcs:ignore ?></a>
 				<?php endif; ?>
@@ -138,6 +138,9 @@ while ( have_posts() ) :
 				<?php endif; ?>
 				<?php if ( 'app' === $iluhin_kind && ! empty( $iluhin_meta['appstore'] ) ) : ?>
 					<a class="btn btn--glass glass" href="<?php echo esc_url( $iluhin_meta['appstore'] ); ?>" target="_blank" rel="noopener" aria-label="Установить из App Store"><?php echo iluhin_icon( 'apple' ); // phpcs:ignore ?> Установить</a>
+				<?php endif; ?>
+				<?php if ( 'app' === $iluhin_kind && ! empty( $iluhin_meta['huawei'] ) ) : ?>
+					<a class="btn btn--glass glass" href="<?php echo esc_url( $iluhin_meta['huawei'] ); ?>" target="_blank" rel="noopener" aria-label="Установить из AppGallery"><?php echo iluhin_icon( 'huawei' ); // phpcs:ignore ?> Установить</a>
 				<?php endif; ?>
 				<?php foreach ( $iluhin_links as $iluhin_url ) : ?>
 					<?php $iluhin_snap = iluhin_wayback_parse( $iluhin_url ) ? iluhin_work_archive( $iluhin_url ) : null; // old links to the archive open without its toolbar too ?>

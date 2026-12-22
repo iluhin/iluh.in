@@ -1087,6 +1087,7 @@ html[data-bg="rays"] .ambient::before { width: 220vmax; height: 220vmax; left: c
 .wshow__photo { position: relative; display: grid; place-items: center; overflow: hidden; border-radius: var(--r); background: var(--bg2); isolation: isolate; }
 .wshow__photo::before { content: ""; position: absolute; inset: -60px; z-index: -1; background: var(--blur) center / cover; filter: blur(48px) saturate(1.4); opacity: .6; }
 .wshow__pic img { width: auto; max-width: 100%; max-height: min(78vh, 900px); margin: 0 auto; box-shadow: 0 30px 80px -30px rgba(0,0,0,.55); }
+.wshow__photo--wide .wshow__pic img { width: 100%; max-height: none; } /* a software cover fills the stage edge to edge */
 /* site: a browser window, its phone screen floats over the corner; a long page scrolls under the pointer */
 .mock-b { position: relative; border-radius: 14px; overflow: hidden; background: var(--bg2); border: 1px solid var(--line); box-shadow: 0 40px 90px -40px var(--shadow); }
 .wshow--site:has(.mock-p--float) { padding: 0 9% 7% 0; }
