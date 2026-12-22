@@ -40,6 +40,29 @@
     chip.textContent = box.checked ? chip.dataset.on : chip.dataset.off;
   }));
 
+  // File area: shows the chosen archive and keeps the button off until there is one.
+  document.querySelectorAll(".itk-drop").forEach((area) => {
+    const input = area.querySelector("input");
+    const name = area.querySelector("[data-itk-file]");
+    const hint = area.querySelector("[data-itk-file-hint]");
+    const button = area.closest("form").querySelector("[type=submit]");
+    const empty = [name.textContent, hint.textContent];
+    const show = () => {
+      const file = input.files[0];
+      const bad = !!file && !/\.zip$/i.test(file.name);
+      area.classList.remove("is-over");
+      area.classList.toggle("is-set", !!file && !bad);
+      area.classList.toggle("is-bad", bad);
+      name.textContent = file ? file.name : empty[0];
+      hint.textContent = !file ? empty[1] : bad ? "Нужен архив .zip. Выберите другой файл" : `${Math.max(1, Math.round(file.size / 1024))} КБ. Нажмите, чтобы выбрать другой`;
+      button.disabled = !file || bad;
+    };
+    input.addEventListener("change", show);
+    input.addEventListener("dragenter", () => area.classList.add("is-over"));
+    for (const type of ["dragleave", "drop"]) input.addEventListener(type, () => area.classList.remove("is-over"));
+    show();
+  });
+
   // Copy: [data-itk-copy] copies the value or text of the element its value points to.
   document.addEventListener("click", async (e) => {
     const btn = e.target.closest("[data-itk-copy]");

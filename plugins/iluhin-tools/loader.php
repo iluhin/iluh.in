@@ -1,7 +1,7 @@
 <?php
 /**
  * Module list and loader. The Iluhin theme also loads this file itself while the plugin is
- * switched off, so its required modules (works, posts, requests, mail) never go missing.
+ * switched off, so its required modules (works, posts, requests, mail, link previews) never go missing.
  *
  * @package   IluhinTools
  * @copyright 2026 Ilya Anisimov. All rights reserved.
@@ -9,7 +9,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ILUHIN_TOOLS_VERSION', '1.5.4' );
+define( 'ILUHIN_TOOLS_VERSION', '1.9.3' );
 define( 'ILUHIN_TOOLS_DIR', __DIR__ );
 const ILUHIN_TOOLS_OPTION = 'iluhin_tools_modules';
 
@@ -20,7 +20,8 @@ const ILUHIN_TOOLS_OPTION = 'iluhin_tools_modules';
  * cta: the overview link text); "post_type" is the WordPress section it adds.
  */
 function iluhin_tools_modules() {
-	return array(
+	// A module may add its own keys, such as its settings screen.
+	return apply_filters( 'iluhin_tools_modules', array(
 		'works'      => array(
 			'title'     => 'Работы',
 			'desc'      => 'Раздел «Работы» с категориями и полями «О работе», свои у каждой категории: сайты, приложения, фото, ремонт.',
@@ -53,22 +54,22 @@ function iluhin_tools_modules() {
 			'page'     => 'ilm',
 			'nav'      => 'Почта',
 		),
+		'seo'        => array(
+			'title'    => 'Превью ссылок и SEO',
+			'desc'     => 'Описание для поиска и карточка ссылки в соцсетях и мессенджерах: заголовок, текст, картинка.',
+			'file'     => 'seo/seo.php',
+			'icon'     => 'share',
+			'required' => true,
+		),
 		'translate'  => array(
-			'title'    => 'Локальный перевод',
-			'desc'     => 'Переводит страницы, записи и интерфейс сайта с помощью модели на вашем компьютере. Поддерживает проверку черновиков.',
+			'title'    => 'Перевод сайта',
+			'desc'     => 'Переводит страницы, записи, работы и меню на другие языки. Работает на Kaggle или с моделью на вашем компьютере.',
 			'file'     => 'translate/translate.php',
 			'icon'     => 'translation',
 			'nav'      => 'Перевод',
 			'required' => false,
 			'legacy'   => 'ILT_VERSION',
 			'page'     => 'ilt',
-		),
-		'seo'        => array(
-			'title'    => 'Превью ссылок и SEO',
-			'desc'     => 'Описание для поиска и карточка ссылки в соцсетях и мессенджерах: заголовок, текст, картинка.',
-			'file'     => 'seo/seo.php',
-			'icon'     => 'share',
-			'required' => false,
 		),
 		'shortcodes' => array(
 			'title'    => 'Шорткоды',
@@ -82,7 +83,19 @@ function iluhin_tools_modules() {
 			'legacy'   => 'ILUS_VERSION',
 			'page'     => 'ilus',
 		),
-	);
+		'wp-login'   => array(
+			'title'    => 'WP Login',
+			'desc'     => 'Пошаговый вход, регистрация и восстановление пароля в светлой и тёмной темах. Правила доступа задаёт WordPress.',
+			'file'     => 'wp-login/wp-login.php',
+			'icon'     => 'lock',
+			'required' => false,
+		),
+	) );
+}
+
+/** Version of one module, from the "Version:" line of its main file. Modules are versioned apart from the plugin. */
+function iluhin_tools_module_version( $file ) {
+	return is_readable( $file ) ? get_file_data( $file, array( 'v' => 'Version' ) )['v'] : '';
 }
 
 /** The two plugins ILUHIN TOOLS replaces, by module. */
@@ -95,7 +108,7 @@ function iluhin_tools_legacy_plugins() {
 
 /** Keys of the optional modules switched on. */
 function iluhin_tools_enabled() {
-	$on = get_option( ILUHIN_TOOLS_OPTION, array( 'seo', 'shortcodes' ) );
+	$on = get_option( ILUHIN_TOOLS_OPTION, array( 'shortcodes' ) );
 	return is_array( $on ) ? $on : array();
 }
 
@@ -142,5 +155,6 @@ function iluhin_tools_boot( $required_only = false ) {
 	}
 	if ( is_admin() ) {
 		require ILUHIN_TOOLS_DIR . '/admin.php';
+		require ILUHIN_TOOLS_DIR . '/update.php';
 	}
 }

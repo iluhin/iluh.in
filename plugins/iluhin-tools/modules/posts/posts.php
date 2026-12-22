@@ -4,6 +4,8 @@
  * on the post's rubric: a program card for software, a short summary and a source for technology,
  * an epigraph for thoughts. The theme shows the filled ones on the post page.
  *
+ * Version: 1.0
+ *
  * @package   IluhinTools
  * @copyright 2026 Ilya Anisimov. All rights reserved.
  */

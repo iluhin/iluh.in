@@ -1,8 +1,10 @@
 <?php
 /**
- * ILUHIN TOOLS module "Превью ссылок и SEO": the description for search engines and the link card
+ * ILUHIN TOOLS module "Превью ссылок и SEO" (required): the description for search engines and the link card
  * for social networks and messengers (Open Graph, Twitter). Works with any theme; a page's own
  * excerpt and cover win over the site-wide text and picture.
+ *
+ * Version: 1.0
  *
  * @package   IluhinTools
  * @copyright 2026 Ilya Anisimov. All rights reserved.

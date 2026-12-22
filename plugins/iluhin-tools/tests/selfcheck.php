@@ -21,13 +21,13 @@ $check( 'shell is loaded', function_exists( 'iluhin_tools_nav' ) );
 wp_set_current_user( 1 );
 $was = get_option( ILUHIN_TOOLS_OPTION );
 
-update_option( ILUHIN_TOOLS_OPTION, array( 'seo' ) );
+update_option( ILUHIN_TOOLS_OPTION, array( 'shortcodes' ) );
 $nav = iluhin_tools_nav();
 $check( 'nav: overview, shortcodes, works, leads', isset( $nav['overview'], $nav['shortcodes'], $nav['works'], $nav['leads'] ) );
 $check( 'nav: no translate while it is off', ! isset( $nav['translate'] ) );
 $check( 'nav: site sections come last with counts', 'site' === end( $nav )['group'] && is_int( end( $nav )['count'] ) );
 
-update_option( ILUHIN_TOOLS_OPTION, array( 'seo', 'translate' ) );
+update_option( ILUHIN_TOOLS_OPTION, array( 'shortcodes', 'translate' ) );
 $check( 'nav: translate once it is on', isset( iluhin_tools_nav()['translate'] ) );
 
 wp_set_current_user( 0 );
@@ -35,7 +35,7 @@ $check( 'nav: a visitor sees nothing', array() === iluhin_tools_nav() );
 
 wp_set_current_user( 1 );
 update_option( ILUHIN_TOOLS_OPTION, $was );
-$check( 'sanitize keeps only optional modules', array( 'seo' ) === iluhin_tools_sanitize( array( 'seo', 'works', 'nope' ) ) );
+$check( 'sanitize keeps only optional modules', array( 'translate' ) === iluhin_tools_sanitize( array( 'translate', 'seo', 'works', 'nope' ) ) );
 
 ob_start();
 iluhin_tools_shell_open( 'overview', 'Обзор', 'lead', iluhin_tools_seg( array( 'a' => array( 'A', '#a' ) ), 'a', 'x' ) );

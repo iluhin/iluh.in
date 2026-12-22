@@ -28,7 +28,7 @@ add_action(
 			array(
 				'type'              => 'array',
 				'sanitize_callback' => 'iluhin_tools_sanitize',
-				'default'           => array( 'seo', 'shortcodes' ),
+				'default'           => array( 'shortcodes' ),
 			)
 		);
 	}
@@ -206,7 +206,7 @@ function iluhin_tools_card( $key, $module ) {
 			esc_html( $module['title'] )
 		);
 	}
-	printf( '</div><h3>%s</h3><p>%s</p>', esc_html( $module['title'] ), esc_html( $module['desc'] ) );
+	printf( '</div><h3>%s <small class="itk-mod__v">%s</small></h3><p>%s</p>', esc_html( $module['title'] ), esc_html( iluhin_tools_module_version( ILUHIN_TOOLS_DIR . '/modules/' . $module['file'] ) ), esc_html( $module['desc'] ) );
 	if ( $legacy ) {
 		echo '<p class="itk-warn">Пока работает старый отдельный плагин. Выключите его в разделе «Плагины», модуль подхватит все настройки.</p>';
 	}
@@ -229,6 +229,7 @@ function iluhin_tools_page() {
 	if ( ! iluhin_tools_active() ) {
 		echo '<p class="itk-note itk-note--warn">Плагин ILUHIN TOOLS выключен: тема загружает только обязательные модули. Включите его в разделе «Плагины», чтобы работали остальные.</p>';
 	}
+	iluhin_tools_update_note();
 	echo '<form method="post" action="options.php" data-itk-form>';
 	settings_fields( 'iluhin_tools' );
 	foreach ( array( false, true ) as $required ) {
@@ -244,5 +245,6 @@ function iluhin_tools_page() {
 	printf( '<input type="hidden" name="%s[]" value="">', esc_attr( ILUHIN_TOOLS_OPTION ) );
 	iluhin_tools_save_bar();
 	echo '</form>';
+	iluhin_tools_update_form();
 	iluhin_tools_shell_close();
 }
