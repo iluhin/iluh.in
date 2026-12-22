@@ -184,3 +184,34 @@
  height:44px;min-height:44px;line-height:1.4;padding-block:0;
  padding-inline:12px 32px;width:210px;max-width:100%;
 }
+#iluq #iq-kgStatus{color:var(--accent);font-weight:550;margin:12px 0 8px}
+#iluq #iq-kgStatus[data-state=failed]{color:#bc412b}
+#iluq #iq-kaggle details{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+#iluq #iq-kgToken{width:min(320px,60vw);min-height:34px;border-color:var(--line);border-radius:6px}
+/* four steps */
+#iluq .iq-step{padding:22px 26px}
+#iluq .iq-step>h2{display:flex;align-items:center;gap:12px;margin:0 0 16px;font-size:19px}
+#iluq .iq-step>h2 b{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:10px;background:#19191c;color:var(--acc);font-size:15px}
+#iluq .iq-step h3{margin:20px 0 10px;font-size:14px;font-weight:650;color:var(--ink)}
+#iluq .iq-lock{margin:0;padding:0;border:0}
+#iluq .iq-controls label:has(#iq-count){order:0}
+#iluq .iq-desk .iq-name h2{display:flex;align-items:center;gap:12px;margin:0}
+#iluq .iq-desk .iq-name h2:before{content:"4";display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:10px;background:#19191c;color:var(--acc);font-size:15px}
+#iluq .iq-step fieldset>h3:first-child{margin-top:0}
+#iluq .iq-step .iq-modes{margin:0}
+#iluq .iq-connect{margin-top:14px;gap:10px 18px}
+#iluq .iq-connect select{min-width:180px}
+#iluq #iq-kgForm{margin-top:12px;padding:14px 18px;border-radius:10px;background:var(--bg)}
+#iluq #iq-kgForm p{margin:0 0 10px;max-width:760px}
+#iluq #iq-kgNote{margin:12px 0 0;font-weight:550}
+#iluq .iq-controls{margin:0}
+#iluq .iq-controls small{grid-column:1/-1;font-weight:400}
+#iluq .iq-step .iq-scopes{margin-bottom:18px}
+#iluq .ilt-lang{margin:0;font-size:14px}
+#iluq .iq-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+#iluq .iq-cols>div>label{margin:0 0 6px;font-weight:600}
+#iluq .iq-cols textarea{display:block;padding:10px 14px;resize:vertical;margin-bottom:6px}
+#iluq .iq-desk #iq-summary{background:none;padding:0;margin:0 0 6px;color:var(--soft)}
+@media(max-width:850px){#iluq .iq-cols{grid-template-columns:1fr}#iluq .iq-step{padding:16px}}
+/* wp-admin gives selects a tall line-height and removes the arrow, so both are set here */
+#iluq .iq-step select{height:40px;min-height:40px;padding:0 32px 0 12px;line-height:1.4;border-radius:9px;appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%2342454b' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 10px center/14px!important}

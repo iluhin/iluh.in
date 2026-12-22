@@ -14,6 +14,7 @@ function ilt_profiles() {
 function ilt_defaults() {
 	return array(
 		'profile' => 'Hy-MT2-7B',
+		'engine' => '',
 		'languages' => 'en English',
 		'types' => array( 'page', 'post', 'portfolio' ),
 		'publish' => 'review',
@@ -66,7 +67,9 @@ function ilt_sanitize_settings( $in ) {
 	$old  = ilt_settings();
 	$out  = ilt_defaults();
 	$out['profile'] = in_array( $in['profile'] ?? '', array( 'Hy-MT2-7B', 'Hy-MT2-1.8B', 'Qwen3', 'TranslateGemma' ), true ) ? $in['profile'] : $old['profile'];
-	$out['publish'] = 'trust' === ( $in['publish'] ?? '' ) ? 'trust' : 'review';
+	// The plan screen and the settings form each send their own part; the rest stays as saved.
+	$out['engine']  = in_array( $in['engine'] ?? '', array( 'local', 'kaggle' ), true ) ? $in['engine'] : $old['engine'];
+	$out['publish'] = in_array( $in['publish'] ?? '', array( 'trust', 'review' ), true ) ? $in['publish'] : $old['publish'];
 	$langs = isset( $in['languages'] ) ? ilt_clean_languages( $in['languages'] ) : ilt_picked_languages( $in );
 	$lines = array();
 	foreach ( $langs as $code => $name ) {
@@ -74,8 +77,8 @@ function ilt_sanitize_settings( $in ) {
 	}
 	$out['languages'] = implode( "\n", $lines );
 	$out['types']     = isset( $in['types'] ) ? array_values( array_intersect( array_map( 'sanitize_key', (array) $in['types'] ), array_keys( ilt_type_choices() ) ) ) : $old['types'];
-	$out['glossary']  = isset( $in['glossary'] ) ? sanitize_textarea_field( $in['glossary'] ) : '';
-	$out['style']     = isset( $in['style'] ) ? sanitize_textarea_field( $in['style'] ) : '';
+	$out['glossary']  = isset( $in['glossary'] ) ? sanitize_textarea_field( $in['glossary'] ) : $old['glossary'];
+	$out['style']     = isset( $in['style'] ) ? sanitize_textarea_field( $in['style'] ) : $old['style'];
 	// Retain unrecognized legacy options for rollback without loading them into the UI.
 	return $out + (array) get_option( ILT_OPTION, array() );
 }

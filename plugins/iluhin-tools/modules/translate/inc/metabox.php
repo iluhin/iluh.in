@@ -61,7 +61,7 @@ function ilt_metabox( $post ) {
 			list( $status, $label ) = ilt_local_status( $post, $lang );
 			$url = ilt_admin_url( 'plan', array( 'material' => $post->ID, 'kind' => $post->post_type, 'target' => $lang, 'view' => $status ) );
 			if ( in_array( $status, array( 'missing', 'changed' ), true ) ) {
-				printf( '<button class="button" type="submit" form="ilt-quick-form" formtarget="_blank" formmethod="post" formaction="%s" name="ilt_quick" value="%s">Перевести сохранённую версию · %s</button>', esc_url( $url ), esc_attr( wp_create_nonce( 'ilt_quick_' . $post->ID . '_' . $lang ) ), esc_html( strtoupper( $lang ) ) );
+				printf( '<button class="button" type="submit" form="ilt-quick-form" formtarget="_blank" formmethod="post" formaction="%s" name="ilt_quick" value="%s">Перевести · %s</button>', esc_url( $url ), esc_attr( wp_create_nonce( 'ilt_quick_' . $post->ID . '_' . $lang ) ), esc_html( strtoupper( $lang ) ) );
 			} elseif ( in_array( $status, array( 'review', 'dictionary' ), true ) ) {
 				printf( '<a class="button" target="_blank" rel="noopener" href="%s">Проверить · %s</a>', esc_url( $url ), esc_html( strtoupper( $lang ) ) );
 			}

@@ -171,13 +171,13 @@ function ilt_enqueue_strings( $texts ) {
 	}
 	$pending = get_option( ILT_PENDING, array() );
 	$pending = is_array( $pending ) ? $pending : array();
-	$before  = count( $pending );
+	$before  = $pending;
 	foreach ( $texts as $text ) {
 		$pending[ md5( $text ) ] = $text;
 	}
-	// shortcut: the queue holds at most 3000 texts; a site this size never comes close.
-	$pending = array_slice( $pending, 0, 3000, true );
-	if ( count( $pending ) !== $before ) {
+	// shortcut: the queue holds the newest 10000 texts; drop translated ones if a site outgrows that.
+	$pending = array_slice( $pending, -10000, null, true );
+	if ( $pending !== $before ) {
 		update_option( ILT_PENDING, $pending, false );
 	}
 	return count( $pending );

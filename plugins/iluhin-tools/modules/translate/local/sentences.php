@@ -30,12 +30,12 @@ function ilt_local_field_plan(&$plan,$field,$value){
 ~(<!--.*?-->|<pre\b[^>]*>.*?</pre\s*>|<code\b[^>]*>.*?</code\s*>|<style\b[^>]*>.*?</style\s*>|<textarea\b[^>]*>.*?</textarea\s*>|<script\b[^>]*>.*?</script\s*>|<svg\b[^>]*>.*?</svg\s*>|<(?:[^<>"']|"[^"]*"|'[^']*')+>|\[[^\]\r\n]*\]|https?://[^\s<>\[\]]+|⟦\d+⟧|(?:\r\n|\r(?!\n)|\n)(?:[ \t]*(?:\r\n|\r|\n))+|\r\n|[\r\n])~isu
 RX;
     $pieces=preg_split($rx,$value,-1,PREG_SPLIT_DELIM_CAPTURE);
-    if(!is_array($pieces))wp_send_json_error('Не удалось разобрать разметку.');
+    if(!is_array($pieces))ilt_reply(false,'Не удалось разобрать разметку.');
     $parts=[];$buf='';$map=[];$seq=0;
     $flush=function()use(&$parts,&$buf,&$map,&$plan,$field,&$seq){
         if($buf==='')return;
         // Leave leading and trailing markup out of the model's response.
-        if(!preg_match('/^((?:\s|⟦\d+⟧)*)(.*?)((?:\s|⟦\d+⟧)*)$/us',$buf,$m))wp_send_json_error('Ошибка разбора абзаца.');
+        if(!preg_match('/^((?:\s|⟦\d+⟧)*)(.*?)((?:\s|⟦\d+⟧)*)$/us',$buf,$m))ilt_reply(false,'Ошибка разбора абзаца.');
         $parts[]=strtr($m[1],$map);
         foreach(ilt_local_chunks($m[2]) as $chunk){
             if(!ilt_has_source_letters($chunk)){$parts[]=strtr($chunk,$map);continue;}
@@ -58,7 +58,7 @@ RX;
     $flush();return $parts;
 }
 function ilt_local_restore($text,$map){
-    if(ilt_local_marks($text)!==array_keys($map))wp_send_json_error('Нарушен порядок меток форматирования.');
+    if(ilt_local_marks($text)!==array_keys($map))ilt_reply(false,'Нарушен порядок меток форматирования.');
     return strtr(esc_html($text),$map);
 }
 

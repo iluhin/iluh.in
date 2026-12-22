@@ -162,7 +162,7 @@ function ilt_local_ui_object(&$rows,$id){
 function ilt_local_ui_pages(&$rows,$after){
     global $wpdb;
     $ids=$wpdb->get_col($wpdb->prepare("SELECT ID FROM {$wpdb->posts} WHERE (post_type IN ('page','portfolio') OR (post_type='post' AND EXISTS (SELECT 1 FROM {$wpdb->postmeta} m WHERE m.post_id={$wpdb->posts}.ID AND m.meta_key='_iluhin_post'))) AND post_status='publish' AND post_password='' AND ID > %d ORDER BY ID LIMIT 80",$after));
-    if($wpdb->last_error)wp_send_json_error('Не удалось прочитать список страниц.');
+    if($wpdb->last_error)ilt_reply(false,'Не удалось прочитать список страниц.');
     foreach($ids as $id){
         if(!current_user_can('edit_post',$id))continue;
         ilt_local_ui_object($rows,$id);
@@ -172,7 +172,7 @@ function ilt_local_ui_pages(&$rows,$after){
 function ilt_local_ui_ajax($q){
     $lang=$q['lang']??'';
     $langs=['de'=>'Deutsch']+ilt_targets()+ilt_language_catalog();
-    if(!is_string($lang)||$lang==='ru'||!isset($langs[$lang]))wp_send_json_error('Проверьте язык.');
+    if(!is_string($lang)||$lang==='ru'||!isset($langs[$lang]))ilt_reply(false,'Проверьте язык.');
     $option='iluq_ui_drafts_'.$lang;
     $drafts=(array)get_option($option,[]);
     $dict=ilt_dict($lang);
@@ -190,22 +190,22 @@ function ilt_local_ui_ajax($q){
             elseif(isset($drafts[$k]))$row+=$drafts[$k];
         }
         unset($row);
-        wp_send_json_success(['rows'=>(object)$rows,'next'=>$next,'nonce'=>wp_create_nonce('iluq')]);
+        ilt_reply(true,['rows'=>(object)$rows,'next'=>$next,'nonce'=>wp_create_nonce('iluq')]);
     }
     $s=$q['source']??'';$v=$q['value']??'';
-    if(!is_string($s)||!is_string($v)||!ilt_has_source_letters($s)||strlen($s)>6000||strlen($v)>12000||preg_match('/[<>\x00]/',$s))wp_send_json_error('Недопустимая строка.');
+    if(!is_string($s)||!is_string($v)||!ilt_has_source_letters($s)||strlen($s)>6000||strlen($v)>12000||preg_match('/[<>\x00]/',$s))ilt_reply(false,'Недопустимая строка.');
     $k=md5($s);$v=trim($v);
-    if(!empty($dict[$k]['e'])||($dict[$k]['t']??'')!=='')wp_send_json_success(['skip'=>true]);
-    if(($drafts[$k]['rev']??'')!==($q['rev']??''))wp_send_json_error('Черновик изменён. Обновите список.');
+    if(!empty($dict[$k]['e'])||($dict[$k]['t']??'')!=='')ilt_reply(true,['skip'=>true]);
+    if(($drafts[$k]['rev']??'')!==($q['rev']??''))ilt_reply(false,'Черновик изменён. Обновите список.');
     if($q['op']==='uiPublish'){
-        if(!isset(ilt_targets()[$lang]))wp_send_json_error('Включите показ языка в ILUHIN TOOLS.');
-        if($v===''||ilt_local_bad_markup($v)||!ilt_local_complete($s,$v))wp_send_json_error('Проверьте текст перевода.');
+        if(!isset(ilt_targets()[$lang]))ilt_reply(false,'Включите показ языка в ILUHIN TOOLS.');
+        if($v===''||ilt_local_bad_markup($v)||!ilt_local_complete($s,$v))ilt_reply(false,'Проверьте текст перевода.');
         ilt_dict_put($lang,[$k=>['s'=>$s,'t'=>$v,'e'=>!empty($q['edited'])]]);
-        if((get_option('ilt_dict_'.$lang,[])[$k]['t']??null)!==$v)wp_send_json_error('Не удалось подтвердить запись в словарь.');
+        if((get_option('ilt_dict_'.$lang,[])[$k]['t']??null)!==$v)ilt_reply(false,'Не удалось подтвердить запись в словарь.');
         if(isset($drafts[$k])){unset($drafts[$k]);update_option($option,$drafts,false);}
-        wp_send_json_success(['published'=>true,'nonce'=>wp_create_nonce('iluq')]);
+        ilt_reply(true,['published'=>true,'nonce'=>wp_create_nonce('iluq')]);
     }
     $drafts[$k]=['v'=>$v,'rev'=>wp_generate_uuid4(),'issue'=>sanitize_text_field($q['issue']??'')];
-    if(!update_option($option,$drafts,false))wp_send_json_error('Не удалось сохранить черновик.');
-    wp_send_json_success($drafts[$k]+['nonce'=>wp_create_nonce('iluq')]);
+    if(!update_option($option,$drafts,false))ilt_reply(false,'Не удалось сохранить черновик.');
+    ilt_reply(true,$drafts[$k]+['nonce'=>wp_create_nonce('iluq')]);
 }

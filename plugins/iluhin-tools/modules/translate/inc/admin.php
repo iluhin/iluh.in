@@ -52,16 +52,16 @@ function ilt_admin_page() {
 	$tab = sanitize_key( $_GET['tab'] ?? 'plan' );
 	if ( in_array( $tab, array( 'settings', 'texts', 'posts', 'guide' ), true ) ) {
 		$links = array();
-		foreach ( array( 'plan' => 'Перевод', 'review' => 'Проверка', 'settings' => 'Настройки', 'texts' => 'Тексты сайта', 'posts' => 'Страницы и записи', 'guide' => 'Инструкция' ) as $key => $label ) {
+		foreach ( array( 'plan' => 'Перевод', 'review' => 'Проверка', 'settings' => 'Языки сайта', 'texts' => 'Тексты сайта', 'posts' => 'Страницы и записи', 'guide' => 'Инструкция' ) as $key => $label ) {
 			$links[ $key ] = array( $label, ilt_admin_url( $key ) );
 		}
-		iluhin_tools_shell_open( 'translate', 'Локальный перевод', '' );
+		iluhin_tools_shell_open( 'translate', 'Перевод сайта', '' );
 		echo '<div class="ilt-nav">' . iluhin_tools_seg( $links, $tab, 'Перевод' ) . '</div>';
 		echo '<div class="ilt">';
 		call_user_func( 'ilt_tab_' . $tab );
 		echo '</div>';
 	} else {
-		iluhin_tools_shell_open( 'translate', 'Локальный перевод', '' );
+		iluhin_tools_shell_open( 'translate', 'Перевод сайта', '' );
 		echo '<div class="ilt">';
 		ilt_tab_local();
 		echo '</div>';
@@ -71,39 +71,19 @@ function ilt_admin_page() {
 
 function ilt_tab_settings() {
 	$s = ilt_settings();
-	$n = ILT_OPTION;
 	echo '<form method="post" action="options.php" class="ilt-form" data-itk-form>';
 	settings_fields( 'ilt' );
-	echo '<div class="ilt-settings"><section class="ilt-card ilt-models-local"><h2>Профиль модели</h2>';
-	echo '<p>Выберите модель, которую запускаете в llamafile. Профиль задаёт формат запроса. Саму модель нужно запустить на компьютере.</p>';
-	foreach ( ilt_profiles() as $id => $label ) {
-		printf( '<label><input type="radio" name="%s[profile]" value="%s" %s><strong>%s</strong></label>', esc_attr( $n ), esc_attr( $id ), checked( $s['profile'], $id, false ), esc_html( $label ) );
-	}
-	printf( '<p>Адрес подключения<br><code>127.0.0.1:8080</code></p><a class="itk-link" href="%s">Как запустить модель →</a></section>', esc_url( ilt_admin_url( 'guide' ) ) );
-	ilt_plan_card( $s );
-	echo '</div>';
+	ilt_site_card( $s );
 	iluhin_tools_save_bar();
 	echo '</form>';
 }
 
-function ilt_plan_card( array $s ) {
+/** What visitors see. Everything about one translation run lives on the plan screen. */
+function ilt_site_card( array $s ) {
 	$n = ILT_OPTION;
-	echo '<section class="ilt-card ilt-plan"><h2>План перевода</h2><div class="ilt-plan__grid">';
-
-	echo '<fieldset class="ilt-plan__part"><legend>Что переводить</legend>';
-	printf( '<input type="hidden" name="%s[types][]" value="">', esc_attr( $n ) );
-	foreach ( ilt_type_choices() as $slug => $label ) {
-		printf(
-			'<label class="ilt-check"><input type="checkbox" name="%s[types][]" value="%s"%s> %s</label>',
-			esc_attr( $n ),
-			esc_attr( $slug ),
-			checked( in_array( $slug, $s['types'], true ), true, false ),
-			esc_html( $label )
-		);
-	}
-	echo '<p>Тексты, метаполя, категории и метки входят в перевод автоматически.</p></fieldset>';
+	echo '<section class="ilt-card ilt-plan"><h2>Языки на сайте</h2><p>Отмеченные языки видят посетители. Снимите галочку, чтобы скрыть язык. Готовые переводы сохранятся.</p>';
 	$targets = ilt_targets();
-	echo '<fieldset class="ilt-plan__part"><legend>На какие языки</legend><div class="ilt-langs">';
+	echo '<fieldset class="ilt-plan__part"><legend class="screen-reader-text">Языки на сайте</legend><div class="ilt-langs">';
 	foreach ( ilt_language_catalog() as $code => $name ) {
 		printf(
 			'<label class="ilt-lang"><input type="checkbox" name="%s[lang_pick][]" value="%s"%s data-saved="%d">%s<span>%s</span></label>',
@@ -127,22 +107,19 @@ function ilt_plan_card( array $s ) {
 	);
 	echo '</fieldset>';
 
-	echo '<fieldset class="ilt-plan__part"><legend>После перевода</legend>';
-	foreach ( array( 'review' => 'Проверка перед публикацией', 'trust' => 'Полное доверие' ) as $mode => $label ) {
-		printf( '<label class="ilt-check"><input type="radio" name="%s[publish]" value="%s"%s> %s</label>', esc_attr( $n ), $mode, checked( $s['publish'], $mode, false ), esc_html( $label ) );
+	echo '<fieldset class="ilt-plan__part ilt-plan__types"><legend>Разделы сайта для перевода</legend>';
+	printf( '<input type="hidden" name="%s[types][]" value="">', esc_attr( $n ) );
+	foreach ( ilt_type_choices() as $slug => $label ) {
+		printf(
+			'<label class="ilt-check"><input type="checkbox" name="%s[types][]" value="%s"%s> %s</label>',
+			esc_attr( $n ),
+			esc_attr( $slug ),
+			checked( in_array( $slug, $s['types'], true ), true, false ),
+			esc_html( $label )
+		);
 	}
-	echo '</fieldset></div><div class="ilt-how"><h3>Как переводить</h3>';
-	printf(
-		'<p class="ilt-field"><label for="ilt-gloss"><strong>Словарь терминов</strong></label><textarea id="ilt-gloss" class="large-text" rows="3" name="%s[glossary]" placeholder="кейс = case study&#10;Илюхин">%s</textarea><small>По строке: «русский = перевод». Слово без перевода останется как есть.</small></p>',
-		esc_attr( $n ),
-		esc_textarea( $s['glossary'] )
-	);
-	printf(
-		'<p class="ilt-field"><label for="ilt-style"><strong>Пожелания к стилю</strong></label><textarea id="ilt-style" class="large-text" rows="3" name="%s[style]" placeholder="Обращаться на you, без канцелярита.">%s</textarea></p>',
-		esc_attr( $n ),
-		esc_textarea( $s['style'] )
-	);
-	echo '</div></section>';
+	echo '<p>Тексты, метаполя, категории и метки входят в перевод автоматически.</p></fieldset>';
+	echo '</section>';
 }
 
 function ilt_tab_texts() {

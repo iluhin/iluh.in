@@ -1,8 +1,10 @@
 <?php
 /**
- * ILUHIN TOOLS module "Локальный перевод": AI translation of the site: pages, posts, works and every
+ * ILUHIN TOOLS module "Перевод сайта": AI translation of the site: pages, posts, works and every
  * text of the theme, with addresses like /en/. Formerly the Iluhin Translate plugin; its settings,
  * translations and option names are kept as they were.
+ *
+ * Version: 2.1
  *
  * @package   IluhinTools
  * @copyright 2026 Ilya Anisimov. All rights reserved.
@@ -10,7 +12,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ILT_VERSION', '1.6.1' );
+define( 'ILT_VERSION', '2.1' );
 define( 'ILT_DIR', __DIR__ );
 define( 'ILT_URI', plugins_url( '', __FILE__ ) );
 

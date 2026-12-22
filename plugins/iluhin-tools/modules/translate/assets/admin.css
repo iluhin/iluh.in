@@ -140,3 +140,4 @@
 .ilt-models-local label:has(:checked){background:#fff7e2;border-color:var(--acc)}
 .ilt-models-local input{margin:0}
 @media(max-width:1050px){.ilt-guide,.ilt-settings{grid-template-columns:minmax(0,1fr)}.ilt-nav .itk-seg{border-radius:18px}}
+.ilt-plan__types{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}

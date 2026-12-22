@@ -6,7 +6,7 @@ function ilt_local_box_list($q){
     global $wpdb;
     $page=max(1,absint($q['page']??1));
     $state=$q['state']??'ready';
-    if(!in_array($state,['ready','later','error'],true))wp_send_json_error('Нет такого фильтра.');
+    if(!in_array($state,['ready','later','error'],true))ilt_reply(false,'Нет такого фильтра.');
     $prefix=$wpdb->esc_like('_iluq_check_').'%';
     $where=" FROM {$wpdb->postmeta} m JOIN {$wpdb->posts} p ON p.ID=m.post_id WHERE m.meta_key LIKE %s AND p.post_status='publish' AND p.post_password='' ";
     $counts=[];
@@ -17,22 +17,22 @@ function ilt_local_box_list($q){
     $rows=$wpdb->get_results($wpdb->prepare("SELECT m.post_id,m.meta_key,p.post_title,p.post_type".$where." AND m.meta_value LIKE %s ORDER BY m.meta_id ASC LIMIT 25 OFFSET %d",$prefix,'{"state":"'.$state.'",%',($page-1)*25));
     $items=[];
     foreach($rows as $r)if(current_user_can('edit_post',$r->post_id))$items[]=['id'=>(int)$r->post_id,'type'=>$r->post_type,'lang'=>substr($r->meta_key,strlen('_iluq_check_')),'title'=>$r->post_title];
-    wp_send_json_success(compact('counts','items','page'));
+    ilt_reply(true,compact('counts','items','page'));
 }
 function ilt_local_box_write($id,$key,$old,$data){
     $data['rev']=wp_generate_uuid4();
     $data['time']=time();
     $json=wp_json_encode($data,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);
-    if(!$json)wp_send_json_error('Не удалось подготовить черновик.');
+    if(!$json)ilt_reply(false,'Не удалось подготовить черновик.');
     $ok=$old===''?add_post_meta($id,$key,wp_slash($json),true):update_post_meta($id,$key,wp_slash($json),$old);
-    if(!$ok||get_post_meta($id,$key,true)!==$json)wp_send_json_error('Не удалось подтвердить запись черновика. Обновите список проверки.');
-    wp_send_json_success(['rev'=>$data['rev'],'state'=>$data['state']]);
+    if(!$ok||get_post_meta($id,$key,true)!==$json)ilt_reply(false,'Не удалось подтвердить запись черновика. Обновите список проверки.');
+    ilt_reply(true,['rev'=>$data['rev'],'state'=>$data['state']]);
 }
 function ilt_local_box_answers($strings,$answers){
     $out=[];
     foreach($strings as $k=>$s){
         $v=$answers[$k]??'';
-        if(!is_string($v)||strlen($v)>24000)wp_send_json_error('Некорректный фрагмент.');
+        if(!is_string($v)||strlen($v)>24000)ilt_reply(false,'Некорректный фрагмент.');
         $out[$k]=trim($v);
     }
     return $out;
@@ -81,8 +81,8 @@ function ilt_local_close_review($id,$lang,$key,$old){
     delete_post_meta($id,$key,wp_slash($old));
     wp_cache_delete($id,'post_meta');
     $left=get_post_meta($id,$key,true);
-    if($left!=='')wp_send_json_error($left===$old
+    if($left!=='')ilt_reply(false,$left===$old
         ?'Перевод сохранён. Не удалось убрать черновик. Откройте карточку заново.'
         :'Перевод сохранён. В проверке есть новая версия черновика. Обновите список.');
-    wp_send_json_success(['enabled'=>isset(ilt_targets()[$lang])]);
+    ilt_reply(true,['enabled'=>isset(ilt_targets()[$lang])]);
 }
