@@ -353,7 +353,6 @@
       const card = list[at], tpl = card.querySelector("template.work__more"), go = card.querySelector("h4 a");
       const img = card.querySelector(".work__open img"), pic = img ? img.cloneNode() : card.querySelector(".work__blank")?.cloneNode(true);
       if (img) Object.assign(pic, { loading: "eager", alt: "", sizes: "(max-width: 1000px) 100vw, 1000px" });
-      q(".wdlg__pic").replaceChildren(...(pic ? [pic] : []));
       q(".wdlg__cat").textContent = card.querySelector(".work__cat")?.textContent || "";
       q(".wdlg__title").textContent = go.textContent;
       const more = tpl.content.cloneNode(true);
@@ -371,8 +370,10 @@
       }
       // photo reports: thumbnails on the picture switch between the shots
       const shots = JSON.parse(tpl.dataset.photos || "[]"), thumbs = q(".wdlg__thumbs");
-      const paint = ([big, small]) => q(".wdlg__pic").replaceChildren(...[["wdlg__bg", small || big], ["", big]].map(([className, src]) => Object.assign(document.createElement("img"), { className, src, alt: "" })));
-      if (shots.length > 1) paint(shots[0]);
+      const paint = (big, bg) => q(".wdlg__pic").replaceChildren(...[["wdlg__bg", bg], ["", big]].map(([className, src]) => Object.assign(document.createElement("img"), { className, fetchPriority: "high", alt: "", src })));
+      // the tile's picture is loaded already: blurred, it fills the stage until the original arrives
+      if (shots.length > 1) paint(shots[0][0], img?.currentSrc || shots[0][0]);
+      else q(".wdlg__pic").replaceChildren(...(pic ? [pic] : []));
       thumbs.hidden = shots.length < 2;
       wdlg.classList.toggle("is-photos", shots.length > 1);
       thumbs.replaceChildren(...shots.map(([big, small], n) => {
@@ -382,7 +383,7 @@
         if (!n) b.setAttribute("aria-current", "true");
         b.append(Object.assign(document.createElement("img"), { src: small || big, alt: "", loading: "lazy" }));
         b.addEventListener("click", () => {
-          paint([big, small]);
+          paint(big, small || big);
           thumbs.querySelectorAll("button").forEach((x) => x.toggleAttribute("aria-current", x === b));
         });
         return b;
