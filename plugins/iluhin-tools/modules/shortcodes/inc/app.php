@@ -33,6 +33,20 @@ function ilus_app_url( $url ) {
 	return ( 0 === strpos( $url, '/' ) && 0 !== strpos( $url, '//' ) ) || '' !== esc_url_raw( $url, array( 'http', 'https' ) ) ? $url : ''; // no network lookup per render
 }
 
+/** Link of a store button. Google Play, App Store and AppGallery also take the bare app ID. */
+function ilus_app_store_url( $store, $value ) {
+	$value = trim( (string) $value );
+	$by_id = array(
+		'google_play' => array( '/^([a-z]\w*(?:\.\w+)+)$/i', 'https://play.google.com/store/apps/details?id=' ),
+		'app_store'   => array( '/^(?:id)?(\d+)$/i', 'https://apps.apple.com/app/id' ),
+		'appgallery'  => array( '/^C?(\d+)$/i', 'https://appgallery.huawei.com/app/C' ),
+	);
+	if ( isset( $by_id[ $store ] ) && false === strpos( $value, '/' ) ) {
+		return preg_match( $by_id[ $store ][0], $value, $m ) ? $by_id[ $store ][1] . $m[1] : '';
+	}
+	return ilus_app_url( $value );
+}
+
 add_action( 'add_attachment', 'ilus_app_hash_upload' );
 add_action( 'attachment_updated', 'ilus_app_hash_upload' );
 
@@ -92,7 +106,7 @@ function ilus_app_file( $a ) {
 function ilus_app_buttons( $a ) {
 	$out = '';
 	foreach ( ilus_app_stores() as $key => $store ) {
-		$url = ilus_app_url( $a[ $key ] );
+		$url = ilus_app_store_url( $key, $a[ $key ] );
 		if ( $url ) {
 			$out .= sprintf(
 				'<a class="ilus-store ilus-store--%s" href="%s" target="_blank" rel="noopener"><span class="ilus-store__icon" aria-hidden="true">%s</span><span class="ilus-store__text"><small>%s</small><b>%s</b></span></a>',

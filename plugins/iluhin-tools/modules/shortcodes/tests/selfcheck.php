@@ -207,4 +207,15 @@ $front = do_shortcode( "[ilu_app file=\"$fid2\"]" );
 $check( 'public page never hashes a file itself', false === strpos( $front, md5( 'world' ) ) && '' === get_post_meta( $fid2, '_ilus_md5', true ) );
 wp_delete_attachment( $fid2, true );
 
+// Official stores accept an app ID in place of the full link.
+$ids = do_shortcode( '[ilu_app google_play="ru.iluhin.app" app_store="1234567890" appgallery="C101234567"]' );
+$check( 'Google Play package name becomes a store link', false !== strpos( $ids, 'href="https://play.google.com/store/apps/details?id=ru.iluhin.app"' ) );
+$check( 'App Store number becomes a store link', false !== strpos( $ids, 'href="https://apps.apple.com/app/id1234567890"' ) );
+$check( 'AppGallery ID becomes a store link', false !== strpos( $ids, 'href="https://appgallery.huawei.com/app/C101234567"' ) );
+$ids = do_shortcode( '[ilu_app app_store=" id1234567890 " appgallery="101234567"]' );
+$check( 'App Store id prefix and AppGallery digits alone work too', false !== strpos( $ids, 'apps.apple.com/app/id1234567890"' ) && false !== strpos( $ids, 'huawei.com/app/C101234567"' ) );
+$ids = do_shortcode( '[ilu_app google_play="https://play.google.com/store/apps/details?id=ru.iluhin.app&hl=ru" app_store="https://apps.apple.com/ru/app/name/id1234567890"]' );
+$check( 'full store links stay as they are', false !== strpos( $ids, 'id=ru.iluhin.app&#038;hl=ru"' ) && false !== strpos( $ids, 'href="https://apps.apple.com/ru/app/name/id1234567890"' ) );
+$check( 'junk in a store field gives no button', false === strpos( do_shortcode( '[ilu_app google_play="my app" app_store="abc" appgallery="x y" chrome="https://chromewebstore.google.com/detail/x"]' ), 'ilus-store--google_play' ) && false === strpos( do_shortcode( '[ilu_app app_store="abc" chrome="https://chromewebstore.google.com/detail/x"]' ), 'ilus-store--app_store' ) );
+
 echo $fails ? "\n$fails FAILED\n" : "\nall passed\n";

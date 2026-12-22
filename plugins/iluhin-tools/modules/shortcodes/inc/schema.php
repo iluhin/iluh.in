@@ -646,10 +646,10 @@ function ilus_schema_actions() {
 			'desc'    => 'Кнопки магазинов, GitHub и расширений и сведения о файле для тех, кто скачивает его сам.',
 			'content' => false,
 			'fields'  => array(
-				'google_play'     => ilus_f( 'url', 'Google Play' ),
-				'app_store'       => ilus_f( 'url', 'App Store' ),
+				'google_play'     => ilus_f( 'text', 'Google Play', '', array( 'hint' => 'ID, например ru.example.app, или ссылка.' ) ),
+				'app_store'       => ilus_f( 'text', 'App Store', '', array( 'hint' => 'ID, например 1234567890, или ссылка.' ) ),
 				'rustore'         => ilus_f( 'url', 'RuStore' ),
-				'appgallery'      => ilus_f( 'url', 'AppGallery' ),
+				'appgallery'      => ilus_f( 'text', 'AppGallery', '', array( 'hint' => 'ID, например C101234567, или ссылка.' ) ),
 				'microsoft_store' => ilus_f( 'url', 'Microsoft Store' ),
 				'github'          => ilus_f( 'url', 'GitHub', '', array( 'hint' => 'Ссылка на репозиторий или страницу релизов.' ) ),
 				'chrome'          => ilus_f( 'url', 'Расширение для Chrome' ),
