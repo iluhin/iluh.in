@@ -9,7 +9,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ILUHIN_TOOLS_VERSION', '1.9.3' );
+define( 'ILUHIN_TOOLS_VERSION', '1.9.4' );
 define( 'ILUHIN_TOOLS_DIR', __DIR__ );
 const ILUHIN_TOOLS_OPTION = 'iluhin_tools_modules';
 
