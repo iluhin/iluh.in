@@ -1146,10 +1146,12 @@ html[data-bg="rays"] .ambient::before { width: 220vmax; height: 220vmax; left: c
 @media (min-width: 901px) {
   .wpage--app .wbody:not(.wbody--story) .wbar { grid-template-columns: 1fr; }
   .wpage--app .wbody:not(.wbody--story) .wbar__acts { grid-column: 1; grid-row: auto; justify-content: flex-start; }
-  .wpage--app .wbody--story .wbar__acts { order: -1; flex-direction: row; gap: 8px; }
-  .wpage--app .wbody--story .wbar__acts .btn { flex: 1 1 auto; padding-inline: 10px; }
-  .wpage--app .wbody--story .wbar__acts .btn--acc { flex-basis: 100%; }
+  .wpage--app .wbody--story .wbar__acts { order: -1; }
 }
+.wpage--app .wbody--story .wbar__acts { flex-direction: row; gap: 8px; }
+.wpage--app .wbody--story .wbar__acts .btn { flex: 1 1 auto; padding-inline: 10px; }
+.wpage--app .wbody--story .wbar__acts :is(.btn--acc, .wbar__site) { flex-basis: 100%; }
+@media (max-width: 420px) { .wpage--app .wbody--story .wbar__acts .btn { padding-inline: 6px; gap: 8px; } } /* two stores stay side by side */
 .wsec { display: flex; align-items: baseline; gap: 12px; margin-bottom: 22px; font-size: clamp(26px, 3vw, 36px); line-height: 1.1; font-weight: 600; }
 .wsec small { font: 500 15px Oswald, sans-serif; letter-spacing: .08em; color: var(--dim); }
 .wsec a { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font: 500 13px Oswald, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--acc-ink); text-decoration: none; }

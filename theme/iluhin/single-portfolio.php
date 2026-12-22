@@ -36,7 +36,7 @@ while ( have_posts() ) :
 	$iluhin_when  = $iluhin_zip ? iluhin_work_date( $iluhin_meta['release'] ) : '';
 	$iluhin_tone  = iluhin_work_state_tone( $iluhin_meta['state'] );
 	// a site that is off and has its archive copy does not send visitors to the dead address
-	$iluhin_links = ( $iluhin_arch || $iluhin_zip ) && 'off' === $iluhin_tone ? array() : iluhin_work_links( $iluhin_id );
+	$iluhin_links = 'app' === $iluhin_kind || ( $iluhin_arch || $iluhin_zip ) && 'off' === $iluhin_tone ? array() : iluhin_work_links( $iluhin_id );
 	$iluhin_frame = 'site' === $iluhin_kind && ( $iluhin_zip || ( $iluhin_arch && $iluhin_arch['frame'] ) );
 	$iluhin_stack = 'app' === $iluhin_kind ? array() : array_filter( array_map( 'trim', explode( ',', $iluhin_meta['stack'] ) ) );
 	// an app with no phone screens and a site with no picture show the cover as it is
@@ -129,6 +129,16 @@ while ( have_posts() ) :
 				</ul>
 			<?php endif; ?>
 			<div class="wbar__acts">
+				<?php // software: its site and the two official stores; the texts stay in the markup, the translation reads them from here ?>
+				<?php if ( 'app' === $iluhin_kind && $iluhin_meta['link'] ) : ?>
+					<a class="btn btn--glass glass wbar__site" href="<?php echo esc_url( $iluhin_meta['link'] ); ?>" target="_blank" rel="noopener"><?php echo iluhin_icon( 'globe' ); // phpcs:ignore ?> <?php if ( preg_match( '/игра/iu', $iluhin_meta['soft'] ?? '' ) ) : ?>Сайт игры<?php else : ?>Сайт приложения<?php endif; ?> <?php echo iluhin_icon( 'arrow-up-right' ); // phpcs:ignore ?></a>
+				<?php endif; ?>
+				<?php if ( 'app' === $iluhin_kind && ! empty( $iluhin_meta['gplay'] ) ) : ?>
+					<a class="btn btn--glass glass" href="<?php echo esc_url( $iluhin_meta['gplay'] ); ?>" target="_blank" rel="noopener" aria-label="Установить из Google Play"><?php echo iluhin_icon( 'android' ); // phpcs:ignore ?> Установить</a>
+				<?php endif; ?>
+				<?php if ( 'app' === $iluhin_kind && ! empty( $iluhin_meta['appstore'] ) ) : ?>
+					<a class="btn btn--glass glass" href="<?php echo esc_url( $iluhin_meta['appstore'] ); ?>" target="_blank" rel="noopener" aria-label="Установить из App Store"><?php echo iluhin_icon( 'apple' ); // phpcs:ignore ?> Установить</a>
+				<?php endif; ?>
 				<?php foreach ( $iluhin_links as $iluhin_url ) : ?>
 					<?php $iluhin_snap = iluhin_wayback_parse( $iluhin_url ) ? iluhin_work_archive( $iluhin_url ) : null; // old links to the archive open without its toolbar too ?>
 					<a class="btn btn--glass glass" href="<?php echo esc_url( $iluhin_snap ? $iluhin_snap['url'] : $iluhin_url ); ?>" target="_blank" rel="noopener"><?php echo esc_html( ( $iluhin_meta['download'] ?? '' ) === $iluhin_url ? 'Скачать' : iluhin_work_link_label( $iluhin_url, $iluhin_kind ) ); ?> <?php echo iluhin_icon( 'arrow-up-right' ); // phpcs:ignore ?></a>

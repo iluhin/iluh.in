@@ -4,7 +4,7 @@
  * "О работе" details (release, plan, client, state, link), edited in a box next to the editor.
  * Names match the previous theme, so old works and their /portfolio/ addresses stay as they are.
  *
- * Version: 1.3
+ * Version: 1.4
  *
  * @package   IluhinTools
  * @copyright 2026 Ilya Anisimov. All rights reserved.
@@ -71,7 +71,7 @@ require_once __DIR__ . '/archive-zip.php';
  */
 function iluhin_work_fields() {
 	// placeholders say "например" so an empty field is never mistaken for a filled one
-	// software shows only release, client, kind, genre, platforms and screens; its former fields are retired (see fields.php)
+	// software shows only release, client, kind, genre, platforms, its site, two stores and screens; its former fields are retired (see fields.php)
 	return array(
 		'kind'      => array( 'label' => 'Тип работы', 'type' => 'kind', 'in' => 'site photo repair other' ),
 		'release'   => array( 'label' => 'Релиз', 'ph' => 'например: март 2016', 'type' => 'text', 'in' => 'all', 'as' => array( 'photo' => 'Дата съёмки', 'repair' => 'Дата' ) ),
@@ -99,11 +99,11 @@ function iluhin_work_fields() {
 		'package'   => array( 'label' => 'Имя пакета', 'ph' => 'например: com.example.app', 'type' => 'text', 'in' => '' ),
 		'state'     => array( 'label' => 'Состояние', 'ph' => 'например: Работает', 'type' => 'text', 'in' => 'site', 'list' => array( 'Работает', 'Архивный', 'В разработке', 'На поддержке', 'Не работает' ) ),
 		'stack'     => array( 'label' => 'Технологии', 'ph' => 'например: WordPress, PHP, Figma', 'type' => 'text', 'in' => 'site' ),
-		'link'      => array( 'label' => 'Ссылка', 'ph' => 'https://', 'type' => 'url', 'in' => 'site other' ),
+		'link'      => array( 'label' => 'Ссылка', 'ph' => 'https://', 'type' => 'url', 'in' => 'site app other', 'as' => array( 'app' => 'Сайт приложения или игры' ) ),
 		'download'  => array( 'label' => 'Скачать файл', 'ph' => 'https://…/app.apk', 'type' => 'url', 'in' => '' ),
 		'hash'      => array( 'label' => 'Хэш файла', 'ph' => 'SHA-256, SHA-1 или MD5', 'type' => 'text', 'in' => '' ),
-		'appstore'  => array( 'label' => 'App Store', 'ph' => 'https://apps.apple.com/…', 'type' => 'url', 'in' => '' ),
-		'gplay'     => array( 'label' => 'Google Play', 'ph' => 'https://play.google.com/…', 'type' => 'url', 'in' => '' ),
+		'gplay'     => array( 'label' => 'Установить на Android (Google Play)', 'ph' => 'https://play.google.com/store/apps/…', 'type' => 'url', 'in' => 'app' ),
+		'appstore'  => array( 'label' => 'Установить на iPhone (App Store)', 'ph' => 'https://apps.apple.com/…', 'type' => 'url', 'in' => 'app' ),
 		'rustore'   => array( 'label' => 'RuStore', 'ph' => 'https://www.rustore.ru/…', 'type' => 'url', 'in' => '' ),
 		'huawei'    => array( 'label' => 'AppGallery', 'ph' => 'https://appgallery.huawei.com/…', 'type' => 'url', 'in' => '' ),
 		'msstore'   => array( 'label' => 'Microsoft Store', 'ph' => 'https://apps.microsoft.com/…', 'type' => 'url', 'in' => '' ),

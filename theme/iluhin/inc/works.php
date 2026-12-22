@@ -76,8 +76,7 @@ function iluhin_work_hash_name( $hash ) {
 /**
  * Filled links of the work's categories (site, stores, album…), without the archive copy. One per site:
  * an old work may have its store page both in "Ссылка" and in the store's own field. The file to download
- * stays next to its site's page (a GitHub release and the repository). Software has no link fields in the
- * editor any more, the links saved earlier keep their buttons.
+ * stays next to its site's page (a GitHub release and the repository).
  */
 function iluhin_work_links( $post_id ) {
 	$meta   = iluhin_work_meta( $post_id );
@@ -85,7 +84,7 @@ function iluhin_work_links( $post_id ) {
 	$out    = array();
 	foreach ( iluhin_work_fields() as $key => $field ) {
 		$host = 'download' === $key ? $key : (string) wp_parse_url( $meta[ $key ], PHP_URL_HOST );
-		if ( 'url' === $field['type'] && '' !== $meta[ $key ] && ( in_array( 'app', $groups, true ) || iluhin_field_in( $field, $groups ) ) && ! isset( $out[ $host ] ) ) {
+		if ( 'url' === $field['type'] && '' !== $meta[ $key ] && iluhin_field_in( $field, $groups ) && ! isset( $out[ $host ] ) ) {
 			$out[ $host ] = $meta[ $key ];
 		}
 	}
