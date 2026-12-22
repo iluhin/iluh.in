@@ -1053,7 +1053,7 @@ html[data-bg="rays"] .ambient::before { width: 220vmax; height: 220vmax; left: c
    Covers of other proportions fill the frame from the top. */
 .works--mosaic, .works--page-mosaic { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: dense; gap: 14px; }
 :is(.works--mosaic, .works--page-mosaic) > * { aspect-ratio: 16 / 9; min-height: 0; }
-:is(.works--mosaic, .works--page-mosaic) > .work:nth-child(6n + 1) { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; }
+:is(.works--mosaic, .works--page-mosaic) > .work:nth-child(6n + 1) { grid-column: span 2; grid-row: span 2; place-self: stretch; } /* its own ratio holds the height when no small tiles stand beside it */
 :is(.works--mosaic, .works--page-mosaic) > .work:not(.work--all) { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; border-radius: 16px; }
 :is(.works--mosaic, .works--page-mosaic) .work figure { position: absolute; inset: 0; aspect-ratio: auto; border-radius: 0; }
 :is(.works--mosaic, .works--page-mosaic) .work img { object-position: top center; }

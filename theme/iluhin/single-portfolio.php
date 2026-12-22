@@ -38,7 +38,7 @@ while ( have_posts() ) :
 	// a site that is off and has its archive copy does not send visitors to the dead address
 	$iluhin_links = ( $iluhin_arch || $iluhin_zip ) && 'off' === $iluhin_tone ? array() : iluhin_work_links( $iluhin_id );
 	$iluhin_frame = 'site' === $iluhin_kind && ( $iluhin_zip || ( $iluhin_arch && $iluhin_arch['frame'] ) );
-	$iluhin_stack = array_filter( array_map( 'trim', explode( ',', $iluhin_meta['stack'] ) ) );
+	$iluhin_stack = 'app' === $iluhin_kind ? array() : array_filter( array_map( 'trim', explode( ',', $iluhin_meta['stack'] ) ) );
 	// an app with no phone screens and a site with no picture show the cover as it is
 	$iluhin_show  = 'app' === $iluhin_kind && ! $iluhin_tall ? 'other' : $iluhin_kind;
 	$iluhin_shot  = static function ( $att, $class, $sizes ) use ( $iluhin_all ) {
