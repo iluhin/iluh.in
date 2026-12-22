@@ -1,0 +1,181 @@
+body.login.ilw {
+ --surface:#e8e5e1; --raised:#eeebe7; --text:#272628; --muted:#6b6764; --accent:#ff5b36;
+ --shade:#a29b9580; --light:#ffffffed; --track:#b5b0aa;
+ --lift:6px 6px 13px var(--shade), -6px -6px 13px var(--light);
+ --well:inset 4px 4px 7px var(--shade), inset -4px -4px 7px var(--light);
+ background:var(--surface); color:var(--text); font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+ display:flex; flex-direction:column; align-items:center; box-sizing:border-box; height:auto; min-height:100vh; min-height:100svh;
+ padding:84px 18px 22px; transition:background-color .32s,color .32s;
+}
+body.login.ilw-dark {
+ color-scheme:dark; --surface:#1b1e21; --raised:#222529; --text:#f7f5f4; --muted:#b3b3b4;
+ --shade:#07090db3; --light:#363a3f85; --track:#52565a; --accent:#ff6039;
+}
+.ilw #login {
+ position:relative; margin:auto 0 0; width:min(100%,352px); padding:14px 14px 25px;
+ background:var(--surface); border-radius:54px; box-sizing:border-box;
+ box-shadow:15px 16px 27px var(--shade), -16px -16px 28px var(--light);
+}
+.ilw #login>h1:first-child,.ilw #login>.wp-login-logo,.ilw #login .message.register,.ilw #login [hidden] {display:none!important}
+.ilw :is(button,input,a):focus-visible {outline:2px solid var(--accent);outline-offset:3px}
+.ilw-intro {text-align:center; margin-bottom:26px; padding:24px 16px 26px; border-radius:40px; box-shadow:var(--well)}
+.ilw-main {padding-inline:clamp(8px,5vw,22px)}
+.ilw-intro svg {fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.ilw-tabs,.ilw-brand {
+ background:var(--surface);box-shadow:var(--well);border-radius:50px;box-sizing:border-box;
+}
+.ilw-tabs,.ilw-brand {display:flex;align-items:center;justify-content:center;max-width:224px;margin:auto;padding:4px;min-height:44px;font-weight:600;overflow-wrap:anywhere}
+.ilw-brand {letter-spacing:.04em}
+.ilw #login .ilw-tabs a {
+ display:block;text-decoration:none;flex:1;line-height:36px;color:var(--muted);font-size:13px;border-radius:32px;transition:color .2s;
+}
+.ilw #login .ilw-tabs a:hover {color:var(--text)}
+.ilw #login .ilw-tabs a[aria-current] {background:var(--raised);box-shadow:var(--lift);color:var(--text)}
+.ilw-disc {position:relative;display:grid;place-items:center;width:148px;aspect-ratio:1;margin:22px auto 23px;border-radius:50%;box-shadow:inset 8px 8px 14px var(--shade),inset -8px -8px 14px var(--light)}
+.ilw-disc:before {content:"";position:absolute;inset:14%;background:var(--surface);border-radius:50%;box-shadow:9px 10px 15px var(--shade),-9px -10px 15px var(--light)}
+/* The ridges are a mask. While WordPress answers, the accent sweeps over them like a scanner. */
+.ilw-print {
+ position:relative;width:42%;aspect-ratio:10/13;opacity:.88;forced-color-adjust:none;
+ background:linear-gradient(var(--accent) 47%,var(--text) 53%) 0 100%/100% 220%;
+ mask:url("fingerprint.svg?ver=2.2") center/contain no-repeat;
+}
+.ilw-sending .ilw-print {opacity:1;animation:ilw-scan 1.1s ease-in-out infinite alternate}
+.ilw-intro .ilw-orbit {position:absolute;width:100%;height:100%;color:var(--accent);stroke-width:2.4;stroke-dasharray:17 83;animation:ilw-turn 5s linear infinite}
+.ilw-sending .ilw-orbit {stroke-dasharray:72 28;animation-duration:1s}
+.ilw #login .ilw-intro h2 {font-size:clamp(23px,6.8vw,29px);letter-spacing:-.05em;line-height:1.18;font-weight:700;color:inherit;margin:0}
+.ilw #login .ilw-intro p {font-size:13px;color:var(--muted);margin:5px 0 0}
+.ilw #login form {background:none;margin:0;padding:0;box-shadow:none;border:0;overflow:visible;color:inherit;font-weight:400}
+.ilw #login form .input {box-sizing:border-box;background:var(--surface);color:var(--text);border:0;box-shadow:var(--well);border-radius:32px;font-size:16px;width:100%;padding:12px 19px;margin:6px 0 15px}
+.ilw #login form .input:focus {outline:2px solid var(--accent);outline-offset:2px}
+.ilw #login .ilw-field {position:relative;margin:0}
+.ilw #login .ilw-field:not(.ilw-waiting) {animation:ilw-arrive .3s ease-out}
+.ilw #login form .ilw-field .input {display:block;margin:0;height:56px;padding:20px 20px 5px 49px;line-height:1.4}
+.ilw #login form #user_pass {padding-right:46px}
+.ilw #login .ilw-field label {position:absolute;z-index:2;top:8px;left:49px;line-height:14px;font-size:11px;color:var(--muted);margin:0}
+.ilw #login .ilw-field>.dashicons {position:absolute;z-index:2;left:16px;top:18px;color:var(--muted);pointer-events:none}
+.ilw #login .ilw-field .wp-pwd {margin:0}
+.ilw #login .ilw-field .wp-hide-pw {top:7px;right:5px;color:var(--muted);background:none;border:none;width:42px;height:42px}
+.ilw #login .ilw-field .wp-hide-pw .dashicons {top:0}
+.ilw #login .input:autofill {-webkit-text-fill-color:var(--text);transition:background-color 9999s}
+.ilw #login .forgetmenot {float:none;justify-content:center;margin:15px 0 0;text-align:center}
+.ilw #login .forgetmenot label {font-size:13px}
+.ilw #login #reg_passmail {font-size:12px;text-align:center;margin:12px 0 0;color:var(--muted)}
+.ilw-dots {height:5px;display:flex;gap:6px;justify-content:center;margin:15px auto 26px}
+.ilw-dots i {width:5px;height:5px;background:var(--track);border-radius:10px;transition:width .25s,background .25s}
+.ilw #login[data-step="1"] .ilw-dots i:nth-child(1),.ilw #login[data-step="2"] .ilw-dots i:nth-child(2) {background:var(--accent);width:18px}
+.ilw #login.ilw-sending .ilw-back {visibility:hidden}
+.ilw #login.ilw-sending .ilw-dots i:nth-child(n) {background:var(--accent);width:5px}
+.ilw #login.ilw-sending .ilw-dots i:nth-child(3) {width:18px}
+.ilw #login .submit {text-align:center;position:relative;float:none;margin:0;padding:0}
+.ilw #login #wp-submit,.ilw #login .ilw-next {
+ float:none;cursor:pointer;background:var(--surface);color:var(--text);border:0;box-shadow:var(--lift);border-radius:36px;
+ font-size:14px;font-weight:600;padding:10px 16px;max-width:100%;white-space:normal;
+}
+.ilw #login .ilw-actions #wp-submit,.ilw #login .ilw-next {
+ display:block;margin:auto;width:68px;height:68px;padding:0;font-size:0;
+}
+.ilw #login .ilw-actions:after {
+ content:"";pointer-events:none;position:absolute;left:50%;top:50%;width:26px;height:26px;transform:translate(-50%,-50%);background:var(--text);
+ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 12h16m-7-7 7 7-7 7' stroke='black' fill='none' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.6'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+.ilw #login .ilw-actions:hover:after {background:var(--accent)}
+.ilw #login.ilw-sending #wp-submit,.ilw #login #wp-submit:active,.ilw #login .ilw-next:active {box-shadow:var(--well)}
+.ilw-back {cursor:pointer;color:var(--muted);border:0;background:none;position:absolute;inset-inline-start:0;top:11px;height:46px;padding:0 4px;font:inherit;font-size:13px}
+.ilw #login .notice,.ilw #login .message,.ilw #login #login_error {background:var(--raised);color:inherit;box-shadow:none;border-radius:10px;font-size:13px;padding:12px;margin:0 0 18px;overflow-wrap:anywhere}
+.ilw #login a,.ilw #login label {color:inherit}
+.ilw #nav,.ilw #backtoblog,.ilw .privacy-policy-page-link {margin:7px 0;padding:0;text-align:center;font-size:13px}
+.ilw #nav a,.ilw #backtoblog a,.ilw .privacy-policy-page-link a,.ilw .language-switcher {color:var(--muted)}
+.ilw #nav a:hover,.ilw #backtoblog a:hover,.ilw-back:hover {color:var(--text);text-decoration:underline}
+@keyframes ilw-scan {to{background-position:0 0}}
+@keyframes ilw-turn {to{transform:rotate(360deg)}}
+@keyframes ilw-arrive {from{opacity:0;transform:translateX(10px)}}
+@media (max-height:760px),(max-width:360px) {
+ .ilw #login {padding:12px 12px 20px;border-radius:40px}
+ .ilw-intro {padding:16px 12px 18px;border-radius:28px}
+ .ilw-disc {width:112px;margin:15px auto}
+ .ilw-intro {margin-bottom:20px}
+ .ilw-dots {margin:12px auto 16px}
+ .ilw #login .ilw-actions #wp-submit,.ilw #login .ilw-next {width:58px;height:58px}
+ body.login.ilw {padding-block:66px 10px}
+ .ilw-mode {top:-52px}
+}
+@media (prefers-reduced-motion:reduce) {
+ .ilw-sending .ilw-print {animation:none;background-position:0 0}
+ body.ilw,.ilw .ilw-orbit,.ilw #login .ilw-field,.ilw .ilw-actions:after,.ilw .ilw-dots i {animation:none!important;transition:none!important}
+}
+.ilw #login .ilw-field.ilw-waiting {visibility:hidden;position:absolute;inset:0 auto auto 0;width:80%;pointer-events:none}
+.ilw #login #lostpasswordform .submit,.ilw #login.ilw-flat .submit {margin-top:24px}
+.ilw #login.ilw-flat .ilw-field+.ilw-field {margin-top:14px}
+.ilw #login.ilw-flat #wp-submit {min-width:160px;min-height:52px}
+.ilw.ilw-still .ilw-orbit,.ilw.ilw-still .ilw-print {animation:none}
+.ilw.ilw-still .ilw-sending .ilw-print {background-position:0 0}
+.ilw-intro:not(:has(.ilw-disc)) h2 {margin-top:24px!important}
+.ilw #login .ilw-field .input:focus {outline:1px solid color-mix(in srgb,var(--accent) 65%,transparent);outline-offset:1px}
+.ilw #login .ilw-field:focus-within>.dashicons {color:var(--text)}
+.ilw #login .forgetmenot input {accent-color:var(--accent);border-radius:5px;border:1px solid var(--track);background:var(--surface)}
+.ilw #login .forgetmenot input:checked {background:#fff}
+.ilw #login .ilw-field .wp-hide-pw:focus-visible {outline:2px solid var(--accent)}
+@media(forced-colors:active) {
+ .ilw #login .ilw-actions #wp-submit,.ilw #login .ilw-next {border:1px solid;font-size:14px;width:auto;padding-inline:12px}
+ .ilw #login .ilw-actions:after {display:none}
+}
+body.login.ilw-grey {
+ --surface:#85888e;--raised:#96999e;--text:#101114;--muted:#191b20;
+ --light:#bec2c97a;--shade:#393d4580;--track:#53565c
+}
+.ilw #login {margin-block:auto}
+.ilw #login .ilw-foot {margin-top:22px;border-top:1px solid color-mix(in srgb,var(--muted) 15%,transparent);padding-top:12px;text-align:center}
+.ilw #login .ilw-foot :is(#nav,#backtoblog,.privacy-policy-page-link) {margin:0;padding:0;line-height:1.55}
+.ilw #login .ilw-foot a {display:inline-block;padding:4px 0;color:var(--muted);text-decoration:none;font-size:12px}
+.ilw #login .ilw-foot #nav a {color:var(--text);font-size:13px;font-weight:600}
+.ilw #login .ilw-foot a:hover {text-decoration:underline}
+.ilw .language-switcher {margin:24px auto 0;padding:0;position:relative;color:inherit}
+.ilw .language-switcher [hidden] {display:none!important}
+.ilw .ilw-picker {position:relative;color:var(--text)}
+.ilw .ilw-mode {position:absolute;top:-62px;right:0;z-index:6}
+.ilw .ilw-picker button {cursor:pointer;background:none;border:0;color:inherit;font:inherit;display:flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 12px;border-radius:32px}
+.ilw .ilw-picker .ilw-trigger,.ilw .ilw-menu {background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(20px);box-shadow:var(--lift);border:1px solid #ffffff26}
+.ilw .ilw-mode .ilw-trigger {width:44px;height:44px}
+.ilw .ilw-picker .ilw-trigger:hover,.ilw .ilw-picker .ilw-trigger[aria-expanded=true] {box-shadow:var(--well)}
+.ilw .ilw-menu {position:absolute;z-index:7;border-radius:23px;padding:10px;text-align:start}
+.ilw-mode .ilw-menu {top:calc(100% + 10px);right:0;width:min(254px,75vw)}
+.ilw-mode strong {display:block;margin:4px 10px 10px;font-size:13px}
+.ilw-options {display:flex;gap:3px}
+.ilw .ilw-options button {flex:1;flex-direction:column;font-size:12px;padding:10px 2px;border-radius:15px}
+.ilw-options svg {width:21px}
+.ilw .ilw-menu button:hover {background:#8882}
+.ilw .ilw-menu button[aria-pressed=true] {background:#ffb627;color:#161719}
+.ilw .ilw-lang .ilw-trigger {margin:auto;font-size:13px;font-weight:650;padding:0 15px}
+.ilw-lang .ilw-trigger:after {content:"";width:5px;height:5px;border-right:1.5px solid;border-bottom:1.5px solid;transform:rotate(45deg);margin-top:-3px}
+.ilw-lang .ilw-trigger[aria-expanded=true]:after {transform:rotate(225deg);margin-top:3px}
+.ilw-lang .ilt-flag {display:grid;place-items:center;overflow:hidden;border-radius:50%;width:21px;height:21px;flex:none;font-size:10px;background:var(--raised)}
+.ilw-lang .ilt-flag svg {display:block;width:100%}
+.ilw-lang .ilw-menu {bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);width:202px;max-height:45vh;overflow:auto}
+.ilw .ilw-lang .ilw-menu button {width:100%;justify-content:flex-start;font-size:14px}
+.ilw-lang [aria-current=true]:after {content:"✓";margin-inline-start:auto}
+@media(max-height:760px),(max-width:360px){.ilw .ilw-mode{top:-54px}}
+
+/* Wide screens: the greeting on the left, the form on the right. Narrow ones keep the column above. */
+@media (min-width:760px) {
+ body.login.ilw {padding:28px 24px 22px}
+ .ilw #login {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);width:min(100%,880px);min-height:500px;padding:16px;border-radius:48px}
+ .ilw #login>* {grid-column:2;margin-inline:clamp(28px,5vw,52px)}
+ .ilw #login>.ilw-intro {grid-column:1;grid-row:1;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0;padding:30px 24px;border-radius:36px}
+ .ilw #login>.ilw-main {grid-row:1;align-self:center;min-width:0;padding:64px 0 24px}
+ .ilw-intro :is(.ilw-tabs,.ilw-brand) {width:100%;margin:0}
+ .ilw-disc {width:184px;margin:34px auto 32px}
+ .ilw #login .ilw-intro h2 {font-size:30px}
+ .ilw #login .ilw-intro p {font-size:14px}
+ .ilw #login .ilw-foot {display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 20px;margin-top:30px;padding-top:14px}
+ .ilw .ilw-mode,.ilw #login .ilw-mode {top:26px;right:28px}
+ .ilw .language-switcher {margin-top:20px}
+}
+@media (min-width:760px) and (max-height:620px) {
+ .ilw #login {min-height:0;border-radius:40px}
+ .ilw #login>.ilw-intro {padding:18px 20px;border-radius:30px}
+ .ilw-disc {width:112px;margin:16px auto}
+ .ilw #login .ilw-intro h2 {font-size:24px}
+ .ilw-dots {margin-block:14px}
+ .ilw #login .ilw-foot {margin-top:16px}
+ .ilw #login>.ilw-main {padding-block:60px 8px}
+}
