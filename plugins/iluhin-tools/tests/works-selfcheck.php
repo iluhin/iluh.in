@@ -102,6 +102,14 @@ set_post_thumbnail( $id, $a );
 wp_update_post( array( 'ID' => $id, 'post_content' => '<img class="wp-image-' . $b . '" src="x.jpg">' ) );
 delete_post_meta( $id, ILUHIN_WORK_META );
 $check( 'gallery: uploads minus cover and pictures in the text', array( $c ) === iluhin_work_gallery( $id ) );
+$field = static function ( $value ) use ( $id ) {
+	$GLOBALS['post'] = get_post( $id ); // the edit screen sets it, the field reads the work from it
+	ob_start();
+	iluhin_work_gallery_field( $value );
+	return ob_get_clean();
+};
+$check( 'gallery field: nothing picked shows what the page takes', str_contains( $field( '' ), 'value="" data-auto="' . $c . '"' ) && str_contains( $field( '' ), 'id="iluhin-work-auto"' ) );
+$check( 'gallery field: picked pictures have no automatic note', str_contains( $field( (string) $b ), 'value="' . $b . '" data-auto=""' ) && ! str_contains( $field( (string) $b ), 'id="iluhin-work-auto"' ) );
 update_post_meta( $id, ILUHIN_WORK_META, array( 'gallery' => $b . ',' . $a ) );
 $check( 'gallery: picked order, cover dropped', array( $b ) === iluhin_work_gallery( $id ) );
 

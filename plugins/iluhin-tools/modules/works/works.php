@@ -303,13 +303,17 @@ function iluhin_work_zip_field( $post_id ) {
 	<?php
 }
 
-/** Picture picker for the gallery: ids in a hidden input, thumbnails below, the media library to choose. */
+/** Picture picker for the gallery: ids in a hidden input, thumbnails below, the media library to choose. With nothing picked it shows what the page takes by itself. */
 function iluhin_work_gallery_field( $value ) {
 	wp_enqueue_media();
-	$ids = array_filter( array_map( 'absint', explode( ',', $value ) ) );
-	echo '<input type="hidden" id="iluhin-work-gallery" name="iluhin_work[gallery]" value="' . esc_attr( implode( ',', $ids ) ) . '">';
+	$ids  = array_filter( array_map( 'absint', explode( ',', $value ) ) );
+	$auto = ! $ids && function_exists( 'iluhin_work_gallery' ) ? iluhin_work_gallery( get_the_ID() ) : array();
+	echo '<input type="hidden" id="iluhin-work-gallery" name="iluhin_work[gallery]" value="' . esc_attr( implode( ',', $ids ) ) . '" data-auto="' . esc_attr( implode( ',', $auto ) ) . '">';
+	if ( $auto ) {
+		echo '<span id="iluhin-work-auto" style="display:block;margin-bottom:6px">Страница сама берёт эти картинки: они загружены в эту работу. Чтобы изменить состав или порядок, нажмите «Выбрать фото».</span>';
+	}
 	echo '<span id="iluhin-work-shots" style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px">';
-	foreach ( $ids as $id ) {
+	foreach ( $ids ? $ids : $auto as $id ) {
 		echo wp_get_attachment_image( $id, 'thumbnail', false, array( 'style' => 'width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:3px' ) );
 	}
 	echo '</span><span style="display:flex;gap:6px;margin-top:6px"><button type="button" class="button" id="iluhin-work-pick">Выбрать фото</button>';
@@ -325,13 +329,18 @@ function iluhin_work_gallery_field( $value ) {
 			frame.off( 'open select' );
 			frame.on( 'open', () => {
 				const sel = frame.state().get( 'selection' );
-				sel.reset( input.value ? input.value.split( ',' ).map( ( id ) => wp.media.attachment( id ) ) : [] );
+				const ids = input.value || input.dataset.auto;
+				sel.reset( ids ? ids.split( ',' ).map( ( id ) => wp.media.attachment( id ) ) : [] );
+				// a picture the library has not loaded yet has no sizes to draw its thumbnail from
+				sel.each( ( a ) => a.fetch() );
+				frame.content.mode( 'browse' );
 			} );
 			frame.on( 'select', () => {
 				const picked = frame.state().get( 'selection' ).toJSON();
 				input.value = picked.map( ( a ) => a.id ).join( ',' );
 				shots.replaceChildren( ...picked.map( ( a ) => Object.assign( document.createElement( 'img' ), { src: ( a.sizes.thumbnail || a.sizes.full ).url, alt: '', style: 'width:100%;aspect-ratio:1;object-fit:cover;border-radius:3px' } ) ) );
 				clear.hidden = ! picked.length;
+				document.getElementById( 'iluhin-work-auto' )?.remove();
 			} );
 			frame.open();
 		} );
