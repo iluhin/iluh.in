@@ -21,6 +21,22 @@ $check = function ( $name, $ok ) use ( &$fails ) {
 $check( 'clean: kind keeps a known kind', 'app' === iluhin_work_clean( 'kind', 'app' ) );
 $check( 'clean: kind drops anything else', '' === iluhin_work_clean( 'kind', 'evil' ) );
 $check( 'clean: gallery keeps unique ids', '5,7' === iluhin_work_clean( 'gallery', '5, 7,x,5,0' ) );
+foreach ( array(
+	array( 'gplay', ' com.iluhin.hexagon ', 'https://play.google.com/store/apps/details?id=com.iluhin.hexagon' ),
+	array( 'gplay', 'https://play.google.com/store/apps/details?hl=ru&id=com.iluhin.hexagon&gl=RU', 'https://play.google.com/store/apps/details?id=com.iluhin.hexagon' ),
+	array( 'gplay', 'https://evil.ru/?id=com.a.b', '' ),
+	array( 'gplay', 'com.a.b" onclick="x', '' ),
+	array( 'appstore', '535886823', 'https://apps.apple.com/app/id535886823' ),
+	array( 'appstore', 'id535886823', 'https://apps.apple.com/app/id535886823' ),
+	array( 'appstore', 'https://apps.apple.com/ru/app/google-chrome/id535886823?l=ru', 'https://apps.apple.com/app/id535886823' ),
+	array( 'appstore', 'chrome', '' ),
+	array( 'huawei', 'C100315379', 'https://appgallery.huawei.com/app/C100315379' ),
+	array( 'huawei', '100315379', 'https://appgallery.huawei.com/app/C100315379' ),
+	array( 'huawei', 'https://appgallery.huawei.com/#/app/C100315379', 'https://appgallery.huawei.com/app/C100315379' ),
+	array( 'huawei', '', '' ),
+) as list( $store, $typed, $url ) ) {
+	$check( "store: $store '$typed'", $url === iluhin_work_clean( $store, $typed ) && $url === iluhin_work_clean( $store, $url ) );
+}
 $check( 'clean: url drops javascript:', '' === iluhin_work_clean( 'url', 'javascript:alert(1)' ) );
 $check( 'clean: text strips tags', 'hi' === iluhin_work_clean( 'text', '<b>hi</b>' ) );
 // archive copies: a Wayback link keeps its date and address, opens without the toolbar
@@ -81,7 +97,7 @@ update_post_meta( $id, ILUHIN_WORK_META, array( 'release' => '12.05.2026', 'clie
 $info = iluhin_work_info_html( $id );
 $check( 'soft: exactly the five details are rows', 5 === substr_count( $info, '<dt>' ) && str_contains( $info, 'Android, веб' ) && ! str_contains( $info, '45 МБ' ) );
 $check( 'soft: a retired link is no longer shown', array() === iluhin_work_links( $id ) );
-$check( 'soft: editor fields', array( 'release', 'client', 'soft', 'topic', 'platforms', 'link', 'gplay', 'appstore', 'gallery' ) === array_keys( iluhin_field_labels( iluhin_work_fields(), array( 'app' ) ) ) );
+$check( 'soft: editor fields', array( 'release', 'client', 'soft', 'topic', 'platforms', 'link', 'gplay', 'appstore', 'huawei', 'gallery' ) === array_keys( iluhin_field_labels( iluhin_work_fields(), array( 'app' ) ) ) );
 $check( 'checks: ticked and typed options join, each once', 'Android, Веб, Tizen, webOS' === iluhin_field_checks_join( array( 'Android', 'Веб', ' Tizen, webOS,Android ', array( 'x' ) ) ) );
 $check( 'checks: nothing ticked is empty', '' === iluhin_field_checks_join( array( '' ) ) );
 ob_start();

@@ -14,6 +14,32 @@
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Official stores: the shape of an app's ID and the address of its page. The editor takes and shows the ID,
+ * the full address is what is stored.
+ */
+function iluhin_stores() {
+	return array(
+		'gplay'    => array( '[a-z]\w*(?:\.\w+)+', 'https://play.google.com/store/apps/details?id=%s' ),
+		'appstore' => array( '\d{6,}', 'https://apps.apple.com/app/id%s' ),
+		'huawei'   => array( 'C\d{6,}', 'https://appgallery.huawei.com/app/%s' ),
+	);
+}
+
+/** ID of an app from what was typed: the ID itself or a link to its page in that store; '' for anything else. */
+function iluhin_store_id( $store, $value ) {
+	$value = trim( $value );
+	list( $id, $page ) = iluhin_stores()[ $store ];
+	$host  = preg_quote( wp_parse_url( $page, PHP_URL_HOST ), '~' );
+	$mark  = array( 'gplay' => '[?&]id=', 'appstore' => '/id', 'huawei' => '/app/' )[ $store ];
+	if ( preg_match( '~^(?:https?://)?' . $host . '(?=/).*?' . $mark . '(' . $id . ')(?![\w.])~i', $value, $m ) ) {
+		return $m[1];
+	}
+	// "id123" and a bare number are what people copy for the App Store and AppGallery
+	$short = 'appstore' === $store ? preg_replace( '~^id~i', '', $value ) : ( 'huawei' === $store ? 'C' . ltrim( $value, 'CcСс' ) : $value );
+	return preg_match( '~^' . $id . '$~iD', $short ) ? $short : '';
+}
+
 /** A posted detail value made safe for its input type. */
 function iluhin_work_clean( $type, $value ) {
 	switch ( $type ) {
@@ -28,6 +54,11 @@ function iluhin_work_clean( $type, $value ) {
 			$value = esc_url_raw( trim( $value ), array( 'http', 'https' ) );
 			$snap  = iluhin_wayback_parse( $value );
 			return $snap ? 'https://web.archive.org/web/' . $snap['ts'] . '/' . $snap['url'] : $value;
+		case 'gplay':
+		case 'appstore':
+		case 'huawei':
+			$id = iluhin_store_id( $type, $value );
+			return '' === $id ? '' : sprintf( iluhin_stores()[ $type ][1], $id );
 		case 'gallery':
 			return implode( ',', array_unique( array_filter( array_map( 'absint', explode( ',', $value ) ) ) ) );
 		default:

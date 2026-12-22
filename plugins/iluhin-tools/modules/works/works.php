@@ -4,7 +4,7 @@
  * "О работе" details (release, plan, client, state, link), edited in a box next to the editor.
  * Names match the previous theme, so old works and their /portfolio/ addresses stay as they are.
  *
- * Version: 1.4
+ * Version: 1.5
  *
  * @package   IluhinTools
  * @copyright 2026 Ilya Anisimov. All rights reserved.
@@ -71,7 +71,7 @@ require_once __DIR__ . '/archive-zip.php';
  */
 function iluhin_work_fields() {
 	// placeholders say "например" so an empty field is never mistaken for a filled one
-	// software shows only release, client, kind, genre, platforms, its site, two stores and screens; its former fields are retired (see fields.php)
+	// software shows only release, client, kind, genre, platforms, its site, three stores and screens; its former fields are retired (see fields.php)
 	return array(
 		'kind'      => array( 'label' => 'Тип работы', 'type' => 'kind', 'in' => 'site photo repair other' ),
 		'release'   => array( 'label' => 'Релиз', 'ph' => 'например: март 2016', 'type' => 'text', 'in' => 'all', 'as' => array( 'photo' => 'Дата съёмки', 'repair' => 'Дата' ) ),
@@ -102,10 +102,10 @@ function iluhin_work_fields() {
 		'link'      => array( 'label' => 'Ссылка', 'ph' => 'https://', 'type' => 'url', 'in' => 'site app other', 'as' => array( 'app' => 'Сайт приложения или игры' ) ),
 		'download'  => array( 'label' => 'Скачать файл', 'ph' => 'https://…/app.apk', 'type' => 'url', 'in' => '' ),
 		'hash'      => array( 'label' => 'Хэш файла', 'ph' => 'SHA-256, SHA-1 или MD5', 'type' => 'text', 'in' => '' ),
-		'gplay'     => array( 'label' => 'Установить на Android (Google Play)', 'ph' => 'https://play.google.com/store/apps/…', 'type' => 'url', 'in' => 'app' ),
-		'appstore'  => array( 'label' => 'Установить на iPhone (App Store)', 'ph' => 'https://apps.apple.com/…', 'type' => 'url', 'in' => 'app' ),
+		'gplay'     => array( 'label' => 'Google Play: ID приложения', 'ph' => 'например: com.example.app', 'type' => 'gplay', 'in' => 'app' ),
+		'appstore'  => array( 'label' => 'App Store: ID приложения', 'ph' => 'например: 1234567890', 'type' => 'appstore', 'in' => 'app' ),
+		'huawei'    => array( 'label' => 'AppGallery: ID приложения', 'ph' => 'например: C100315379', 'type' => 'huawei', 'in' => 'app' ),
 		'rustore'   => array( 'label' => 'RuStore', 'ph' => 'https://www.rustore.ru/…', 'type' => 'url', 'in' => '' ),
-		'huawei'    => array( 'label' => 'AppGallery', 'ph' => 'https://appgallery.huawei.com/…', 'type' => 'url', 'in' => '' ),
 		'msstore'   => array( 'label' => 'Microsoft Store', 'ph' => 'https://apps.microsoft.com/…', 'type' => 'url', 'in' => '' ),
 		'steam'     => array( 'label' => 'Steam', 'ph' => 'https://store.steampowered.com/…', 'type' => 'url', 'in' => '' ),
 		'itch'      => array( 'label' => 'itch.io', 'ph' => 'https://….itch.io/…', 'type' => 'url', 'in' => '' ),
@@ -179,6 +179,9 @@ add_action(
 
 function iluhin_work_box( $post ) {
 	$meta = iluhin_work_meta( $post->ID );
+	foreach ( array_keys( iluhin_stores() ) as $store ) {
+		$meta[ $store ] = iluhin_store_id( $store, $meta[ $store ] );
+	}
 	wp_nonce_field( 'iluhin_work_save', 'iluhin_work_nonce' );
 	echo '<div id="iluhin-work-box">';
 	echo '<p style="margin-top:0;color:#646970">Показываются на странице работы и во всплывающей карточке. Пустые строки скрыты. Поля меняются по отмеченной категории.</p>';
