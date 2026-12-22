@@ -1142,13 +1142,13 @@ html[data-bg="rays"] .ambient::before { width: 220vmax; height: 220vmax; left: c
 .wbody--story .wstack { padding-top: 0; border: 0; }
 .wbody--story .wbar__acts { grid-column: auto; grid-row: auto; flex-direction: column; }
 .wbody--story .wbar__acts .btn { justify-content: center; }
-/* software has many facts and stores: the buttons get their own rows, next to a story they come first, two in a line */
+/* software has many facts and stores: the buttons get their own rows, next to a story they come first, as many in a line as fit */
 @media (min-width: 901px) {
   .wpage--app .wbody:not(.wbody--story) .wbar { grid-template-columns: 1fr; }
   .wpage--app .wbody:not(.wbody--story) .wbar__acts { grid-column: 1; grid-row: auto; justify-content: flex-start; }
-  .wpage--app .wbody--story .wbar__acts { order: -1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .wpage--app .wbody--story .wbar__acts .btn { padding-inline: 10px; }
-  .wpage--app .wbody--story .wbar__acts .btn--acc { grid-column: 1 / -1; }
+  .wpage--app .wbody--story .wbar__acts { order: -1; flex-direction: row; gap: 8px; }
+  .wpage--app .wbody--story .wbar__acts .btn { flex: 1 1 auto; padding-inline: 10px; }
+  .wpage--app .wbody--story .wbar__acts .btn--acc { flex-basis: 100%; }
 }
 .wsec { display: flex; align-items: baseline; gap: 12px; margin-bottom: 22px; font-size: clamp(26px, 3vw, 36px); line-height: 1.1; font-weight: 600; }
 .wsec small { font: 500 15px Oswald, sans-serif; letter-spacing: .08em; color: var(--dim); }
