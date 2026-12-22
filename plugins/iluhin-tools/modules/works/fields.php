@@ -5,7 +5,8 @@
  * the fields of the ticked categories at once. Shared by works ("О работе") and posts ("О записи").
  *
  * A field: array( label, ph (placeholder), type (text, textarea, url or a box's own), in (groups),
- * as (labels by group, optional), list (suggestions, optional) ).
+ * as (labels by group, optional), list (suggestions, optional), checks (true: the list is ticked, several at once;
+ * stored as "a, b") ). A field with an empty "in" is retired: never shown, but its old value survives saving.
  *
  * @package   IluhinTools
  * @copyright 2026 Ilya Anisimov. All rights reserved.
@@ -92,11 +93,19 @@ function iluhin_field_values( $post_id, $meta_key, $fields ) {
 	return $out;
 }
 
+/** Ticked options and the typed ones ("a, b") as one string, each once. */
+function iluhin_field_checks_join( $values ) {
+	return implode( ', ', array_unique( array_filter( array_map( 'trim', explode( ',', implode( ',', array_filter( (array) $values, 'is_string' ) ) ) ), 'strlen' ) ) );
+}
+
 /** Saves the posted $name[] values of $fields into $meta_key, or removes it when all are empty. */
 function iluhin_field_save( $post_id, $name, $meta_key, $fields ) {
 	$in  = isset( $_POST[ $name ] ) && is_array( $_POST[ $name ] ) ? wp_unslash( $_POST[ $name ] ) : array(); // phpcs:ignore WordPress.Security -- the caller checked the nonce; sanitized per key below
 	$out = array();
 	foreach ( $fields as $key => $field ) {
+		if ( ! empty( $field['checks'] ) && isset( $in[ $key ] ) ) {
+			$in[ $key ] = iluhin_field_checks_join( $in[ $key ] );
+		}
 		$out[ $key ] = iluhin_work_clean( $field['type'], isset( $in[ $key ] ) && is_string( $in[ $key ] ) ? $in[ $key ] : '' );
 	}
 	if ( array_filter( $out, 'strlen' ) ) {
@@ -107,21 +116,49 @@ function iluhin_field_save( $post_id, $name, $meta_key, $fields ) {
 }
 
 /**
- * Prints the fields, each in a <p> that knows its groups and labels. $own( $key, $field, $value ) prints the
+ * A list to tick, folded under its current choice. A stored value the list lacks is offered too, and the
+ * last input takes options of one's own.
+ */
+function iluhin_field_checks( $id, $name, $options, $value ) {
+	$fold   = static function ( $v ) {
+		return mb_strtolower( $v );
+	};
+	$picked = array_filter( array_map( 'trim', explode( ',', $value ) ), 'strlen' );
+	$on     = array_map( $fold, $picked );
+	$known  = array_map( $fold, $options );
+	foreach ( $picked as $own ) {
+		if ( ! in_array( $fold( $own ), $known, true ) ) {
+			$options[] = $own;
+		}
+	}
+	printf( '<details class="iluhin-checks" style="border:1px solid #8c8f94;border-radius:4px;background:#fff"><summary style="padding:8px 10px;cursor:pointer" id="%s">%s</summary>', esc_attr( $id ), esc_html( $picked ? implode( ', ', $picked ) : 'Выбрать' ) );
+	echo '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px 12px;padding:10px;border-top:1px solid #dcdcde">';
+	foreach ( $options as $option ) {
+		printf( '<label><input type="checkbox" name="%s[]" value="%s"%s> %s</label>', esc_attr( $name ), esc_attr( $option ), checked( in_array( $fold( $option ), $on, true ), true, false ), esc_html( $option ) );
+	}
+	printf( '<input type="text" name="%s[]" placeholder="Свой вариант" aria-label="Свой вариант" style="grid-column:1/-1"></div></details>', esc_attr( $name ) );
+}
+
+/**
+ * Prints the fields, each in a row that knows its groups and labels. $own( $key, $field, $value ) prints the
  * input of a type this file does not know (and returns true), else a plain input is printed.
  */
 function iluhin_field_rows( $fields, $values, $name, $own = null ) {
 	$lists = '';
 	foreach ( $fields as $key => $field ) {
-		$id = $name . '-' . $key;
+		$id  = $name . '-' . $key;
+		$tag = empty( $field['checks'] ) ? 'p' : 'div'; // a <p> cannot hold the folded list
 		printf(
-			'<p data-in="%s" data-as="%s"><label for="%s" style="display:block;font-weight:600;margin-bottom:4px">%s</label>',
+			'<%s data-in="%s" data-as="%s"' . ( 'div' === $tag ? ' style="margin:1em 0"' : '' ) . '><label for="%s" style="display:block;font-weight:600;margin-bottom:4px">%s</label>',
+			$tag, // phpcs:ignore WordPress.Security.EscapeOutput -- one of two literals
 			esc_attr( $field['in'] ),
 			esc_attr( wp_json_encode( isset( $field['as'] ) ? $field['as'] : new stdClass() ) ),
 			esc_attr( $id ),
 			esc_html( $field['label'] )
 		);
-		if ( ! $own || ! $own( $key, $field, $values[ $key ] ) ) {
+		if ( 'div' === $tag ) {
+			iluhin_field_checks( $id, $name . '[' . $key . ']', $field['list'], $values[ $key ] );
+		} elseif ( ! $own || ! $own( $key, $field, $values[ $key ] ) ) {
 			$attrs = sprintf( 'class="widefat" id="%1$s" name="%2$s[%3$s]" placeholder="%4$s"', esc_attr( $id ), esc_attr( $name ), esc_attr( $key ), esc_attr( isset( $field['ph'] ) ? $field['ph'] : '' ) );
 			if ( 'textarea' === $field['type'] ) {
 				echo '<textarea ' . $attrs . ' rows="3">' . esc_textarea( $values[ $key ] ) . '</textarea>'; // phpcs:ignore WordPress.Security.EscapeOutput -- built from escaped parts
@@ -133,7 +170,7 @@ function iluhin_field_rows( $fields, $values, $name, $own = null ) {
 				$lists .= '<datalist id="' . esc_attr( $id . '-list' ) . '"><option value="' . implode( '"><option value="', array_map( 'esc_attr', $field['list'] ) ) . '"></datalist>';
 			}
 		}
-		echo '</p>';
+		echo '</' . $tag . '>'; // phpcs:ignore WordPress.Security.EscapeOutput -- one of two literals
 	}
 	echo $lists; // phpcs:ignore WordPress.Security.EscapeOutput -- built from escaped parts
 }
@@ -183,7 +220,7 @@ function iluhin_field_toggle( $box_id, $taxonomy, $rest_base, $rules, $extra = '
 			const key = groups.join( ' ' );
 			if ( key === last ) return;
 			last = key;
-			box.querySelectorAll( 'p[data-in]' ).forEach( ( row ) => {
+			box.querySelectorAll( '[data-in]' ).forEach( ( row ) => {
 				const inn = row.dataset.in.split( ' ' );
 				row.hidden = ! inn.includes( 'all' ) && ! inn.some( ( g ) => groups.includes( g ) );
 				const as = JSON.parse( row.dataset.as || '{}' ), label = row.querySelector( 'label' );
@@ -196,6 +233,11 @@ function iluhin_field_toggle( $box_id, $taxonomy, $rest_base, $rules, $extra = '
 		const start = () => {
 			apply();
 			box.addEventListener( 'change', apply );
+			// a folded list names its choice in its title
+			box.querySelectorAll( '.iluhin-checks' ).forEach( ( d ) => d.addEventListener( 'input', () => {
+				const all = [ ...d.querySelectorAll( 'input' ) ].filter( ( i ) => 'text' === i.type || i.checked ).map( ( i ) => i.value.trim() ).filter( Boolean );
+				d.querySelector( 'summary' ).textContent = all.join( ', ' ) || 'Выбрать';
+			} ) );
 			document.addEventListener( 'change', ( e ) => e.target.closest?.( '[id$="checklist"]' ) && apply() );
 			window.wp?.data?.subscribe?.( apply );
 		};

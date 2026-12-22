@@ -44,7 +44,7 @@ $check( 'group: unknown is other', 'other' === iluhin_field_group( 'Прочее
 $f = iluhin_work_fields();
 $check( 'field: tariff only for sites', iluhin_field_in( $f['tariff'], array( 'site' ) ) && ! iluhin_field_in( $f['tariff'], array( 'photo', 'other' ) ) );
 $check( 'field: release is "Дата съёмки" for photo', 'Дата съёмки' === iluhin_field_label( $f['release'], array( 'photo' ) ) && 'Релиз' === iluhin_field_label( $f['release'], array( 'site' ) ) );
-$check( 'field: two categories join their fields', isset( iluhin_field_labels( $f, array( 'photo', 'app' ) )['gear'], iluhin_field_labels( $f, array( 'photo', 'app' ) )['gplay'] ) );
+$check( 'field: two categories join their fields', isset( iluhin_field_labels( $f, array( 'photo', 'app' ) )['gear'], iluhin_field_labels( $f, array( 'photo', 'app' ) )['platforms'] ) );
 $check( 'clean: textarea keeps lines, drops tags', "a\nb" === iluhin_work_clean( 'textarea', "a\n<b>b</b>" ) );
 $check( 'host: drv.tw copy shows the real site', 'vectorpk.ru' === iluhin_work_site_host( 'https://iluhin-site-archive-lnk.on.drv.tw/sites/vectorpk.ru' ) );
 $check( 'host: www dropped', 'x.ru' === iluhin_work_site_host( 'https://www.x.ru/a' ) );
@@ -75,16 +75,23 @@ $check( 'kind: the picked one wins', 'photo' === iluhin_work_kind( $id ) );
 update_post_meta( $id, ILUHIN_WORK_META, array( 'kind' => 'evil' ) );
 $check( 'kind: a stored unknown falls back', 'app' === iluhin_work_kind( $id ) );
 
-// software: its fields show, the hash names its algorithm, the file and the repository on one host both stay
+// software: five details, three of them ticked; the retired ones are kept but not shown
 $repo = 'https://github.com/a/b';
-$file = $repo . '/releases/download/v1/b.apk';
-update_post_meta( $id, ILUHIN_WORK_META, array( 'soft' => 'Игра', 'size' => '45 МБ', 'updated' => '12.05.2026', 'hash' => str_repeat( 'ab', 32 ), 'github' => $repo, 'download' => $file, 'steam' => 'https://store.steampowered.com/app/1' ) );
+update_post_meta( $id, ILUHIN_WORK_META, array( 'release' => '12.05.2026', 'client' => 'ООО', 'soft' => 'Игра', 'topic' => 'Стратегия, Своё', 'platforms' => 'Android, веб', 'size' => '45 МБ', 'github' => $repo ) );
 $info = iluhin_work_info_html( $id );
-$check( 'soft: kind, weight and date are rows', str_contains( $info, 'Игра' ) && str_contains( $info, '45 МБ' ) && str_contains( $info, "12\u{00A0}мая\u{00A0}2026" ) );
-$check( 'soft: hash row is SHA-256', str_contains( $info, '<dt>SHA-256</dt><dd class="whash">' ) );
-$check( 'soft: hash of an unknown length', 'Хэш файла' === iluhin_work_hash_name( 'abc' ) && 'MD5' === iluhin_work_hash_name( md5( '' ) ) );
-$check( 'soft: file, store and repository links', array( $file, 'https://store.steampowered.com/app/1', $repo ) === iluhin_work_links( $id ) );
-$check( 'soft: store labels', array( 'Steam', 'GitHub' ) === array( iluhin_work_link_label( 'https://store.steampowered.com/app/1', 'app' ), iluhin_work_link_label( $repo, 'app' ) ) );
+$check( 'soft: exactly the five details are rows', 5 === substr_count( $info, '<dt>' ) && str_contains( $info, 'Android, веб' ) && ! str_contains( $info, '45 МБ' ) );
+$check( 'soft: links saved earlier keep their buttons', array( $repo ) === iluhin_work_links( $id ) );
+$check( 'soft: editor fields', array( 'release', 'client', 'soft', 'topic', 'platforms', 'gallery' ) === array_keys( iluhin_field_labels( iluhin_work_fields(), array( 'app' ) ) ) );
+$check( 'checks: ticked and typed options join, each once', 'Android, Веб, Tizen, webOS' === iluhin_field_checks_join( array( 'Android', 'Веб', ' Tizen, webOS,Android ', array( 'x' ) ) ) );
+$check( 'checks: nothing ticked is empty', '' === iluhin_field_checks_join( array( '' ) ) );
+ob_start();
+iluhin_field_checks( 'x', 'w[p]', array( 'Android', 'Веб' ), 'веб, <b>Своё' );
+$html = ob_get_clean();
+$check( 'checks: stored values are ticked in any case, own ones kept and escaped', 2 === substr_count( $html, "checked='checked'" ) && 3 === substr_count( $html, 'type="checkbox"' ) && ! str_contains( $html, '<b>' ) );
+$_POST['iluhin_work'] = array( 'topic' => array( 'Стратегия', '' ), 'size' => '45 МБ' );
+iluhin_field_save( $id, 'iluhin_work', ILUHIN_WORK_META, iluhin_work_fields() );
+$check( 'checks: saved as one string, a retired value survives', array( 'Стратегия', '45 МБ' ) === array( iluhin_work_meta( $id )['topic'], iluhin_work_meta( $id )['size'] ) );
+unset( $_POST['iluhin_work'] );
 delete_option( 'iluhin_work_soft_v1' );
 iluhin_add_soft_category();
 $soft = get_term_by( 'slug', 'soft', 'portfolio_categories' );
