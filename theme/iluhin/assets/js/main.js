@@ -352,7 +352,7 @@
       at = (i + list.length) % list.length;
       const card = list[at], tpl = card.querySelector("template.work__more"), go = card.querySelector("h4 a");
       const img = card.querySelector(".work__open img"), pic = img ? img.cloneNode() : card.querySelector(".work__blank")?.cloneNode(true);
-      if (img) Object.assign(pic, { loading: "eager", alt: "", sizes: "(max-width: 640px) 100vw, 720px" });
+      if (img) Object.assign(pic, { loading: "eager", alt: "", sizes: "(max-width: 1000px) 100vw, 1000px" });
       q(".wdlg__pic").replaceChildren(...(pic ? [pic] : []));
       q(".wdlg__cat").textContent = card.querySelector(".work__cat")?.textContent || "";
       q(".wdlg__title").textContent = go.textContent;
@@ -371,6 +371,8 @@
       }
       // photo reports: thumbnails on the picture switch between the shots
       const shots = JSON.parse(tpl.dataset.photos || "[]"), thumbs = q(".wdlg__thumbs");
+      const paint = ([big, small]) => q(".wdlg__pic").replaceChildren(...[["wdlg__bg", small || big], ["", big]].map(([className, src]) => Object.assign(document.createElement("img"), { className, src, alt: "" })));
+      if (shots.length > 1) paint(shots[0]);
       thumbs.hidden = shots.length < 2;
       wdlg.classList.toggle("is-photos", shots.length > 1);
       thumbs.replaceChildren(...shots.map(([big, small], n) => {
@@ -380,7 +382,7 @@
         if (!n) b.setAttribute("aria-current", "true");
         b.append(Object.assign(document.createElement("img"), { src: small || big, alt: "", loading: "lazy" }));
         b.addEventListener("click", () => {
-          q(".wdlg__pic").replaceChildren(Object.assign(document.createElement("img"), { src: big, alt: "" }));
+          paint([big, small]);
           thumbs.querySelectorAll("button").forEach((x) => x.toggleAttribute("aria-current", x === b));
         });
         return b;
