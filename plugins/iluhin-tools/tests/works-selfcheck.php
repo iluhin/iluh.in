@@ -38,6 +38,7 @@ $check( 'archive: empty is null', null === iluhin_work_archive( '' ) );
 $rules = iluhin_work_rules();
 $check( 'group: Cyrillic category name', 'photo' === iluhin_field_group( 'Фото', 'photo', $rules ) );
 $check( 'group: encoded Cyrillic slug', 'app' === iluhin_field_group( 'X', '%d0%bf%d1%80%d0%b8%d0%bb%d0%be%d0%b6%d0%b5%d0%bd%d0%b8%d0%b5', $rules ) );
+$check( 'group: software and games', array( 'app', 'app', 'app' ) === array( iluhin_field_group( 'Софт', 'soft', $rules ), iluhin_field_group( 'Игры', 'x', $rules ), iluhin_field_group( 'Программы', 'x', $rules ) ) );
 $check( 'group: repair', 'repair' === iluhin_field_group( 'Ремонт', 'repair', $rules ) );
 $check( 'group: unknown is other', 'other' === iluhin_field_group( 'Прочее', 'other', $rules ) );
 $f = iluhin_work_fields();
@@ -73,6 +74,25 @@ update_post_meta( $id, ILUHIN_WORK_META, array( 'kind' => 'photo' ) );
 $check( 'kind: the picked one wins', 'photo' === iluhin_work_kind( $id ) );
 update_post_meta( $id, ILUHIN_WORK_META, array( 'kind' => 'evil' ) );
 $check( 'kind: a stored unknown falls back', 'app' === iluhin_work_kind( $id ) );
+
+// software: its fields show, the hash names its algorithm, the file and the repository on one host both stay
+$repo = 'https://github.com/a/b';
+$file = $repo . '/releases/download/v1/b.apk';
+update_post_meta( $id, ILUHIN_WORK_META, array( 'soft' => 'Игра', 'size' => '45 МБ', 'updated' => '12.05.2026', 'hash' => str_repeat( 'ab', 32 ), 'github' => $repo, 'download' => $file, 'steam' => 'https://store.steampowered.com/app/1' ) );
+$info = iluhin_work_info_html( $id );
+$check( 'soft: kind, weight and date are rows', str_contains( $info, 'Игра' ) && str_contains( $info, '45 МБ' ) && str_contains( $info, "12\u{00A0}мая\u{00A0}2026" ) );
+$check( 'soft: hash row is SHA-256', str_contains( $info, '<dt>SHA-256</dt><dd class="whash">' ) );
+$check( 'soft: hash of an unknown length', 'Хэш файла' === iluhin_work_hash_name( 'abc' ) && 'MD5' === iluhin_work_hash_name( md5( '' ) ) );
+$check( 'soft: file, store and repository links', array( $file, 'https://store.steampowered.com/app/1', $repo ) === iluhin_work_links( $id ) );
+$check( 'soft: store labels', array( 'Steam', 'GitHub' ) === array( iluhin_work_link_label( 'https://store.steampowered.com/app/1', 'app' ), iluhin_work_link_label( $repo, 'app' ) ) );
+delete_option( 'iluhin_work_soft_v1' );
+iluhin_add_soft_category();
+$soft = get_term_by( 'slug', 'soft', 'portfolio_categories' );
+$check( 'soft: the category is added', $soft && 'Софт' === $soft->name );
+wp_delete_term( $soft->term_id, 'portfolio_categories' );
+iluhin_add_soft_category();
+$check( 'soft: a deleted category stays deleted', ! term_exists( 'soft', 'portfolio_categories' ) );
+delete_option( 'iluhin_work_soft_v1' );
 
 // gallery: picked ids without the cover; else uploads the text does not show
 $a = wp_insert_attachment( array( 'post_mime_type' => 'image/jpeg', 'post_title' => 'a', 'post_status' => 'inherit' ), 'selfcheck-a.jpg', $id );

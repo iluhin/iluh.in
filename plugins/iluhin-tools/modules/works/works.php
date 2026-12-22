@@ -82,14 +82,31 @@ function iluhin_work_fields() {
 		'fix'       => array( 'label' => 'Что сделано', 'ph' => 'например: замена разъёма зарядки', 'type' => 'text', 'in' => 'repair' ),
 		'term'      => array( 'label' => 'Срок', 'ph' => 'например: 1 день', 'type' => 'text', 'in' => 'repair' ),
 		'warranty'  => array( 'label' => 'Гарантия', 'ph' => 'например: 3 месяца', 'type' => 'text', 'in' => 'repair' ),
-		'platforms' => array( 'label' => 'Платформы', 'ph' => 'например: iOS, Android', 'type' => 'text', 'in' => 'app' ),
+		'soft'      => array( 'label' => 'Вид софта', 'ph' => 'например: Игра', 'type' => 'text', 'in' => 'app', 'list' => array( 'Игра', 'Приложение', 'Программа', 'Утилита', 'Плагин', 'Расширение браузера', 'Бот', 'Скрипт' ) ),
+		'topic'     => array( 'label' => 'Жанр или раздел', 'ph' => 'например: головоломка, финансы', 'type' => 'text', 'in' => 'app' ),
+		'platforms' => array( 'label' => 'Платформы', 'ph' => 'например: iOS, Android, Windows', 'type' => 'text', 'in' => 'app' ),
+		'needs'     => array( 'label' => 'Требования', 'ph' => 'например: Android 8.0 и новее', 'type' => 'text', 'in' => 'app' ),
 		'version'   => array( 'label' => 'Версия', 'ph' => 'например: 2.4', 'type' => 'text', 'in' => 'app' ),
+		'updated'   => array( 'label' => 'Обновлено', 'ph' => 'например: 12.05.2026', 'type' => 'text', 'in' => 'app' ),
+		'size'      => array( 'label' => 'Вес', 'ph' => 'например: 45 МБ', 'type' => 'text', 'in' => 'app' ),
+		'langs'     => array( 'label' => 'Языки', 'ph' => 'например: русский, английский', 'type' => 'text', 'in' => 'app' ),
+		'price'     => array( 'label' => 'Цена', 'ph' => 'например: Бесплатно', 'type' => 'text', 'in' => 'app', 'list' => array( 'Бесплатно', 'Бесплатно, есть покупки', 'Платно', 'По подписке' ) ),
+		'license'   => array( 'label' => 'Лицензия', 'ph' => 'например: MIT', 'type' => 'text', 'in' => 'app', 'list' => array( 'Проприетарная', 'MIT', 'GPL-3.0', 'Apache-2.0' ) ),
+		'age'       => array( 'label' => 'Возраст', 'ph' => 'например: 6+', 'type' => 'text', 'in' => 'app', 'list' => array( '0+', '6+', '12+', '16+', '18+' ) ),
+		'package'   => array( 'label' => 'Имя пакета', 'ph' => 'например: com.example.app', 'type' => 'text', 'in' => 'app' ),
 		'state'     => array( 'label' => 'Состояние', 'ph' => 'например: Работает', 'type' => 'text', 'in' => 'site app', 'list' => array( 'Работает', 'Архивный', 'В разработке', 'На поддержке', 'Не работает' ) ),
 		'stack'     => array( 'label' => 'Технологии', 'ph' => 'например: WordPress, PHP, Figma', 'type' => 'text', 'in' => 'site app' ),
 		'link'      => array( 'label' => 'Ссылка', 'ph' => 'https://', 'type' => 'url', 'in' => 'site app other', 'as' => array( 'app' => 'Сайт приложения' ) ),
+		'download'  => array( 'label' => 'Скачать файл', 'ph' => 'https://…/app.apk', 'type' => 'url', 'in' => 'app' ),
+		'hash'      => array( 'label' => 'Хэш файла', 'ph' => 'SHA-256, SHA-1 или MD5', 'type' => 'text', 'in' => 'app' ),
 		'appstore'  => array( 'label' => 'App Store', 'ph' => 'https://apps.apple.com/…', 'type' => 'url', 'in' => 'app' ),
 		'gplay'     => array( 'label' => 'Google Play', 'ph' => 'https://play.google.com/…', 'type' => 'url', 'in' => 'app' ),
 		'rustore'   => array( 'label' => 'RuStore', 'ph' => 'https://www.rustore.ru/…', 'type' => 'url', 'in' => 'app' ),
+		'huawei'    => array( 'label' => 'AppGallery', 'ph' => 'https://appgallery.huawei.com/…', 'type' => 'url', 'in' => 'app' ),
+		'msstore'   => array( 'label' => 'Microsoft Store', 'ph' => 'https://apps.microsoft.com/…', 'type' => 'url', 'in' => 'app' ),
+		'steam'     => array( 'label' => 'Steam', 'ph' => 'https://store.steampowered.com/…', 'type' => 'url', 'in' => 'app' ),
+		'itch'      => array( 'label' => 'itch.io', 'ph' => 'https://….itch.io/…', 'type' => 'url', 'in' => 'app' ),
+		'github'    => array( 'label' => 'GitHub', 'ph' => 'https://github.com/…', 'type' => 'url', 'in' => 'app' ),
 		'album'     => array( 'label' => 'Полный альбом', 'ph' => 'https://', 'type' => 'url', 'in' => 'photo' ),
 		'link2'     => array( 'label' => 'Вторая ссылка', 'ph' => 'https://', 'type' => 'url', 'in' => 'site other' ),
 		'archive'   => array( 'label' => 'Архивная копия', 'ph' => 'https://web.archive.org/web/…', 'type' => 'archive', 'in' => 'site' ),
@@ -102,7 +119,7 @@ function iluhin_work_rules() {
 	return array(
 		'photo'  => 'photo|foto|фото',
 		'site'   => 'web|site|sajt|сайт|лендинг',
-		'app'    => 'app|mobile|prilozh|приложен',
+		'app'    => 'app|mobile|prilozh|приложен|soft|софт|програм|program|game|игр',
 		'repair' => 'repair|remont|ремонт',
 	);
 }
@@ -123,7 +140,7 @@ function iluhin_work_kinds() {
 		''      => 'По категории',
 		'photo' => 'Фото',
 		'site'  => 'Сайт',
-		'app'   => 'Приложение',
+		'app'   => 'Софт (приложение, игра)',
 		'other' => 'Другое',
 	);
 }
@@ -402,3 +419,15 @@ function iluhin_upgrade_work_meta() {
 	}
 }
 add_action( 'admin_init', 'iluhin_upgrade_work_meta' );
+
+/** Adds the "Софт" category once; deleted or renamed later, it does not come back. */
+function iluhin_add_soft_category() {
+	if ( get_option( 'iluhin_work_soft_v1' ) || ! current_user_can( 'manage_categories' ) ) {
+		return;
+	}
+	update_option( 'iluhin_work_soft_v1', 1, true );
+	if ( ! term_exists( 'Софт', 'portfolio_categories' ) && ! term_exists( 'soft', 'portfolio_categories' ) ) {
+		wp_insert_term( 'Софт', 'portfolio_categories', array( 'slug' => 'soft' ) );
+	}
+}
+add_action( 'admin_init', 'iluhin_add_soft_category' );

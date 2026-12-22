@@ -26,7 +26,7 @@ while ( have_posts() ) :
 	$iluhin_names = array(
 		'photo' => 'Фото',
 		'site'  => 'Сайт',
-		'app'   => 'Приложение',
+		'app'   => 'Софт',
 		'other' => 'Другое',
 	);
 	$iluhin_cats  = iluhin_work_cats( $iluhin_id );
@@ -131,7 +131,7 @@ while ( have_posts() ) :
 			<div class="wbar__acts">
 				<?php foreach ( $iluhin_links as $iluhin_url ) : ?>
 					<?php $iluhin_snap = iluhin_wayback_parse( $iluhin_url ) ? iluhin_work_archive( $iluhin_url ) : null; // old links to the archive open without its toolbar too ?>
-					<a class="btn btn--glass glass" href="<?php echo esc_url( $iluhin_snap ? $iluhin_snap['url'] : $iluhin_url ); ?>" target="_blank" rel="noopener"><?php echo esc_html( iluhin_work_link_label( $iluhin_url, $iluhin_kind ) ); ?> <?php echo iluhin_icon( 'arrow-up-right' ); // phpcs:ignore ?></a>
+					<a class="btn btn--glass glass" href="<?php echo esc_url( $iluhin_snap ? $iluhin_snap['url'] : $iluhin_url ); ?>" target="_blank" rel="noopener"><?php echo esc_html( ( $iluhin_meta['download'] ?? '' ) === $iluhin_url ? 'Скачать' : iluhin_work_link_label( $iluhin_url, $iluhin_kind ) ); ?> <?php echo iluhin_icon( 'arrow-up-right' ); // phpcs:ignore ?></a>
 				<?php endforeach; ?>
 				<?php if ( $iluhin_zip ) : ?>
 					<button type="button" class="btn btn--glass glass" data-arch-open><?php echo esc_html( 'Архив' . ( $iluhin_when ? ' · ' . $iluhin_when : '' ) ); ?> <?php echo iluhin_icon( 'arrow-up-right' ); // phpcs:ignore ?></button>

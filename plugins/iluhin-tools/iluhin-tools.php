@@ -3,7 +3,7 @@
  * Plugin Name:       ILUHIN TOOLS
  * Plugin URI:        https://iluh.in
  * Description:       Tools of the Iluhin site in one plugin. Required modules keep the theme working (works, requests, mail); the other ones (shortcodes, local translation, link previews) are switched on in ILUHIN TOOLS and suit any site.
- * Version:           1.5.2
+ * Version:           1.5.3
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Author:            Илья Анисимов
