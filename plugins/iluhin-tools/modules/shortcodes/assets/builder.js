@@ -370,19 +370,29 @@
 
   /* ---------- views ---------- */
 
+  // Starred on the «Шорткоды» page (catalog.js), which stores them under the path of admin.php.
+  const favorites = () => {
+    try {
+      const key = "ilus-catalog:" + location.pathname.replace(/[^/]*$/, "admin.php");
+      return JSON.parse(localStorage.getItem(key)).fav.filter((tag) => Object.hasOwn(schema, tag));
+    } catch { return []; }
+  };
+
   const list = () => {
     clearTimeout(previewTimer);
     previewSeq++;
     state = null;
     dlg.classList.remove("is-form");
     insertBtn.closest(".ilb-foot").hidden = true;
+    const tile = (tag, find) => h("button", { type: "button", class: "ilb-tile", "data-find": find.toLowerCase(), onclick: () => form(tag) },
+      dashicon(schema[tag].icon), h("span", {}, schema[tag].title));
+    const section = (label, tiles) => h("section", { class: "ilb-group" }, h("h3", {}, label), h("div", { class: "ilb-tiles" }, tiles));
+    // Favorite tiles carry no search text, so a search shows each match once, in its group.
+    const fav = favorites().map((tag) => tile(tag, ""));
     main.replaceChildren(h("div", { class: "ilb-list" },
-      Object.entries(groups).map(([g, label]) => {
-        const tiles = Object.entries(schema).filter(([, e]) => e.group === g)
-          .map(([tag, e]) => h("button", { type: "button", class: "ilb-tile", "data-find": `${e.title} ${e.desc} ilu_${tag} ${e.child?.tag || ""}`.toLowerCase(), onclick: () => form(tag) },
-            dashicon(e.icon), h("span", {}, e.title)));
-        return h("section", { class: "ilb-group" }, h("h3", {}, label), h("div", { class: "ilb-tiles" }, tiles));
-      }),
+      fav.length ? section("★ Избранное", fav) : [],
+      Object.entries(groups).map(([g, label]) => section(label, Object.entries(schema).filter(([, e]) => e.group === g)
+        .map(([tag, e]) => tile(tag, `${e.title} ${e.desc} ilu_${tag} ${e.child?.tag || ""}`)))),
       h("p", { class: "ilb-empty", hidden: true }, "Ничего не нашлось.")));
     filter();
   };

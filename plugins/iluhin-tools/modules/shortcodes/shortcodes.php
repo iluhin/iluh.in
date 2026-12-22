@@ -4,7 +4,7 @@
  * notes, columns, tabs, spoilers, quotes, video, lightbox and more. Understands the su_ shortcodes of
  * Shortcodes Ultimate while that plugin is off. Formerly the Iluhin Shortcodes plugin.
  *
- * Version: 2.1
+ * Version: 2.2
  *
  * @package   IluhinTools
  * @copyright 2026 Ilya Anisimov. All rights reserved.
@@ -12,7 +12,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ILUS_VERSION', '1.2.3' );
+define( 'ILUS_VERSION', '1.2.4' );
 define( 'ILUS_DIR', __DIR__ );
 define( 'ILUS_URI', plugins_url( '', __FILE__ ) );
 
