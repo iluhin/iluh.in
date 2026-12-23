@@ -164,6 +164,7 @@ function ilt_tab_local() {
       <button id="iq-kgStop" hidden>Остановить</button>
     </div>
     <p id="iq-kgStatus" role="status"></p>
+    <p id="iq-kgTime" hidden></p>
     <progress id="iq-kgProgress" max="1" value="0" hidden aria-label="Ход перевода на Kaggle"></progress>
     <p id="iq-kgLink" hidden><a target="_blank" rel="noopener noreferrer">Открыть запуск на Kaggle</a></p>
     </div></section>

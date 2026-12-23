@@ -158,7 +158,7 @@
 #iluq .iq-modes label{padding:12px 14px}
 #iluq #iq-summary{padding:10px 12px;margin:12px 0 6px}
 #iluq .iq-desk{padding:16px 22px}
-#iluq .iq-desk:has(#iq-reset[hidden]) :is(.iq-head,#iq-empty,progress){display:none}
+#iluq .iq-desk:has(#iq-reset[hidden]) :is(.iq-head,#iq-empty,progress:not(#iq-kgProgress)){display:none}
 #iluq .iq-more summary{font-size:13px}
 @media(max-width:1200px){#iluq .iq-scopes{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){
@@ -186,6 +186,7 @@
 }
 #iluq #iq-kgStatus{color:var(--accent);font-weight:550;margin:12px 0 8px}
 #iluq #iq-kgStatus[data-state=failed]{color:#bc412b}
+#iluq #iq-kgTime{margin:0 0 10px;font-variant-numeric:tabular-nums}
 #iluq #iq-kaggle details{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
 #iluq #iq-kgToken{width:min(320px,60vw);min-height:34px;border-color:var(--line);border-radius:6px}
 /* four steps */

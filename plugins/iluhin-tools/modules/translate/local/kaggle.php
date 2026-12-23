@@ -35,10 +35,28 @@ function ilt_kg_view($run=null){
     $run=$run??ilt_kg_run();$key=ilt_kg_key();
     $view=['user'=>$key['user']??'','run'=>null];
     if($run){
-        $view['run']=array_intersect_key($run,array_flip(['id','state','lang','langs','trust','posts','strings','stats','error','note','started','version','retry']))+['left'=>ilt_kg_left($run),'age'=>time()-(int)($run['started']??time())];
+        $view['run']=array_intersect_key($run,array_flip(['id','state','lang','langs','trust','posts','strings','stats','error','note','started','version','retry']))+['left'=>ilt_kg_left($run),'age'=>time()-(int)($run['started']??time()),'progress'=>ilt_kg_ahead($run)];
         if($key&&!empty($run['version']))$view['run']['url']='https://www.kaggle.com/code/'.$key['user'].'/'.ILT_KG_SLUG;
     }
     return $view;
+}
+/** Progress of the current launch with the time left as of now, or null. "later": texts waiting for the next launch. */
+function ilt_kg_ahead($run){
+    $seen=$run['progress']??null;
+    if($run['state']!=='running'||!$seen)return null;
+    $later=0;
+    foreach($run['parts'] as $part)if($part['state']==='new')$later+=$part['count'];
+    $eta=$seen['eta']===null?null:max(0,$seen['eta']-(time()-$seen['at']));
+    return ['percent'=>$seen['percent'],'ready'=>$seen['ready'],'eta'=>$eta,'later'=>$later];
+}
+/** Reads the log once a minute, and at every step during the last minute of the countdown. */
+function ilt_kg_look($run,$key){
+    $eta=ilt_kg_ahead($run)['eta']??null;
+    if(time()<($run['looked']??0)+60&&($eta===null||$eta>60))return $run;
+    $seen=ilt_kg_progress($key,$run['version']);
+    // The same line again keeps its old time, so the countdown goes on.
+    if($seen&&$seen['sec']!==($run['progress']['sec']??-1))$run['progress']=$seen+['at'=>time()];
+    return ['looked'=>time()]+$run;
 }
 function ilt_kg_left($run){
     $left=0;
@@ -245,7 +263,7 @@ function ilt_kg_send($run,$key){
         // The previous attempt was cut short. Do not start the same work twice.
         $version=ilt_kg_started($key,$run['batch']);
         if(is_wp_error($version))return ilt_kg_error($run,$version);
-        if($version)return ['state'=>'running','version'=>$version,'tries'=>0,'next'=>time()+20,'note'=>'']+$run;
+        if($version)return ['state'=>'running','progress'=>null,'looked'=>0,'version'=>$version,'tries'=>0,'next'=>time()+20,'note'=>'']+$run;
     }
     $files=[];
     foreach(ilt_kg_names($run,'job') as $n=>$name)$files[$name]=get_option('ilt_kg_in_'.$n);
@@ -256,11 +274,12 @@ function ilt_kg_send($run,$key){
         return ['batch'=>'','limit'=>(int)(($run['limit']??ILT_KG_BATCH)/2)]+$run;
     }
     if(is_wp_error($version))return ilt_kg_error($run,$version);
-    return ['state'=>'running','version'=>$version,'tries'=>0,'next'=>time()+20,'note'=>'']+$run;
+    return ['state'=>'running','progress'=>null,'looked'=>0,'version'=>$version,'tries'=>0,'next'=>time()+20,'note'=>'']+$run;
 }
 function ilt_kg_watch($run,$key){
     $status=ilt_kg_status($key,$run['version']);
     if(is_wp_error($status))return ilt_kg_error($run,$status);
+    if($status[0]==='run')$run=ilt_kg_look($run,$key);
     if($status[0]==='wait'||$status[0]==='run')return ['tries'=>0,'next'=>time()+20,'note'=>$status[0]==='wait'?'Ждёт свободную видеокарту.':'']+$run;
     $names=ilt_kg_names($run,'result');
     $files=ilt_kg_output($key,$run['version'],array_values($names));

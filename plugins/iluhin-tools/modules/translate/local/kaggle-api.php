@@ -85,6 +85,25 @@ function ilt_kg_status($key,$version){
     if(strpos($status,'ERROR')!==false)return ['error',$why?:'Блокнот на Kaggle завершился с ошибкой.'];
     return [strpos($status,'RUNNING')!==false?'run':'wait',''];
 }
+/** Last progress line of a running notebook, or null. The log is a stream that stays open, so it is cut off by the timeout. */
+function ilt_kg_progress($key,$version){
+    require_once ABSPATH.'wp-admin/includes/file.php';
+    $file=wp_tempnam('ilt-kaggle');
+    if(!$file)return null;
+    // On a timeout WordPress returns an error, but the lines received so far are already in the file.
+    wp_remote_get('https://api.kaggle.com/v1/kernels/logs/stream/'.$key['user'].'/'.ILT_KG_SLUG.'?versionLabel=v'.(int)$version,[
+        'timeout'=>8,'redirection'=>0,'user-agent'=>'iluhin-tools','stream'=>true,'filename'=>$file,
+        'headers'=>['Authorization'=>'Bearer '.$key['token'],'Accept'=>'text/event-stream, */*'],
+    ]);
+    $log=(string)file_get_contents($file);
+    wp_delete_file($file);
+    return ilt_kg_progress_parse($log);
+}
+function ilt_kg_progress_parse($log){
+    if(!preg_match_all('~iluhin-progress percent=(\d{1,3}) posts=(\d{1,7})/(\d{1,7}) eta=(-?\d{1,6}) sec=(\d{1,6});~',$log,$all,PREG_SET_ORDER))return null;
+    $last=array_map('intval',array_slice(end($all),1));
+    return ['percent'=>min(100,$last[0]),'ready'=>min($last[1],$last[2]),'eta'=>$last[3]<0?null:$last[3],'sec'=>$last[4]];
+}
 /** file name => raw content for the wanted output files. */
 function ilt_kg_output($key,$version,$names){
     $out=[];$page='';

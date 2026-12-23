@@ -616,6 +616,21 @@ async function runShared(){
 // Automatic Kaggle run: this tab prepares the texts, then the site works on its own.
 let kg=iluq.kaggle||{user:'',run:null},kgTimer=0,kgBusy=false,kgProblem='';
 const kgActive=()=>['queued','running','importing'].includes(kg.run?.state);
+// Seconds left by the last answer of the site, counted down on this computer.
+const kgEta=()=>{const eta=kg.run?.progress?.eta;return eta==null?null:Math.max(0,eta-(Date.now()-(kg.got??=Date.now()))/1000)};
+const clock=s=>{s=Math.round(s);const h=Math.floor(s/3600),two=n=>String(n).padStart(2,'0');return (h?h+':':'')+two(Math.floor(s%3600/60))+':'+two(s%60)};
+function kgClock(){
+ const p=kg.run?.progress,box=el('kgTime'),eta=kgEta();
+ box.hidden=kg.run?.state!=='running';
+ if(box.hidden)return;
+ const passed='прошло '+Math.max(1,Math.round((kg.run.age||0)/60))+' мин';
+ box.textContent=(!p?'Оставшееся время появится, когда Kaggle загрузит модель и начнёт переводить'
+  :p.percent>=100?'Перевод готов, Kaggle сохраняет результат'
+  :eta===null?'Считаю оставшееся время'
+  :eta<=60?'Приблизительно осталось 01:00, уточняю'
+  :'Приблизительно осталось '+clock(eta))+' · '+passed+(p?.later?' · ещё '+p.later+' пойдут следующим запуском':'');
+}
+setInterval(kgClock,1000);
 function kaggleUI(){
  const r=kg.run,on=kgActive(),left=r?.left||0,total=(r?.posts||0)+(r?.strings||0);
  el('kgRun').hidden=on;el('kgRun').disabled=busy||kgBusy||!!q||!kg.user||!langs().length||el('run').dataset.unavailable==='1';
@@ -629,12 +644,12 @@ function kaggleUI(){
  const link=el('kgLink');link.hidden=!r?.url||!(on||r.state==='failed'||r.state==='stopped');
  if(r?.url)link.querySelector('a').href=r.url;
  if(busy||kgBusy&&!r)return;
- const s=r?.stats||{},minutes=Math.max(1,Math.round((r?.age||0)/60));
+ const s=r?.stats||{},p=r?.progress,ready=p?Math.min(total,total-left+p.ready):0;
  const sum='Опубликовано '+(s.saved||0)+' · на проверке '+(s.review||0)+(s.skipped?' · уже готово '+s.skipped:'')+(s.changed?' · исходник изменился '+s.changed:'')+(s.failed?' · не удалось '+s.failed:'')+'.';
  const size=[r?.posts&&'материалов '+r.posts,r?.strings&&'общих строк '+r.strings].filter(Boolean).join(', ');
  const text={
   queued:'Отправляю на Kaggle · '+size+'.',
-  running:'Kaggle переводит · '+size+' · прошло '+minutes+' мин. Вкладку можно закрыть.',
+  running:'Kaggle переводит · '+(p?'готово '+ready+' из '+total+(r.strings?' материалов и строк':' материалов')+' · '+p.percent+'%':size)+'. Вкладку можно закрыть.',
   importing:'Сохраняю на сайт · осталось '+left+' из '+total+'. Вкладку можно закрыть.',
   done:'Готово. '+sum,
   failed:'Перевод остановился. '+(r?.error||'')+' '+sum,
@@ -643,7 +658,9 @@ function kaggleUI(){
  }[r?.state]||(kg.user?'Держите вкладку открытой, пока готовятся тексты.':'Подключите аккаунт Kaggle на шаге 1.');
  el('kgStatus').textContent=(text+' '+(on&&r.note||'')+' '+kgProblem).trim();el('kgStatus').dataset.state=r?.state||'';
  const bar=el('kgProgress');bar.hidden=!on;
- if(r?.state==='importing'){bar.max=total||1;bar.value=total-left}else bar.removeAttribute('value');
+ if(r?.state==='importing'){bar.max=total||1;bar.value=total-left}
+ else if(p){bar.max=100;bar.value=p.percent}else bar.removeAttribute('value');
+ kgClock();
 }
 async function kgCall(op,extra={}){
  // Every step except "start" may be repeated safely.
@@ -654,7 +671,7 @@ async function kgCall(op,extra={}){
     const answer=await r.json().catch(()=>null);
     if(answer===-1)throw Object.assign(Error('Сессия WordPress истекла. Войдите заново и обновите вкладку.'),{final:true});
     if(!answer?.success)throw Object.assign(Error(answer?.data||'Нет ответа WordPress.'),{final:!!answer||r.status>=400});
-    return answer.data;
+    return answer.data?.run?{...answer.data,got:Date.now()}:answer.data;
    }
    throw Error('WordPress не отвечает. Код '+r.status+'.');
   }catch(e){
@@ -947,7 +964,7 @@ function repeatUI(){
  const pending=repeatPending(),on=kgActive();
  el('repeatKg').disabled=on;el('repeatKg').title=on?'Kaggle уже переводит. Дождитесь окончания.':'';
  el('pairs').querySelectorAll('textarea').forEach(x=>x.readOnly=!!card.applied||pending);
- if(pending)note(repeatWhy+'Kaggle переводит эту запись · прошло '+Math.max(1,Math.round((kg.run.age||0)/60))+' мин. Вкладку можно закрыть, результат появится здесь. '+(kg.run.note||''));
+ if(pending)note(repeatWhy+'Kaggle переводит эту запись · прошло '+Math.max(1,Math.round((kg.run.age||0)/60))+' мин'+(kgEta()>60?' · приблизительно осталось '+Math.ceil(kgEta()/60)+' мин':'')+'. Вкладку можно закрыть, результат появится здесь. '+(kg.run.note||''));
 }
 // The Kaggle run of a single draft has ended while this page was open.
 async function repeatDone(run){
