@@ -4,6 +4,8 @@
  */
 defined( 'ABSPATH' ) || exit;
 
+require __DIR__ . '/account.php';
+
 add_action( 'admin_menu', function () {
 	add_submenu_page( 'iluhin-tools', 'Страница входа', 'Вход', 'manage_options', 'ilw', 'iluhin_login_page' );
 } );
@@ -19,6 +21,9 @@ add_action( 'admin_enqueue_scripts', function () {
 	if ( 'ilw' === ( isset( $_GET['page'] ) ? sanitize_key( $_GET['page'] ) : '' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only picks the screen
 		wp_enqueue_style( 'iluhin-tools-admin' );
 		wp_enqueue_script( 'iluhin-tools-admin' );
+		$version = iluhin_tools_module_version( __DIR__ . '/wp-login.php' );
+		wp_enqueue_script( 'iluhin-login-qrcode', plugins_url( 'qrcode.js', __FILE__ ), array(), $version, true );
+		wp_enqueue_script( 'iluhin-login-auth', plugins_url( 'auth.js', __FILE__ ), array( 'iluhin-login-qrcode' ), $version, true );
 	}
 } );
 
@@ -100,13 +105,14 @@ function iluhin_login_page() {
 	$s    = iluhin_login_settings();
 	$name = ILUHIN_LOGIN_OPTION;
 	$view = sprintf( '<a class="itk-btn itk-btn--ghost" href="%s" target="_blank" rel="noopener">Посмотреть страницу</a>', esc_url( wp_login_url() ) );
-	iluhin_tools_shell_open( 'wp-login', 'Страница входа', 'Внешний вид и поведение страницы входа. Кто может войти, по-прежнему решает WordPress.', $view );
+	iluhin_tools_shell_open( 'wp-login', 'Страница входа', 'Внешний вид страницы входа, двухфакторный вход и вход по QR-коду.', $view );
 	$packs = isset( $_GET['packs'] ) ? sanitize_key( $_GET['packs'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only picks the message
 	if ( 'done' === $packs ) {
 		echo '<p class="itk-note" role="status">Языковые пакеты установлены.</p>';
 	} elseif ( 'failed' === $packs ) {
 		echo '<p class="itk-note itk-note--warn" role="alert">Не все пакеты удалось установить. Для языка может не быть перевода WordPress, или хостинг не разрешает запись файлов.</p>';
 	}
+	iluhin_2fa_card();
 	echo '<form method="post" action="options.php" class="itk-cards itk-cards--two" data-itk-form>';
 	settings_fields( 'iluhin_login' );
 
@@ -139,6 +145,7 @@ function iluhin_login_page() {
 	echo '<section class="itk-card"><h3>Вход</h3><div class="itk-fields itk-fields--one">';
 	iluhin_login_switch( 'steps', 'Вход по шагам', 'Сначала логин, потом пароль. Если выключить, оба поля будут на одном экране.' );
 	iluhin_login_switch( 'langs', 'Выбор языка', 'Кнопка языков под формой.' );
+	iluhin_login_switch( 'qr', 'Вход по QR-коду', 'Подтверждается с телефона, где вы уже вошли. Появляется, когда хотя бы у одной учётной записи включён двухфакторный вход.' );
 	$languages = implode( ', ', iluhin_login_languages() );
 	if ( function_exists( 'ilt_languages' ) ) {
 		printf( '<p class="itk-note">Сейчас в списке: %s. Он берётся из раздела <a href="%s">«Языки сайта»</a>.</p>', esc_html( $languages ), esc_url( admin_url( 'admin.php?page=ilt&tab=settings' ) ) );

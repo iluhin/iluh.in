@@ -1,8 +1,9 @@
 <?php
 /**
- * ILUHIN TOOLS module "WP Login". Presentation only. WordPress owns all forms, credentials, notices and redirects.
+ * ILUHIN TOOLS module "WP Login". The look of the login page, a second factor and sign-in by QR.
+ * WordPress still owns the forms of the password, the credentials and the notices.
  *
- * Version: 2.4
+ * Version: 3.0
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -22,6 +23,7 @@ function iluhin_login_defaults() {
 		'motion'   => true,
 		'steps'    => true,
 		'langs'    => true,
+		'qr'       => true,
 	);
 }
 
@@ -36,6 +38,10 @@ add_filter( 'iluhin_tools_modules', function ( $modules ) {
 	return $modules;
 } );
 
+require __DIR__ . '/totp.php';
+require __DIR__ . '/auth.php';
+require __DIR__ . '/qr-login.php';
+
 if ( is_admin() ) {
 	require __DIR__ . '/settings.php';
 }
@@ -44,7 +50,7 @@ add_action( 'login_enqueue_scripts', 'iluhin_login_assets' );
 
 function iluhin_login_assets() {
 	global $action, $interim_login;
-	if ( $interim_login || ! in_array( $action, array( 'login', 'register', 'lostpassword', 'retrievepassword', 'rp', 'resetpass', 'checkemail' ), true ) ) {
+	if ( $interim_login || ! in_array( $action, array( 'login', 'register', 'lostpassword', 'retrievepassword', 'rp', 'resetpass', 'checkemail', 'ilw_2fa', 'ilw_qr', 'ilw_approve' ), true ) ) {
 		return;
 	}
 	$version = iluhin_tools_module_version( __FILE__ ); // the module is updated apart from the plugin
@@ -54,6 +60,10 @@ function iluhin_login_assets() {
 		wp_add_inline_style( 'iluhin-login', 'body.login.ilw{--accent:' . sanitize_hex_color( $settings['accent'] ) . '}' );
 	}
 	wp_enqueue_script( 'iluhin-login', plugins_url( 'login.js', __FILE__ ), array(), $version, true );
+	if ( 'ilw_qr' === $action ) {
+		wp_enqueue_script( 'iluhin-login-qrcode', plugins_url( 'qrcode.js', __FILE__ ), array(), $version, true );
+		wp_enqueue_script( 'iluhin-login-auth', plugins_url( 'auth.js', __FILE__ ), array( 'iluhin-login-qrcode' ), $version, true );
+	}
 	add_filter( 'login_body_class', function ( $classes ) use ( $settings ) {
 		$classes[] = $settings['motion'] ? 'ilw' : 'ilw ilw-still';
 		return $classes;
@@ -116,6 +126,12 @@ function iluhin_login_intro( $message ) {
 	} elseif ( $register ) {
 		$title = $ru ? 'Создать аккаунт' : 'Create account';
 		$subtitle = $ru ? 'Это займёт пару минут' : 'It takes seconds';
+	} elseif ( 'ilw_2fa' === $action ) {
+		$title = $ru ? 'Второй шаг' : 'Second step';
+	} elseif ( 'ilw_qr' === $action ) {
+		$title = $ru ? 'Вход по QR' : 'QR sign-in';
+	} elseif ( 'ilw_approve' === $action ) {
+		$title = $ru ? 'Подтверждение' : 'Approval';
 	} elseif ( 'checkemail' === $action ) {
 		$title = $ru ? 'Проверьте почту' : 'Check your email';
 	}
@@ -161,6 +177,9 @@ function iluhin_login_intro( $message ) {
 		<?php endif; ?>
 		<h2><?php echo esc_html( $title ); ?></h2>
 		<?php if ( $subtitle ) : ?><p><?php echo esc_html( $subtitle ); ?></p><?php endif; ?>
+		<?php if ( $login && iluhin_qr_available() ) : ?>
+			<p><a class="ilw-qr-go" href="<?php echo esc_url( add_query_arg( array( 'action' => 'ilw_qr', 'redirect_to' => rawurlencode( iluhin_request_text( 'redirect_to' ) ) ), wp_login_url() ) ); ?>"><?php echo $ru ? 'Войти по QR-коду' : 'Sign in with QR'; ?></a></p>
+		<?php endif; ?>
 	</div>
 	<?php
 	return ob_get_clean() . $message;

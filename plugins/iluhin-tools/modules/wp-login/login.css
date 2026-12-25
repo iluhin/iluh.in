@@ -179,3 +179,14 @@ body.login.ilw-grey {
  .ilw #login .ilw-foot {margin-top:16px}
  .ilw #login>.ilw-main {padding-block:60px 8px}
 }
+
+/* Second step and QR sign-in. */
+.ilw #login #ilw-code .input,.ilw #login #ilw-approve .input {margin:6px 0 16px;text-align:center}
+.ilw #login #ilw-code label,.ilw #login #ilw-approve label {display:block;text-align:center;font-size:13px}
+.ilw #login .ilw-qr-go {color:var(--muted)}
+.ilw-qr {text-align:center}
+.ilw-qr__code {width:min(220px,100%);margin:auto;background:#fff;border-radius:18px;overflow:hidden}
+.ilw-qr__code svg {display:block;width:100%;height:auto}
+.ilw-qr__number {display:block;font-size:34px;letter-spacing:.1em}
+.ilw #login #ilw-approve .message {overflow-wrap:anywhere}
+.ilw-refuse {display:block;margin:12px auto 0;background:none;border:0;color:var(--muted);cursor:pointer;font:inherit}
