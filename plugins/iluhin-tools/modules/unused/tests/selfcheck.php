@@ -137,11 +137,191 @@ $wpdb->suppress_errors( false );
 $check( 'a database error gives no list', $stopped );
 
 update_post_meta( $a['moved'], '_wp_attached_file', "$dir/moved.jpg" ); // or WordPress would leave its files behind
+// the trash
+$throws = function ( $call ) {
+	try {
+		$call();
+		return false;
+	} catch ( RuntimeException $e ) {
+		return true;
+	}
+};
+$key_of = function ( $path ) {
+	foreach ( iluhin_unused_trash_list() as $key => $entry ) {
+		if ( $entry['path'] === $path ) {
+			return $key;
+		}
+	}
+	return '';
+};
+$before = count( iluhin_unused_trash_keys() );
+iluhin_unused_trash( $unused[ $a['idle'] ] );
+$key = $key_of( "$dir/idle.jpg" );
+$check( 'trash: file, thumbnail and webp twin are gone', ! file_exists( "$up/$dir/idle.jpg" ) && ! file_exists( "$up/$dir/idle-150x150.jpg" ) && ! file_exists( "$up/$dir/idle.jpg.webp" ) );
+$check( 'trash: the record is hidden', 'trash' === get_post( $a['idle'] )->post_status );
+$names = glob( "$up/iluhin-trash/$key/*" );
+$check( 'trash: nothing keeps its name', 4 === count( $names ) && ! preg_grep( '/(?<!\.bin)$/', $names ) );
+$again = iluhin_unused_scan();
+$check( 'trash: not in the lists', ! in_array( $a['idle'], array_column( $again['lists']['unused'], 'id' ), true ) && ! in_array( 'iluhin-trash', $again['skipped'], true ) );
+$put( "$dir/idle.jpg" );
+$check( 'restore: never overwrites a new file', $throws( function () use ( $key ) { iluhin_unused_restore( $key ); } ) && 100 === filesize( "$up/$dir/idle.jpg" ) );
+unlink( "$up/$dir/idle.jpg" );
+iluhin_unused_restore( $key );
+$check( 'restore: files and record are back', file_exists( "$up/$dir/idle.jpg" ) && file_exists( "$up/$dir/idle-150x150.jpg" ) && 'inherit' === get_post( $a['idle'] )->post_status && ! iluhin_unused_entry( $key ) );
+
+iluhin_unused_trash( $unused[ $a['idle'] ] );
+$key = $key_of( "$dir/idle.jpg" );
+$put( "$dir/idle.jpg" );
+iluhin_unused_purge( $key );
+$check( 'purge: the record is gone, a new file of the same name stays', ! get_post( $a['idle'] ) && file_exists( "$up/$dir/idle.jpg" ) && ! is_dir( "$up/iluhin-trash/$key" ) );
+unlink( "$up/$dir/idle.jpg" );
+
+// an interrupted restore, and other code that empties the WordPress trash
+$partly = $media( 'partly' );
+$row    = array( 'id' => $partly, 'path' => "$dir/partly.jpg" );
+iluhin_unused_trash( $row );
+$key = $key_of( "$dir/partly.jpg" );
+$check( 'trash: nobody else can delete the record', ! wp_delete_attachment( $partly, true ) && get_post( $partly ) );
+rename( "$up/iluhin-trash/$key/0.bin", "$up/$dir/partly.jpg" );
+$check( 'restore: a half restored file is not an orphan', ! in_array( "$dir/partly.jpg", array_column( iluhin_unused_scan()['lists']['orphans'], 'path' ), true ) );
+iluhin_unused_restore( $key );
+$check( 'restore: goes on after an interruption', file_exists( "$up/$dir/partly-150x150.jpg" ) && 'inherit' === get_post( $partly )->post_status && ! get_post_meta( $partly, ILUHIN_UNUSED_META, true ) );
+$put( "$dir/partly.webp" );
+$put( "$dir/lonely.webp" );
+$paths = array_column( iluhin_unused_scan()['lists']['orphans'], 'path' );
+$check( 'orphan: webp next to a known picture is not listed, a lonely one is', ! in_array( "$dir/partly.webp", $paths, true ) && in_array( "$dir/lonely.webp", $paths, true ) );
+unlink( "$up/$dir/partly.webp" );
+unlink( "$up/$dir/lonely.webp" );
+$shared = wp_insert_attachment( array( 'post_title' => 'shared', 'post_mime_type' => 'image/jpeg' ), "$dir/partly-150x150.jpg" );
+$check( 'trash: a copy that is the main file of another record is refused', $throws( function () use ( $row ) { iluhin_unused_trash( $row ); } ) && file_exists( "$up/$dir/partly.jpg" ) && ! get_post_meta( $partly, ILUHIN_UNUSED_META, true ) );
+delete_post_meta( $shared, '_wp_attached_file' );
+wp_delete_attachment( $shared, true );
+
+$check( 'trash: a path outside uploads is refused', $throws( function () { iluhin_unused_trash( array( 'path' => '../../wp-config.php' ) ); } ) );
+$check( 'trash: a library file is refused as an orphan', $throws( function () use ( $dir ) { iluhin_unused_trash( array( 'path' => "$dir/linked.jpg" ) ); } ) && file_exists( "$up/$dir/linked.jpg" ) );
+$check( 'trash: keys cannot leave the folder', null === iluhin_unused_entry( '../iluhin-trash' ) );
+
+touch( "$up/$dir/orphan.txt", time() - DAY_IN_SECONDS );
+$check( 'delete all: a new file with an old date is fresh', ! iluhin_unused_in_bulk( $orphans[ "$dir/orphan.txt" ] ) );
+$mine = array_filter( iluhin_unused_scan()['lists']['orphans'], function ( $row ) use ( $dir ) { return 0 === strpos( $row['path'], $dir ); } );
+list( $after, $note ) = iluhin_unused_trash_rows( array( 'lists' => array( 'orphans' => $mine ) ), 'orphans', function ( $row ) { return iluhin_unused_in_bulk( $row, time() + 2 * HOUR_IN_SECONDS ); } );
+$left = array_column( $after['lists']['orphans'], 'path' );
+sort( $left );
+$check( 'delete all: takes unused files only', $note[0] && ! file_exists( "$up/$dir/orphan.txt" ) && ! file_exists( "$up/$dir/shell/index.php" ) );
+$check( 'delete all: used and .htaccess stay', array( "$dir/shell/.htaccess", "$dir/used (1).txt" ) === $left );
+$back = iluhin_unused_restore_keys( array( $key_of( "$dir/orphan.txt" ) ) );
+$check( 'restore: orphan is back', $back[0] && file_exists( "$up/$dir/orphan.txt" ) );
+
+$days = get_option( ILUHIN_UNUSED_DAYS );
+$key  = $key_of( "$dir/shell/index.php" );
+$file = "$up/iluhin-trash/$key/entry.bin";
+file_put_contents( $file, base64_encode( serialize( array_merge( iluhin_unused_entry( $key ), array( 'time' => time() - 8 * DAY_IN_SECONDS ) ) ) ) );
+update_option( ILUHIN_UNUSED_DAYS, 0 );
+iluhin_unused_purge_old();
+$kept = file_exists( $file );
+update_option( ILUHIN_UNUSED_DAYS, 7 );
+iluhin_unused_purge_old();
+$check( 'cleaning: "never" keeps, the term deletes', $kept && ! file_exists( $file ) );
+$check( 'cleaning: is scheduled', false !== has_action( ILUHIN_UNUSED_CRON, 'iluhin_unused_purge_old' ) );
+$check( 'the trash is as it was', count( iluhin_unused_trash_keys() ) === $before );
+false === $days ? delete_option( ILUHIN_UNUSED_DAYS ) : update_option( ILUHIN_UNUSED_DAYS, $days );
+$put( "$dir/shell/index.php" ); // for the clean-up below
+
+// smaller copies of pictures
+require_once ABSPATH . 'wp-admin/includes/image.php';
+$sizes = get_option( ILUHIN_UNUSED_SIZES );
+update_option( ILUHIN_UNUSED_SIZES, array( 'medium', '1536x1536' ) );
+$png   = "$up/$dir/big.png";
+imagepng( imagecreatetruecolor( 2000, 1000 ), $png );
+$trash[] = $big = wp_insert_attachment( array( 'post_title' => 'big', 'post_mime_type' => 'image/png' ), $png );
+$made    = wp_generate_attachment_metadata( $big, $png )['sizes'];
+wp_update_attachment_metadata( $big, array( 'file' => "$dir/big.png", 'sizes' => $made ) );
+$check( 'sizes: forbidden are not made, the rest are', ! isset( $made['medium'] ) && ! isset( $made['1536x1536'] ) && isset( $made['thumbnail'], $made['large'] ) );
+$check( 'sizes: the screen lists forbidden ones too', isset( iluhin_unused_all_sizes()['medium'] ) && ! in_array( 'medium', get_intermediate_image_sizes(), true ) );
+
+// copies that already exist: medium is forbidden above, "retro" is registered by nobody
+$photo = $media( 'photo' );
+$put( "$dir/photo-78x56.jpg" );
+$put( "$dir/photo-78x56.jpg.webp" );
+$put( "$dir/photo-600x400.jpg" );
+$put( "$dir/lost-12x12.jpg" );
+$full = array(
+	'file'  => "$dir/photo.jpg",
+	'sizes' => array(
+		'thumbnail'    => array( 'file' => 'photo-150x150.jpg' ),
+		'retro'        => array( 'file' => 'photo-78x56.jpg' ),
+		'medium_large' => array( 'file' => 'photo-600x400.jpg' ),
+		'retro-wide'   => array( 'file' => 'photo-600x400.jpg' ),
+	),
+);
+wp_update_attachment_metadata( $photo, $full );
+$named = $media( 'named' );
+$put( "$dir/named-78x56.jpg" );
+wp_update_attachment_metadata( $named, array( 'file' => "$dir/named.jpg", 'sizes' => array( 'retro' => array( 'file' => 'named-78x56.jpg' ) ) ) );
+$make( "<img src=\"/wp-content/uploads/$dir/named-78x56.jpg\">" );
+$later  = time() + 2 * HOUR_IN_SECONDS;
+$fresh  = iluhin_unused_groups( iluhin_unused_scan()['previews'] );
+$check( 'copies: the ones younger than an hour stay', 0 === $fresh['retro']['count'] && 3 === $fresh['retro']['used'] );
+$result = iluhin_unused_scan( $later );
+$groups = iluhin_unused_groups( $result['previews'] );
+$check( 'copies: grouped by size, the named one stays', 2 === $groups['retro']['count'] && 1 === $groups['retro']['used'] && array( '78x56' ) === $groups['retro']['dims'] );
+$extra = iluhin_unused_extra_sizes( array_keys( $groups ) );
+$check( 'copies: extra are old ones, not needed or made ones', in_array( 'retro', $extra, true ) && ! in_array( 'thumbnail', $extra, true ) && ! in_array( 'medium_large', $extra, true ) );
+$check( 'copies: a forbidden size the site needs is not extra', 'needed' === iluhin_unused_size_state( 'medium', iluhin_unused_needed_sizes() ) && 'off' === iluhin_unused_size_state( '1536x1536', iluhin_unused_needed_sizes() ) );
+$mine = array_filter( $result['previews'], function ( $item ) use ( $photo, $named ) { return in_array( $item['id'], array( $photo, $named ), true ); } );
+$had  = iluhin_unused_trash_keys();
+list( $after, $note ) = iluhin_unused_trash_previews( array( 'lists' => array( 'orphans' => array() ), 'previews' => $mine ), array( 'retro', 'retro-wide' ) );
+$left = wp_get_attachment_metadata( $photo, true )['sizes'];
+$check( 'copies: files are in the trash, the record forgets them', $note[0] && ! file_exists( "$up/$dir/photo-78x56.jpg" ) && ! file_exists( "$up/$dir/photo-78x56.jpg.webp" ) && array( 'thumbnail', 'medium_large' ) === array_keys( $left ) );
+$check( 'copies: a file shared with a kept size stays', file_exists( "$up/$dir/photo-600x400.jpg" ) );
+$check( 'copies: a named copy and its record stay', file_exists( "$up/$dir/named-78x56.jpg" ) && isset( wp_get_attachment_metadata( $named, true )['sizes']['retro'] ) );
+$check( 'copies: the picture itself stays in the library', 'inherit' === get_post( $photo )->post_status && file_exists( "$up/$dir/photo.jpg" ) );
+$note = iluhin_unused_restore_keys( array_diff( iluhin_unused_trash_keys(), $had ) );
+$back = wp_get_attachment_metadata( $photo, true )['sizes'];
+$check( 'copies: restore brings files and lines back', $note[0] && file_exists( "$up/$dir/photo-78x56.jpg.webp" ) && $back == $full['sizes'] );
+
+// two sizes with one file, deleted one after another and restored in the wrong order
+$one = function ( $name ) use ( $photo, $later ) {
+	$had  = iluhin_unused_trash_keys();
+	$mine = array_filter( iluhin_unused_scan( $later )['previews'], function ( $item ) use ( $photo ) { return $item['id'] === $photo; } );
+	iluhin_unused_trash_previews( array( 'lists' => array( 'orphans' => array() ), 'previews' => $mine ), array( $name ) );
+	return current( array_diff( iluhin_unused_trash_keys(), $had ) );
+};
+$has   = function ( $name ) use ( $photo ) { return isset( wp_get_attachment_metadata( $photo, true )['sizes'][ $name ] ); };
+$first = $one( 'medium_large' );
+$check( 'copies: the first of two sizes leaves the shared file', $first && file_exists( "$up/$dir/photo-600x400.jpg" ) && ! $has( 'medium_large' ) );
+$next = $one( 'retro-wide' );
+$check( 'copies: the last one takes it', $next && ! file_exists( "$up/$dir/photo-600x400.jpg" ) );
+$check( 'copies: a size without its file is not restored', $throws( function () use ( $first ) { iluhin_unused_restore( $first ); } ) && ! $has( 'medium_large' ) && iluhin_unused_entry( $first ) );
+iluhin_unused_restore( $next );
+iluhin_unused_restore( $first );
+$check( 'copies: both come back in the right order', $has( 'medium_large' ) && $has( 'retro-wide' ) && ! iluhin_unused_entry( $first ) );
+
+// a copy another record lists, and one WordPress keeps to restore the original
+$used_of = function () use ( $photo, $later ) {
+	return array_column( array_filter( iluhin_unused_scan( $later )['previews'], function ( $item ) use ( $photo ) { return $item['id'] === $photo; } ), 'used', 'name' );
+};
+$rival = $media( 'rival' );
+wp_update_attachment_metadata( $rival, array( 'file' => "$dir/rival.jpg", 'sizes' => array( 'thumbnail' => array( 'file' => 'photo-150x150.jpg' ) ) ) );
+update_post_meta( $photo, '_wp_attachment_backup_sizes', array( 'retro-orig' => array( 'file' => 'photo-78x56.jpg' ) ) );
+$state = $used_of();
+$check( 'copies: shared with another record or kept as a backup stay', $state['thumbnail'] && $state['retro'] && ! $state['retro-wide'] );
+delete_post_meta( $photo, '_wp_attachment_backup_sizes' );
+wp_update_attachment_metadata( $rival, array( 'file' => "$dir/rival.jpg" ) );
+$check( 'path: address of a resizing script', in_array( '2024/05/a-300x200.jpg', $files( '/r.php?src=/uploads/2024/05/a-300x200.jpg&w=300' ), true ) );
+$fresh = array( 'path' => "$dir/lost-12x12.jpg", 'size' => 1, 'where' => '' );
+$check( 'copies: a file without a record is a separate group', isset( $groups[ ILUHIN_UNUSED_LOST ] ) && $fresh['path'] === current( array_filter( $result['previews'], function ( $item ) use ( $fresh ) { return in_array( $fresh['path'], $item['files'], true ); } ) )['files'][0] );
+unlink( "$up/$dir/lost-12x12.jpg" );
+unlink( "$up/$dir/named-150x150.jpg" ); // no record lists these two any more
+unlink( "$up/$dir/rival-150x150.jpg" );
+unlink( "$up/$dir/photo-78x56.jpg.webp" );
+false === $sizes ? delete_option( ILUHIN_UNUSED_SIZES ) : update_option( ILUHIN_UNUSED_SIZES, $sizes );
+
 foreach ( $trash as $id ) {
 	wp_delete_post( $id, true );
 }
 delete_option( 'iuf_test' );
-foreach ( array( "$dir/orphan.txt", "$dir/used (1).txt", "$dir/idle.jpg.webp", 'iuf-service/data.json' ) as $path ) {
+foreach ( array( "$dir/orphan.txt", "$dir/used (1).txt", 'iuf-service/data.json' ) as $path ) {
 	unlink( "$up/$path" );
 }
 foreach ( array( 'shell/index.php', 'shell/.htaccess', 'stub/index.php' ) as $path ) {

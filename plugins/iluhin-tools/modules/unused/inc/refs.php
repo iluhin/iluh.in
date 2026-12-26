@@ -58,9 +58,12 @@ function iluhin_unused_from_text( $text, $base ) {
 	// ".../uploads/2024/05/a.jpg" and the bare "2024/05/a.jpg"
 	$path = '~(?:' . preg_quote( $base, '~' ) . '/|(?<![\w.-])(?=\d{4}/\d{2}/))([^\s"\'<>()\[\]{}?#\\\\|,;]+)~';
 	foreach ( iluhin_unused_match( $path, $text ) as $m ) {
-		$file    = rtrim( $m[1], '.:!' );
-		$files[] = $file;
-		$files[] = rawurldecode( $file );
+		// "a.jpg&w=300" in the address of a resizing script; a name may hold "&" too
+		foreach ( array_unique( array( $m[1], (string) strtok( $m[1], '&' ) ) ) as $file ) {
+			$file    = rtrim( $file, '.:!' );
+			$files[] = $file;
+			$files[] = rawurldecode( $file );
+		}
 	}
 	// [gallery id="12"] shows the files attached to post 12
 	foreach ( iluhin_unused_match( '~\[(?:gallery|playlist)\b[^\]]*\bid\s*=\s*["\']?(\d+)~', $text ) as $m ) {
@@ -126,6 +129,32 @@ function iluhin_unused_sources() {
 	);
 }
 
+/** Files of the current theme and its parent whose extension matches. */
+function iluhin_unused_theme_files( $extension ) {
+	$out = array();
+	foreach ( array_unique( array( get_stylesheet_directory(), get_template_directory() ) ) as $dir ) {
+		foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $dir, FilesystemIterator::SKIP_DOTS ), RecursiveIteratorIterator::LEAVES_ONLY, RecursiveIteratorIterator::CATCH_GET_CHILD ) as $file ) {
+			if ( preg_match( $extension, $file->getExtension() ) ) {
+				$out[] = $file;
+			}
+		}
+	}
+	return $out;
+}
+
+/** Paths the files of the current theme mention: path => place. */
+function iluhin_unused_theme_refs( $base ) {
+	$out = array();
+	foreach ( iluhin_unused_theme_files( '/^(?:php|css|js|json|html)$/i' ) as $file ) {
+		$text = (string) file_get_contents( $file->getPathname() ); // phpcs:ignore WordPress.WP.AlternativeFunctions -- a local file
+		if ( false !== strpos( $text, $base . '/' ) ) {
+			$found = iluhin_unused_from_text( $text, $base )[1];
+			$out  += array_fill_keys( array_merge( $found, array_map( 'iluhin_unused_stem', $found ) ), 'theme:' . $file->getFilename() );
+		}
+	}
+	return $out;
+}
+
 /**
  * Everything the site mentions: array( id => place, path => place ), a place is "post:12" or "option:name".
  * Throws when a table cannot be read: an incomplete search must not produce a list.
@@ -152,5 +181,5 @@ function iluhin_unused_refs( $base ) {
 			} while ( $rows );
 		}
 	}
-	return array( $ids, $files );
+	return array( $ids, $files + iluhin_unused_theme_refs( $base ) );
 }

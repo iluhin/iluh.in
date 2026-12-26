@@ -23,3 +23,28 @@
 	.iuf-table .iuf-size { text-align: left; }
 	.iuf-table td[data-label]::before { content: attr(data-label) ": "; color: var(--dim); }
 }
+
+/* delete buttons and the trash */
+.iuf-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.iuf-bulk { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.iuf-bulk small { color: var(--soft); font-size: 12px; }
+.iuf-table .iuf-act { width: 1%; text-align: right; white-space: nowrap; }
+.iuf-act .itk-btn { min-height: 34px; padding: 0 16px; font-size: 13px; }
+.itk-btn.iuf-bad, .itk-btn.iuf-bad:hover { color: var(--bad); }
+.itk-btn.iuf-bad:hover { border-color: var(--bad); }
+
+@media (max-width: 782px) {
+	.iuf-table .iuf-act { width: auto; padding-top: 8px; text-align: left; }
+	.iuf-table .iuf-act:empty { display: none; }
+}
+
+/* copies on the settings tab */
+.iuf-copies { grid-template-columns: minmax(0, 1fr); }
+.iuf-sizes { margin-top: 14px; }
+.iuf-sizes th, .iuf-sizes td { padding-inline: 8px; }
+.iuf-sizes .itk-chip { white-space: normal; }
+
+@media (max-width: 782px) {
+	.iuf-sizes tr { grid-template-columns: minmax(0, 1fr); padding: 12px 0; }
+	.iuf-sizes td { grid-column: 1; padding-inline: 0; }
+}

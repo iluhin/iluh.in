@@ -8,6 +8,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
+const ILUHIN_UNUSED_TRASH = 'iluhin-trash'; // folder of the trash inside uploads
+
 /** Names under the keys "file" and "original_image" at any depth: every size, format and backup of a picture. */
 function iluhin_unused_names( $data ) {
 	$out = array();
@@ -84,8 +86,10 @@ function iluhin_unused_on_disk( $basedir, $known, $paths ) {
 	$found   = array();
 	$skipped = array();
 	$folders = array();
+	$images  = array(); // known pictures without the extension
 	foreach ( array_keys( $known ) as $file ) {
 		$folders[ strtok( (string) $file, '/' ) ] = true;
+		$images[ preg_replace( '/\.(?:jpe?g|png|gif)$/i', '', (string) $file, 1, $is_image ) ] = (bool) $is_image;
 	}
 	$inside = new RecursiveCallbackFilterIterator(
 		new RecursiveDirectoryIterator( $basedir, FilesystemIterator::SKIP_DOTS ),
@@ -94,7 +98,9 @@ function iluhin_unused_on_disk( $basedir, $known, $paths ) {
 			if ( ! $item->isDir() || wp_normalize_path( $item->getPath() ) !== $basedir || isset( $folders[ $name ] ) || preg_match( '/^\d{4}$/', $name ) ) {
 				return true;
 			}
-			$skipped[] = $name;
+			if ( ILUHIN_UNUSED_TRASH !== $name ) {
+				$skipped[] = $name;
+			}
 			return false;
 		}
 	);
@@ -103,8 +109,9 @@ function iluhin_unused_on_disk( $basedir, $known, $paths ) {
 			continue;
 		}
 		$path = substr( wp_normalize_path( $item->getPathname() ), strlen( $basedir ) + 1 );
-		// a.jpg.webp: an image optimizer keeps it next to a known a.jpg
-		if ( iluhin_unused_is_stub( $item ) || isset( $known[ $path ] ) || isset( $known[ preg_replace( '/\.(?:webp|avif)$/i', '', $path ) ] ) ) {
+		// a.jpg.webp or a.webp: an image optimizer keeps it next to a known a.jpg and the server gives it out by itself
+		$twin = preg_replace( '/\.(?:webp|avif)$/i', '', $path );
+		if ( iluhin_unused_is_stub( $item ) || isset( $known[ $path ] ) || ( $twin !== $path && ( isset( $known[ $twin ] ) || ! empty( $images[ $twin ] ) ) ) ) {
 			continue;
 		}
 		$where   = array_intersect_key( $paths, array_flip( iluhin_unused_forms( $path ) ) );
@@ -118,21 +125,32 @@ function iluhin_unused_on_disk( $basedir, $known, $paths ) {
 	return array( $found, $skipped );
 }
 
-/** Runs the whole search. Returns the three lists, the biggest files first. Throws when it cannot finish. */
-function iluhin_unused_scan() {
+/** Runs the whole search. Returns the three lists, the biggest files first, and the smaller copies. Throws when it cannot finish. $now: for tests. */
+function iluhin_unused_scan( $now = 0 ) {
 	$basedir = untrailingslashit( wp_normalize_path( wp_get_upload_dir()['basedir'] ) );
 	if ( ! is_dir( $basedir ) ) {
 		throw new RuntimeException( 'Папка загрузок не найдена.' );
 	}
-	$refs  = iluhin_unused_refs( wp_basename( $basedir ) );
-	$known = array();
-	$lists = array( 'unused' => array(), 'loose' => array() );
-	$all   = get_posts( array( 'post_type' => 'attachment', 'post_status' => array( 'inherit', 'private', 'trash' ), 'numberposts' => -1, 'fields' => 'ids', 'suppress_filters' => true ) );
+	$refs   = iluhin_unused_refs( wp_basename( $basedir ) );
+	$known  = array();
+	$owners = array(); // file => how many records have it
+	$sizes  = array();
+	$lists  = array( 'unused' => array(), 'loose' => array() );
+	$all    = get_posts( array( 'post_type' => 'attachment', 'post_status' => array( 'inherit', 'private', 'trash' ), 'numberposts' => -1, 'fields' => 'ids', 'suppress_filters' => true ) );
 	foreach ( array_chunk( $all, 200 ) as $chunk ) {
 		_prime_post_caches( $chunk, false, true );
 		foreach ( $chunk as $id ) {
 			$files  = iluhin_unused_files( $id, $basedir );
 			$known += array_fill_keys( $files, true );
+			foreach ( $files as $file ) {
+				$owners[ $file ] = ( $owners[ $file ] ?? 0 ) + 1;
+			}
+			if ( get_post_meta( $id, ILUHIN_UNUSED_META, true ) ) {
+				continue; // in the trash of this module
+			}
+			if ( $files ) {
+				$sizes[ $id ] = array( $files[0], (array) ( wp_get_attachment_metadata( $id, true )['sizes'] ?? array() ) );
+			}
 			$parent = get_post( $id )->post_parent;
 			$parent = $parent ? get_post( $parent ) : null;
 			$place  = iluhin_unused_place( $id, $files, $parent, $refs );
@@ -162,5 +180,10 @@ function iluhin_unused_scan() {
 		);
 	}
 	unset( $list );
-	return array( 'time' => time(), 'lists' => $lists, 'skipped' => $skipped );
+	return array(
+		'time'     => time(),
+		'lists'    => $lists,
+		'skipped'  => $skipped,
+		'previews' => iluhin_unused_previews( $sizes, $owners, $lists['orphans'], $refs[1], $basedir, $now ),
+	);
 }
