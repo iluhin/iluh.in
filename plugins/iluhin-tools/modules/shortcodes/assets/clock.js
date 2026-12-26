@@ -8,7 +8,7 @@ document.querySelectorAll('.ilus-clock[data-end]').forEach(root => {
       return;
     }
     const timer = root.querySelector('[role=timer]');
-    const labels = ['дн.', 'ч.', 'мин.', 'сек.'];
+    const labels = ['дн.', 'ч.', 'мин.', 'сек.'].map(s => window.ilusText?.[s] || s);
     const values = [Math.floor(seconds/86400),Math.floor(seconds/3600)%24,Math.floor(seconds/60)%60,seconds%60];
     if (!timer.children.length) timer.replaceChildren(...labels.map(label => {
       const item = document.createElement('span');

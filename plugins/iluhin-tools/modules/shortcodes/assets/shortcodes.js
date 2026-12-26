@@ -35,17 +35,19 @@
 
 /* Iluhin Shortcodes: lightbox in a native <dialog>; arrows page through the images of the page. */
 (() => {
+  const word = (s) => window.ilusText?.[s] || s; // translated by the page
+  const attr = (s) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt()};`);
   const links = [...document.querySelectorAll("a[data-ilus-lightbox]")];
   if (!links.length || typeof HTMLDialogElement !== "function") return;
   const images = links.filter((a) => a.dataset.ilusLightbox === "image");
   const dlg = document.createElement("dialog");
   dlg.className = "ilus-lb";
-  dlg.setAttribute("aria-label", "Просмотр");
+  dlg.setAttribute("aria-label", word("Просмотр"));
   dlg.innerHTML =
     '<div class="ilus-lb__stage"></div><p class="ilus-lb__cap"></p><span class="ilus-lb__count"></span>' +
-    '<button type="button" class="ilus-lb__close" aria-label="Закрыть">&times;</button>' +
-    '<button type="button" class="ilus-lb__prev" aria-label="Предыдущая">&larr;</button>' +
-    '<button type="button" class="ilus-lb__next" aria-label="Следующая">&rarr;</button>';
+    '<button type="button" class="ilus-lb__close" aria-label="' + attr(word("Закрыть")) + '">&times;</button>' +
+    '<button type="button" class="ilus-lb__prev" aria-label="' + attr(word("Предыдущая")) + '">&larr;</button>' +
+    '<button type="button" class="ilus-lb__next" aria-label="' + attr(word("Следующая")) + '">&rarr;</button>';
   document.body.append(dlg);
   const stage = dlg.querySelector(".ilus-lb__stage");
   const cap = dlg.querySelector(".ilus-lb__cap");
@@ -60,7 +62,7 @@
     const node = document.createElement(type === "image" ? "img" : "iframe");
     node.src = a.href;
     if (type === "image") node.alt = alt;
-    else { node.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; node.title = a.dataset.title || "Видео"; }
+    else { node.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; node.title = a.dataset.title || word("Видео"); }
     stage.replaceChildren(node);
     cap.textContent = a.dataset.title || alt;
     index = images.indexOf(a);

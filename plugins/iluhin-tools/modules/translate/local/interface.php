@@ -13,7 +13,7 @@ function ilt_local_ui_add(&$rows,$value,$group){
 }
 function ilt_local_ui_markup(&$rows,$html,$group){
     $html=preg_replace('~<!--.*?-->|<(script|style|textarea|svg|code|pre)\b[^>]*>.*?</\1>~is',' ',$html);
-    preg_match_all('~\s(?:alt|title|placeholder|aria-label)\s*=\s*(["\x27])([^<>]*?)\1~isu',$html,$attrs);
+    preg_match_all('~\s(?:alt|title|placeholder|aria-label|aria-roledescription|data-title|data-done)\s*=\s*(["\x27])([^<>]*?)\1~isu',$html,$attrs);
     foreach($attrs[2] as $v)ilt_local_ui_add($rows,html_entity_decode($v,ENT_QUOTES|ENT_HTML5,'UTF-8'),$group);
     foreach(preg_split('~<[^>]*>|\R~u',$html) as $v)ilt_local_ui_add($rows,$v,$group);
 }
@@ -57,7 +57,45 @@ function ilt_local_tariffs(&$rows){
     }
 }
 
+// Labels and parameters of ILUHIN shortcodes, exactly as they are drawn. The text of the post is translated with the post.
+function ilt_local_ui_shortcodes(&$rows){
+    global $wpdb,$post;
+    if(!function_exists('ilus_shortcodes'))return;
+    if(function_exists('ilus_script_labels'))foreach(ilus_script_labels() as $labels)foreach($labels as $label)ilt_local_ui_add($rows,$label,'Шорткоды');
+    $types=ilt_post_types();
+    if(!$types)return;
+    $ids=$wpdb->get_col($wpdb->prepare("SELECT ID FROM {$wpdb->posts} WHERE post_status='publish' AND post_password='' AND post_type IN (".implode(',',array_fill(0,count($types),'%s')).") AND (post_content LIKE %s OR post_content LIKE %s)",array_merge($types,['%'.$wpdb->esc_like('[ilu_').'%','%'.$wpdb->esc_like('[su_').'%'])));
+    $own=function($out,$tag,$atts,$m)use(&$rows){
+        // Other plugins' shortcodes must not run here.
+        if(!ilt_own_shortcode($tag))return '';
+        if($tag!=='ilu_schedule')return $out;
+        // Both states of a scheduled block, whatever the date is now.
+        ilt_local_ui_add($rows,$atts['fallback']??'','Шорткоды');
+        return do_shortcode($m[5]);
+    };
+    $take=function($html,$tag)use(&$rows){
+        if(!is_string($html))return $html;
+        $html=preg_replace('~<p class="ilus-error">.*?</p>~s','',$html);
+        // Titles of related posts are translated with those posts.
+        ilt_local_ui_markup($rows,$tag==='ilu_related'?preg_replace('~<a\b.*?</a>~is','',$html):$html,'Шорткоды');
+        return $html;
+    };
+    $was=$post;
+    add_filter('pre_do_shortcode_tag',$own,10,4);add_filter('ilus_hash_files','__return_false');add_filter('do_shortcode_tag',$take,10,2);
+    // shortcut: all posts with shortcodes in one request, page it like ilt_local_ui_pages if a site has thousands.
+    foreach($ids as $id){
+        $post=get_post($id);setup_postdata($post);
+        $parts=preg_split('~(\[[^\]\r\n]*\])~',$post->post_content,-1,PREG_SPLIT_DELIM_CAPTURE);
+        foreach($parts as $i=>$part)if($i%2===0)$parts[$i]=preg_replace('/\p{Cyrillic}+/u','x',$part);
+        do_shortcode(implode('',$parts));
+    }
+    remove_filter('pre_do_shortcode_tag',$own);remove_filter('ilus_hash_files','__return_false');remove_filter('do_shortcode_tag',$take);
+    $post=$was;
+    if($post)setup_postdata($post);
+}
+
 function ilt_local_ui_common(&$rows){
+    ilt_local_ui_shortcodes($rows);
     foreach(['Коротко','Скачать','Сайт программы','О программе','Источник:','Открыть сайт','Открыть приложение','Весь альбом','Открыть','Архивная копия','Открыть сайт как он был','Хочу похожий','Подробнее','Загружаю','Похожий проект'] as $s)
         ilt_local_ui_add($rows,$s,'Кнопки и ссылки');
     if(function_exists('iluhin_work_fields'))foreach(iluhin_work_fields() as $f){

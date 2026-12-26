@@ -14,6 +14,11 @@ function ilt_translate_html( $html ) {
 	if ( ! ilt_is_translated() || ! is_string( $html ) || false === stripos( $html, '<html' ) ) {
 		return $html;
 	}
+	return ilt_translate_markup( $html );
+}
+
+/** Texts, visible attributes and links of a page or of a piece of it. */
+function ilt_translate_markup( $html ) {
 	$parts = preg_split( '#(<script\b.*?</script>|<style\b.*?</style>|<textarea\b.*?</textarea>|<!--.*?-->|<[^>]+>)#is', $html, -1, PREG_SPLIT_DELIM_CAPTURE );
 	if ( ! is_array( $parts ) ) {
 		return $html;
@@ -30,6 +35,25 @@ function ilt_translate_html( $html ) {
 	return implode( '', $out );
 }
 
+/** True for a shortcode drawn by the ILUHIN shortcodes module. */
+function ilt_own_shortcode( $tag ) {
+	$call = isset( $GLOBALS['shortcode_tags'][ $tag ] ) ? $GLOBALS['shortcode_tags'][ $tag ] : '';
+	return is_string( $call ) && 0 === strpos( $call, 'ilus_' );
+}
+
+/**
+ * The page pass skips post text, so labels drawn by a shortcode and texts from its parameters go through
+ * the dictionary here. A post without a translation stays whole in the source language.
+ */
+function ilt_translate_shortcode( $html, $tag ) {
+	return is_string( $html ) && ilt_own_shortcode( $tag ) && '' !== ilt_field( get_the_ID(), 'content' ) ? ilt_translate_markup( $html ) : $html;
+}
+
+/** Text enclosed by a shortcode was translated with the post: the shortcode around it must not look it up again. */
+function ilt_keep_enclosed( $content ) {
+	return '' === $content ? $content : '<!--ilt:skip-->' . $content . '<!--/ilt:skip-->';
+}
+
 function ilt_translate_text_node( $text ) {
 	if ( ! ilt_has_source_letters( $text ) || ! preg_match( '/^(\s*)(.*?)(\s*)$/su', $text, $m ) ) {
 		return $text;
@@ -44,7 +68,7 @@ function ilt_translate_tag( $tag ) {
 		return $tag;
 	}
 	$tag = preg_replace_callback(
-		'#(\s(?:alt|title|aria-label|placeholder|content)=)(["\'])(.*?)\2#su',
+		'#(\s(?:alt|title|aria-label|aria-roledescription|placeholder|content|data-title|data-done)=)(["\'])(.*?)\2#su',
 		function ( $m ) {
 			$value = html_entity_decode( $m[3], ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 			if ( ! ilt_has_source_letters( $value ) ) {

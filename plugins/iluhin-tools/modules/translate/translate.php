@@ -4,7 +4,7 @@
  * text of the theme, with addresses like /en/. Formerly the Iluhin Translate plugin; its settings,
  * translations and option names are kept as they were.
  *
- * Version: 2.2
+ * Version: 2.3
  *
  * @package   IluhinTools
  * @copyright 2026 Ilya Anisimov. All rights reserved.

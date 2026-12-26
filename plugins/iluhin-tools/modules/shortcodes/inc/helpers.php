@@ -60,6 +60,34 @@ function ilus_register_all() {
 	wp_register_script( 'iluhin-slider', ILUS_URI . '/assets/slider.js', array(), ilus_ver( 'assets/slider.js' ), true );
 }
 
+/** Words the scripts put on the page: script handle => words. */
+function ilus_script_labels() {
+	return array(
+		'ilus-clock'        => array( 'дн.', 'ч.', 'мин.', 'сек.' ),
+		'iluhin-shortcodes' => array( 'Просмотр', 'Закрыть', 'Предыдущая', 'Следующая', 'Видео' ),
+		'iluhin-slider'     => array( 'Видео YouTube', 'Запустить', 'Пауза' ),
+	);
+}
+
+/** Passes translated words to the scripts of this page; iluhin_text is answered by the translate module. */
+function ilus_print_script_labels() {
+	foreach ( ilus_script_labels() as $handle => $labels ) {
+		if ( ! wp_script_is( $handle, 'enqueued' ) ) {
+			continue;
+		}
+		$words = array();
+		foreach ( $labels as $label ) {
+			$text = apply_filters( 'iluhin_text', $label );
+			if ( $text !== $label ) {
+				$words[ $label ] = $text;
+			}
+		}
+		if ( $words ) {
+			wp_add_inline_script( $handle, 'window.ilusText=Object.assign(window.ilusText||{},' . wp_json_encode( $words, JSON_HEX_TAG | JSON_HEX_AMP ) . ');', 'before' );
+		}
+	}
+}
+
 function ilus_ver( $file ) {
 	$path = ILUS_DIR . '/' . $file;
 	return file_exists( $path ) ? ILUS_VERSION . '-' . filemtime( $path ) : ILUS_VERSION;
@@ -126,5 +154,5 @@ function ilus_content( $content ) {
 	$content = do_shortcode( shortcode_unautop( trim( (string) $content ) ) );
 	$content = preg_replace( '#^\s*(</p>|<br\s*/?>)\s*#i', '', $content );
 	$content = preg_replace( '#\s*(<p>|<br\s*/?>)\s*$#i', '', $content );
-	return $content;
+	return apply_filters( 'ilus_content', $content );
 }

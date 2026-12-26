@@ -85,6 +85,8 @@ if ( ilt_is_translated() ) {
 	add_filter( 'single_post_title', 'ilt_filter_single_title', 10, 2 );
 	add_filter( 'the_content', 'ilt_filter_content', 1 );
 	add_filter( 'the_content', 'ilt_mark_content', 999 );
+	add_filter( 'do_shortcode_tag', 'ilt_translate_shortcode', 10, 2 );
+	add_filter( 'ilus_content', 'ilt_keep_enclosed' );
 	add_filter( 'comment_text', 'ilt_mark_content', 999 );
 	add_filter( 'option_blogname', 'ilt_t' );
 	add_filter( 'option_blogdescription', 'ilt_t' );

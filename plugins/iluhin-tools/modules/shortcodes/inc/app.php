@@ -68,7 +68,7 @@ function ilus_app_md5( $id, $path, $compute = false ) {
 	if ( 0 === strpos( $cached, $stamp . ':' ) ) {
 		return substr( $cached, strlen( $stamp ) + 1 );
 	}
-	if ( ! $compute && ! is_admin() && ! wp_doing_ajax() ) {
+	if ( ! $compute && ! apply_filters( 'ilus_hash_files', is_admin() || wp_doing_ajax() ) ) {
 		return '';
 	}
 	$md5 = md5_file( $path );

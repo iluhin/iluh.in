@@ -4,6 +4,7 @@
  * stories view, and pauses video in slides the visitor leaves.
  */
 (() => {
+  const word = (s) => window.ilusText?.[s] || s; // translated by the page
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   const YT_PAUSE = '{"event":"command","func":"pauseVideo","args":""}';
 
@@ -16,7 +17,7 @@
   const youtube = (btn) => {
     const f = document.createElement("iframe");
     f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(btn.dataset.ilusYt)}?autoplay=1&enablejsapi=1&rel=0`;
-    f.title = "Видео YouTube";
+    f.title = word("Видео YouTube");
     f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
     f.allowFullscreen = true;
     f.className = "ilus-slider__media";
@@ -212,7 +213,7 @@
     play?.addEventListener("click", () => {
       state.user = !state.user;
       play.classList.toggle("is-off", state.user);
-      play.setAttribute("aria-label", state.user ? "Запустить" : "Пауза");
+      play.setAttribute("aria-label", word(state.user ? "Запустить" : "Пауза"));
       sync();
     });
     track.addEventListener("scroll", onScroll, { passive: true });

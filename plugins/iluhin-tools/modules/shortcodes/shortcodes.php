@@ -4,7 +4,7 @@
  * notes, columns, tabs, spoilers, quotes, video, lightbox and more. Understands the su_ shortcodes of
  * Shortcodes Ultimate while that plugin is off. Formerly the Iluhin Shortcodes plugin.
  *
- * Version: 2.2
+ * Version: 2.3
  *
  * @package   IluhinTools
  * @copyright 2026 Ilya Anisimov. All rights reserved.
@@ -36,3 +36,4 @@ require ILUS_DIR . '/inc/builder.php';
 
 // Registered late so an active Shortcodes Ultimate keeps its own su_ tags.
 add_action( 'init', 'ilus_register_all', 20 );
+add_action( 'wp_print_footer_scripts', 'ilus_print_script_labels', 1 );
