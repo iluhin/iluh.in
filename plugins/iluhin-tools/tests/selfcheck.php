@@ -21,7 +21,7 @@ $check( 'shell is loaded', function_exists( 'iluhin_tools_nav' ) );
 wp_set_current_user( 1 );
 $was = get_option( ILUHIN_TOOLS_OPTION );
 
-update_option( ILUHIN_TOOLS_OPTION, array( 'shortcodes' ) );
+update_option( ILUHIN_TOOLS_OPTION, array( 'shortcodes', 'works', 'leads' ) );
 $nav = iluhin_tools_nav();
 $check( 'nav: overview, shortcodes, works, leads', isset( $nav['overview'], $nav['shortcodes'], $nav['works'], $nav['leads'] ) );
 $check( 'nav: no translate while it is off', ! isset( $nav['translate'] ) );
@@ -35,7 +35,38 @@ $check( 'nav: a visitor sees nothing', array() === iluhin_tools_nav() );
 
 wp_set_current_user( 1 );
 update_option( ILUHIN_TOOLS_OPTION, $was );
-$check( 'sanitize keeps only optional modules', array( 'translate' ) === iluhin_tools_sanitize( array( 'translate', 'seo', 'works', 'nope' ) ) );
+$check( 'sanitize keeps every module that exists', array( 'works', 'seo', 'translate' ) === iluhin_tools_sanitize( array( 'translate', 'seo', 'works', 'nope' ) ) );
+
+// Every module has a switch; the Iluhin theme only marks the ones it needs.
+$theme = array( 'works', 'posts', 'leads', 'mail', 'seo' );
+update_option( ILUHIN_TOOLS_OPTION, array( 'shortcodes' ) );
+$check( 'a theme module can be switched off', ! iluhin_tools_is_on( 'works' ) );
+$check( 'the Iluhin theme needs works, not translation', iluhin_tools_needed( 'works' ) && ! iluhin_tools_needed( 'translate' ) );
+ob_start();
+iluhin_tools_page();
+$page = ob_get_clean();
+$check( 'a needed module has a switch and says so', false !== strpos( $page, 'value="works"' ) && false !== strpos( $page, 'Нужен теме Iluhin' ) );
+$check( 'no module is locked on', false === strpos( $page, 'Всегда включён' ) );
+
+// Migration: an existing install keeps its five modules, a new one on another theme does not get them.
+$other = function () {
+	return 'twentytwentyfive';
+};
+delete_option( 'iluhin_tools_switches_migrated' );
+iluhin_tools_migrate();
+$check( 'upgrade keeps the former required modules on', array() === array_diff( $theme, get_option( ILUHIN_TOOLS_OPTION ) ) );
+add_filter( 'template', $other );
+$check( 'another theme needs nothing', ! iluhin_tools_needed( 'works' ) );
+delete_option( 'iluhin_tools_switches_migrated' );
+delete_option( 'iluhin_tools_shortcodes_migrated' );
+update_option( ILUHIN_TOOLS_OPTION, array( 'seo' ) );
+iluhin_tools_migrate();
+$check( 'fresh install on another theme: no theme modules', array( 'seo', 'shortcodes' ) === get_option( ILUHIN_TOOLS_OPTION ) );
+remove_filter( 'template', $other );
+update_option( ILUHIN_TOOLS_OPTION, array( 'shortcodes' ) );
+iluhin_tools_theme_switched();
+$check( 'activating the Iluhin theme switches its modules on', array() === array_diff( $theme, get_option( ILUHIN_TOOLS_OPTION ) ) );
+update_option( ILUHIN_TOOLS_OPTION, $was );
 
 ob_start();
 iluhin_tools_shell_open( 'overview', 'Обзор', 'lead', iluhin_tools_seg( array( 'a' => array( 'A', '#a' ) ), 'a', 'x' ) );

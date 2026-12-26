@@ -1,7 +1,7 @@
 <?php
 /**
  * ILUHIN TOOLS admin: the shared shell of every plugin screen (dark top bar, left navigation,
- * section head) and the "Обзор" screen, where optional modules are switched on and off.
+ * section head) and the "Обзор" screen, where modules are switched on and off.
  * Module screens (Перевод, Шорткоды) sit under the same menu and use the same shell.
  *
  * @package   IluhinTools
@@ -61,12 +61,12 @@ add_action(
 	5
 );
 
-/** Only optional modules that exist; required ones are never stored. */
+/** Only modules that exist. */
 function iluhin_tools_sanitize( $in ) {
 	$in  = is_array( $in ) ? array_map( 'sanitize_key', $in ) : array();
 	$out = array();
 	foreach ( iluhin_tools_modules() as $key => $module ) {
-		if ( ! $module['required'] && in_array( $key, $in, true ) ) {
+		if ( in_array( $key, $in, true ) ) {
 			$out[] = $key;
 		}
 	}
@@ -188,25 +188,24 @@ function iluhin_tools_save_bar( $label = 'Сохранить' ) {
 	printf( '<div class="itk-bar"><span class="itk-bar__state" data-dirty="Есть несохранённые изменения">Изменений нет</span><button type="submit" class="itk-btn">%s</button></div>', esc_html( $label ) );
 }
 
-/** One module card: icon, state, switch for an optional module, title, description, link. */
+/** One module card: icon, state, switch, title, description, what the theme needs it for, link. */
 function iluhin_tools_card( $key, $module ) {
 	$on     = iluhin_tools_is_on( $key );
 	$legacy = in_array( $key, isset( $GLOBALS['iluhin_tools_legacy'] ) ? $GLOBALS['iluhin_tools_legacy'] : array(), true );
 	printf( '<article class="itk-card itk-mod%s">', $on ? '' : ' is-off' );
 	printf( '<div class="itk-mod__top"><span class="itk-mod__ico dashicons dashicons-%s" aria-hidden="true"></span>', esc_attr( $module['icon'] ) );
-	if ( $module['required'] ) {
-		echo '<span class="itk-chip">Всегда включён</span>';
-	} else {
-		printf(
-			'<label class="itk-switch"><span class="itk-chip itk-chip--ok" data-on="Включён" data-off="Выключен">%4$s</span><input type="checkbox" name="%1$s[]" value="%2$s"%3$s><span class="itk-switch__ui"></span><span class="screen-reader-text">Модуль «%5$s»</span></label>',
-			esc_attr( ILUHIN_TOOLS_OPTION ),
-			esc_attr( $key ),
-			checked( $on, true, false ),
-			$on ? 'Включён' : 'Выключен',
-			esc_html( $module['title'] )
-		);
-	}
+	printf(
+		'<label class="itk-switch"><span class="itk-chip itk-chip--ok" data-on="Включён" data-off="Выключен">%4$s</span><input type="checkbox" name="%1$s[]" value="%2$s"%3$s><span class="itk-switch__ui"></span><span class="screen-reader-text">Модуль «%5$s»</span></label>',
+		esc_attr( ILUHIN_TOOLS_OPTION ),
+		esc_attr( $key ),
+		checked( $on, true, false ),
+		$on ? 'Включён' : 'Выключен',
+	esc_html( $module['title'] )
+	);
 	printf( '</div><h3>%s <small class="itk-mod__v">%s</small></h3><p>%s</p>', esc_html( $module['title'] ), esc_html( iluhin_tools_module_version( ILUHIN_TOOLS_DIR . '/modules/' . $module['file'] ) ), esc_html( $module['desc'] ) );
+	if ( iluhin_tools_needed( $key ) ) {
+		printf( '<p%s><b>Нужен теме Iluhin.</b> Без него %s.</p>', $on ? '' : ' class="itk-warn"', esc_html( $module['theme'] ) );
+	}
 	if ( $legacy ) {
 		echo '<p class="itk-warn">Пока работает старый отдельный плагин. Выключите его в разделе «Плагины», модуль подхватит все настройки.</p>';
 	}
@@ -225,19 +224,28 @@ function iluhin_tools_card( $key, $module ) {
 
 function iluhin_tools_page() {
 	$modules = iluhin_tools_modules();
-	iluhin_tools_shell_open( 'overview', 'Обзор', 'Модули сайта: обязательные работают всегда, остальные включаются переключателем.' );
+	iluhin_tools_shell_open( 'overview', 'Обзор', 'Модули сайта: каждый включается и выключается переключателем.' );
 	if ( ! iluhin_tools_active() ) {
-		echo '<p class="itk-note itk-note--warn">Плагин ILUHIN TOOLS выключен: тема загружает только обязательные модули. Включите его в разделе «Плагины», чтобы работали остальные.</p>';
+		echo '<p class="itk-note itk-note--warn">Плагин ILUHIN TOOLS выключен: тема загружает только нужные ей модули. Включите его в разделе «Плагины», чтобы работали остальные.</p>';
 	}
 	iluhin_tools_update_note();
 	echo '<form method="post" action="options.php" data-itk-form>';
 	settings_fields( 'iluhin_tools' );
-	foreach ( array( false, true ) as $required ) {
-		printf( '<section class="itk-sec"><h3 class="itk-sec__t">%s</h3><p class="itk-sec__d">%s</p><div class="itk-cards">', $required ? 'Обязательные' : 'Дополнительные', $required ? 'Нужны теме Iluhin для работы сайта.' : 'Подходят для любого сайта, включаются по желанию.' );
-		foreach ( $modules as $key => $module ) {
-			if ( $module['required'] === $required ) {
-				iluhin_tools_card( $key, $module );
-			}
+	$sections = array();
+	foreach ( $modules as $key => $module ) {
+		$sections[ iluhin_tools_needed( $key ) ? 'theme' : 'other' ][ $key ] = $module;
+	}
+	$heads = array(
+		'theme' => array( 'Нужны теме Iluhin', 'Без них часть сайта перестанет работать.' ),
+		'other' => array( isset( $sections['theme'] ) ? 'Дополнительные' : 'Модули', 'Подходят для любого сайта, включаются по желанию.' ),
+	);
+	foreach ( $heads as $group => $head ) {
+		if ( empty( $sections[ $group ] ) ) {
+			continue;
+		}
+		printf( '<section class="itk-sec"><h3 class="itk-sec__t">%s</h3><p class="itk-sec__d">%s</p><div class="itk-cards">', esc_html( $head[0] ), esc_html( $head[1] ) );
+		foreach ( $sections[ $group ] as $key => $module ) {
+			iluhin_tools_card( $key, $module );
 		}
 		echo '</div></section>';
 	}

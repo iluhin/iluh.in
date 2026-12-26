@@ -37,7 +37,7 @@ function iluhin_post_top_html( $post_id ) {
 		$out .= '<aside class="pbrief glass" aria-label="Коротко"><b>Коротко</b><p>' . nl2br( esc_html( $f['brief'] ) ) . '</p></aside>';
 	}
 	$rows = '';
-	foreach ( iluhin_post_fields() as $key => $field ) {
+	foreach ( ( $f ? iluhin_post_fields() : array() ) as $key => $field ) {
 		if ( isset( $f[ $key ] ) && 'soft' === $field['in'] && 'text' === $field['type'] ) {
 			$rows .= '<div><dt>' . esc_html( $field['label'] ) . '</dt><dd>' . esc_html( $f[ $key ] ) . '</dd></div>';
 		}
