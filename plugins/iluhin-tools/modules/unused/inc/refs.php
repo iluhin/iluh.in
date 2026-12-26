@@ -38,6 +38,19 @@ function iluhin_unused_forms( $path ) {
 	);
 }
 
+/** Place that names this very file or its webp twin, or ''. Unlike iluhin_unused_forms(), a link to the original does not count for its copy. */
+function iluhin_unused_named( $file, $paths ) {
+	$plain = (string) preg_replace( '/(\.(?:jpe?g|png|gif))\.(?:webp|avif)$/i', '$1', $file );
+	foreach ( array( $plain, "$plain.webp", "$plain.avif" ) as $name ) {
+		foreach ( array( $name, iluhin_unused_cut( $name ), rawurldecode( iluhin_unused_cut( str_replace( ' ', '%20', $name ) ) ) ) as $form ) {
+			if ( isset( $paths[ $form ] ) ) {
+				return $paths[ $form ];
+			}
+		}
+	}
+	return '';
+}
+
 /** Numbers that may be attachment ids and paths inside uploads in one text. $base: name of the uploads folder. */
 function iluhin_unused_from_text( $text, $base ) {
 	$text = str_replace( '\\/', '/', html_entity_decode( $text, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );

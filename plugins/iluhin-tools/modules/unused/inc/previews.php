@@ -12,16 +12,6 @@ defined( 'ABSPATH' ) || exit;
 const ILUHIN_UNUSED_COPY = '/-(\d+x\d+)\.\w+(?:\.(?:webp|avif))?$/'; // name of a smaller copy
 const ILUHIN_UNUSED_LOST = '-'; // group of the copies no media record knows
 
-/** Does the text of the site name this very file. Unlike iluhin_unused_forms(), the original does not count. */
-function iluhin_unused_named( $file, $paths ) {
-	foreach ( array( $file, "$file.webp", "$file.avif" ) as $name ) {
-		if ( isset( $paths[ $name ] ) || isset( $paths[ iluhin_unused_cut( $name ) ] ) || isset( $paths[ rawurldecode( iluhin_unused_cut( str_replace( ' ', '%20', $name ) ) ) ] ) ) {
-			return true;
-		}
-	}
-	return false;
-}
-
 /**
  * One item for each size of each picture: id, size name, files, their weight, dimensions, and whether it must stay.
  * $records: id => array( main file, sizes ); $owners: file => number of records; $orphans: rows of that list.
@@ -43,7 +33,7 @@ function iluhin_unused_previews( $records, $owners, $orphans, $paths, $basedir, 
 					continue; // for example the picture of a PDF page in full size
 				}
 				$item['dims'] = $item['dims'] ? $item['dims'] : $m[1];
-				$item['used'] = $item['used'] || ( $owners[ $dir . $file ] ?? 0 ) > 1 || in_array( $file, $kept, true ) || iluhin_unused_named( $dir . $file, $paths );
+				$item['used'] = $item['used'] || ( $owners[ $dir . $file ] ?? 0 ) > 1 || in_array( $file, $kept, true ) || '' !== iluhin_unused_named( $dir . $file, $paths );
 				foreach ( array( $file, "$file.webp", "$file.avif" ) as $twin ) {
 					if ( is_file( "$basedir/$dir$twin" ) ) {
 						$item['files'][] = $dir . $twin;

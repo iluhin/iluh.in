@@ -81,6 +81,11 @@ function iluhin_unused_is_stub( $item ) {
 		&& preg_match( '~^\s*(?:<\?php\s*(?://[^\r\n?]*)?)?\s*$~', (string) file_get_contents( $item->getPathname() ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions -- a local file
 }
 
+/** The .htaccess the module "Защита и SEO" (care) keeps in the uploads folder, with nothing added by others. */
+function iluhin_unused_is_own_rule( $path, $file ) {
+	return '.htaccess' === $path && '' === trim( (string) preg_replace( '/# BEGIN ILUHIN CARE.*?# END ILUHIN CARE/s', '', (string) file_get_contents( $file ) ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions -- a local file
+}
+
 /** Files on the disk the library does not know, and the folders of other plugins left out of the search. */
 function iluhin_unused_on_disk( $basedir, $known, $paths ) {
 	$found   = array();
@@ -111,14 +116,13 @@ function iluhin_unused_on_disk( $basedir, $known, $paths ) {
 		$path = substr( wp_normalize_path( $item->getPathname() ), strlen( $basedir ) + 1 );
 		// a.jpg.webp or a.webp: an image optimizer keeps it next to a known a.jpg and the server gives it out by itself
 		$twin = preg_replace( '/\.(?:webp|avif)$/i', '', $path );
-		if ( iluhin_unused_is_stub( $item ) || isset( $known[ $path ] ) || ( $twin !== $path && ( isset( $known[ $twin ] ) || ! empty( $images[ $twin ] ) ) ) ) {
+		if ( iluhin_unused_is_stub( $item ) || iluhin_unused_is_own_rule( $path, $item->getPathname() ) || isset( $known[ $path ] ) || ( $twin !== $path && ( isset( $known[ $twin ] ) || ! empty( $images[ $twin ] ) ) ) ) {
 			continue;
 		}
-		$where   = array_intersect_key( $paths, array_flip( iluhin_unused_forms( $path ) ) );
 		$found[] = array(
 			'path'  => $path,
 			'size'  => (int) $item->getSize(),
-			'where' => $where ? reset( $where ) : '',
+			'where' => '.htaccess' === $item->getFilename() ? 'server:' : iluhin_unused_named( $path, $paths ), // rules work without any link
 		);
 	}
 	sort( $skipped );

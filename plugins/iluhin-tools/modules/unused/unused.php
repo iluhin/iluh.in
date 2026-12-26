@@ -4,7 +4,7 @@
  * the media library does not know, and moves them to its own trash, from where they can be restored.
  * It can also keep WordPress from making smaller copies of pictures.
  *
- * Version: 1.2
+ * Version: 1.4
  *
  * @package   IluhinTools
  * @copyright 2026 Ilya Anisimov. All rights reserved.

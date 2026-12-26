@@ -49,8 +49,8 @@ function iluhin_unused_where( $where ) {
 		$link  = get_edit_post_link( (int) $src );
 		return $link ? sprintf( '<a href="%s">%s</a>', esc_url( $link ), esc_html( $title ) ) : esc_html( $title );
 	}
-	$names = array( 'option' => 'Настройка', 'term' => 'Рубрика или метка', 'user' => 'Профиль', 'comment' => 'Комментарий', 'theme' => 'Файл темы' );
-	return esc_html( $names[ $kind ] . ' ' . $src );
+	$names = array( 'option' => 'Настройка', 'term' => 'Рубрика или метка', 'user' => 'Профиль', 'comment' => 'Комментарий', 'theme' => 'Файл темы', 'server' => 'Правила сервера' );
+	return esc_html( trim( $names[ $kind ] . ' ' . $src ) );
 }
 
 /** Page of a list from the address, never past its end. */

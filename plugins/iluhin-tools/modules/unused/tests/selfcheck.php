@@ -99,6 +99,15 @@ file_put_contents( "$up/$dir/shell/index.php", '<?php eval($_POST[0]);' );
 file_put_contents( "$up/$dir/stub/index.php", "<?php\n// Silence is golden.\n" );
 file_put_contents( "$up/$dir/shell/.htaccess", 'x' );
 
+$throws = function ( $call ) {
+	try {
+		$call();
+		return false;
+	} catch ( RuntimeException $e ) {
+		return true;
+	}
+};
+
 $scan    = iluhin_unused_scan();
 $unused  = array_column( $scan['lists']['unused'], null, 'id' );
 $loose   = array_column( $scan['lists']['loose'], null, 'id' );
@@ -119,6 +128,15 @@ $check( 'orphan: a small shell and .htaccess are shown, a stub is not', isset( $
 $check( 'orphan: found, no place', '' === ( $orphans[ "$dir/orphan.txt" ]['where'] ?? null ) );
 $check( 'orphan: odd name that a post links to has a place', '' !== ( $orphans[ "$dir/used (1).txt" ]['where'] ?? '' ) );
 $check( 'orphan: library files, thumbnails and webp twins are not listed', ! isset( $orphans[ "$dir/idle.jpg" ] ) && ! isset( $orphans[ "$dir/idle-150x150.jpg" ] ) && ! isset( $orphans[ "$dir/idle.jpg.webp" ] ) );
+$check( 'orphan: .htaccess cannot be deleted', 'server:' === $orphans[ "$dir/shell/.htaccess" ]['where'] && $throws( function () use ( $dir ) { iluhin_unused_do( 'trash', 'f' . md5( "$dir/shell/.htaccess" ) ); } ) && file_exists( "$up/$dir/shell/.htaccess" ) );
+$rules = is_file( "$up/.htaccess" ) ? file_get_contents( "$up/.htaccess" ) : null;
+$block = "\n# BEGIN ILUHIN CARE\nRequire all denied\n# END ILUHIN CARE\n";
+$shown = function ( $text ) use ( $up ) {
+	file_put_contents( "$up/.htaccess", $text );
+	return in_array( '.htaccess', array_column( iluhin_unused_scan()['lists']['orphans'], 'path' ), true );
+};
+$check( 'orphan: our own .htaccess is not listed, one with foreign rules is', ! $shown( $block ) && $shown( $block . "AddType application/x-httpd-php .jpg\n" ) );
+null === $rules ? unlink( "$up/.htaccess" ) : file_put_contents( "$up/.htaccess", $rules );
 $check( 'service folder is skipped and named', ! isset( $orphans['iuf-service/data.json'] ) && in_array( 'iuf-service', $scan['skipped'], true ) );
 
 // a table that cannot be read must stop the search
@@ -138,14 +156,6 @@ $check( 'a database error gives no list', $stopped );
 
 update_post_meta( $a['moved'], '_wp_attached_file', "$dir/moved.jpg" ); // or WordPress would leave its files behind
 // the trash
-$throws = function ( $call ) {
-	try {
-		$call();
-		return false;
-	} catch ( RuntimeException $e ) {
-		return true;
-	}
-};
 $key_of = function ( $path ) {
 	foreach ( iluhin_unused_trash_list() as $key => $entry ) {
 		if ( $entry['path'] === $path ) {
@@ -279,6 +289,16 @@ $check( 'copies: the picture itself stays in the library', 'inherit' === get_pos
 $note = iluhin_unused_restore_keys( array_diff( iluhin_unused_trash_keys(), $had ) );
 $back = wp_get_attachment_metadata( $photo, true )['sizes'];
 $check( 'copies: restore brings files and lines back', $note[0] && file_exists( "$up/$dir/photo-78x56.jpg.webp" ) && $back == $full['sizes'] );
+
+// old copies no record lists: a link to the original is not a link to them
+foreach ( array( 'old-940x473.jpg', 'old-598x694.jpg', 'old-598x694.jpg.webp' ) as $name ) {
+	$put( "$dir/$name" );
+}
+$make( "<img src=\"/wp-content/uploads/$dir/old.jpg\"><img src=\"/wp-content/uploads/$dir/old-598x694.jpg\">" );
+$rows = array_column( iluhin_unused_scan()['lists']['orphans'], 'where', 'path' );
+$check( 'orphan: a copy is free when only the original is linked', '' === ( $rows[ "$dir/old-940x473.jpg" ] ?? null ) );
+$check( 'orphan: a linked copy and its webp twin have a place', ! empty( $rows[ "$dir/old-598x694.jpg" ] ) && ! empty( $rows[ "$dir/old-598x694.jpg.webp" ] ) );
+array_map( 'unlink', glob( "$up/$dir/old-*" ) );
 
 // two sizes with one file, deleted one after another and restored in the wrong order
 $one = function ( $name ) use ( $photo, $later ) {
