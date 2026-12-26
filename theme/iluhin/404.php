@@ -1,6 +1,6 @@
 <?php
 /**
- * Not found. Texts and one of five looks come from «Мой сайт» → «Страница 404»; ?nf=lens previews a look.
+ * Not found. Texts and one of five looks (or a random one) come from «Мой сайт» → «Страница 404»; ?nf=lens previews a look.
  *
  * @package   Iluhin
  * @copyright 2026 Ilya Anisimov. All rights reserved.
@@ -12,6 +12,10 @@ $nf    = iluhin_get( 'notfound' );
 $looks = iluhin_schema()['notfound']['fields']['style']['options'];
 $ask   = isset( $_GET['nf'] ) ? sanitize_key( wp_unslash( $_GET['nf'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification -- read-only preview switch
 $style = isset( $looks[ $ask ] ) ? $ask : $nf['style'];
+if ( 'random' === $style ) {
+	unset( $looks['random'] );
+	$style = array_rand( $looks );
+}
 $blog  = $nf['cta2_url'] ? $nf['cta2_url'] : iluhin_get( 'blog', 'all_url' );
 
 get_header();

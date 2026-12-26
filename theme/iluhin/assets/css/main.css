@@ -36,6 +36,7 @@ html[data-scheme="light"] {
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { background: var(--frame); scroll-behavior: smooth; overflow-x: clip; }
 body {
+  min-height: calc(100dvh - var(--ab, 0px)); /* a short page still fills the frame */
   background: var(--bg); color: var(--ink); font: 400 16px/1.6 Onest, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased; overflow-x: clip; /* clip, not hidden: anchor jumps must not scroll the ribbon sideways */
   transition: background-color .5s var(--ease), color .5s var(--ease);
@@ -673,7 +674,7 @@ html.can-drag .stage :is(input, textarea) { cursor: text; }
 html.is-dragging, html.is-dragging * { cursor: grabbing !important; user-select: none !important; }
 
 /* ---------- inner pages ---------- */
-.ilu-page { position: relative; max-width: 1180px; margin: 0 auto; padding: calc(var(--f) + 90px) calc(var(--f) + var(--pad)) 40px calc(var(--f) + var(--sl) + var(--pad)); min-height: 70vh; }
+.ilu-page { position: relative; max-width: 1180px; margin: 0 auto; padding: calc(var(--f) + 90px) calc(var(--f) + var(--pad)) calc(40px + var(--sb, 0px)) calc(var(--f) + var(--sl) + var(--pad)); min-height: 70vh; }
 .ilu-page--article { max-width: 940px; }
 .page-head { margin-bottom: 40px; }
 .page-head__kicker { font: 500 14px Oswald, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--acc-ink); margin-bottom: 18px; }

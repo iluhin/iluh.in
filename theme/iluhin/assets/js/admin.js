@@ -179,7 +179,7 @@
   const conds = $$("[data-show-if]");
   const syncConds = () => conds.forEach((f) => {
     const on = root.querySelector(`input[name="${CSS.escape(f.dataset.showIf)}"]:checked`);
-    f.hidden = !on || on.value !== f.dataset.showValue;
+    f.hidden = !on || !f.dataset.showValue.split(" ").includes(on.value);
   });
   root.addEventListener("change", syncConds);
   syncConds();
