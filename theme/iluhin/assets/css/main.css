@@ -1782,6 +1782,11 @@ html[data-eff] .card.ilu-lit .ilu-scene.ilu-scene--services .ilu-art {scale:1.04
 /* "scroll down" hint on the first screen: shown after a few idle seconds, gone at the first scroll, tap or key */
 .shint { position: fixed; z-index: 45; left: 50%; bottom: calc(var(--f) + max(var(--sb), 40px) + 18px); translate: -50% 10px; display: flex; flex-direction: column; align-items: center; gap: 12px; color: var(--soft); font: 500 11px/1 Oswald, sans-serif; letter-spacing: .28em; text-transform: uppercase; opacity: 0; pointer-events: none; transition: opacity .9s var(--ease), translate .9s var(--ease); }
 .shint.is-on { opacity: .85; translate: -50% 0; }
+/* clear of the bottom menu; the sideways layout hangs the hint on the body, which the admin bar pushes down */
+@media (min-width: 1024px) {
+  html[data-menu="dock"] .shint { bottom: calc(var(--f) + var(--sb) + 34px); }
+  html[data-menu="dock"][data-eff="h"] .shint { bottom: calc(var(--f) + var(--sb) + 34px + var(--ab, 0px)); }
+}
 .shint__t { padding-left: .28em; }
 .shint__t--h, html[data-eff="h"] .shint__t--v { display: none; }
 html[data-eff="h"] .shint__t--h { display: inline; }
