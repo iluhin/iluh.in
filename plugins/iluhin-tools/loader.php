@@ -9,7 +9,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ILUHIN_TOOLS_VERSION', '1.9.4' );
+define( 'ILUHIN_TOOLS_VERSION', '1.10.0' );
 define( 'ILUHIN_TOOLS_DIR', __DIR__ );
 const ILUHIN_TOOLS_OPTION = 'iluhin_tools_modules';
 
@@ -89,6 +89,16 @@ function iluhin_tools_modules() {
 			'file'     => 'wp-login/wp-login.php',
 			'icon'     => 'lock',
 			'required' => false,
+		),
+		'unused'     => array(
+			'title'    => 'Неиспользуемые файлы',
+			'desc'     => 'Находит в папке загрузок файлы, которые сайт не использует, и файлы, о которых не знает медиатека. Ничего не удаляет.',
+			'file'     => 'unused/unused.php',
+			'icon'     => 'open-folder',
+			'nav'      => 'Файлы',
+			'cta'      => 'Открыть',
+			'required' => false,
+			'page'     => 'iuf',
 		),
 	) );
 }
