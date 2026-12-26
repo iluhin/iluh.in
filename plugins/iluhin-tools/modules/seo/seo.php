@@ -4,7 +4,7 @@
  * for social networks and messengers (Open Graph, Twitter). Works with any theme; a page's own
  * excerpt and cover win over the site-wide text and picture.
  *
- * Version: 1.0
+ * Version: 1.1
  *
  * @package   IluhinTools
  * @copyright 2026 Ilya Anisimov. All rights reserved.
@@ -31,7 +31,8 @@ add_action(
 				$image = (string) get_the_post_thumbnail_url( get_queried_object_id(), 'large' );
 			}
 		}
-		$desc = wp_html_excerpt( $desc, 200, '…' );
+		/** Filters the description of this very page; the module "Защита и SEO" passes what the owner typed for it. */
+		$desc = (string) apply_filters( 'iluhin_tools_seo_page_description', wp_html_excerpt( $desc, 200, '…' ) );
 
 		$tags = array(
 			'description'         => $desc,

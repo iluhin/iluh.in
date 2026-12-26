@@ -96,6 +96,16 @@ function iluhin_tools_modules() {
 			'cta'      => 'Открыть',
 			'page'     => 'iuf',
 		),
+		'care'       => array(
+			'title'    => 'Защита и SEO',
+			'desc'     => 'Защищает вход, ищет чужие файлы. Заголовки и описания для поиска, карта сайта, Schema.org, редиректы и журнал 404.',
+			'file'     => 'care/care.php',
+			'icon'     => 'shield',
+			'cta'      => 'Открыть',
+			'required' => false,
+			'legacy'   => 'ICR_VERSION',
+			'page'     => 'icr',
+		),
 	) );
 }
 

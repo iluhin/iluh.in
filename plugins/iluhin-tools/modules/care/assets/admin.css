@@ -1,0 +1,54 @@
+/*!
+ * Module "Защита и SEO": what the ILUHIN TOOLS kit does not have.
+ * Copyright (c) 2026 Ilya Anisimov (https://iluh.in). All rights reserved.
+ */
+/* eight tabs: always on a line of their own, or they would jump from tab to tab */
+.itk-head__t { flex-basis: 100%; }
+.itk code { padding: 2px 6px; border-radius: 6px; background: var(--bg); font-size: 12.5px; overflow-wrap: anywhere; }
+.icr-row { display: grid; gap: 4px; padding: 6px 0; }
+.icr-row b { font-weight: 600; }
+.icr-row .itk-hint { padding-left: 54px; }
+.icr-btn--small { min-height: 34px; padding: 0 14px; font-size: 13px; }
+.icr-do { margin: 6px 0 0; }
+.icr-list { gap: 0; padding-top: 8px; padding-bottom: 8px; }
+.icr-list h3 { margin: 10px 0; }
+.icr-list__row { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 46px; padding: 8px 0; border-top: 1px solid var(--line); text-decoration: none; }
+.icr-list__row:first-child { border-top: 0; }
+a.icr-list__row:hover span:first-child { text-decoration: underline; text-decoration-color: var(--acc); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.icr-list__row .icr-do { margin: 0; }
+.icr-list__row .itk-chip { flex: none; }
+.icr-find { cursor: pointer; }
+.icr-find input { flex: none; margin: 0; accent-color: var(--acc); }
+.icr-find__t { display: grid; flex: 1; gap: 4px; min-width: 0; justify-items: start; }
+.icr-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 10px; }
+.icr-scroll { overflow-x: auto; }
+.icr-table { width: 100%; border-collapse: collapse; }
+.icr-table th, .icr-table td { padding: 9px 14px 9px 0; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+.icr-table th { color: var(--dim); font-size: 12px; font-weight: 600; }
+.icr-table tr:last-child td { border-bottom: 0; }
+.icr-table--wrap td { white-space: normal; vertical-align: top; }
+.icr-table--wrap td:first-child { min-width: 220px; }
+.icr-table__acts { display: flex; justify-content: flex-end; gap: 6px; white-space: nowrap; }
+.icr-table__acts .icr-do { margin: 0; }
+.icr-try { align-items: flex-start; padding: 14px 0; }
+.icr-try__t { display: grid; flex: 1; gap: 6px; min-width: 0; }
+.icr-try__t p, .icr-try__list { margin: 0; }
+.icr-try__list { display: grid; gap: 4px; padding: 0; list-style: none; }
+.icr-try summary { min-height: 24px; cursor: pointer; }
+.icr-try details[open] summary { margin-bottom: 6px; }
+
+@media (max-width: 600px) {
+  .icr-try { flex-direction: column-reverse; }
+  /* a row becomes a small card: the buttons stay on the screen */
+  .icr-table--wrap thead { display: none; }
+  .icr-table--wrap tr { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .icr-table--wrap tr[hidden] { display: none; }
+  .icr-table--wrap tr:last-child { border-bottom: 0; }
+  .icr-table--wrap td { padding: 0; border: 0; }
+  .icr-table--wrap td:first-child, .icr-table--wrap td:last-child { flex-basis: 100%; }
+  .icr-table--wrap td:empty { display: none; }
+  .icr-table__acts { justify-content: flex-start; }
+  .icr-find { flex-wrap: wrap; }
+  .icr-find__t { flex-basis: calc(100% - 40px); }
+  .icr-find .itk-chip { margin-left: 34px; }
+}

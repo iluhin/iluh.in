@@ -42,3 +42,14 @@ add_filter(
 		return $links;
 	}
 );
+
+// The separate plugin ILUHIN CARE 0.1 wipes its settings when it is deleted, and now they belong to the module
+// "Защита и SEO". Here and not in the module: the owner may delete the plugin before switching the module on.
+add_action(
+	'pre_uninstall_plugin',
+	function ( $plugin ) {
+		if ( 'iluhin-care/iluhin-care.php' === $plugin ) {
+			wp_delete_file( WP_PLUGIN_DIR . '/iluhin-care/uninstall.php' );
+		}
+	}
+);

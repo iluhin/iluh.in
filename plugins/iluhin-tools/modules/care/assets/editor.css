@@ -1,0 +1,13 @@
+/*! "Вид в поиске" in the editor. Copyright (c) 2026 Ilya Anisimov (https://iluh.in). All rights reserved. */
+.icr-look { display: grid; gap: 12px; max-width: 680px; padding-top: 6px; }
+.icr-look p { margin: 0; }
+.icr-look__card { display: grid; gap: 4px; padding: 14px 16px; border: 1px solid #e3e5e9; border-radius: 12px; background: #fff; overflow-wrap: anywhere; }
+.icr-look__card small { color: #50545b; font-size: 12px; }
+.icr-look__card b { color: #1a0dab; font-size: 18px; font-weight: 400; line-height: 1.3; }
+.icr-look__card span { color: #4d5156; font-size: 13.5px; line-height: 1.5; }
+.icr-look label { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 4px; font-weight: 600; }
+.icr-look label small { color: #50545b; font-weight: 400; }
+.icr-look label small.is-long { color: #8a5b00; }
+.icr-look label.icr-look__hide { display: inline-flex; align-items: center; gap: 8px; font-weight: 400; }
+.icr-look input[type="text"], .icr-look textarea { width: 100%; }
+.icr-look__hint { color: #50545b; font-size: 12.5px; }
