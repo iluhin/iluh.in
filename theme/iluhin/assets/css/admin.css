@@ -243,7 +243,13 @@
 .ilu-row { background: color-mix(in oklab, var(--bg) 70%, #fff); }
 
 /* custom colour */
-.ilu-color { display: flex; align-items: center; gap: 8px; }
+.ilu-color { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ilu-pasts { display: flex; flex-wrap: wrap; gap: 6px; }
+.ilu-past { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 98px; height: 42px; padding: 0 9px; border: 1px dashed #cfd3d9; border-radius: 10px; }
+button.ilu-past { border-style: solid; background: #fff; color: inherit; font: 13px/1 ui-monospace, Consolas, monospace; cursor: pointer; transition: border-color .2s; }
+button.ilu-past::before { content: ""; flex: none; width: 18px; height: 18px; border-radius: 50%; background: var(--sw); box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
+button.ilu-past:hover { border-color: #a7acb4; }
+button.ilu-past:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 .ilu .ilu-color input[type="color"] { width: 46px; height: 42px; flex: none; }
 .ilu .ilu-color input[type="text"] { max-width: 130px; font-family: ui-monospace, Consolas, monospace; text-transform: lowercase; }
 .ilu-field[hidden] { display: none; }

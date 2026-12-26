@@ -459,14 +459,22 @@ function iluhin_admin_field( $name, $field, $value, $id ) {
 			break;
 
 		case 'color':
+			$past = '';
+			if ( ! empty( $field['history'] ) ) {
+				foreach ( array_pad( iluhin_accent_history(), 5, '' ) as $c ) {
+					$past .= $c ? sprintf( '<button type="button" class="ilu-past" data-color-set="%1$s" style="--sw:%1$s">%1$s</button>', esc_attr( $c ) ) : '<span class="ilu-past" aria-hidden="true"></span>';
+				}
+				$past = '<div class="ilu-pasts" role="group" aria-label="Прошлые цвета">' . $past . '</div>';
+			}
 			// the text box holds the value; the palette only fills it
 			printf(
-				'<label for="%1$s">%2$s</label><div class="ilu-color"><input type="color" value="%3$s" aria-label="Палитра" data-color-for="%1$s"><input id="%1$s" type="text" name="%4$s" value="%3$s" maxlength="7" pattern="#[0-9a-fA-F]{6}" spellcheck="false"></div>%5$s',
+				'<label for="%1$s">%2$s</label><div class="ilu-color"><input type="color" value="%3$s" aria-label="Палитра" data-color-for="%1$s"><input id="%1$s" type="text" name="%4$s" value="%3$s" maxlength="7" pattern="#[0-9a-fA-F]{6}" spellcheck="false">%6$s</div>%5$s',
 				esc_attr( $id ),
 				esc_html( $label ),
 				esc_attr( $value ),
 				esc_attr( $name ),
-				$help // phpcs:ignore
+				$help, // phpcs:ignore
+				$past // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above
 			);
 			break;
 

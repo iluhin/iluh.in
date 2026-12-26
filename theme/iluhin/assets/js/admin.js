@@ -98,6 +98,12 @@
       b.setAttribute("aria-expanded", b.closest(".ilu-field").classList.toggle("is-help"));
       return;
     }
+    if (b.hasAttribute("data-color-set")) {
+      const text = b.closest(".ilu-color").querySelector("input[type=text]");
+      text.value = b.dataset.colorSet;
+      text.dispatchEvent(new Event("input", { bubbles: true }));
+      return;
+    }
     if (b.hasAttribute("data-add")) {
       const tpl = rep.querySelector(":scope > template");
       const id = String(uid++);

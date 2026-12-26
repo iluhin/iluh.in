@@ -54,6 +54,11 @@ function iluhin_settings() {
 		if ( 'liquid' === $cache['look']['bg'] ) {
 			$cache['look']['bg'] = 'season'; // "Жидкая вода" was replaced by "Время года"
 		}
+		if ( ! iluhin_is_accent_option( $cache['look']['accent'] ) ) {
+			// a colour dropped from the palette in 2.3 lives on as the custom one
+			$cache['look']['accent_custom'] = $cache['look']['accent'];
+			$cache['look']['accent']        = 'custom';
+		}
 	}
 	return $cache;
 }
@@ -318,6 +323,33 @@ function iluhin_upgrade_tariffs_page() {
 	);
 }
 add_action( 'init', 'iluhin_upgrade_tariffs_page', 20 );
+
+function iluhin_is_accent_option( $color ) {
+	return isset( iluhin_schema()['look']['fields']['accent']['options'][ $color ] );
+}
+
+/** The last five custom accent colours, newest first, without the current one. */
+function iluhin_accent_history() {
+	return array_slice( array_filter( array_map( 'sanitize_hex_color', (array) get_option( 'iluhin_accent_history', array() ) ) ), 0, 5 );
+}
+
+add_action(
+	'update_option_' . ILUHIN_OPTION,
+	function ( $old, $new ) {
+		$was = strtolower( isset( $old['look']['accent_custom'] ) ? $old['look']['accent_custom'] : '' );
+		$now = strtolower( isset( $new['look']['accent_custom'] ) ? $new['look']['accent_custom'] : '' );
+		if ( $was === $now ) {
+			return;
+		}
+		$past = array_diff( iluhin_accent_history(), array( $was, $now ) );
+		if ( $was && ! iluhin_is_accent_option( $was ) ) {
+			array_unshift( $past, $was );
+		}
+		update_option( 'iluhin_accent_history', array_slice( $past, 0, 5 ), false );
+	},
+	10,
+	2
+);
 
 /** Read one value: iluhin_get( 'hero', 'role' ). */
 function iluhin_get( $sec, $key = null ) {
