@@ -15,11 +15,17 @@
 
   const url = new URL(location.href);
   if (url.searchParams.has("settings-updated") || url.searchParams.has("saved")) {
-    toast("Сохранено");
+    if (!document.querySelector(".itk .notice-error")) toast("Сохранено");
     url.searchParams.delete("settings-updated");
     url.searchParams.delete("saved");
     history.replaceState(null, "", url); // a reload must not show the toast again
   }
+
+  // On a phone the navigation and the tabs scroll sideways: the current one must be in sight.
+  document.querySelectorAll('.itk-nav [aria-current="page"], .itk-seg [aria-current="page"]').forEach((link) => {
+    const row = link.parentElement;
+    row.scrollLeft = link.offsetLeft - row.offsetLeft - (row.clientWidth - link.offsetWidth) / 2;
+  });
 
   // Save bar: says when the form has unsaved changes.
   document.querySelectorAll("form[data-itk-form]").forEach((form) => {
@@ -112,11 +118,17 @@
     const src = btn.closest("[data-itk-copy-scope]")?.querySelector(btn.dataset.itkCopy);
     if (!src) return;
     const text = "value" in src ? src.value : src.textContent;
+    let ok = true;
     try { await navigator.clipboard.writeText(text); }
-    catch { src.select?.(); document.execCommand("copy"); }
+    catch { // a site without HTTPS has no clipboard object
+      if (src.select) src.select(); else getSelection().selectAllChildren(src);
+      ok = document.execCommand("copy");
+    }
+    if (btn.dataset.busy) return;
+    btn.dataset.busy = "1";
     const label = btn.textContent;
-    btn.textContent = "Скопировано";
-    setTimeout(() => { btn.textContent = label; }, 1500);
+    btn.textContent = ok ? "Скопировано" : "Не вышло, скопируйте вручную";
+    setTimeout(() => { btn.textContent = label; delete btn.dataset.busy; }, 1500);
   });
 
   // Filter: <input data-itk-filter="selector of items"> hides items without the typed text.

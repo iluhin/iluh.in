@@ -96,7 +96,7 @@
 
 /* fields */
 .itk input[type="text"], .itk input[type="email"], .itk input[type="search"], .itk input[type="url"], .itk input[type="number"], .itk input[type="password"], .itk textarea, .itk select { min-height: 40px; padding: 8px 12px; border: 1px solid #cfd3d9; border-radius: 10px; background: #fff; color: var(--ink); font-size: 14px; box-shadow: none; transition: border-color .2s, box-shadow .2s; }
-.itk select { padding-right: 28px; }
+.itk select { padding-right: 34px; line-height: 1.5; -webkit-appearance: none; appearance: none; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 7.5l5 5 5-5' fill='none' stroke='%2350545b' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right 10px center / 16px; }
 .itk textarea { line-height: 1.5; }
 .itk input:focus, .itk textarea:focus, .itk select:focus { border-color: var(--acc); box-shadow: 0 0 0 3px color-mix(in oklab, var(--acc) 25%, transparent); outline: none; }
 .itk-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px 18px; margin-top: 6px; }
