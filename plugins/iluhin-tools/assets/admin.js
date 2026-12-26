@@ -32,6 +32,48 @@
     form.addEventListener("submit", () => { state.textContent = idle; state.classList.remove("is-dirty"); });
   });
 
+  // Saving from the keyboard, as in the theme: hold S for 1.5 s, or Ctrl/Cmd+S. The physical key, so both layouts work.
+  const barForm = () => [...document.querySelectorAll("form[data-itk-form]")]
+    .find((f) => f.querySelector(".itk-bar")?.getClientRects().length);
+  const typing = (el) => el?.isContentEditable || el?.closest?.('textarea, select, input:not([type=radio]):not([type=checkbox]):not([type=range]):not([type=button]):not([type=submit]), [role="textbox"], [role="combobox"], [role="searchbox"]');
+  const modal = () => document.body.classList.contains("modal-open") ||
+    document.querySelector('dialog[open], [role="dialog"][aria-modal="true"]:not([hidden])');
+  let hold = null;
+  const cancelHold = () => {
+    if (!hold) return;
+    clearTimeout(hold.timer);
+    clearInterval(hold.count);
+    if (hold.state) hold.state.textContent = hold.text;
+    hold = null;
+  };
+  const save = (form) => {
+    const button = form.querySelector('.itk-bar [type="submit"]');
+    if (!button.disabled && !document.hidden && !modal()) form.requestSubmit(button);
+  };
+  addEventListener("keydown", (e) => {
+    const isS = e.code === "KeyS" || (!e.code && /^[sы]$/i.test(e.key));
+    if (!isS || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.isComposing) cancelHold();
+    const form = isS && !e.isComposing && !e.defaultPrevented && !e.altKey && !e.shiftKey && !modal() && barForm();
+    if (!form) return;
+    if (e.ctrlKey || e.metaKey) {
+      e.preventDefault();
+      if (!e.repeat) save(form);
+      return;
+    }
+    if (e.repeat || hold || typing(e.target) || typing(document.activeElement)) return;
+    const state = form.querySelector(".itk-bar__state");
+    let seconds = 1.5;
+    const show = () => { if (state) state.textContent = "До сохранения · " + seconds.toFixed(1).replace(".", ",") + " с"; };
+    hold = {
+      state, text: state?.textContent,
+      count: setInterval(() => { if (seconds > 0.5) { seconds -= 0.5; show(); } }, 500),
+      timer: setTimeout(() => { cancelHold(); if (!typing(document.activeElement)) save(form); }, 1500),
+    };
+    show();
+  }, true);
+  ["keyup", "blur", "pagehide"].forEach((type) => addEventListener(type, cancelHold, true));
+  ["visibilitychange", "focusin", "pointerdown", "compositionstart", "submit"].forEach((type) => document.addEventListener(type, cancelHold, true));
+
   // Module switch: the card dims and its chip says "Выключен" right away.
   document.querySelectorAll(".itk-mod .itk-switch input").forEach((box) => box.addEventListener("change", () => {
     const card = box.closest(".itk-mod");

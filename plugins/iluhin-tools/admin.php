@@ -185,7 +185,7 @@ function iluhin_tools_shell_close() {
 
 /** Sticky bar with the save button; the kit's script marks it when the form has changes. */
 function iluhin_tools_save_bar( $label = 'Сохранить' ) {
-	printf( '<div class="itk-bar"><span class="itk-bar__state" data-dirty="Есть несохранённые изменения">Изменений нет</span><button type="submit" class="itk-btn">%s</button></div>', esc_html( $label ) );
+	printf( '<div class="itk-bar"><span class="itk-bar__state" data-dirty="Есть несохранённые изменения">Изменений нет</span><span class="itk-bar__key">Удерживайте S · 1,5 с</span><button type="submit" class="itk-btn">%s</button></div>', esc_html( $label ) );
 }
 
 /** One module card: icon, state, switch, title, description, what the theme needs it for, link. */
