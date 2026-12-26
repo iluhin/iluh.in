@@ -148,7 +148,7 @@ function iluhin_admin_page() {
 function iluhin_admin_groups( $schema ) {
 	$groups = array(
 		'Главная страница' => array( 'hero', 'about', 'services', 'path', 'cases', 'prices', 'reviews', 'blog', 'contact' ),
-		'Страницы'         => array( 'resume' ),
+		'Страницы'         => array( 'resume', 'notfound' ),
 		'Оформление'       => array( 'look' ),
 		'Ссылки и поиск'   => array( 'seo' ),
 	);
@@ -175,6 +175,9 @@ function iluhin_admin_view_url( $sec ) {
 	if ( 'resume' === $sec ) {
 		return home_url( '/resume/' );
 	}
+	if ( 'notfound' === $sec ) {
+		return iluhin_notfound_url();
+	}
 	return in_array( $sec, array( 'hero', 'look', 'seo' ), true ) ? home_url( '/' ) : '';
 }
 
@@ -194,6 +197,11 @@ function iluhin_admin_blocks( $sec, $fields ) {
 			'Загрузка и редактор'    => array( 'preloader', 'fresh', 'editor_style' ),
 			'Уведомление о работах'  => array( 'wip', 'wip_text' ),
 			'Замок закрытых записей' => array( 'lock', 'lock_mode' ),
+		);
+	} elseif ( 'notfound' === $sec ) {
+		$cards = array(
+			'Вид'             => array( 'style', 'letter', 'search' ),
+			'Тексты и кнопки' => array( 'kicker', 'heading', 'lead', 'cta', 'cta_url', 'cta2', 'cta2_url' ),
 		);
 	} elseif ( 'contact' === $sec ) {
 		// by what the visitor sees, top to bottom: the card, ways to reach, networks, the form, the footer

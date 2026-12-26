@@ -76,6 +76,16 @@ function iluhin_resume_ways() {
 	);
 }
 
+/** Preview address of the 404 page: a made-up path, so the real page opens; ?nf= shows a look without saving it. */
+function iluhin_notfound_url( $style = '' ) {
+	return home_url( '/404-page/' . ( $style ? '?nf=' . $style : '' ) );
+}
+
+/** "See it on the site" link for the notes under the 404 looks. */
+function iluhin_notfound_link( $style ) {
+	return '<a href="' . esc_url( iluhin_notfound_url( $style ) ) . '" target="_blank">Посмотреть на сайте</a>';
+}
+
 /** Kinds of a resume contact for the select. */
 function iluhin_resume_way_kinds() {
 	return array_map( fn( $w ) => $w[0], iluhin_resume_ways() );
@@ -520,6 +530,41 @@ function iluhin_schema() {
 					),
 					'default' => array(),
 				),
+			),
+		),
+		'notfound' => array(
+			'title'  => 'Страница 404',
+			'icon'   => 'editor-unlink',
+			'fields' => array(
+				'style'    => array(
+					'type'    => 'select',
+					'label'   => 'Вид страницы',
+					'default' => 'maze',
+					'options' => array(
+						'maze'  => 'Лабиринт',
+						'lens'  => 'Стеклянная линза',
+						'spot'  => 'Прожектор',
+						'frame' => 'Пустая рама',
+						'note'  => 'Записка',
+					),
+					'notes'   => array(
+						'maze'  => 'Вместо нуля в «404» стоит логотип, а его цветной квадрат бродит по ходам и ищет выход. ' . iluhin_notfound_link( 'maze' ),
+						'lens'  => 'Огромные контурные цифры, над ними плавает стеклянная линза: увеличивает и закрашивает то, что под ней. Следует за курсором или пальцем. ' . iluhin_notfound_link( 'lens' ),
+						'spot'  => 'Тёмная комната, луч выхватывает цифры и портрет с главного экрана. Следует за курсором или пальцем. ' . iluhin_notfound_link( 'spot' ),
+						'frame' => 'Музейная рама висит криво, картины в ней нет, цифры упали на дно. На табличке адрес, который искал гость. При наведении рама выравнивается. ' . iluhin_notfound_link( 'frame' ),
+						'note'  => 'Страница ушла и оставила записку от руки, приклеенную на скотч. Текст записки меняется здесь же. ' . iluhin_notfound_link( 'note' ),
+					),
+					'help'    => 'Гости с отключённой анимацией видят ту же страницу без движения.',
+				),
+				'letter'   => array( 'type' => 'textarea', 'label' => 'Текст записки', 'default' => "Ушла искать себя.\nКогда вернусь, не знаю.\nP. S. Код от двери: 404", 'show_if' => array( 'style', 'note' ), 'help' => 'Каждая строка пишется с новой строки. Лучше до пяти коротких строк.' ),
+				'search'   => array( 'type' => 'checkbox', 'label' => 'Показывать поиск по блогу', 'default' => true ),
+				'kicker'   => array( 'type' => 'text', 'label' => 'Надпись над заголовком', 'default' => 'Ошибка 404' ),
+				'heading'  => array( 'type' => 'text', 'label' => 'Заголовок', 'default' => 'Такой страницы нет' ),
+				'lead'     => array( 'type' => 'textarea', 'label' => 'Пояснение', 'default' => 'Она переехала, спряталась или её никогда не было. Начните с главной или загляните в блог.' ),
+				'cta'      => array( 'type' => 'text', 'label' => 'Главная кнопка', 'default' => 'На главную', 'help' => 'Оставьте пустым, чтобы скрыть.' ),
+				'cta_url'  => array( 'type' => 'url', 'label' => 'Ссылка главной кнопки', 'default' => '/' ),
+				'cta2'     => array( 'type' => 'text', 'label' => 'Вторая кнопка', 'default' => 'Блог', 'help' => 'Оставьте пустым, чтобы скрыть.' ),
+				'cta2_url' => array( 'type' => 'url', 'label' => 'Ссылка второй кнопки', 'default' => '', 'help' => 'Пусто: страница блога из раздела «Блог».' ),
 			),
 		),
 		'seo'      => array(

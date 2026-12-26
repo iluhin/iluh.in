@@ -1,0 +1,121 @@
+/*!
+ * Iluhin 404 page: five looks (My site > Page 404).
+ * Copyright (c) 2026 Ilya Anisimov (https://iluh.in). All rights reserved.
+ */
+
+.ilu-page--404 { max-width: 1320px; }
+.nf { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; align-items: center; gap: clamp(28px, 4vw, 64px); min-height: calc(100dvh - 2 * var(--f) - 150px - var(--sb, 0px) - var(--ab, 0px)); }
+.nf__text { margin: 0; }
+.nf__text h1 { font-size: clamp(38px, 4.6vw, 68px); text-wrap: balance; }
+.nf__side .lead { margin-top: 0; }
+.nf__side .bsearch { flex: none; max-width: 420px; margin: 20px 0 0; }
+.nf__art { position: relative; user-select: none; -webkit-user-select: none; }
+.nf__num { font: 600 var(--n)/.84 Oswald, "Arial Narrow", sans-serif; letter-spacing: 0; }
+
+/* digits across the page, texts in two columns under them */
+.nf--maze, .nf--lens { --n: min(30vw, 56dvh, 460px); }
+.nf--maze .nf__text, .nf--lens .nf__text { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px clamp(28px, 5vw, 80px); align-items: start; }
+
+/* maze: the logo is the zero, its square is lost in the corridor */
+.nf--maze .nf__art { display: flex; align-items: center; justify-content: space-between; gap: 3%; }
+.nf__maze { flex: none; height: calc(var(--n) * .81); aspect-ratio: 1; translate: 0 5.6%; overflow: visible; }
+.nf__trail { fill: none; stroke: var(--acc); stroke-width: 1; stroke-linejoin: round; stroke-dasharray: 100; stroke-dashoffset: 100; opacity: .55; animation: nf-trail 13s 1s linear infinite; }
+.nf__lost { fill: var(--acc); transform-box: fill-box; transform-origin: center; animation: nf-walk 13s 1s linear infinite; }
+/* stops are the corners of the path in .nf__trail, spaced by length so the square keeps an even pace */
+@keyframes nf-walk {
+  0%, 6% { translate: 0 0; scale: 1; }
+  13% { translate: 8px 8px; scale: .5; }
+  30% { translate: 8px 35px; }
+  47% { translate: 35px 35px; }
+  64% { translate: 35px 8px; }
+  81% { translate: 8px 8px; scale: .5; }
+  88%, 100% { translate: 0 0; scale: 1; }
+}
+@keyframes nf-trail {
+  0%, 6% { stroke-dashoffset: 100; opacity: .55; }
+  13% { stroke-dashoffset: 91.340; }
+  81% { stroke-dashoffset: 8.660; }
+  88% { stroke-dashoffset: 0; opacity: .55; }
+  95%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
+
+/* lens and spotlight: --nx, --ny is where they are; notfound.js moves them after the pointer */
+@property --nx { syntax: "<percentage>"; inherits: true; initial-value: 50%; }
+@property --ny { syntax: "<percentage>"; inherits: true; initial-value: 50%; }
+.nf--lens .nf__art, .nf--spot .nf__art { animation: nf-roam 16s ease-in-out infinite; }
+.nf .nf__art.is-follow { animation: none; }
+@keyframes nf-roam { 0%, 100% { --nx: 22%; --ny: 42%; } 35% { --nx: 52%; --ny: 62%; } 65% { --nx: 80%; --ny: 34%; } }
+
+.nf--lens { --n: min(44vw, 52dvh, 560px); --r: clamp(56px, 9vw, 120px); }
+.nf--lens .nf__art { --nx: 22%; --ny: 42%; width: max-content; margin-inline: auto; }
+.nf--lens .nf__num { display: block; color: transparent; -webkit-text-stroke: 2px color-mix(in oklab, var(--ink) 34%, transparent); letter-spacing: .04em; }
+.nf--lens .nf__num--lit { position: absolute; inset: 0; color: var(--acc); -webkit-text-stroke: 0; background: var(--bg2); clip-path: circle(var(--r) at var(--nx) var(--ny)); transform-origin: var(--nx) var(--ny); scale: 1.25; }
+.nf__ring { position: absolute; left: var(--nx); top: var(--ny); width: calc(var(--r) * 2.5); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle at 32% 24%, rgba(255,255,255,.38), transparent 34%), radial-gradient(circle, transparent 58%, rgba(255,255,255,.16) 70%);
+  border: 1px solid var(--glass-b); box-shadow: inset 0 1px 0 var(--glass-hi), inset 0 -10px 30px -10px rgba(255,255,255,.2), 0 26px 60px -20px var(--shadow); }
+
+/* spotlight: a dark room in every colour scheme */
+.nf--spot { --ink: #f4f2ee; --soft: #c5c2bb; --dim: #96938d; --acc-ink: var(--acc); --line: rgba(255,255,255,.12); --glass: rgba(30,30,33,.36); --glass-b: rgba(255,255,255,.18); --glass-hi: rgba(255,255,255,.26);
+  --n: min(30vw, 27dvh, 400px); position: relative; isolation: isolate; align-content: end; padding: clamp(22px, 3.4vw, 52px); border-radius: 28px; overflow: hidden; background: #0a0a0c; color: var(--ink); color-scheme: dark; }
+.nf--spot .nf__art { --nx: 22%; --ny: 30%; position: absolute; inset: 0; z-index: -1; animation-name: nf-search; }
+@keyframes nf-search { 0%, 100% { --nx: 20%; --ny: 26%; } 30% { --nx: 44%; --ny: 30%; } 60% { --nx: 80%; --ny: 34%; } 78% { --nx: 74%; --ny: 40%; } }
+.nf__dark { position: absolute; inset: 0; -webkit-mask-image: radial-gradient(circle at var(--nx) var(--ny), #000 0, #000 130px, rgba(0,0,0,.07) 300px); mask-image: radial-gradient(circle at var(--nx) var(--ny), #000 0, #000 130px, rgba(0,0,0,.07) 300px); }
+.nf__dark::after { content: ""; position: absolute; inset: 0; mix-blend-mode: soft-light; background: radial-gradient(circle at var(--nx) var(--ny), color-mix(in oklab, var(--acc) 60%, transparent), transparent 260px); }
+.nf__dark img { position: absolute; right: 0; top: 0; height: 100%; width: min(62%, 860px); object-fit: cover; object-position: 60% 20%; -webkit-mask-image: linear-gradient(to right, transparent, #000 45%); mask-image: linear-gradient(to right, transparent, #000 45%); }
+.nf__dark img.is-mono { filter: grayscale(1); }
+.nf__dark .nf__num { position: absolute; left: clamp(22px, 3.4vw, 52px); top: clamp(26px, 4vw, 56px); color: var(--ink); }
+.nf--spot .nf__text { max-width: 600px; padding-top: calc(var(--n) * .84 + 16px); }
+.nf--spot .nf__side { margin-top: 24px; }
+
+/* frame and note: the picture on one side, texts on the other */
+@media (min-width: 1024px) {
+  .nf--frame { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
+  .nf--note { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
+  .nf--note .nf__art { order: 2; }
+}
+.nf--frame .nf__side, .nf--note .nf__side { margin-top: 24px; }
+
+/* frame: hangs crooked on a cord, straightens under the pointer */
+.nf--frame .nf__art { display: grid; justify-items: center; gap: 34px; }
+.nf__hang { width: min(100%, 500px); transform-origin: 50% 0; rotate: -3.5deg; transition: rotate 1.1s cubic-bezier(.3, 1.7, .5, 1); animation: nf-swing 3s ease-in-out backwards; }
+.nf--frame .nf__art:hover .nf__hang { rotate: 0deg; }
+@keyframes nf-swing { 0% { rotate: 9deg; } 22% { rotate: -11deg; } 44% { rotate: 1.5deg; } 64% { rotate: -6.5deg; } 82% { rotate: -2deg; } 100% { rotate: -3.5deg; } }
+.nf__cord { display: block; width: 100%; height: 74px; overflow: visible; fill: none; stroke: var(--dim); stroke-width: 1.5; }
+.nf__hang::before { content: ""; position: absolute; z-index: 1; left: 50%; top: 2px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--acc); box-shadow: 0 3px 6px var(--shadow); }
+.nf__frame { padding: clamp(34px, 11%, 58px); border: 14px solid color-mix(in oklab, var(--acc) 72%, #2b1c05); border-radius: 6px; background: #f3f0e9; outline: 1px solid var(--line); box-shadow: inset 0 0 0 1px rgba(0,0,0,.25), inset 0 6px 22px rgba(0,0,0,.18), 0 40px 70px -30px var(--shadow), 0 14px 24px -14px var(--shadow); }
+.nf__hole { display: flex; align-items: flex-end; justify-content: center; aspect-ratio: 5 / 4; overflow: hidden; background: var(--bg); box-shadow: inset 0 0 0 2px #cfc8ba, inset 0 12px 26px -8px rgba(0,0,0,.55); font: 600 clamp(84px, 11vw, 150px)/.84 Oswald, sans-serif; color: var(--ink); }
+.nf__hole span { animation: nf-fall .9s cubic-bezier(.5, 0, .8, .6) backwards; }
+.nf__hole span:nth-child(1) { rotate: -14deg; translate: 4% 5%; animation-delay: .5s; }
+.nf__hole span:nth-child(2) { rotate: 78deg; translate: 0 18%; margin-inline: .14em; color: var(--acc); animation-delay: .75s; }
+.nf__hole span:nth-child(3) { rotate: 19deg; translate: -4% 7%; animation-delay: .62s; }
+@keyframes nf-fall { from { translate: 0 -190%; rotate: 0deg; } }
+.nf__label { display: grid; gap: 2px; max-width: 100%; padding: 12px 18px; border-radius: 4px; background: #f3f0e9; color: #2a2723; font-size: 13px; line-height: 1.4; box-shadow: 0 12px 22px -12px var(--shadow); }
+.nf__label b { font-weight: 600; }
+.nf__label i { overflow-wrap: anywhere; }
+.nf__label span { color: #6a645b; }
+
+/* note: handwriting on a taped sheet */
+.nf--note .nf__art { display: grid; place-items: center; }
+.nf__sheet { position: relative; width: min(100%, 440px); min-height: 380px; padding: 64px 40px 44px; rotate: 2.5deg; color: #35251e; font: 34px/1.32 IluCaveat, cursive;
+  background: repeating-linear-gradient(transparent 0 44px, rgba(60,90,140,.16) 44px 45px) 0 20px, linear-gradient(160deg, #fbf6ea, #efe6d3); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 46px), calc(100% - 46px) 100%, 0 100%); transition: rotate .7s cubic-bezier(.3, 1.6, .5, 1); }
+.nf--note .nf__art { filter: drop-shadow(0 30px 34px var(--shadow)); }
+.nf--note .nf__art:hover .nf__sheet { rotate: -1deg; }
+.nf__sheet::before { content: ""; position: absolute; right: 0; bottom: 0; width: 46px; height: 46px; background: linear-gradient(135deg, #d9cdb3, #f7f0df 55%, transparent 50%); }
+.nf--note .nf__art::before { content: ""; position: absolute; z-index: 1; top: -14px; left: 50%; width: 132px; height: 34px; margin-left: -66px; rotate: -4deg; background: color-mix(in oklab, var(--acc) 78%, transparent); }
+.nf__sheet s { display: block; overflow-wrap: anywhere; margin-bottom: 10px; opacity: .72; text-decoration-color: #b3261e; text-decoration-thickness: 2px; }
+.nf__sheet p { clip-path: inset(-20% 0 -20% 0); animation: nf-write 1.1s calc(.7s + var(--i) * .95s) linear backwards; }
+@keyframes nf-write { from { clip-path: inset(-20% 100% -20% 0); } }
+
+@media (max-width: 1023px) {
+  .nf--maze .nf__text, .nf--lens .nf__text { grid-template-columns: minmax(0, 1fr); }
+  .nf--maze { --n: min(38vw, 44dvh); }
+  .nf--lens { --n: min(49vw, 48dvh); }
+  .nf--spot { --n: min(40vw, 30dvh); }
+  .nf__hang { width: min(92%, 380px); }
+}
+@media (max-width: 640px) {
+  .nf__dark img { width: 100%; opacity: .5; }
+  .nf__sheet { min-height: 0; padding: 52px 26px 48px; font-size: 29px; }
+}
+@media (prefers-reduced-motion: reduce) { .nf__trail { stroke-dashoffset: 0; } }
+@media print { .nf__art { display: none; } }
