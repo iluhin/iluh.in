@@ -27,8 +27,8 @@ const langName=code=>[...el('lang').options].find(o=>o.value===code)?.textConten
 const engine=()=>el('engineKaggle').checked?'kaggle':'local';
 function engineUI(){
  const k=engine()==='kaggle';
- for(const o of el('model').options)o.hidden=o.disabled=k&&!o.value.startsWith('Hy-MT2');
- if(k&&!el('model').value.startsWith('Hy-MT2'))el('model').value='Hy-MT2-7B';
+ for(const o of el('model').options)o.hidden=o.disabled=k&&!o.value.startsWith('Hy-MT');
+ if(k&&!el('model').value.startsWith('Hy-MT'))el('model').value='Hy-MT2-7B';
  el('localPanel').hidden=el('localRun').hidden=k;el('kaggle').hidden=!k;
  if(k)el('test-result').hidden=true;
 }
@@ -329,7 +329,9 @@ async function save(){
  const bad=Object.keys(job.strings).findIndex(k=>!valid(k));
  if(bad!==-1)throw Error('Проверьте метки в переводе № '+(bad+1));
  const r=await wp('save',{hash:job.hash,answers,edited:[...edited]});
- if(!conflict(r))advance(true);
+ if(conflict(r))return;
+ if(q.redo&&job.terms?.length)q.reserved=[...new Set([...(q.reserved||[]),...job.terms])];
+ advance(true);
 }
 async function run(){
  pendingKey=null;el('fix').hidden=true;
@@ -337,9 +339,9 @@ async function run(){
  const f=fields.filter(x=>x.checked).map(x=>x.value);
  if(!f.length||!el('type').value||!el('count').checkValidity()||!el('start').checkValidity()||!el('count').value||!el('start').value)throw Error('Выберите поля и тип материала. Начальный ID от 1, количество от 0.');
  if(!el('lang').value)throw Error('Выберите язык перевода.');
- await planSave(el('auto').checked&&!el('redo').checked);pick(langs());
+ await planSave(el('auto').checked);pick(langs());
  el('jump').hidden=true;prefs();el('empty').textContent='Загружаю фрагменты…';el('stats').textContent='';el('progress').value=0;say('Загружаю материалы…');
- const config={...options(),engine:'local',single:singleId&&el('type').value===singleType&&Number(el('start').value)===singleId?singleId:0,scan:true,seen:0,night:el("night").checked,errors:0,redo:el("redo").checked,ms:0,chars:0,type:el('type').value,lang:el('lang').value,next:langs().slice(1),fields:f,auto:!el('redo').checked&&el('auto').checked,start:el('start').value,count:el('count').value,pos:0,saved:0,ids:[]};
+ const config={...options(),engine:'local',single:singleId&&el('type').value===singleType&&Number(el('start').value)===singleId?singleId:0,scan:true,seen:0,night:el("night").checked,errors:0,redo:el("redo").checked,ms:0,chars:0,type:el('type').value,lang:el('lang').value,next:langs().slice(1),fields:f,auto:el('auto').checked,start:el('start').value,count:el('count').value,pos:0,saved:0,ids:[]};
  termMemory.clear();q=config;
  if(q.single){q.ids=[q.single];q.last=true}
  persist();
@@ -440,12 +442,12 @@ async function run(){
  el('title').textContent='Очередь завершена';el('stats').textContent='';
  say('Просмотрено '+total+' · '+(q.night?'в проверке ':q.auto?'опубликовано ':'сохранено ')+q.saved+' · '+(q.auto?'на проверку с ошибками ':'из них с ошибками ')+(q.errors||0)+' · пропущено '+(total-q.saved-(q.auto?q.errors||0:0))+'.');
  if(q.unmatched)say(el('status').textContent+' Исходник изменился или перевод неполный · '+q.unmatched+'. Выгрузите их новым заданием.');
- if(q.commonSaved||q.commonDrafts)say(el('status').textContent+' Общие строки · опубликовано '+(q.commonSaved||0)+' · в словаре на проверке '+(q.commonDrafts||0)+'.');
+ if(q.commonSaved||q.commonDrafts||q.commonKept)say(el('status').textContent+' Общие строки · опубликовано '+(q.commonSaved||0)+' · в словаре на проверке '+(q.commonDrafts||0)+(q.commonKept?' · оставлен прежний перевод '+q.commonKept:'')+'.');
  if(q.next?.length||q.report){
   const report=[...(q.report||[]),langName(q.lang)+'. '+el('status').textContent];
   if(q.next?.length){
    const [lang,...next]=q.next;
-   q={...q,lang,next,report,review:q.review||!el('jump').hidden,ids:q.single?[q.single]:[],last:!!q.single,pos:0,saved:0,seen:0,errors:0,ms:0,chars:0,cursor:0,end:0,changed:null,reserved:[],commonSaved:0,commonDrafts:0,unmatched:0};
+   q={...q,lang,next,report,review:q.review||!el('jump').hidden,ids:q.single?[q.single]:[],last:!!q.single,pos:0,saved:0,seen:0,errors:0,ms:0,chars:0,cursor:0,end:0,changed:null,reserved:[],commonSaved:0,commonDrafts:0,commonKept:0,unmatched:0};
    el('lang').value=lang;termMemory.clear();persist();return run();
   }
   say(report.join(' '));if(q.review)el('jump').hidden=false;
@@ -475,7 +477,9 @@ el('apply').onclick=()=>task(async()=>{
  answers[pendingKey]=t;edited.add(pendingKey);draft();
  el('live').hidden=true;await run();
 });
-el('run').onclick=()=>task(async()=>{
+// The old translations are not kept anywhere.
+const replaceOk=()=>!el('auto').checked||!el('redo').checked||confirm('Заменить готовые переводы новыми без проверки? Вернуть старые нельзя. Ручные правки останутся.');
+el('run').onclick=()=>(q||replaceOk())&&task(async()=>{
  if(strings.some(r=>r.changed))throw Error('Сначала сохраните правки в словаре или обновите его список.');
  let wake;
  try{
@@ -516,7 +520,7 @@ function batchItem(s,k){
 function batchPlan(){
  if(q)throw Error('Сначала завершите или сбросьте текущую очередь.');
  const o=options(),chosen=fields.filter(x=>x.checked).map(x=>x.value);
- if(!o.model.startsWith('Hy-MT2'))throw Error('Для Kaggle выберите версию Hy-MT2 на шаге 1.');
+ if(!o.model.startsWith('Hy-MT'))throw Error('Для Kaggle выберите версию Hy-MT на шаге 1.');
  if(!o.lang||!chosen.length||!el('count').checkValidity()||!el('start').checkValidity())throw Error('Проверьте язык, количество и начальный ID.');
  prefs();
  const limit=Number(el('count').value),plan={type:el('type').value,lang:o.lang,fields:chosen,redo:el('redo').checked};
@@ -569,9 +573,9 @@ el('batchImport').onchange=e=>task(async()=>{
  if(!q){
   el('lang').value=data.lang;el('type').value=data.type;
   if(el('lang').value!==data.lang||el('type').value!==data.type)throw Error('Язык или тип материалов из файла не включён в настройках.');
-  const auto=el('auto').checked&&!data.redo;
+  const auto=el('auto').checked;
   if(auto&&inactive())throw Error('Для публикации включите язык в ILUHIN TOOLS или выберите «Проверка».');
-  if(auto&&!confirm('Опубликовать переводы без проверки? Материалов в файле — '+data.posts.length+'.'))return;
+  if(auto&&!confirm('Опубликовать переводы без проверки? Материалов в файле — '+data.posts.length+'.'+(data.redo?' Они заменят готовые, вернуть старые нельзя.':'')))return;
   singleId=0;el('jump').hidden=true;termMemory.clear();
   q={...options(),model:data.model,engine:'local',batch:data.id,scan:false,seen:0,night:!auto,auto,redo:!!data.redo,errors:0,ms:0,chars:0,type:data.type,lang:data.lang,fields:data.fields,start:'1',count:'0',pos:0,saved:0,ids:data.posts.map(p=>p.id)};
  }
@@ -580,11 +584,13 @@ el('batchImport').onchange=e=>task(async()=>{
  batch={id:data.id,posts:new Map(data.posts.map(p=>[p.id,p.items]))};
  persist();await run();
 });
+// The dictionary is redone only with the whole site, not with a limited part of it.
+const everything=({count,start})=>!Number(count)&&Number(start)<=1;
 async function runShared(){
  el('title').textContent='Шаблоны и интерактивные блоки';
  el('meta').textContent=modeLabel()+' · '+q.lang.toUpperCase();
  say('Проверяю общие тексты…');
- const data=await wp('uiScan',{sharedOnly:true});
+ const again=q.auto&&q.redo&&everything(q),data=await wp('uiScan',{sharedOnly:true,again});
  const reserved=new Set(q.reserved||[]);
  const batch=Object.entries(data.rows).filter(([k,r])=>!r.rev&&!reserved.has(k));
  const progress=el('progress');
@@ -597,6 +603,7 @@ async function runShared(){
   el('output').textContent='…';
   say(row.group+' · '+(i+1)+' из '+batch.length);
   await siteTranslate(row,q.auto,q.lang);
+  if(row.published&&row.issue)row.v='Оставлен прежний перевод. '+row.issue;
   el('output').textContent=row.v||row.issue;
   const pair=document.createElement('div');pair.className='pair';
   for(const s of [row.s,row.v||row.issue]){
@@ -605,7 +612,8 @@ async function runShared(){
   el('review').prepend(pair);
   if(el('review').childElementCount>12)el('review').lastElementChild.remove();
   el('live').hidden=true;progress.value=i+1;
-  if(row.published)q.commonSaved=(q.commonSaved||0)+1;
+  if(again)q.reserved=[...(q.reserved||[]),k]; // finished strings are offered again after a pause
+  if(row.published){const kind=row.issue?'commonKept':'commonSaved';q[kind]=(q[kind]||0)+1}
   else q.commonDrafts=(q.commonDrafts||0)+1;
   persist();
  }
@@ -645,7 +653,7 @@ function kaggleUI(){
  if(r?.url)link.querySelector('a').href=r.url;
  if(busy||kgBusy&&!r)return;
  const s=r?.stats||{},p=r?.progress,ready=p?Math.min(total,total-left+p.ready):0;
- const sum='Опубликовано '+(s.saved||0)+' · на проверке '+(s.review||0)+(s.skipped?' · уже готово '+s.skipped:'')+(s.changed?' · исходник изменился '+s.changed:'')+(s.failed?' · не удалось '+s.failed:'')+'.';
+ const sum='Опубликовано '+(s.saved||0)+' · на проверке '+(s.review||0)+(s.skipped?' · уже готово '+s.skipped:'')+(s.kept?' · оставлен прежний перевод '+s.kept:'')+(s.changed?' · исходник изменился '+s.changed:'')+(s.failed?' · не удалось '+s.failed:'')+'.';
  const size=[r?.posts&&'материалов '+r.posts,r?.strings&&'общих строк '+r.strings].filter(Boolean).join(', ');
  const text={
   queued:'Отправляю на Kaggle · '+size+'.',
@@ -719,12 +727,13 @@ el('kgStop').onclick=()=>{
 };
 el('kgRetry').onclick=()=>kgTask(async()=>{kg=await kgCall('retry')});
 el('kgRun').onclick=()=>{
+ if(!replaceOk())return;
  let problem='';
  const show=text=>{el('kgStatus').dataset.state='';el('kgStatus').textContent=text};
  return task(async()=>{
   try{
    kgProblem='';
-   const codes=langs(),first=batchPlan(),trust=el('auto').checked&&!first.plan.redo;
+   const codes=langs(),first=batchPlan(),trust=el('auto').checked;
    show('Готовлю тексты. Не закрывайте вкладку…');
    await planSave(trust);
    kg=await kgCall('start',{...first.plan,langs:codes,trust,model:first.model,sampling:first.sampling});
@@ -750,7 +759,7 @@ el('kgRun').onclick=()=>{
     show(where+'Готовлю меню и подписи. Не закрывайте вкладку…');
     const rows=new Map();let after=0;
     do{
-     const page=await wp('uiScan',{lang:plan.lang,after});
+     const page=await wp('uiScan',{lang:plan.lang,after,again:trust&&plan.redo&&everything({count:set.limit,start:el('start').value})});
      for(const [k,r] of Object.entries(page.rows))if(!r.rev&&!terms.has(k))rows.set(k,r.s);
      after=page.next;
     }while(after);
@@ -785,8 +794,6 @@ if(!el('filesBox').hidden)el('engineLocal').checked=true;
 function inactive(){return el('lang').selectedOptions[0]?.dataset.active==='0'}
 function modeUI(){
  const trust=el('auto').checked;
- el('redoline').hidden=trust;
- if(trust)el('redo').checked=false;
  const n=el('count').value;
  const scope=el('type').value,chosen=langs();
  const hiddenLangs=trust?chosen.filter(code=>chips.some(x=>x.value===code&&x.dataset.active==='0')):[];
@@ -795,7 +802,9 @@ function modeUI(){
  (singleId?'Только материал № '+singleId:document.querySelector('[data-scope="'+scope+'"] strong')?.firstChild.textContent.trim()||'')+
  (shared&&!singleId?' с меню и подписями':'')+' → '+chosen.map(langName).join(', ')+'. '+
  (Number(n)>0&&!singleId?'Не больше '+n+' на каждый язык. ':'')+
- (el('redo').checked?'Готовые переводы будут сделаны заново.':'Готовые переводы пропускаются.')+
+ (!el('redo').checked?'Готовые переводы пропускаются.':
+  (trust?'Готовые переводы будут сделаны заново и сразу заменят старые.':'Готовые переводы будут сделаны заново.')+
+  (trust&&shared&&!singleId&&everything({count:n,start:el('start').value})?'':' Готовые меню, подписи и метки останутся прежними.'))+
  (hiddenLangs.length?' После публикации на сайте появятся '+hiddenLangs.map(langName).join(', ')+'.':'');
  ui();
 }
@@ -813,7 +822,6 @@ el('redo').onchange=modeUI;
 for(const id of ['manualmode','count'])el(id).addEventListener('change',modeUI);
 el('count').oninput=normalSelection;
 if(q){
- if(q.redo)q.auto=false;
  meter(0,0);el('meta').textContent='Очередь на паузе';el('title').textContent='Продолжить перевод';
  for(const id of ['type','start','count'])el(id).value=q[id];
  el('redo').checked=!!q.redo;el(q.night?'night':q.auto?'auto':'manualmode').checked=true;fields.forEach(x=>x.checked=q.fields.includes(x.value));
@@ -929,7 +937,7 @@ const repeatKaggle=()=>withDraft(async args=>{
  kgBusy=true;note('Отправляю на Kaggle…');
  try{
   const current=options();
-  retryProfile={...current,lang:selected.lang,model:current.model.startsWith('Hy-MT2')?current.model:'Hy-MT2-7B'};
+  retryProfile={...current,lang:selected.lang,model:current.model.startsWith('Hy-MT')?current.model:'Hy-MT2-7B'};
   const {model,messages,max_tokens,stream,...sampling}=body('',job.language);
   const items=Object.fromEntries(Object.entries(job.strings).map(([k,s])=>[k,batchItem(s,k)]));
   const lang=selected.lang,id=Number(selected.id);
@@ -1055,7 +1063,7 @@ function checkActive(){
  if(siteLang.selectedOptions[0].dataset.active==='0')throw Error('Для публикации включите показ языка в ILUHIN TOOLS.');
 }
 async function siteWrite(r,publish,lang=siteLang.value){
- const result=await wp(publish?'uiPublish':'uiDraft',{lang,source:r.s,value:r.v||'',rev:r.rev||'',edited:!!r.changed,issue:r.issue||''});
+ const result=await wp(publish?'uiPublish':'uiDraft',{lang,source:r.s,value:r.v||'',rev:r.rev||'',edited:!!r.changed,issue:r.issue||'',again:!!r.again});
  if(result.skip||result.published)r.published=true;
  else Object.assign(r,result);
  r.changed=false;
@@ -1137,7 +1145,7 @@ el('siteExport').onclick=()=>siteTask(async()=>{
  if(!rows.length)throw Error('Сначала найдите непереведённые строки.');
  retryProfile=siteProfile(lang);
  try{
-  if(!retryProfile.model.startsWith('Hy-MT2'))throw Error('Для Kaggle выберите версию Hy-MT2 на шаге 1.');
+  if(!retryProfile.model.startsWith('Hy-MT'))throw Error('Для Kaggle выберите версию Hy-MT на шаге 1.');
   const target=names[lang]||siteLang.selectedOptions[0].textContent.split(' · ')[0];
   const {model,messages,max_tokens,stream,...sampling}=body('',target);
   const posts=rows.map((r,i)=>{

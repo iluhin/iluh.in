@@ -118,7 +118,6 @@ function ilt_local_handle($q){
     if($op==='save'&&!empty($q['trust'])){
         if($old!=='')ilt_reply(true,['skip'=>true]);
         if(!isset(ilt_targets()[$lang]))ilt_reply(false,'Показ языка отключён. Включите его в ILUHIN TOOLS и продолжите очередь.');
-        $q['redo']=false;
     }
     if($op==='read'&&!empty($q['night'])&&$old!=='')ilt_reply(true,['exists'=>true,'nonce'=>wp_create_nonce('iluq')]);
     if(in_array($op,['open','approve','finish','defer','retryRead','replace'],true)){

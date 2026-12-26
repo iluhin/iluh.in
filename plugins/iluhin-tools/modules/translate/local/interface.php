@@ -228,18 +228,26 @@ function ilt_local_ui_ajax($q){
             elseif(isset($drafts[$k]))$row+=$drafts[$k];
         }
         unset($row);
+        // A second translation of the whole site: every finished string except hand edits.
+        if(!empty($q['again'])&&!$after)foreach($dict as $k=>$entry){
+            $s=$entry['s']??'';
+            if(!empty($entry['e'])||($entry['t']??'')===''||isset($drafts[$k])||!is_string($s)||md5($s)!==(string)$k||!ilt_has_source_letters($s)||strlen($s)>6000||preg_match('/[<>\x00]/',$s))continue;
+            $rows[$k]=['s'=>$s,'group'=>'Общий словарь','again'=>true];
+        }
         ilt_reply(true,['rows'=>(object)$rows,'next'=>$next,'nonce'=>wp_create_nonce('iluq')]);
     }
     $s=$q['source']??'';$v=$q['value']??'';
     if(!is_string($s)||!is_string($v)||!ilt_has_source_letters($s)||strlen($s)>6000||strlen($v)>12000||preg_match('/[<>\x00]/',$s))ilt_reply(false,'Недопустимая строка.');
     $k=md5($s);$v=trim($v);
-    if(!empty($dict[$k]['e'])||($dict[$k]['t']??'')!=='')ilt_reply(true,['skip'=>true]);
+    $again=!empty($q['again'])&&$q['op']==='uiPublish';
+    if(!empty($dict[$k]['e'])||(($dict[$k]['t']??'')!==''&&!$again))ilt_reply(true,['skip'=>true]);
     if(($drafts[$k]['rev']??'')!==($q['rev']??''))ilt_reply(false,'Черновик изменён. Обновите список.');
     if($q['op']==='uiPublish'){
         if(!isset(ilt_targets()[$lang]))ilt_reply(false,'Включите показ языка в ILUHIN TOOLS.');
         if($v===''||ilt_local_bad_markup($v)||!ilt_local_complete($s,$v))ilt_reply(false,'Проверьте текст перевода.');
         ilt_dict_put($lang,[$k=>['s'=>$s,'t'=>$v,'e'=>!empty($q['edited'])]]);
-        if((get_option('ilt_dict_'.$lang,[])[$k]['t']??null)!==$v)ilt_reply(false,'Не удалось подтвердить запись в словарь.');
+        $kept=get_option('ilt_dict_'.$lang,[])[$k]??[];
+        if(empty($kept['e'])&&($kept['t']??null)!==$v)ilt_reply(false,'Не удалось подтвердить запись в словарь.');
         if(isset($drafts[$k])){unset($drafts[$k]);update_option($option,$drafts,false);}
         ilt_reply(true,['published'=>true,'nonce'=>wp_create_nonce('iluq')]);
     }

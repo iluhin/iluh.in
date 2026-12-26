@@ -4,6 +4,7 @@ const ILT_OPTION = 'ilt_settings';
 
 function ilt_profiles() {
 	return array(
+		'Hy-MT3-7B' => 'Hy-MT3 · 7B',
 		'Hy-MT2-7B' => 'Hy-MT2 · 7B',
 		'Hy-MT2-1.8B' => 'Hy-MT2 · 1.8B',
 		'Qwen3' => 'Qwen3',
@@ -66,7 +67,7 @@ function ilt_sanitize_settings( $in ) {
 	$in   = is_array( $in ) ? $in : array();
 	$old  = ilt_settings();
 	$out  = ilt_defaults();
-	$out['profile'] = in_array( $in['profile'] ?? '', array( 'Hy-MT2-7B', 'Hy-MT2-1.8B', 'Qwen3', 'TranslateGemma' ), true ) ? $in['profile'] : $old['profile'];
+	$out['profile'] = in_array( $in['profile'] ?? '', array_keys( ilt_profiles() ), true ) ? $in['profile'] : $old['profile'];
 	// The plan screen and the settings form each send their own part; the rest stays as saved.
 	$out['engine']  = in_array( $in['engine'] ?? '', array( 'local', 'kaggle' ), true ) ? $in['engine'] : $old['engine'];
 	$out['publish'] = in_array( $in['publish'] ?? '', array( 'trust', 'review' ), true ) ? $in['publish'] : $old['publish'];

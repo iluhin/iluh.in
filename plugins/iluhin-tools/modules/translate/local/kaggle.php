@@ -131,11 +131,11 @@ function ilt_kg_start($q,$run){
     if(ilt_kg_active($run))ilt_reply(false,'Перевод уже идёт. Дождитесь окончания или остановите его.');
     if($run&&$run['state']==='preparing'&&$run['owner']!==get_current_user_id()&&time()-$run['time']<120)ilt_reply(false,'Другой администратор готовит перевод.');
     $type=$q['type']??'';$langs=array_values(array_unique(array_filter((array)($q['langs']??[]),'is_string')));$redo=!empty($q['redo']);
-    $trust=!empty($q['trust'])&&!$redo;
+    $trust=!empty($q['trust']);
     $fields=array_values(array_intersect(['title','content','excerpt','tags','cats','bundle'],(array)($q['fields']??[])));
     if(!is_string($type)||($type!=='__all'&&!in_array($type,ilt_post_types(),true))||!$langs||array_diff($langs,array_keys(ilt_targets()+ilt_language_catalog()))||in_array(ilt_source(),$langs,true)||!$fields)ilt_reply(false,'Проверьте тип и язык.');
     if($trust&&array_diff($langs,array_keys(ilt_targets())))ilt_reply(false,'Для публикации включите показ языка или выберите «Проверка».');
-    if(!in_array($q['model']??'',['Hy-MT2-7B','Hy-MT2-1.8B'],true))ilt_reply(false,'Для Kaggle выберите профиль Hy-MT2 в настройках.');
+    if(!in_array($q['model']??'',['Hy-MT3-7B','Hy-MT2-7B','Hy-MT2-1.8B'],true))ilt_reply(false,'Для Kaggle выберите профиль Hy-MT в настройках.');
     $sampling=[];
     foreach(['temperature','top_p','top_k','repeat_penalty'] as $name){
         if(!is_numeric($q['sampling'][$name]??null))ilt_reply(false,'Нет настроек модели.');
@@ -306,7 +306,7 @@ function ilt_kg_import($run){
         if($part['ui']){
             $pairs=[];
             foreach($job['posts'] as $row)if(is_string($ready[$row['id']]['t']['t']??null))$pairs[$row['items']['t']['s']]=$ready[$row['id']]['t']['t'];
-            foreach(ilt_kg_store_strings($part['lang'],$run['trust'],$pairs) as $what=>$count)$run['stats'][$what]+=$count;
+            foreach(ilt_kg_store_strings($part['lang'],$run['trust'],$pairs,$run['redo']&&$run['trust']) as $what=>$count)$run['stats'][$what]=($run['stats'][$what]??0)+$count;
         }else for($pos=$part['pos'];$pos<count($job['posts']);){
             $row=$job['posts'][$pos];
             if(isset($ready[$row['id']])){
@@ -395,23 +395,25 @@ function ilt_kg_store_retry($run,$row,$ready){
     return $reply->ok?'review':'changed';
 }
 /** The whole portion in one write: thousands of separate option updates would take many minutes. */
-function ilt_kg_store_strings($lang,$trust,$pairs){
+function ilt_kg_store_strings($lang,$trust,$pairs,$again=false){
     // Read fresh copies: an administrator may have edited them since this step began.
     unset($GLOBALS['ilt_dicts'][$lang]);
     foreach(['ilt_dict_','iluq_ui_drafts_'] as $name)wp_cache_delete($name.$lang,'options');
     $dict=ilt_dict($lang);$option='iluq_ui_drafts_'.$lang;$drafts=(array)get_option($option,[]);
-    $entries=[];$held=[];$stats=['saved'=>0,'review'=>0,'skipped'=>0];
+    $entries=[];$held=[];$stats=['saved'=>0,'review'=>0,'skipped'=>0,'kept'=>0];
     foreach($pairs as $source=>$text){
         $source=(string)$source;$k=md5($source);
-        if(!empty($dict[$k]['e'])||($dict[$k]['t']??'')!==''||isset($drafts[$k])||!ilt_has_source_letters($source)||strlen($source)>6000||preg_match('/[<>\x00]/',$source)){$stats['skipped']++;continue;}
+        $done=($dict[$k]['t']??'')!=='';
+        if(!empty($dict[$k]['e'])||($done&&!$again)||isset($drafts[$k])||!ilt_has_source_letters($source)||strlen($source)>6000||preg_match('/[<>\x00]/',$source)){$stats['skipped']++;continue;}
         $text=ilt_kg_clean($text);$issue=ilt_kg_doubt($source,$text);
+        if($done&&$issue){$stats['kept']++;continue;} // the old translation is better than a doubtful one
         if($trust&&!$issue)$entries[$k]=['s'=>$source,'t'=>$text,'e'=>false];
         else $held[$k]=['v'=>strlen($text)>12000?'':$text,'rev'=>wp_generate_uuid4(),'issue'=>$issue];
     }
     if($entries){
         ilt_dict_put($lang,$entries);
         $saved=get_option('ilt_dict_'.$lang,[]);
-        foreach($entries as $k=>$entry)if(($saved[$k]['t']??null)!==$entry['t'])ilt_reply(false,'Не удалось сохранить словарь.');
+        foreach($entries as $k=>$entry)if(empty($saved[$k]['e'])&&($saved[$k]['t']??null)!==$entry['t'])ilt_reply(false,'Не удалось сохранить словарь.');
     }
     if($held){
         update_option($option,$drafts+$held,false);
