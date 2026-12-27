@@ -579,7 +579,7 @@
     });
   });
 
-  // prices, "Переключатель": chips the chosen plan lacks fall into the pile, back on the list when it has them
+  // prices, "Переключатель": chips the chosen plan lacks fly into the tray beside the card or fall under it, back on the list when it has them
   $$("[data-drop]").forEach((root) => {
     const tabs = [...root.querySelectorAll("[role=tab]")], pill = root.querySelector(".pdrop__pill");
     const prices = root.querySelector(".pdrop__prices"), pile = root.querySelector(".pdrop__pile");
@@ -587,8 +587,15 @@
     const rows = [...root.querySelectorAll(".pdrop__rows > li")], acts = [...root.querySelectorAll(".pdrop__acts")];
     const chips = [...root.querySelectorAll(".pdrop__chip")].map((el) => ({ el, k: +el.dataset.k, plans: el.dataset.in.split(",").map(Number) })).sort((a, b) => a.k - b.k);
     let at = tabs.findIndex((t) => t.getAttribute("aria-selected") === "true");
-    const mid = (el) => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+    const spot = (el) => { const r = el.getBoundingClientRect(); return [r.left, r.top + r.height / 2, el.offsetWidth]; };
     const tilt = (el) => getComputedStyle(el).rotate.replace("none", "0deg");
+    const toss = (x, y, end, from, w) => [ // up and aside in an arc, then down onto the pile
+      { translate: `${x}px ${y}px`, rotate: "0deg", width: `${from}px`, easing: "cubic-bezier(.2,.6,.6,1)" },
+      { translate: `${x * 0.5}px ${Math.min(y, 0) - 44}px`, rotate: "7deg", width: `${(from + w) / 2}px`, offset: 0.38, easing: "cubic-bezier(.45,0,.9,.6)" },
+      { translate: "0 0", rotate: `calc(${end} * 3)`, width: `${w}px`, offset: 0.76, easing: "ease-out" },
+      { translate: "0 -7px", rotate: `calc(${end} * -1)`, width: `${w}px`, offset: 0.88, easing: "ease-in" },
+      { translate: "0 0", rotate: end, width: `${w}px` },
+    ];
     const fall = (x, y, end) => [
       { translate: `${x}px ${y}px`, rotate: "0deg", easing: "cubic-bezier(.5,0,.85,.5)" },
       { translate: "0 0", rotate: `calc(${end} * 3)`, offset: 0.68, easing: "ease-out" },
@@ -606,7 +613,7 @@
       acts.forEach((a, i) => { a.hidden = i !== at; });
       if (!pile) return;
 
-      const was = chips.map((c) => ({ xy: mid(c.el), rot: tilt(c.el), off: c.el.parentNode === pile })), high = pile.offsetHeight;
+      const was = chips.map((c) => ({ xy: spot(c.el), rot: tilt(c.el), off: c.el.parentNode === pile })), high = pile.offsetHeight;
       root.getAnimations({ subtree: true }).forEach((a) => { if (a.id === "drop") a.cancel(); });
       chips.forEach(({ el, k, plans }) => {
         const has = plans.includes(at);
@@ -620,13 +627,13 @@
       root.querySelector("[data-left] b").textContent = left;
       if (reduced) return;
 
-      const now = chips.map((c) => mid(c.el));
-      pile.animate([{ height: `${high}px` }, { height: `${pile.offsetHeight}px` }], { id: "drop", duration: 450, easing: "cubic-bezier(.16,1,.3,1)" });
+      const now = chips.map((c) => spot(c.el)), beside = getComputedStyle(pile.parentNode).display === "flex";
+      if (!beside) pile.animate([{ height: `${high}px` }, { height: `${pile.offsetHeight}px` }], { id: "drop", duration: 450, easing: "cubic-bezier(.16,1,.3,1)" });
       let down = 0, up = 0;
       chips.forEach(({ el }, i) => {
-        const x = was[i].xy[0] - now[i][0], y = was[i].xy[1] - now[i][1], off = el.parentNode === pile;
-        if (off && !was[i].off) el.animate(fall(x, y, tilt(el)), { id: "drop", duration: 720, delay: 70 * down++, fill: "backwards" });
-        else if (Math.hypot(x, y) > 1) el.animate([{ translate: `${x}px ${y}px`, rotate: was[i].rot }, { translate: "0 0", rotate: tilt(el) }], { id: "drop", duration: 560, delay: off ? 0 : 45 * up++, easing: "cubic-bezier(.16,1,.3,1)", fill: "backwards" });
+        const x = was[i].xy[0] - now[i][0], y = was[i].xy[1] - now[i][1], off = el.parentNode === pile, from = was[i].xy[2], w = now[i][2];
+        if (off && !was[i].off) el.animate(beside ? toss(x, y, tilt(el), from, w) : fall(x, y, tilt(el)), { id: "drop", duration: beside ? 820 : 720, delay: 70 * down++, fill: "backwards" });
+        else if (Math.hypot(x, y) > 1) el.animate([{ translate: `${x}px ${y}px`, rotate: was[i].rot, width: `${from}px` }, { translate: "0 0", rotate: tilt(el), width: `${w}px` }], { id: "drop", duration: 560, delay: off ? 0 : 45 * up++, easing: "cubic-bezier(.16,1,.3,1)", fill: "backwards" });
       });
     };
     tabs.forEach((t, i) => {

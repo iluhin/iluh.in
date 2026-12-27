@@ -1595,8 +1595,9 @@ html.has-modal { overflow: hidden; }
 @media (max-width: 640px) {
   .ppick__top.has-shot, .ppick .pplan__items { grid-template-columns: minmax(0, 1fr); }
 }
-/* switch: one card, what only some plans include lies on the list as chips and falls into a pile under it */
-.pdrop { max-width: 560px; }
+/* switch: one card, what only some plans include lies on the list as chips and falls into a tray beside it, on narrow screens into a pile under it */
+.pdrop { max-width: 1320px; container-type: inline-size; }
+.pdrop__side { position: relative; z-index: 2; }
 .pdrop__card { position: relative; z-index: 1; padding: 14px; border-radius: 24px; border: 1px solid var(--glass-b); background: color-mix(in oklab, var(--bg2) 72%, transparent); }
 .pdrop__tabs { position: relative; display: flex; gap: 2px; padding: 4px; border-radius: 16px; background: color-mix(in oklab, var(--bg) 70%, transparent); overflow-x: auto; scrollbar-width: none; }
 .pdrop__tabs::-webkit-scrollbar { display: none; }
@@ -1624,8 +1625,8 @@ html.has-modal { overflow: hidden; }
 .pdrop__acts { display: flex; gap: 8px; margin-top: 12px; }
 .pdrop__acts[hidden] { display: none; }
 .pdrop__acts .btn { flex: 1 1 0; justify-content: center; }
-.pdrop__pile { position: relative; z-index: 2; padding: 0 14px; }
-.pdrop__pile:not(:empty) { padding-top: 10px; }
+.pdrop__pile { padding: 0 14px; }
+.pdrop__pile:has(.pdrop__chip) { padding-top: 10px; }
 .pdrop__pile .pdrop__chip { position: relative; cursor: pointer; rotate: 1deg; }
 .pdrop__pile .pdrop__chip + .pdrop__chip { margin-top: -3px; }
 .pdrop__pile .pdrop__chip:nth-child(even) { rotate: -1.2deg; left: 5px; }
@@ -1634,6 +1635,14 @@ html.has-modal { overflow: hidden; }
 .pdrop__pile .pdrop__chip:hover .pdrop__dot, .pdrop__pile .pdrop__chip:focus-visible .pdrop__dot { background: var(--on-acc); color: var(--acc); }
 .pdrop__bar { margin-top: 8px; padding: 10px 16px; border-radius: 14px; background: color-mix(in oklab, var(--bg2) 72%, transparent); border: 1px solid var(--line); font-size: 13px; line-height: 1.4; text-align: center; color: var(--soft); }
 .pdrop__bar b { font-weight: 600; color: var(--ink); }
+@container (min-width: 640px) {
+  .pdrop__in { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; }
+  .pdrop__in > :only-child { grid-column: 1 / -1; }
+  .pdrop__side { display: flex; flex-direction: column; justify-content: space-between; border: 1.5px dashed color-mix(in oklab, var(--ink) 24%, transparent); border-radius: 24px; }
+  .pdrop__side:not(:has(.pdrop__chip)) { justify-content: center; }
+  .pdrop__bar { order: -1; margin: 0; padding: 20px; border: 0; background: none; font-size: 14px; text-wrap: balance; }
+  .pdrop__pile:has(.pdrop__chip) { padding: 0 14px 16px; }
+}
 @media (prefers-reduced-motion: reduce) { .pdrop__prices b, .pdrop__pill { transition: none; } }
 .tfpage__plans { padding-bottom: 40px; scroll-margin-top: calc(var(--f) + var(--g) + 70px); }
 @media (max-width: 900px) {
