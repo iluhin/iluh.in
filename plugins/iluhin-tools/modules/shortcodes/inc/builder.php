@@ -93,7 +93,7 @@ function ilus_render_own( $code ) {
 	}
 	$shortcode_tags = $mine; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- restored below
 	try {
-		$html = do_shortcode( shortcode_unautop( wpautop( (string) $code ) ) );
+		$html = do_shortcode( shortcode_unautop( wpautop( ilus_code_protect( (string) $code ) ) ) );
 	} finally {
 		$shortcode_tags = $all; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
 	}

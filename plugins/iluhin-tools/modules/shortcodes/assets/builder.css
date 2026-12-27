@@ -229,3 +229,4 @@
 .ilb-form[data-tag=expand] > .ilb-settings-row[data-row=intro] {order:0}
 .ilb-form[data-tag=expand] > .ilb-field {order:1}
 .ilb-form[data-tag=expand] > .ilb-settings-row[data-row="more less"] {order:2}
+.ilb-form textarea.ilb-mono { font: 13px/1.5 ui-monospace, Consolas, monospace; white-space: pre; tab-size: 4; }

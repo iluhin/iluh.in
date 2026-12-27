@@ -140,7 +140,7 @@ if ( ! function_exists( 'ilus_schema' ) && file_exists( ILUS_DIR . '/inc/schema.
 	require_once ILUS_DIR . '/inc/schema.php';
 }
 $schema = function_exists( 'ilus_schema' ) ? ilus_schema() : array();
-$check( 'schema has 31 entries (23 old, 8 new in 1.2.0)', 31 === count( $schema ) );
+$check( 'schema has 32 entries', 32 === count( $schema ) );
 $check( 'text callout offers four types and sixteen animations plus no motion', 4 === count( $schema['text_callout']['fields']['type']['options'] ) && 17 === count( $schema['text_callout']['fields']['animation']['options'] ) );
 $check( 'app is in the actions group', isset( $schema['app'] ) && 'actions' === $schema['app']['group'] );
 $bad = array();
@@ -217,5 +217,42 @@ $check( 'App Store id prefix and AppGallery digits alone work too', false !== st
 $ids = do_shortcode( '[ilu_app google_play="https://play.google.com/store/apps/details?id=ru.iluhin.app&hl=ru" app_store="https://apps.apple.com/ru/app/name/id1234567890"]' );
 $check( 'full store links stay as they are', false !== strpos( $ids, 'id=ru.iluhin.app&#038;hl=ru"' ) && false !== strpos( $ids, 'href="https://apps.apple.com/ru/app/name/id1234567890"' ) );
 $check( 'junk in a store field gives no button', false === strpos( do_shortcode( '[ilu_app google_play="my app" app_store="abc" appgallery="x y" chrome="https://chromewebstore.google.com/detail/x"]' ), 'ilus-store--google_play' ) && false === strpos( do_shortcode( '[ilu_app app_store="abc" chrome="https://chromewebstore.google.com/detail/x"]' ), 'ilus-store--app_store' ) );
+
+// Code block: what was typed reaches the reader character for character.
+$src  = "<div class=\"a\">\n\n  Tom &amp; 'Jerry' -- 1x2 :) wordpress [b]\n</div>\n\nhttps://youtu.be/dQw4w9WgXcQ\n<script>alert(\"x\")</script>";
+$page = apply_filters( 'the_content', "Before\n\n[ilu_code lang=\"html\"]\n" . $src . "\n[/ilu_code]\n\nAfter" );
+$got  = preg_match( '#<pre><code>(.*?)</code></pre>#s', $page, $m ) ? html_entity_decode( $m[1], ENT_QUOTES | ENT_HTML5, 'UTF-8' ) : '';
+$check( 'code: survives the content filters unchanged', $src === $got );
+$check( 'code: nothing inside becomes markup', 1 === substr_count( $page, '<pre>' ) && false === strpos( $page, '<script>alert' ) && false === strpos( $page, '<iframe' ) );
+$check( 'code: text around it is still formatted', false !== strpos( $page, '<p>Before</p>' ) && false !== strpos( $page, '<p>After</p>' ) );
+$check( 'code: translation leaves the code alone', false !== strpos( $page, '<!--ilt:skip--><pre>' ) );
+$check( 'code: select and copy buttons', false !== strpos( $page, 'data-act="select"' ) && false !== strpos( $page, 'data-act="copy"' ) );
+$check( 'code: download button named by extension', false !== strpos( $page, 'data-ext="html">html</button>' ) );
+$bat = do_shortcode( '[ilu_code lang="bat" name="../my tool"]@echo off[/ilu_code]' );
+$check( 'code: bat offers bat and cmd, with a safe file name', false !== strpos( $bat, 'data-ext="bat"' ) && false !== strpos( $bat, 'data-ext="cmd"' ) && false !== strpos( $bat, 'data-name="my-tool"' ) );
+$check( 'code: indentation of the first line stays', false !== strpos( do_shortcode( "[ilu_code]\n\n    x = 1\n[/ilu_code]" ), '<code>    x = 1</code>' ) );
+$samples = array(
+	'reg'  => "Windows Registry Editor Version 5.00\n\n[HKEY_CURRENT_USER\\Software\\X]",
+	'php'  => "<?php\necho 1;",
+	'html' => "<!DOCTYPE html>\n<html></html>",
+	'json' => '{"a": [1, 2]}',
+	'bat'  => "@echo off\nset X=1",
+	'vbs'  => "Dim s\nSet s = CreateObject(\"WScript.Shell\")",
+	'sh'   => "#!/bin/bash\necho hi",
+	'ps1'  => "Get-ChildItem | Write-Host",
+	'py'   => "import os\ndef main():\n    print(os.name)",
+	'sql'  => "SELECT id FROM wp_posts;",
+	'css'  => ".a:hover { color: red; }",
+	'ini'  => "[main]\nkey=value",
+	'js'   => "const a = () => 1;",
+	'txt'  => "Просто текст",
+);
+foreach ( $samples as $lang => $text ) {
+	$check( 'code: detects ' . $lang, ilus_code_detect( $text ) === $lang );
+}
+$check( 'code: empty block shows nothing to visitors', false === strpos( do_shortcode( '[ilu_code][/ilu_code]' ), '<pre>' ) );
+$check( 'code: preview shows it too', false !== strpos( ilus_render_own( "[ilu_code]\n<b>\n\nx\n[/ilu_code]" ), "<code>&lt;b&gt;\n\nx</code>" ) );
+require_once ILUS_DIR . '/inc/schema.php';
+$check( 'code: in the builder', isset( ilus_schema()['code'] ) );
 
 echo $fails ? "\n$fails FAILED\n" : "\nall passed\n";

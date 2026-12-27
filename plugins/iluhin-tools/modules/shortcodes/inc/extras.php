@@ -3,7 +3,7 @@
 defined( 'ABSPATH' ) || exit;
 
 function ilus_extra_tags() {
-	return array( 'pricing', 'plan', 'countdown', 'schedule', 'goal', 'qr', 'compare', 'expand', 'related' );
+	return array( 'pricing', 'plan', 'countdown', 'schedule', 'goal', 'qr', 'compare', 'expand', 'related', 'code' );
 }
 
 function ilus_extra_assets() {

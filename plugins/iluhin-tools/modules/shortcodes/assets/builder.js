@@ -183,7 +183,7 @@
         h("input", { type: "checkbox", id, checked: value === "yes", onchange: (e) => set(e.target.checked ? "yes" : "no") }),
         h("span", { "aria-hidden": "true" }));
     } else if (type === "textarea") {
-      input = h("textarea", { id, rows: 2, oninput: (e) => set(e.target.value) }, value);
+      input = h("textarea", { id, rows: f.rows || 2, class: f.mono ? "ilb-mono" : "", spellcheck: f.mono ? "false" : null, wrap: f.mono ? "off" : null, oninput: (e) => set(e.target.value) }, value);
     } else if (type === "number") {
       input = h("span", { class: "ilb-num" },
         h("input", { type: "number", id, value, min: f.min, max: f.max, step: f.step || 1, oninput: (e) => set(e.target.value) }),
@@ -592,7 +592,7 @@
           h("span", { "aria-hidden": "true" }, " / "), h("strong", {}, e.title)),
         h("p", { class: "ilb-desc" }, tag === "quote" ? "Выделите текст и выберите форматирование. Enter — новый абзац, Shift + Enter — перенос строки." : e.desc),
         tag === "quote" ? quoteEditor(state.content, v => { state.content = v; refresh(); }) :
-        e.content === false || e.child ? null : control({ type: "textarea", label: tag === "expand" ? "Продолжение" : "Текст" }, state.content, (v) => { state.content = v; refresh(); }),
+        e.content === false || e.child ? null : control({ type: "textarea", label: tag === "expand" ? "Продолжение" : tag === "code" ? "Код" : "Текст", rows: tag === "code" ? 12 : 2, mono: tag === "code" }, state.content, (v) => { state.content = v; refresh(); }),
         fieldsOf(tag, e.fields, state.values, () => {
           if (replay) replay.disabled = state.values.animation === "none";
           refresh();

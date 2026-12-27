@@ -4,7 +4,7 @@
  * notes, columns, tabs, spoilers, quotes, video, lightbox and more. Understands the su_ shortcodes of
  * Shortcodes Ultimate while that plugin is off. Formerly the Iluhin Shortcodes plugin.
  *
- * Version: 2.3
+ * Version: 2.4
  *
  * @package   IluhinTools
  * @copyright 2026 Ilya Anisimov. All rights reserved.
@@ -24,6 +24,7 @@ require ILUS_DIR . '/inc/lightbox.php';
 require ILUS_DIR . '/inc/slider.php';
 require ILUS_DIR . '/inc/app.php';
 require ILUS_DIR . '/inc/extras.php';
+require ILUS_DIR . '/inc/code.php';
 
 if ( is_admin() ) {
 	require ILUS_DIR . '/inc/admin.php';

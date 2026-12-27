@@ -9,6 +9,17 @@ function ilus_extra_schema() {
 		return compact( 'title', 'icon', 'desc', 'fields', 'content' ) + array( 'new' => true );
 	};
 	return array(
+		'code' => array(
+			'title' => 'Код', 'icon' => 'editor-code', 'group' => 'tools', 'new' => true,
+			'desc' => 'Блок кода с подсветкой, кнопками «Выделить всё», «Скопировать» и скачиванием файлом.',
+			'content' => "const hello = 'Привет';\nconsole.log(hello);",
+			'fields' => array(
+				'lang' => ilus_f_select( 'Язык', '', array( '' => 'Определить автоматически' ) + array_map( static function ( $lang ) {
+					return $lang[0];
+				}, ilus_code_langs() ) ),
+				'name' => ilus_f( 'text', 'Имя файла без расширения', '', array( 'hint' => 'Пусто — code.' ) ),
+			),
+		),
 		'pricing' => $entry( 'Тарифы', 'money-alt', 'Сравнение пакетов с ценами, условиями и кнопкой заказа.', array() ) + array(
 			'child' => array(
 				'tag' => 'plan', 'title' => 'Тариф', 'items' => 2, 'content' => 'Описание услуг',

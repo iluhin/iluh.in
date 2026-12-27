@@ -64,6 +64,7 @@ function ilus_register_all() {
 function ilus_script_labels() {
 	return array(
 		'ilus-clock'        => array( 'дн.', 'ч.', 'мин.', 'сек.' ),
+		'ilus-code'         => array( 'Скопировано', 'Нажмите Ctrl+C' ),
 		'iluhin-shortcodes' => array( 'Просмотр', 'Закрыть', 'Предыдущая', 'Следующая', 'Видео' ),
 		'iluhin-slider'     => array( 'Видео YouTube', 'Запустить', 'Пауза' ),
 	);

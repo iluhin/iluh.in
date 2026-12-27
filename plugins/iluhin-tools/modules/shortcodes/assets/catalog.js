@@ -25,7 +25,7 @@
     compare:'до после before after фото сравнение', text_slider:'отзывы слайды цитаты карусель',
     slider:'галерея фото слайды карусель', expand:'скрыть длинный текст раскрыть продолжение',
     accordion:'faq вопросы ответы', app:'скачать файл приложение github гитхаб', button:'ссылка призыв действие',
-    discuss:'контакты обратная связь заявка', lightbox:'увеличить изображение фото', quote:'отзыв автор'
+    code:'код листинг скрипт подсветка скачать файл js php bat reg', discuss:'контакты обратная связь заявка', lightbox:'увеличить изображение фото', quote:'отзыв автор'
   };
   // Small non-interactive samples. Only the constructor loads the full demo and embeds.
   const lines = '<i class="ic-lines"></i>';
@@ -33,6 +33,7 @@
   const pill = text => '<b class="ic-pill">'+text+'</b>';
   const samples = {
     pricing:'<em>Старт<b>15 000 ₽</b></em><em class="ic-hot">Бизнес<b>35 000 ₽</b></em>',
+    code:'<i class="ic-stack"><small>&lt;/&gt; script.js</small><b>const a = 1;</b></i>',
     button:pill('Написать мне'),discuss:pill('Обсудить проект'),
     countdown:'<em><b>06</b>дней</em><em><b>14</b>часов</em><em><b>32</b>минут</em>',
     app:'<em>↓ &nbsp; Скачать</em><em>▶ &nbsp; Google Play</em>',

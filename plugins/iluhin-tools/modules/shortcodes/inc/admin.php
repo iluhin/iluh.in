@@ -56,6 +56,7 @@ add_action(
 function ilus_catalog_extras( $schema ) {
 	$end = $schema['countdown']['fields']['end']['default'];
 	return array(
+		'code' => "[ilu_code]\nconst hello = 'Привет';\nconsole.log(hello);\n[/ilu_code]",
 		'pricing' => "[ilu_pricing]\n[ilu_plan title=\"Старт\" price=\"15 000 ₽\" url=\"/contacts/\"]Дизайн страницы\nМобильная версия[/ilu_plan]\n[ilu_plan title=\"Бизнес\" price=\"35 000 ₽\" badge=\"Рекомендую\" url=\"/contacts/\"]Всё из тарифа «Старт»\nКаталог и аналитика[/ilu_plan]\n[/ilu_pricing]",
 		'countdown' => '[ilu_countdown end="' . $end . '" title="До завершения акции" done="Акция завершена"]',
 		'schedule' => '[ilu_schedule end="' . $end . '"]Принимаю заявки на консультацию.[/ilu_schedule]',
