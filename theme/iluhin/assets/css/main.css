@@ -1595,6 +1595,46 @@ html.has-modal { overflow: hidden; }
 @media (max-width: 640px) {
   .ppick__top.has-shot, .ppick .pplan__items { grid-template-columns: minmax(0, 1fr); }
 }
+/* switch: one card, what only some plans include lies on the list as chips and falls into a pile under it */
+.pdrop { max-width: 560px; }
+.pdrop__card { position: relative; z-index: 1; padding: 14px; border-radius: 24px; border: 1px solid var(--glass-b); background: color-mix(in oklab, var(--bg2) 72%, transparent); }
+.pdrop__tabs { position: relative; display: flex; gap: 2px; padding: 4px; border-radius: 16px; background: color-mix(in oklab, var(--bg) 70%, transparent); overflow-x: auto; scrollbar-width: none; }
+.pdrop__tabs::-webkit-scrollbar { display: none; }
+.pdrop__tabs button { position: relative; z-index: 1; flex: 1 0 auto; min-height: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: none; color: var(--soft); font: 500 13px Oswald, sans-serif; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; transition: color .3s; }
+.pdrop__tabs button:hover, .pdrop__tabs [aria-selected="true"] { color: var(--ink); }
+.pdrop__tabs button:focus-visible { outline-offset: -3px; }
+.pdrop__pill { position: absolute; border-radius: 12px; background: var(--bg2); border: 1px solid var(--glass-b); box-shadow: 0 6px 16px -10px var(--shadow); transition: left .4s var(--ease), top .4s var(--ease), width .4s var(--ease), height .4s var(--ease); }
+.pdrop__pill.is-instant { transition: none; }
+/* prices stand one under another behind a window of one line; --at rolls them */
+.pdrop__prices { display: grid; margin: 18px 8px 14px; overflow: hidden; font: 500 clamp(34px, 3.4vw, 46px)/1.2 Oswald, sans-serif; }
+.pdrop__prices b { grid-area: 1 / 1; font-weight: inherit; white-space: nowrap; transform: translateY(calc((var(--i) - var(--at)) * 100%)); transition: transform .55s var(--ease); }
+.pdrop__rows { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.pdrop__rows li { display: grid; }
+.pdrop__rows li > * { grid-area: 1 / 1; }
+.pdrop__base, .pdrop__off, .pdrop__chip { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 6px 12px; border-radius: 12px; font: 400 14.5px/1.3 Onest, sans-serif; text-align: left; }
+.pdrop__base .i { width: 20px; height: 20px; padding: 2px; color: var(--acc-ink); }
+.pdrop__off { color: var(--dim); background: color-mix(in oklab, var(--bg) 55%, transparent); }
+.pdrop__off i { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border: 1.5px solid currentColor; border-radius: 50%; }
+.pdrop__off i::before { content: ""; width: 8px; height: 1.5px; background: currentColor; }
+.pdrop__chip { width: 100%; border: 0; background: var(--ink); color: var(--bg); font-weight: 500; box-shadow: 0 8px 18px -12px var(--shadow); }
+.pdrop__label { flex: 1; }
+.pdrop__chip em { flex: none; padding: 2px 8px; border: 1px solid color-mix(in oklab, currentColor 35%, transparent); border-radius: 7px; font: 500 11px/1.4 Oswald, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+.pdrop__dot { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--acc); color: var(--on-acc); font-size: 13px; }
+.pdrop__rows .pdrop__dot .i + .i, .pdrop__pile .pdrop__dot .i:first-child { display: none; }
+.pdrop__acts { display: flex; gap: 8px; margin-top: 12px; }
+.pdrop__acts[hidden] { display: none; }
+.pdrop__acts .btn { flex: 1 1 0; justify-content: center; }
+.pdrop__pile { position: relative; z-index: 2; padding: 0 14px; }
+.pdrop__pile:not(:empty) { padding-top: 10px; }
+.pdrop__pile .pdrop__chip { position: relative; cursor: pointer; rotate: 1deg; }
+.pdrop__pile .pdrop__chip + .pdrop__chip { margin-top: -3px; }
+.pdrop__pile .pdrop__chip:nth-child(even) { rotate: -1.2deg; left: 5px; }
+.pdrop__pile .pdrop__chip:nth-child(3n) { rotate: .5deg; left: -5px; }
+.pdrop__pile .pdrop__chip:hover, .pdrop__pile .pdrop__chip:focus-visible { z-index: 1; background: var(--acc); color: var(--on-acc); }
+.pdrop__pile .pdrop__chip:hover .pdrop__dot, .pdrop__pile .pdrop__chip:focus-visible .pdrop__dot { background: var(--on-acc); color: var(--acc); }
+.pdrop__bar { margin-top: 8px; padding: 10px 16px; border-radius: 14px; background: color-mix(in oklab, var(--bg2) 72%, transparent); border: 1px solid var(--line); font-size: 13px; line-height: 1.4; text-align: center; color: var(--soft); }
+.pdrop__bar b { font-weight: 600; color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .pdrop__prices b, .pdrop__pill { transition: none; } }
 .tfpage__plans { padding-bottom: 40px; scroll-margin-top: calc(var(--f) + var(--g) + 70px); }
 @media (max-width: 900px) {
   .thero { grid-template-columns: 1fr; }

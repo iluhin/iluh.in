@@ -579,6 +579,79 @@
     });
   });
 
+  // prices, "Переключатель": chips the chosen plan lacks fall into the pile, back on the list when it has them
+  $$("[data-drop]").forEach((root) => {
+    const tabs = [...root.querySelectorAll("[role=tab]")], pill = root.querySelector(".pdrop__pill");
+    const prices = root.querySelector(".pdrop__prices"), pile = root.querySelector(".pdrop__pile");
+    if (!tabs.length) return;
+    const rows = [...root.querySelectorAll(".pdrop__rows > li")], acts = [...root.querySelectorAll(".pdrop__acts")];
+    const chips = [...root.querySelectorAll(".pdrop__chip")].map((el) => ({ el, k: +el.dataset.k, plans: el.dataset.in.split(",").map(Number) })).sort((a, b) => a.k - b.k);
+    let at = tabs.findIndex((t) => t.getAttribute("aria-selected") === "true");
+    const mid = (el) => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+    const tilt = (el) => getComputedStyle(el).rotate.replace("none", "0deg");
+    const fall = (x, y, end) => [
+      { translate: `${x}px ${y}px`, rotate: "0deg", easing: "cubic-bezier(.5,0,.85,.5)" },
+      { translate: "0 0", rotate: `calc(${end} * 3)`, offset: 0.68, easing: "ease-out" },
+      { translate: "0 -8px", rotate: `calc(${end} * -1)`, offset: 0.83, easing: "ease-in" },
+      { translate: "0 0", rotate: end },
+    ];
+    const show = (to) => {
+      if (to === at) return;
+      at = to;
+      tabs.forEach((t, i) => { t.setAttribute("aria-selected", String(i === at)); t.tabIndex = i === at ? 0 : -1; });
+      root.querySelector("[role=tabpanel]").setAttribute("aria-labelledby", tabs[at].id);
+      flow(pill, tabs[at]);
+      prices.style.setProperty("--at", at);
+      [...prices.children].forEach((b, i) => (i === at ? b.removeAttribute("aria-hidden") : b.setAttribute("aria-hidden", "true")));
+      acts.forEach((a, i) => { a.hidden = i !== at; });
+      if (!pile) return;
+
+      const was = chips.map((c) => ({ xy: mid(c.el), rot: tilt(c.el), off: c.el.parentNode === pile })), high = pile.offsetHeight;
+      root.getAnimations({ subtree: true }).forEach((a) => { if (a.id === "drop") a.cancel(); });
+      chips.forEach(({ el, k, plans }) => {
+        const has = plans.includes(at);
+        el.disabled = has;
+        if (has) { rows[k].append(el); rows[k].firstElementChild.setAttribute("aria-hidden", "true"); }
+        else { pile.prepend(el); rows[k].firstElementChild.removeAttribute("aria-hidden"); } // the first to fall lies at the bottom
+      });
+      const left = pile.children.length;
+      root.querySelector("[data-all]").hidden = left > 0;
+      root.querySelector("[data-left]").hidden = !left;
+      root.querySelector("[data-left] b").textContent = left;
+      if (reduced) return;
+
+      const now = chips.map((c) => mid(c.el));
+      pile.animate([{ height: `${high}px` }, { height: `${pile.offsetHeight}px` }], { id: "drop", duration: 450, easing: "cubic-bezier(.16,1,.3,1)" });
+      let down = 0, up = 0;
+      chips.forEach(({ el }, i) => {
+        const x = was[i].xy[0] - now[i][0], y = was[i].xy[1] - now[i][1], off = el.parentNode === pile;
+        if (off && !was[i].off) el.animate(fall(x, y, tilt(el)), { id: "drop", duration: 720, delay: 70 * down++, fill: "backwards" });
+        else if (Math.hypot(x, y) > 1) el.animate([{ translate: `${x}px ${y}px`, rotate: was[i].rot }, { translate: "0 0", rotate: tilt(el) }], { id: "drop", duration: 560, delay: off ? 0 : 45 * up++, easing: "cubic-bezier(.16,1,.3,1)", fill: "backwards" });
+      });
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener("click", () => show(i));
+      t.addEventListener("keydown", (e) => {
+        const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+        if (!step) return;
+        e.preventDefault();
+        const to = (i + step + tabs.length) % tabs.length;
+        show(to);
+        tabs[to].focus();
+      });
+    });
+    pile?.addEventListener("click", (e) => {
+      const c = chips.find(({ el }) => el === e.target.closest(".pdrop__chip"));
+      if (!c) return;
+      show(c.plans[0]);
+      tabs[at].focus({ preventScroll: true });
+    });
+    const replace = () => { pill.box = null; flow(pill, tabs[at]); };
+    addEventListener("resize", replace);
+    document.fonts?.ready.then(replace);
+    replace();
+  });
+
   // work page: every picture opens the full-screen viewer; a scroll-snap strip gives swipe for free
   const sdlg = $("#shotDlg");
   if (sdlg) {

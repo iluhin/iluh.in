@@ -36,7 +36,7 @@ $photo = (int) $s['page_photo'] > 0 ? iluhin_image( $s['page_photo'], 'large' ) 
 	</header>
 
 	<section class="tfpage__plans" id="plans" aria-label="Все тарифы">
-		<?php get_template_part( 'template-parts/plans', null, array( 'view' => $s['page_view'], 'wide' => true ) ); ?>
+		<?php get_template_part( 'template-parts/plans', null, array( 'view' => $s['page_view'] ) ); ?>
 	</section>
 
 	<?php

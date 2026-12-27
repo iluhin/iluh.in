@@ -5,7 +5,7 @@
  * the largest, or a picker with one plan open. A leading minus in a plan's list means the plan
  * lacks that item. Each plan button preselects the form topic.
  *
- * Args: view; wide (bool) when there is room for four cards in a row.
+ * Args: view.
  *
  * @package   Iluhin
  * @copyright 2026 Ilya Anisimov. All rights reserved.
@@ -24,7 +24,7 @@ foreach ( $plans as $i => $p ) {
 }
 $buttons = (bool) $s['button']; // the popup form works even with the Contacts section hidden
 $count   = max( 1, count( $plans ) );
-$cols    = 4 === $count ? ( empty( $args['wide'] ) ? 2 : 4 ) : min( 3, $count ); // four read best as two by two
+$cols    = 4 === $count ? 4 : min( 3, $count );
 $open    = (int) array_search( true, array_map( static fn( $p ) => ! empty( $p['featured'] ), $plans ), true ); // the picker starts on the highlighted plan
 ?>
 <?php if ( 'pick' === $view ) : ?>
