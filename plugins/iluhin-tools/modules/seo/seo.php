@@ -4,13 +4,15 @@
  * for social networks and messengers (Open Graph, Twitter). Works with any theme; a page's own
  * excerpt and cover win over the site-wide text and picture.
  *
- * Version: 1.1
+ * Version: 1.2
  *
  * @package   IluhinTools
  * @copyright 2026 Ilya Anisimov. All rights reserved.
  */
 
 defined( 'ABSPATH' ) || exit;
+
+require __DIR__ . '/hashtags.php';
 
 add_action(
 	'wp_head',
