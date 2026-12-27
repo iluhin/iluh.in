@@ -73,6 +73,45 @@ iluhin_tools_add_modules( iluhin_tools_missing() );
 $check( 'nothing is missing once added', array() === iluhin_tools_missing() );
 update_option( ILUHIN_TOOLS_OPTION, $was );
 
+// Download and delete. Destructive: it removes a module folder and puts it back from its own archive,
+// so it runs only on a disposable copy: add ?destructive=1 there.
+require_once dirname( __DIR__ ) . '/update.php';
+$check( 'a module is installed when its main file is there', iluhin_tools_is_installed( 'mail' ) );
+$zip = iluhin_tools_module_zip( 'mail' );
+$check( 'the archive is made', ! is_wp_error( $zip ) && is_file( $zip ) );
+require_once ABSPATH . 'wp-admin/includes/class-pclzip.php';
+$names = is_wp_error( $zip ) ? array() : wp_list_pluck( (array) ( new PclZip( $zip ) )->listContent(), 'filename' );
+$check( 'archive: one folder named like the module', in_array( 'mail/mail.php', $names, true ) && ! preg_grep( '#^(?!mail/)#', $names ) );
+$check( 'archive: no tests inside', ! preg_grep( '#/tests/#', $names ) );
+update_option( ILUHIN_TOOLS_OPTION, array( 'mail' ) );
+$check( 'a module that is on is not deleted', is_wp_error( iluhin_tools_delete_module( 'mail' ) ) && iluhin_tools_is_installed( 'mail' ) );
+$check( 'an unknown key is not deleted', is_wp_error( iluhin_tools_delete_module( '..' ) ) );
+if ( ! empty( $_GET['destructive'] ) && ! is_wp_error( $zip ) ) { // phpcs:ignore WordPress.Security
+	update_option( ILUHIN_TOOLS_OPTION, array() );
+	$check( 'a switched off module is deleted', ! is_wp_error( iluhin_tools_delete_module( 'mail' ) ) && ! iluhin_tools_is_installed( 'mail' ) );
+	update_option( ILUHIN_TOOLS_OPTION, array( 'mail' ) );
+	$check( 'a deleted module is never on', ! iluhin_tools_is_on( 'mail' ) );
+	$check( 'and is not asked for by the theme notice', ! in_array( 'mail', iluhin_tools_missing(), true ) );
+	ob_start();
+	iluhin_tools_page();
+	$page = ob_get_clean();
+	$check( 'its card has no switch', false === strpos( $page, 'name="iluhin_tools_modules[]" value="mail"' ) && false !== strpos( $page, 'Удалён' ) );
+	$check( 'its archive puts it back', ! is_wp_error( iluhin_tools_install_module( $zip ) ) && iluhin_tools_is_installed( 'mail' ) );
+
+	update_option( ILUHIN_TOOLS_OPTION, array( 'posts' ) );
+	$check( 'works is kept while post fields are on', is_wp_error( iluhin_tools_delete_module( 'works' ) ) );
+	update_option( ILUHIN_TOOLS_OPTION, array() );
+	$works = iluhin_tools_module_zip( 'works' );
+	iluhin_tools_delete_module( 'works' );
+	update_option( ILUHIN_TOOLS_OPTION, array( 'posts' ) );
+	$check( 'post fields stay off without works', ! iluhin_tools_is_on( 'posts' ) );
+	iluhin_tools_install_module( $works );
+}
+if ( ! is_wp_error( $zip ) ) {
+	wp_delete_file( $zip );
+}
+update_option( ILUHIN_TOOLS_OPTION, $was );
+
 ob_start();
 iluhin_tools_shell_open( 'overview', 'Обзор', 'lead', iluhin_tools_seg( array( 'a' => array( 'A', '#a' ) ), 'a', 'x' ) );
 iluhin_tools_shell_close();

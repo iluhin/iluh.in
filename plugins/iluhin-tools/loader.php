@@ -9,7 +9,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ILUHIN_TOOLS_VERSION', '1.14.0' );
+define( 'ILUHIN_TOOLS_VERSION', '1.15.0' );
 define( 'ILUHIN_TOOLS_DIR', __DIR__ );
 const ILUHIN_TOOLS_OPTION = 'iluhin_tools_modules';
 
@@ -35,6 +35,7 @@ function iluhin_tools_modules() {
 			'desc'     => 'Поля «О записи» по рубрике: карточка программы у «Софта», суть и источник у «Технологий», эпиграф у «Мыслей».',
 			'file'     => 'posts/posts.php',
 			'icon'     => 'admin-post',
+			'requires' => 'works', // posts.php loads works/fields.php
 			'theme'    => 'поля «О записи» не будут показываться в записях',
 		),
 		'leads'      => array(
@@ -129,8 +130,19 @@ function iluhin_tools_enabled() {
 }
 
 function iluhin_tools_is_on( $key ) {
+	return iluhin_tools_is_ready( $key ) && in_array( $key, iluhin_tools_enabled(), true );
+}
+
+/** False once the module's files are deleted from the overview. */
+function iluhin_tools_is_installed( $key ) {
 	$modules = iluhin_tools_modules();
-	return isset( $modules[ $key ] ) && in_array( $key, iluhin_tools_enabled(), true );
+	return isset( $modules[ $key ] ) && is_file( ILUHIN_TOOLS_DIR . '/modules/' . $modules[ $key ]['file'] );
+}
+
+/** Installed, together with the module it takes code from. */
+function iluhin_tools_is_ready( $key ) {
+	$modules = iluhin_tools_modules();
+	return iluhin_tools_is_installed( $key ) && ( empty( $modules[ $key ]['requires'] ) || iluhin_tools_is_installed( $modules[ $key ]['requires'] ) );
 }
 
 /** True if the site's theme is Iluhin and it relies on this module. */
@@ -169,7 +181,7 @@ function iluhin_tools_missing() {
 		array_filter(
 			array_keys( iluhin_tools_modules() ),
 			function ( $key ) {
-				return iluhin_tools_needed( $key ) && ! iluhin_tools_is_on( $key );
+				return iluhin_tools_needed( $key ) && iluhin_tools_is_ready( $key ) && ! iluhin_tools_is_on( $key );
 			}
 		)
 	);

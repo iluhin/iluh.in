@@ -88,6 +88,11 @@
     chip.textContent = box.checked ? chip.dataset.on : chip.dataset.off;
   }));
 
+  // A button that destroys something asks first.
+  document.querySelectorAll("[data-itk-confirm]").forEach((button) => button.addEventListener("click", (e) => {
+    if (!confirm(button.dataset.itkConfirm)) e.preventDefault();
+  }));
+
   // File area: shows the chosen archive and keeps the button off until there is one.
   document.querySelectorAll(".itk-drop").forEach((area) => {
     const input = area.querySelector("input");

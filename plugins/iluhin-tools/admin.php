@@ -226,6 +226,15 @@ function iluhin_tools_save_bar( $label = 'Сохранить' ) {
 
 /** One module card: icon, state, switch, title, description, what the theme needs it for, link. */
 function iluhin_tools_card( $key, $module ) {
+	if ( ! iluhin_tools_is_installed( $key ) ) {
+		printf(
+			'<article class="itk-card itk-mod is-off"><div class="itk-mod__top"><span class="itk-mod__ico dashicons dashicons-%s" aria-hidden="true"></span><span class="itk-chip">Удалён</span></div><h3>%s</h3><p>%s</p><p>Файлов модуля нет. Чтобы вернуть его, загрузите архив в «Обновить модуль» ниже.</p></article>',
+			esc_attr( $module['icon'] ),
+			esc_html( $module['title'] ),
+			esc_html( $module['desc'] )
+		);
+		return;
+	}
 	$on     = iluhin_tools_is_on( $key );
 	$legacy = in_array( $key, isset( $GLOBALS['iluhin_tools_legacy'] ) ? $GLOBALS['iluhin_tools_legacy'] : array(), true );
 	printf( '<article class="itk-card itk-mod%s">', $on ? '' : ' is-off' );
@@ -242,6 +251,9 @@ function iluhin_tools_card( $key, $module ) {
 	if ( iluhin_tools_needed( $key ) ) {
 		printf( '<p%s><b>Нужен теме Iluhin.</b> Без него %s.</p>', $on ? '' : ' class="itk-warn"', esc_html( $module['theme'] ) );
 	}
+	if ( ! iluhin_tools_is_ready( $key ) ) {
+		printf( '<p class="itk-warn">Не работает без модуля «%s», а он удалён.</p>', esc_html( iluhin_tools_modules()[ $module['requires'] ]['title'] ) );
+	}
 	if ( $legacy ) {
 		echo '<p class="itk-warn">Пока работает старый отдельный плагин. Выключите его в разделе «Плагины», модуль подхватит все настройки.</p>';
 	}
@@ -251,6 +263,16 @@ function iluhin_tools_card( $key, $module ) {
 	}
 	if ( ! empty( $module['post_type'] ) && post_type_exists( $module['post_type'] ) ) {
 		$links[] = sprintf( '<a class="itk-link" href="%s">Открыть раздел<span aria-hidden="true"> →</span></a>', esc_url( admin_url( 'edit.php?post_type=' . $module['post_type'] ) ) );
+	}
+	if ( iluhin_tools_can_update() ) {
+		$links[] = sprintf(
+			'<span class="itk-mod__files"><a class="itk-tool" href="%1$s" title="Скачать модуль" aria-label="Скачать модуль «%2$s»"><span class="dashicons dashicons-download" aria-hidden="true"></span></a><button type="submit" class="itk-tool itk-tool--del" form="itk-delete" name="module" value="%3$s" title="%4$s" aria-label="Удалить модуль «%2$s»" data-itk-confirm="Удалить файлы модуля «%2$s»? Настройки и данные останутся. Чтобы вернуть модуль, понадобится его архив."%5$s><span class="dashicons dashicons-trash" aria-hidden="true"></span></button></span>',
+			esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=iluhin_tools_download&module=' . $key ), 'iluhin_tools_download' ) ),
+			esc_attr( $module['title'] ),
+			esc_attr( $key ),
+			$on ? 'Сначала выключите модуль и сохраните' : 'Удалить модуль',
+			disabled( $on, true, false )
+		);
 	}
 	if ( $links ) {
 		echo '<div class="itk-mod__foot">' . implode( '', $links ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above
@@ -289,6 +311,7 @@ function iluhin_tools_page() {
 	printf( '<input type="hidden" name="%s[]" value="">', esc_attr( ILUHIN_TOOLS_OPTION ) );
 	iluhin_tools_save_bar();
 	echo '</form>';
+	iluhin_tools_delete_form();
 	iluhin_tools_update_form();
 	iluhin_tools_shell_close();
 }
