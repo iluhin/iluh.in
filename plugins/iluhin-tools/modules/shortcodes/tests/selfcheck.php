@@ -70,6 +70,21 @@ $check( 'video uses nocookie domain', false !== strpos( do_shortcode( '[ilu_yout
 $lb = do_shortcode( '[su_lightbox src="https://example.com/a.jpg" type="image" mobile="yes"]<img src="https://example.com/a.jpg">[/su_lightbox]' );
 $check( 'lightbox wraps content in a link to the image', false !== strpos( $lb, 'href="https://example.com/a.jpg"' ) && false !== strpos( $lb, 'data-ilus-lightbox="image"' ) && false !== strpos( $lb, '<img' ) );
 $check( 'lightbox drops javascript src', false === strpos( do_shortcode( '[ilu_lightbox src="javascript:alert(1)"]x[/ilu_lightbox]' ), 'javascript' ) );
+// A YouTube address on its own line gets the player without asking YouTube, even after a failed request was stored.
+$embed_id = wp_insert_post( array( 'post_title' => 'embed', 'post_status' => 'publish', 'post_content' => 'x' ) );
+$embed    = function ( $url ) use ( $embed_id ) {
+	$GLOBALS['post'] = get_post( $embed_id );
+	update_post_meta( $embed_id, '_oembed_' . md5( $url . serialize( wp_embed_defaults( $url ) ) ), '{{unknown}}' );
+	return $GLOBALS['wp_embed']->autoembed( "<div class=\"wp-block-embed__wrapper\">\n$url\n</div>" );
+};
+foreach ( array( 'https://youtu.be/dQw4w9WgXcQ', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=10', 'https://m.youtube.com/shorts/dQw4w9WgXcQ' ) as $url ) {
+	$check( 'embed: player for ' . $url, false !== strpos( $embed( $url ), 'youtube-nocookie.com/embed/dQw4w9WgXcQ' ) );
+}
+$check( 'embed: other sites are left to WordPress', false === strpos( $embed( 'https://vimeo.com/123' ), 'ilus-video' ) );
+$check( 'embed: a playlist is left to WordPress', false === strpos( $embed( 'https://www.youtube.com/playlist?list=PL123' ), 'ilus-' ) );
+wp_delete_post( $embed_id, true );
+unset( $GLOBALS['post'] );
+
 $check( 'lightbox iframe turns youtube into embed', false !== strpos( do_shortcode( '[ilu_lightbox type="iframe" src="https://youtu.be/dQw4w9WgXcQ"]v[/ilu_lightbox]' ), 'youtube-nocookie.com/embed/dQw4w9WgXcQ' ) );
 $check( 'lightbox inline type shows content only', 'x' === do_shortcode( '[ilu_lightbox type="inline" src="#a"]x[/ilu_lightbox]' ) );
 

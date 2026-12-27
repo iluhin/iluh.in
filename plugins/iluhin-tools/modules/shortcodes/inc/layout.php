@@ -222,6 +222,16 @@ function ilus_youtube_id( $url ) {
 	return '';
 }
 
+/**
+ * A YouTube address on its own line or in the editor's YouTube block. WordPress asks YouTube for the player code,
+ * and a server that cannot reach YouTube leaves a bare link; this player needs no request.
+ * False (a playlist, a channel) hands the address back to WordPress.
+ */
+function ilus_youtube_embed( $matches, $attr, $url ) {
+	$id = ilus_youtube_id( $url );
+	return '' === $id ? false : do_shortcode( '[ilu_youtube url="' . $id . '"]' );
+}
+
 function ilus_youtube( $atts, $content, $tag ) {
 	$a = ilus_atts(
 		array(

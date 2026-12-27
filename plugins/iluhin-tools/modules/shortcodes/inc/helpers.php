@@ -54,6 +54,8 @@ function ilus_register_all() {
 	foreach ( ilus_extra_tags() as $name ) {
 		add_shortcode( 'ilu_' . $name, 'ilus_' . $name );
 	}
+	// Before the core handler (10), which only knows /embed/ addresses.
+	wp_embed_register_handler( 'ilus_youtube', '#^https?://(?:(?:www|m|music)\.)?(?:youtu\.be|youtube(?:-nocookie)?\.com)/#i', 'ilus_youtube_embed', 5 );
 	wp_register_style( 'iluhin-shortcodes', ILUS_URI . '/assets/shortcodes.css', array(), ilus_ver( 'assets/shortcodes.css' ) );
 	wp_register_script( 'iluhin-shortcodes', ILUS_URI . '/assets/shortcodes.js', array(), ilus_ver( 'assets/shortcodes.js' ), true );
 	wp_register_style( 'iluhin-slider', ILUS_URI . '/assets/slider.css', array( 'iluhin-shortcodes' ), ilus_ver( 'assets/slider.css' ) );
