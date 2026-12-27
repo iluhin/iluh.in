@@ -350,10 +350,11 @@ function ilt_kg_clean($text){
     return $text===''||ilt_local_bad_markup($text)?'':$text;
 }
 /** Reason to send the answer for review, or ''. */
-function ilt_kg_doubt($source,$text){
+function ilt_kg_doubt($source,$text,$lang){
     if($text===''||!ilt_local_complete($source,$text))return 'Проверьте неполные фрагменты.';
     if(strlen($text)>12000)return 'Слишком длинный ответ модели.';
-    return ilt_has_source_letters($source)&&$text===trim($source)?'Ответ совпадает с оригиналом.':'';
+    if(ilt_has_source_letters($source)&&$text===trim($source))return 'Ответ совпадает с оригиналом.';
+    return ilt_local_leftover($text,$lang)?'В переводе остались русские слова.':'';
 }
 /** saved | review | skipped | changed | failed */
 function ilt_kg_store_post($run,$row,$ready){
@@ -369,7 +370,7 @@ function ilt_kg_store_post($run,$row,$ready){
             if(($row['items'][$k]['s']??null)!==$source||!is_string($ready[$k]['t']??null))return 'changed';
             $answers[$k]=ilt_kg_clean($ready[$k]['t']);
             if(strlen($answers[$k])>24000)$answers[$k]='';
-            $issue=$issue?:ilt_kg_doubt($source,$answers[$k]);
+            $issue=$issue?:ilt_kg_doubt($source,$answers[$k],$run['lang']);
         }
         $op=$run['trust']&&!$issue?'save':'stage';
         $reply=ilt_local_call(['op'=>$op,'hash'=>$job->data['hash'],'answers'=>$answers,'edited'=>[],'issue'=>$issue,'model'=>$run['model'].' · Kaggle']+$base);
@@ -389,7 +390,7 @@ function ilt_kg_store_retry($run,$row,$ready){
         if(($row['items'][$k]['s']??null)!==$source||!is_string($ready[$k]['t']??null))return 'changed';
         $answers[$k]=ilt_kg_clean($ready[$k]['t']);
         if($answers[$k]===''||strlen($answers[$k])>12000||!ilt_local_complete($source,$answers[$k]))return 'failed';
-        $issue=$issue?:ilt_kg_doubt($source,$answers[$k]);
+        $issue=$issue?:ilt_kg_doubt($source,$answers[$k],$run['retry']['lang']);
     }
     $reply=ilt_local_call(['op'=>'replace','hash'=>$job->data['hash'],'answers'=>$answers,'issue'=>$issue,'model'=>$run['model'].' · Kaggle']+$base);
     return $reply->ok?'review':'changed';
@@ -405,7 +406,7 @@ function ilt_kg_store_strings($lang,$trust,$pairs,$again=false){
         $source=(string)$source;$k=md5($source);
         $done=($dict[$k]['t']??'')!=='';
         if(!empty($dict[$k]['e'])||($done&&!$again)||isset($drafts[$k])||!ilt_has_source_letters($source)||strlen($source)>6000||preg_match('/[<>\x00]/',$source)){$stats['skipped']++;continue;}
-        $text=ilt_kg_clean($text);$issue=ilt_kg_doubt($source,$text);
+        $text=ilt_kg_clean($text);$issue=ilt_kg_doubt($source,$text,$lang);
         if($done&&$issue){$stats['kept']++;continue;} // the old translation is better than a doubtful one
         if($trust&&!$issue)$entries[$k]=['s'=>$source,'t'=>$text,'e'=>false];
         else $held[$k]=['v'=>strlen($text)>12000?'':$text,'rev'=>wp_generate_uuid4(),'issue'=>$issue];

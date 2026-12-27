@@ -67,6 +67,10 @@ function ilt_local_bad_markup($v){
     return $plain===null || preg_match('/[<>\[\]]|\x00|\x60\x60\x60/u',$plain);
 }
 
+/** The translation still holds Russian words. Languages written in Cyrillic cannot be checked this way. */
+function ilt_local_leftover($text,$lang){
+    return !in_array(strtok($lang,'-'),['uk','be','bg','sr','mk','kk','ky','mn','tg','tt','ba','cv'],true)&&(bool)preg_match('/\p{Cyrillic}/u',$text);
+}
 function ilt_local_complete($source,$target){
     $marks=ilt_local_marks($source);
     if($marks!==ilt_local_marks($target))return false;

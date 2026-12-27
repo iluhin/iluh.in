@@ -66,6 +66,7 @@ $new = function ( $source ) {
 	return 'Проверка' === $source ? 'New title' : 'New text.';
 };
 
+$check( 'scripts are loaded with the version of the module', get_file_data( dirname( __DIR__ ) . '/translate.php', array( 'Version' ) )[0] === ILT_VERSION );
 $old();
 $check( 'a finished translation is replaced and published at once', 'saved' === $store( $run, $new ) );
 $tr = ilt_get_tr( $made, $lang );
@@ -85,6 +86,13 @@ $old();
 $check( 'a doubtful answer goes for review', 'review' === $store( $run, function ( $source ) { return $source; } ) );
 $check( 'and the old translation stays on the site', '<p>Old text.</p>' === ilt_get_tr( $made, $lang )['content'] );
 $check( 'a post waiting for review is not touched', 'skipped' === $store( $run, $new ) && 'Old title' === ilt_get_tr( $made, $lang )['title'] );
+
+$old();
+$russian = function ( $source ) {
+	return 'Проверка' === $source ? 'New title' : 'New text #небо.';
+};
+$check( 'an answer with Russian words left goes for review', 'review' === $store( $run, $russian ) && '<p>Old text.</p>' === ilt_get_tr( $made, $lang )['content'] );
+$check( 'Cyrillic is normal for a language that uses it', '' === ilt_kg_doubt( 'Осень', 'Осінь', 'uk' ) && '' !== ilt_kg_doubt( 'Осень', 'Осінь', 'pt-br' ) );
 
 $old();
 $check( 'without "again" nothing finished is touched', 'skipped' === $store( array( 'redo' => false ) + $run, $new ) );

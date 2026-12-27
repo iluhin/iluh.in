@@ -163,6 +163,8 @@ function marks(s){return (s.match(/⟦\d+⟧/gu)||[]).join(' ')}
 const splitMarks=s=>s.split(/⟦\d+⟧/gu);
 const readable=s=>s.replace(/(?:\s*⟦\d+⟧\s*)+/gu,' ').trim();
 const russian=s=>/\p{Script=Cyrillic}/u.test(s);
+// Same rule as ilt_local_leftover(): languages written in Cyrillic cannot be checked this way.
+const leftover=(s,lang)=>!/^(uk|be|bg|sr|mk|kk|ky|mn|tg|tt|ba|cv)(-|$)/.test(lang)&&russian(s);
 function complete(src,dst){
  if(!dst?.trim()||marks(src)!==marks(dst))return false;
  if(!marks(src))return true;
@@ -266,11 +268,14 @@ function clean(s){
  return t;
 }
 async function fragment(s,k,i){
+ let first=null;
  for(let attempt=0;attempt<2;attempt++){
   try{
    const value=await translate(s,job.language,k,attempt===0);
+   if(!attempt&&leftover(value,q.lang)){first=value;say('В ответе остались русские слова. Повторяю запрос…');continue}
    return value;
   }catch(e){
+   if(first!==null)return first;
    if(!(e instanceof AnswerError))throw e;
    if(!attempt){say(e.message+' Повторяю запрос без потока…');continue}
    pendingKey=k;el('fix').hidden=false;el('manual').value=e.raw;
@@ -426,6 +431,7 @@ async function run(){
   if(!issue&&Object.values(answers).some(v=>new TextEncoder().encode(v).length>12000))issue='Слишком длинный ответ модели.';
   if(fixed.size&&!issue)issue='Проверьте восстановленные фрагменты.';
   if(!issue&&Object.keys(job.strings).some(k=>russian(job.strings[k])&&answers[k].trim()===job.strings[k].trim()))issue='Ответ совпадает с оригиналом.';
+  if(!issue&&Object.values(answers).some(v=>leftover(v,q.lang)))issue='В переводе остались русские слова.';
   if(q.night||issue)await sendDraft(issue);
   else await save();
   continue;
@@ -1082,6 +1088,7 @@ const siteProfile=lang=>({...options(),lang});
 async function siteStore(r,value,issue,trust,lang){
  if(!issue){
   if(value===r.s)issue='Ответ совпал с оригиналом.';
+  else if(leftover(value,lang))issue='В переводе остались русские слова.';
   if(!complete(r.s,value)||new TextEncoder().encode(value).length>12000){issue='Проверьте ответ модели.';value=''}
  }
  if(issue&&r.v){siteSay(issue+' Предыдущий перевод сохранён.');return}
