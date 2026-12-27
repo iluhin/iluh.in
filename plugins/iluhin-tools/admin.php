@@ -61,6 +61,42 @@ add_action(
 	5
 );
 
+// Offers to switch on what the Iluhin theme needs: on the plugin's screen and where themes and plugins are managed.
+add_action(
+	'admin_notices',
+	function () {
+		$screen  = get_current_screen();
+		$missing = iluhin_tools_missing();
+		if ( ! $missing || ! current_user_can( 'manage_options' ) || ! $screen || ! in_array( $screen->id, array( 'dashboard', 'themes', 'plugins', 'toplevel_page_iluhin-tools' ), true ) ) {
+			return;
+		}
+		$modules = iluhin_tools_modules();
+		$titles  = array();
+		foreach ( $missing as $key ) {
+			$titles[] = '«' . $modules[ $key ]['title'] . '»';
+		}
+		printf(
+			'<div class="notice notice-warning"><p><b>Теме Iluhin нужны модули:</b> %s.</p><form method="post" action="%s"><input type="hidden" name="action" value="iluhin_tools_theme_modules">%s<p><button type="submit" class="button button-primary">Установить модули</button></p></form></div>',
+			esc_html( implode( ', ', $titles ) ),
+			esc_url( admin_url( 'admin-post.php' ) ),
+			wp_nonce_field( 'iluhin_tools_theme_modules', '_wpnonce', true, false ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core markup
+		);
+	}
+);
+
+add_action(
+	'admin_post_iluhin_tools_theme_modules',
+	function () {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( 'Недостаточно прав.', '', 403 );
+		}
+		check_admin_referer( 'iluhin_tools_theme_modules' );
+		iluhin_tools_add_modules( iluhin_tools_missing() );
+		wp_safe_redirect( admin_url( 'admin.php?page=iluhin-tools' ) );
+		exit;
+	}
+);
+
 /** Only modules that exist. */
 function iluhin_tools_sanitize( $in ) {
 	$in  = is_array( $in ) ? array_map( 'sanitize_key', $in ) : array();

@@ -9,7 +9,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ILUHIN_TOOLS_VERSION', '1.13.0' );
+define( 'ILUHIN_TOOLS_VERSION', '1.14.0' );
 define( 'ILUHIN_TOOLS_DIR', __DIR__ );
 const ILUHIN_TOOLS_OPTION = 'iluhin_tools_modules';
 
@@ -147,12 +147,13 @@ function iluhin_tools_add_modules( array $keys ) {
 /** One-time changes of the saved module list. */
 function iluhin_tools_migrate() {
 	$installed = get_option( 'iluhin_tools_shortcodes_migrated' ); // set by every earlier version
-	// Up to 1.11 the theme's modules were always on: an existing site keeps them.
+	// Up to 1.11 the theme's modules were always on: an existing site keeps them. A new one is asked instead.
 	if ( ! get_option( 'iluhin_tools_switches_migrated' ) ) {
-		iluhin_tools_add_modules( array_filter( array_keys( iluhin_tools_modules() ), function ( $key ) use ( $installed ) {
-			$modules = iluhin_tools_modules();
-			return $installed ? ! empty( $modules[ $key ]['theme'] ) : iluhin_tools_needed( $key );
-		} ) );
+		if ( $installed ) {
+			iluhin_tools_add_modules( array_keys( array_filter( iluhin_tools_modules(), function ( $module ) {
+				return ! empty( $module['theme'] );
+			} ) ) );
+		}
 		add_option( 'iluhin_tools_switches_migrated', 1 );
 	}
 	// Before 1.5.0 shortcodes were mandatory and absent from saved module lists.
@@ -162,9 +163,16 @@ function iluhin_tools_migrate() {
 	}
 }
 
-/** Choosing the Iluhin theme switches on what it needs. */
-function iluhin_tools_theme_switched() {
-	iluhin_tools_add_modules( array_filter( array_keys( iluhin_tools_modules() ), 'iluhin_tools_needed' ) );
+/** Modules the Iluhin theme needs that are still off (empty on any other theme). */
+function iluhin_tools_missing() {
+	return array_values(
+		array_filter(
+			array_keys( iluhin_tools_modules() ),
+			function ( $key ) {
+				return iluhin_tools_needed( $key ) && ! iluhin_tools_is_on( $key );
+			}
+		)
+	);
 }
 
 /** True while the plugin itself is switched on (the theme may load the modules without it). */
@@ -184,7 +192,6 @@ function iluhin_tools_boot( $theme_only = false ) {
 	$done = true;
 
 	iluhin_tools_migrate();
-	add_action( 'after_switch_theme', 'iluhin_tools_theme_switched' );
 	// a module may add a post type: rewrite rules are rebuilt on the next request
 	add_action(
 		'update_option_' . ILUHIN_TOOLS_OPTION,

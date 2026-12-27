@@ -13,7 +13,7 @@ defined( 'ABSPATH' ) || exit;
  * Site version, shown next to the copyright. Bump the minor number (1.1, 1.2...) for a batch of new
  * features, the major one for a redesign; small fixes keep the number. Keep style.css "Version" in step.
  */
-define( 'ILUHIN_VERSION', '2.3' );
+define( 'ILUHIN_VERSION', '2.4' );
 define( 'ILUHIN_DIR', get_template_directory() );
 define( 'ILUHIN_URI', get_template_directory_uri() );
 
@@ -36,19 +36,12 @@ function iluhin_ver( $rel ) {
 
 /*
  * Works, requests and shortcodes come from the ILUHIN TOOLS plugin. While it is switched off the theme
- * loads its required modules from it itself, so the site keeps working; without the plugin at all
- * the admin shows a warning.
+ * loads its required modules from it itself, so the site keeps working. inc/plugin-setup.php asks
+ * to install or switch the plugin on.
  */
 if ( ! function_exists( 'iluhin_tools_boot' ) && is_readable( WP_PLUGIN_DIR . '/iluhin-tools/loader.php' ) ) {
 	require_once WP_PLUGIN_DIR . '/iluhin-tools/loader.php';
 	iluhin_tools_boot( true );
-} elseif ( ! function_exists( 'iluhin_tools_boot' ) ) {
-	add_action(
-		'admin_notices',
-		function () {
-			echo '<div class="notice notice-error"><p>Теме Iluhin нужен плагин ILUHIN TOOLS: без него не работают разделы «Работы», «Заявки» и шорткоды. Загрузите и включите его.</p></div>';
-		}
-	);
 }
 
 require ILUHIN_DIR . '/inc/schema.php';
@@ -64,6 +57,7 @@ require ILUHIN_DIR . '/inc/widgets.php';
 require ILUHIN_DIR . '/inc/lock.php';
 
 if ( is_admin() ) {
+	require ILUHIN_DIR . '/inc/plugin-setup.php';
 	require ILUHIN_DIR . '/inc/admin.php';
 	require ILUHIN_DIR . '/inc/page-boxes.php';
 	require ILUHIN_DIR . '/inc/tariff-boxes.php';

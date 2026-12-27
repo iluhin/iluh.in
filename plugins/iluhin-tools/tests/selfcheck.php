@@ -63,9 +63,14 @@ update_option( ILUHIN_TOOLS_OPTION, array( 'seo' ) );
 iluhin_tools_migrate();
 $check( 'fresh install on another theme: no theme modules', array( 'seo', 'shortcodes' ) === get_option( ILUHIN_TOOLS_OPTION ) );
 remove_filter( 'template', $other );
-update_option( ILUHIN_TOOLS_OPTION, array( 'shortcodes' ) );
-iluhin_tools_theme_switched();
-$check( 'activating the Iluhin theme switches its modules on', array() === array_diff( $theme, get_option( ILUHIN_TOOLS_OPTION ) ) );
+delete_option( 'iluhin_tools_switches_migrated' );
+delete_option( 'iluhin_tools_shortcodes_migrated' );
+update_option( ILUHIN_TOOLS_OPTION, array() );
+iluhin_tools_migrate();
+$check( 'fresh install on Iluhin: modules wait for the button', array( 'shortcodes' ) === get_option( ILUHIN_TOOLS_OPTION ) );
+$check( 'the theme modules are reported missing', array() === array_diff( $theme, iluhin_tools_missing() ) );
+iluhin_tools_add_modules( iluhin_tools_missing() );
+$check( 'nothing is missing once added', array() === iluhin_tools_missing() );
 update_option( ILUHIN_TOOLS_OPTION, $was );
 
 ob_start();
