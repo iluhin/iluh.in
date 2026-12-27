@@ -35,7 +35,7 @@ function ilt_kg_view($run=null){
     $run=$run??ilt_kg_run();$key=ilt_kg_key();
     $view=['user'=>$key['user']??'','run'=>null];
     if($run){
-        $view['run']=array_intersect_key($run,array_flip(['id','state','lang','langs','trust','posts','strings','stats','error','note','started','version','retry']))+['left'=>ilt_kg_left($run),'age'=>time()-(int)($run['started']??time()),'progress'=>ilt_kg_ahead($run)];
+        $view['run']=array_intersect_key($run,array_flip(['id','state','lang','langs','trust','posts','strings','stats','error','note','started','version','retry','round']))+['left'=>ilt_kg_left($run),'more'=>in_array('new',array_column($run['parts'],'state'),true),'age'=>time()-(int)($run['started']??time()),'progress'=>ilt_kg_ahead($run)];
         if($key&&!empty($run['version']))$view['run']['url']='https://www.kaggle.com/code/'.$key['user'].'/'.ILT_KG_SLUG;
     }
     return $view;
@@ -201,15 +201,26 @@ function ilt_kg_unlock(){
 function ilt_kg_schedule(){
     if(!wp_next_scheduled('ilt_kg_cron'))wp_schedule_single_event(time()+60,'ilt_kg_cron');
 }
-add_action('ilt_kg_cron','ilt_kg_tick');
-/** One short step. Called by WP-Cron and by an open translation page; safe to call at any time. */
+add_action('ilt_kg_cron','ilt_kg_cron');
+/** Saves a whole launch and sends the next one in a single visit: at night WP-Cron may come only every 15 minutes. */
+function ilt_kg_cron(){
+    $until=time()+100;
+    do{
+        // Read everything afresh: an administrator may have edited a translation since the last step.
+        if(function_exists('wp_cache_flush_runtime'))wp_cache_flush_runtime();
+        unset($GLOBALS['ilt_dicts']);
+        $worked=ilt_kg_tick();$run=ilt_kg_run();
+        $limit=(int)ini_get('max_execution_time'); // the step asks for 180 seconds, a host may refuse
+    }while($worked&&($limit===0||$limit>=180)&&time()<$until&&in_array($run['state']??'',['importing','queued'],true)&&time()>=$run['next']);
+}
+/** One short step, true when it was made. Called by WP-Cron and by an open translation page; safe to call at any time. */
 function ilt_kg_tick(){
-    if(!ilt_kg_active(ilt_kg_run()))return;
-    if(!ilt_kg_lock()){ilt_kg_schedule();return;} // WP-Cron has already removed its event
+    if(!ilt_kg_active(ilt_kg_run()))return false;
+    if(!ilt_kg_lock()){ilt_kg_schedule();return false;} // WP-Cron has already removed its event
     $visitor=get_current_user_id();
     try{
         $run=ilt_kg_run(); // may have changed before the lock
-        if(!ilt_kg_active($run))return;
+        if(!ilt_kg_active($run))return false;
         ilt_kg_schedule(); // first, so a crash below does not end the run
         if(function_exists('set_time_limit'))@set_time_limit(180);
         wp_set_current_user($run['owner']);
@@ -228,6 +239,7 @@ function ilt_kg_tick(){
         wp_set_current_user($visitor);
         ilt_kg_unlock();
     }
+    return true;
 }
 function ilt_kg_fail($run,$message){
     // Everything that was not imported can be sent again by "Продолжить".

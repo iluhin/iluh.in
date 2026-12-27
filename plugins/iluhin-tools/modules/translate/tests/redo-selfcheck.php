@@ -119,6 +119,40 @@ $publish = function ( $source, $value, $again ) use ( $lang ) {
 $check( 'local run: a finished string is replaced only on request', ! empty( $publish( 'Меню', 'Menu', false )['skip'] ) && ! empty( $publish( 'Меню', 'Menu', true )['published'] ) && 'Menu' === get_option( 'ilt_dict_en' )[ md5( 'Меню' ) ]['t'] );
 $check( 'local run: a hand edit stays', ! empty( $publish( 'Моё', 'Mine', true )['skip'] ) );
 
+// Two parts: the first is translated, the second waits for its own launch.
+$kept = array( ILT_KG_RUN => get_option( ILT_KG_RUN ), ILT_KG_KEY => get_option( ILT_KG_KEY ) );
+update_option( ILT_KG_KEY, array( 'user' => 'u', 'token' => 't' ), false );
+$launch = array( 'state' => 'importing', 'id' => 'en-test', 'owner' => get_current_user_id(), 'langs' => array( 'en' ), 'sampling' => array(), 'posts' => 0, 'strings' => 2, 'stats' => array( 'saved' => 0 ), 'round' => 1, 'version' => 1, 'tries' => 0, 'next' => 0, 'error' => '', 'note' => '', 'started' => time(), 'parts' => array() ) + $run;
+foreach ( array( 'Лето', 'Зима' ) as $n => $word ) {
+	$launch['parts'][ $n ] = ilt_kg_put( $launch, $n, array( 'ui' => true, 'lang' => 'en', 'target' => 'English' ), array( array( 'id' => 1, 'items' => array( 't' => array( 's' => $word ) ) ) ) );
+}
+$launch['parts'][0]['state'] = 'got';
+update_option( 'ilt_kg_out_0', ilt_kg_pack( array( array( 'id' => 1, 'items' => array( 't' => array( 't' => 'Summer' ) ) ) ) ), false );
+$sent  = 0;
+$reply = function () use ( &$sent ) {
+	$sent++;
+	return array( 'response' => array( 'code' => 200 ), 'body' => '{"versionNumber":7}', 'headers' => array(), 'cookies' => array() );
+};
+add_filter( 'pre_http_request', $reply );
+// SQLite in Playground answers "1=1" to GET_LOCK.
+add_filter( 'query', function ( $sql ) {
+	return preg_match( '/^SELECT (GET|RELEASE)_LOCK/', $sql ) ? 'SELECT 1' : $sql;
+} );
+ilt_kg_save( $launch );
+$check( 'the screen knows that more parts follow', true === ilt_kg_view()['run']['more'] );
+ilt_kg_cron();
+remove_filter( 'pre_http_request', $reply );
+$view = ilt_kg_view()['run'];
+$check( 'one background visit saves a part and sends the next', 'running' === $view['state'] && 7 === $view['version'] && 1 === $sent && 'Summer' === get_option( 'ilt_dict_en' )[ md5( 'Лето' ) ]['t'] );
+$check( 'the screen shows the last part and what is on the site', 2 === $view['round'] && false === $view['more'] && 1 === $view['left'] );
+ilt_kg_save( array( 'state' => 'stopped' ) + ilt_kg_run() );
+$check( 'a stopped run makes no step', false === ilt_kg_tick() );
+ilt_kg_clear( ilt_kg_run() );
+wp_clear_scheduled_hook( 'ilt_kg_cron' );
+foreach ( $kept as $name => $value ) {
+	false === $value ? delete_option( $name ) : update_option( $name, $value, false );
+}
+
 wp_delete_post( $made, true );
 foreach ( array( ILT_OPTION => $settings, 'ilt_dict_en' => $dict, 'iluq_ui_drafts_en' => $drafts ) as $name => $value ) {
 	false === $value ? delete_option( $name ) : update_option( $name, $value, false );

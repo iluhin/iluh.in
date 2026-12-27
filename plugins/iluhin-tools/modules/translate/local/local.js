@@ -637,12 +637,12 @@ function kgClock(){
  const p=kg.run?.progress,box=el('kgTime'),eta=kgEta();
  box.hidden=kg.run?.state!=='running';
  if(box.hidden)return;
- const passed='прошло '+Math.max(1,Math.round((kg.run.age||0)/60))+' мин';
- box.textContent=(!p?'Оставшееся время появится, когда Kaggle загрузит модель и начнёт переводить'
+ const mins=Math.max(1,Math.round((kg.run.age||0)/60)),passed='всего прошло '+(mins<60?'':Math.floor(mins/60)+' ч ')+mins%60+' мин';
+ box.textContent=(!p?'Время этой части появится, когда Kaggle начнёт переводить'
   :p.percent>=100?'Перевод готов, Kaggle сохраняет результат'
   :eta===null?'Считаю оставшееся время'
   :eta<=60?'Приблизительно осталось 01:00, уточняю'
-  :'Приблизительно осталось '+clock(eta))+' · '+passed+(p?.later?' · ещё '+p.later+' пойдут следующим запуском':'');
+  :'Приблизительно осталось '+(kg.run.round>1||kg.run.more?'до конца этой части ':'')+clock(eta))+' · '+passed+(p?.later?' · ещё '+p.later+' пойдут следующим запуском':'');
 }
 setInterval(kgClock,1000);
 function kaggleUI(){
@@ -661,10 +661,12 @@ function kaggleUI(){
  const s=r?.stats||{},p=r?.progress,ready=p?Math.min(total,total-left+p.ready):0;
  const sum='Опубликовано '+(s.saved||0)+' · на проверке '+(s.review||0)+(s.skipped?' · уже готово '+s.skipped:'')+(s.kept?' · оставлен прежний перевод '+s.kept:'')+(s.changed?' · исходник изменился '+s.changed:'')+(s.failed?' · не удалось '+s.failed:'')+'.';
  const size=[r?.posts&&'материалов '+r.posts,r?.strings&&'общих строк '+r.strings].filter(Boolean).join(', ');
+ const saved=total-left,count=n=>n.toLocaleString('ru-RU'),many=r?.round>1||r?.more;
+ const stored=saved?' · сайт уже забрал '+count(saved)+' из '+count(total):' · '+size;
  const text={
-  queued:'Отправляю на Kaggle · '+size+'.',
-  running:'Kaggle переводит · '+(p?'готово '+ready+' из '+total+(r.strings?' материалов и строк':' материалов')+' · '+p.percent+'%':size)+'. Вкладку можно закрыть.',
-  importing:'Сохраняю на сайт · осталось '+left+' из '+total+'. Вкладку можно закрыть.',
+  queued:'Отправляю на Kaggle'+(saved?' следующую часть':'')+stored+'.',
+  running:(p?'Kaggle переводит':'Запуск на Kaggle')+(many?' · часть '+r.round+(r.more?'':', последняя'):'')+(p?' · готово '+count(ready)+' из '+count(total)+' · '+Math.floor(100*ready/(total||1))+'%':'')+(p?'':stored)+'. Вкладку можно закрыть.',
+  importing:'Сохраняю на сайт'+(many?' часть '+r.round:'')+' · готово '+count(saved)+' из '+count(total)+'. Вкладку можно закрыть.',
   done:'Готово. '+sum,
   failed:'Перевод остановился. '+(r?.error||'')+' '+sum,
   stopped:'Остановлено. '+sum+' Запуск на Kaggle закончится сам, досрочно его можно прервать на Kaggle.',
@@ -672,8 +674,8 @@ function kaggleUI(){
  }[r?.state]||(kg.user?'Держите вкладку открытой, пока готовятся тексты.':'Подключите аккаунт Kaggle на шаге 1.');
  el('kgStatus').textContent=(text+' '+(on&&r.note||'')+' '+kgProblem).trim();el('kgStatus').dataset.state=r?.state||'';
  const bar=el('kgProgress');bar.hidden=!on;
- if(r?.state==='importing'){bar.max=total||1;bar.value=total-left}
- else if(p){bar.max=100;bar.value=p.percent}else bar.removeAttribute('value');
+ // The bar covers the whole task; without a value it only shows that something is going on.
+ if(saved||p){bar.max=total||1;bar.value=Math.max(saved,ready)}else bar.removeAttribute('value');
  kgClock();
 }
 async function kgCall(op,extra={}){
