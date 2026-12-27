@@ -16,7 +16,8 @@ add_action( 'wp_ajax_ilus_preview', 'ilus_preview_ajax' );
 
 function ilus_builder_register() {
 	wp_register_style( 'ilus-builder', ILUS_URI . '/assets/builder.css', array( 'dashicons' ), ilus_ver( 'assets/builder.css' ) );
-	wp_register_script( 'ilus-builder', ILUS_URI . '/assets/builder.js', array(), ilus_ver( 'assets/builder.js' ), true );
+	wp_register_script( 'ilus-markup', ILUS_URI . '/assets/markup.js', array(), ilus_ver( 'assets/markup.js' ), true );
+	wp_register_script( 'ilus-builder', ILUS_URI . '/assets/builder.js', array( 'ilus-markup' ), ilus_ver( 'assets/builder.js' ), true );
 	wp_register_script( 'ilus-block', ILUS_URI . '/assets/block.js', array( 'wp-blocks', 'wp-element', 'wp-block-editor', 'ilus-builder' ), ilus_ver( 'assets/block.js' ), true );
 	register_block_type(
 		'iluhin/shortcode',

@@ -177,7 +177,7 @@ function ilus_schema_text() {
 		'text_callout' => array(
 			'title'   => 'Акцентный текст',
 			'group'   => 'text',
-			'icon'    => 'bolt',
+			'icon'    => 'megaphone',
 			'desc'    => 'Фраза с округлой заливкой и анимацией букв.',
 			'content' => 'Готово к запуску',
 			'fields'  => array(

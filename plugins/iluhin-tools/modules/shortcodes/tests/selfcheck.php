@@ -268,6 +268,10 @@ foreach ( $samples as $lang => $text ) {
 $check( 'code: empty block shows nothing to visitors', false === strpos( do_shortcode( '[ilu_code][/ilu_code]' ), '<pre>' ) );
 $check( 'code: preview shows it too', false !== strpos( ilus_render_own( "[ilu_code]\n<b>\n\nx\n[/ilu_code]" ), "<code>&lt;b&gt;\n\nx</code>" ) );
 require_once ILUS_DIR . '/inc/schema.php';
+$dashicons = (string) file_get_contents( ABSPATH . WPINC . '/css/dashicons.css' );
+foreach ( ilus_schema() as $tag => $entry ) {
+	$check( 'builder: the tile icon of ' . $tag . ' exists', 1 === preg_match( '/\.dashicons-' . preg_quote( $entry['icon'], '/' ) . '::?before/', $dashicons ) );
+}
 $check( 'code: in the builder', isset( ilus_schema()['code'] ) );
 
 echo $fails ? "\n$fails FAILED\n" : "\nall passed\n";
