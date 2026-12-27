@@ -63,10 +63,11 @@ jobs:
 
       - name: Upload theme
         # --delete only touches files inside wp-content/themes/iluhin
+        # bundled/ holds the plugin installer of a theme ZIP installed by hand: it is not in the repository, keep it
         run: |
           # the build id lets open pages notice a newer deploy (theme setting "Всегда показывать свежую версию")
           echo "${GITHUB_SHA::7}" > theme/iluhin/build.txt
-          bash .github/ftp-mirror.sh theme/iluhin "${{ steps.root.outputs.dir }}/wp-content/themes/iluhin"
+          bash .github/ftp-mirror.sh theme/iluhin "${{ steps.root.outputs.dir }}/wp-content/themes/iluhin" "--exclude '^bundled/$'"
           echo "Uploaded. Activate it in WP admin: Appearance > Themes > Iluhin"
 
       - name: Upload plugins
