@@ -100,10 +100,11 @@ add_action( 'login_form_ilw_qr', function () {
 		$approve = add_query_arg( array( 'action' => 'ilw_approve', 'q' => $request['id'] ), wp_login_url() );
 		$poll    = add_query_arg( array( 'action' => 'ilw_qr_poll', 'q' => $request['id'] ), wp_login_url() );
 		?>
+		<div class="ilw-app"><span class="dashicons dashicons-camera" aria-hidden="true"></span><div><b><?php echo esc_html( iluhin_t( 'Камера телефона', 'Phone camera' ) ); ?></b><small><?php echo esc_html( sprintf( iluhin_t( '%s · код действует 2 минуты', '%s · the code lives 2 minutes' ), get_bloginfo( 'name' ) ) ); ?></small></div></div>
 		<div class="ilw-qr" data-ilw-poll="<?php echo esc_url( $poll ); ?>" data-expired="<?php echo esc_attr( iluhin_t( 'Код устарел. Обновите страницу.', 'The code has expired. Reload the page.' ) ); ?>">
 			<div class="ilw-qr__code" data-qr="<?php echo esc_url( $approve ); ?>" role="img" aria-label="<?php echo esc_attr( iluhin_t( 'QR-код для входа', 'Sign-in QR code' ) ); ?>"></div>
 			<p><?php echo esc_html( iluhin_t( 'Отсканируйте камерой телефона и введите на нём это число:', 'Scan with the phone camera and type this number there:' ) ); ?></p>
-			<strong class="ilw-qr__number"><?php echo esc_html( $request['number'] ); ?></strong>
+			<strong class="ilw-qr__number"><i><?php echo esc_html( $request['number'][0] ); ?></i><i><?php echo esc_html( $request['number'][1] ); ?></i></strong>
 			<p class="ilw-qr__state" role="status"></p>
 		</div>
 		<?php

@@ -185,8 +185,58 @@ body.login.ilw-grey {
 .ilw #login #ilw-code label,.ilw #login #ilw-approve label {display:block;text-align:center;font-size:13px}
 .ilw #login .ilw-qr-go {color:var(--muted)}
 .ilw-qr {text-align:center}
-.ilw-qr__code {width:min(220px,100%);margin:auto;background:#fff;border-radius:18px;overflow:hidden}
-.ilw-qr__code svg {display:block;width:100%;height:auto}
-.ilw-qr__number {display:block;font-size:34px;letter-spacing:.1em}
+/* the plate stays light in every theme: cameras read dark on light */
+.ilw-qr__code {width:min(232px,100%);margin:0 auto 14px;padding:12px;box-sizing:border-box;border-radius:28px;box-shadow:var(--well)}
+.ilw-qr__code svg {display:block;width:100%;height:auto;border-radius:18px}
+.ilw-qr__code svg rect {fill:#e8e5e1}
+.ilw-qr__code svg path {fill:#272628}
+.ilw-qr p {font-size:13px;color:var(--muted);margin:0 0 10px}
+.ilw-qr__number {display:flex;justify-content:center;gap:8px;margin-bottom:6px}
+.ilw-qr__number i {display:flex;align-items:center;justify-content:center;width:52px;height:58px;border-radius:14px;box-shadow:var(--well);font-size:24px;font-style:normal;color:var(--text)}
 .ilw #login #ilw-approve .message {overflow-wrap:anywhere}
 .ilw-refuse {display:block;margin:12px auto 0;background:none;border:0;color:var(--muted);cursor:pointer;font:inherit}
+
+/* The "session expired" window of the admin: about 360px wide and not much taller. */
+body.login.ilw.ilw-interim {padding:10px}
+.ilw.ilw-interim #login {padding:10px 10px 16px;border-radius:30px;box-shadow:none}
+.ilw.ilw-interim .ilw-intro {padding:10px 12px 12px;margin-bottom:14px;border-radius:22px}
+.ilw.ilw-interim .ilw-brand {display:none}
+.ilw.ilw-interim #login .ilw-intro h2 {margin:0!important;font-size:21px}
+.ilw.ilw-interim .ilw-dots {margin:10px auto 12px}
+
+/* second step: the app card and six boxes over the real field */
+.ilw #login .ilw-app {display:flex;align-items:center;gap:14px;margin:0 0 16px;padding:14px 18px;border-radius:20px;box-shadow:var(--well);text-align:left}
+.ilw #login .ilw-app .dashicons {flex:none;font-size:30px;width:30px;height:30px;color:var(--accent)}
+.ilw #login .ilw-app b {display:block;font-size:15px}
+.ilw #login .ilw-app small {display:block;color:var(--muted);font-size:12px}
+.ilw #login .ilw-otp.is-digits {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;position:relative;margin:6px 0 15px}
+.ilw #login .ilw-otp.is-digits i {display:flex;align-items:center;justify-content:center;height:58px;border-radius:14px;box-shadow:var(--well);font-size:24px;font-weight:600;font-style:normal;color:var(--muted)}
+.ilw #login .ilw-otp.is-digits i.is-set {color:var(--text)}
+.ilw #login .ilw-otp.is-digits i.is-on {outline:2px solid var(--accent);outline-offset:2px}
+.ilw #login .ilw-otp:not(.is-digits) i {display:none}
+.ilw #login form .ilw-otp.is-digits .input {position:absolute;inset:0;z-index:2;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:text}
+.ilw #login .ilw-swap {display:block;margin:12px auto 0;padding:4px 8px;border:0;background:none;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
+.ilw #login .ilw-swap:hover {color:var(--accent)}
+
+/* passkey button */
+.ilw #login .ilw-pk {margin:14px 0 4px;text-align:center}
+.ilw #login .ilw-pk__go {display:inline-flex;align-items:center;justify-content:center;gap:10px;max-width:100%;min-height:48px;padding:10px 20px;border:0;border-radius:32px;background:var(--surface);color:var(--text);box-shadow:var(--lift);font-family:inherit;font-size:13px;font-weight:600;line-height:1.3;cursor:pointer}
+.ilw #login .ilw-pk__go:active {box-shadow:var(--well)}
+.ilw #login .ilw-pk__go:disabled {opacity:.6;cursor:default}
+.ilw #login .ilw-pk__print {flex:none;width:30px;height:30px;background:var(--accent);-webkit-mask:url(fingerprint.svg) center/contain no-repeat;mask:url(fingerprint.svg) center/contain no-repeat}
+.ilw #login .ilw-pk__state {margin:8px 0 0;font-size:12px;color:var(--muted)}
+.ilw #login .ilw-pk__state:empty {display:none}
+.ilw #login .ilw-disc--go {cursor:pointer}
+.ilw #login .ilw-disc--go .ilw-print {transition:background-color .2s,transform .2s}
+.ilw #login .ilw-disc--go:hover .ilw-print {transform:scale(1.07)}
+.ilw #login .ilw-disc--go:active .ilw-print {transform:scale(.95)}
+.ilw #login .ilw-pk--disc {margin:-4px 0 10px}
+.ilw #login .ilw-pk--disc .ilw-pk__go {min-height:0;padding:4px 8px;background:none;box-shadow:none;border-radius:8px;color:var(--accent)}
+/* a computer signs in with Windows Hello: a face instead of the finger */
+@media (hover:hover) and (pointer:fine) {
+ .ilw #login .ilw-disc--go .ilw-print {aspect-ratio:1;-webkit-mask-image:url("face.svg");mask-image:url("face.svg")}
+}
+/* nothing is shown before the script has built the page; if it never runs, show the bare form after 3 s */
+body.login.ilw:not(.ilw-ready) #login,body.login.ilw:not(.ilw-ready) .language-switcher,body.login.ilw:not(.ilw-ready) .ilw-copy {animation:ilw-reveal 0s linear 3s both}
+@keyframes ilw-reveal {from {visibility:hidden} to {visibility:visible}}
+.ilw .ilw-copy {margin:18px 0 0;font-size:12px;color:var(--muted);text-align:center}

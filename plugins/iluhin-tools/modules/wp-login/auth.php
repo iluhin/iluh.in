@@ -77,18 +77,36 @@ function iluhin_login_finish( $user, $remember, $requested ) {
 	return wp_validate_redirect( wp_sanitize_redirect( $to ), admin_url() );
 }
 
-add_action( 'login_form_ilw_2fa', function () {
+/** The sign-in that passed the password and waits for the second step in this browser, or null. */
+function iluhin_2fa_pending() {
 	$token   = isset( $_COOKIE[ ILUHIN_2FA_COOKIE ] ) ? sanitize_key( $_COOKIE[ ILUHIN_2FA_COOKIE ] ) : '';
 	$key     = 'ilw_c_' . hash( 'sha256', $token );
 	$pending = '' !== $token ? get_transient( $key ) : false;
 	$user    = $pending ? get_userdata( $pending['user'] ) : false;
 	if ( ! $user || hash( 'sha256', $user->user_pass ) !== $pending['password'] ) {
+		return null;
+	}
+	return array( 'key' => $key, 'user' => $user ) + array( 'sign_in' => $pending );
+}
+
+add_action( 'login_form_ilw_2fa', function () {
+	$waiting = iluhin_2fa_pending();
+	if ( ! $waiting ) {
 		wp_safe_redirect( wp_login_url() );
 		exit;
 	}
-	$errors = new WP_Error();
+	$key     = $waiting['key'];
+	$user    = $waiting['user'];
+	$pending = $waiting['sign_in'];
+	$errors  = new WP_Error();
+	$keys    = iluhin_login_settings()['passkey2'];
 	if ( 'POST' === $_SERVER['REQUEST_METHOD'] ) {
-		$result = iluhin_2fa_check( $user->ID, iluhin_request_text( 'code' ) );
+		$passkey = iluhin_request_text( 'passkey' );
+		if ( '' === $passkey ) {
+			$result = iluhin_2fa_check( $user->ID, iluhin_request_text( 'code' ) );
+		} else {
+			$result = $keys && iluhin_pk_sign_in( $passkey, 'second', $user->ID ) ? 'ok' : 'passkey';
+		}
 		if ( 'ok' === $result && delete_transient( $key ) ) {
 			iluhin_login_cookie( ILUHIN_2FA_COOKIE, '' );
 			$to = iluhin_login_finish( $user, $pending['remember'], $pending['redirect'] );
@@ -114,7 +132,7 @@ add_action( 'login_form_ilw_2fa', function () {
 		}
 		$errors->add( 'iluhin_2fa', 'locked' === $result
 			? iluhin_t( 'Слишком много попыток. Подождите 15 минут.', 'Too many attempts. Wait 15 minutes.' )
-			: iluhin_t( 'Код не подошёл.', 'That code did not work.' ) );
+			: ( 'passkey' === $result ? iluhin_t( 'Ключ не подошёл.', 'That passkey did not work.' ) : iluhin_t( 'Код не подошёл.', 'That code did not work.' ) ) );
 	}
 	if ( $pending['interim'] ) {
 		global $interim_login;
@@ -122,12 +140,18 @@ add_action( 'login_form_ilw_2fa', function () {
 	}
 	login_header( iluhin_t( 'Код подтверждения', 'Verification code' ), '', $errors );
 	?>
-	<form id="ilw-code" method="post" action="<?php echo esc_url( add_query_arg( 'action', 'ilw_2fa', wp_login_url() ) ); ?>">
+	<form id="ilw-code" method="post" action="<?php echo esc_url( add_query_arg( 'action', 'ilw_2fa', wp_login_url() ) ); ?>" data-backup="<?php echo esc_attr( iluhin_t( 'Ввести резервный код', 'Use a backup code' ) ); ?>" data-app="<?php echo esc_attr( iluhin_t( 'Код из приложения', 'Code from the app' ) ); ?>">
+		<div class="ilw-app"><span class="dashicons dashicons-smartphone" aria-hidden="true"></span><div><b>Microsoft Authenticator</b><small><?php echo esc_html( sprintf( iluhin_t( '%s · код обновляется каждые 30 с', '%s · the code changes every 30 s' ), get_bloginfo( 'name' ) ) ); ?></small></div></div>
 		<p><label for="ilw-otp"><?php echo esc_html( iluhin_t( 'Код из приложения или резервный код', 'Code from the app or a backup code' ) ); ?></label>
 		<input type="text" name="code" id="ilw-otp" class="input" autocomplete="one-time-code" autocapitalize="off" spellcheck="false" maxlength="20" required autofocus></p>
 		<p class="submit"><input type="submit" id="wp-submit" class="button button-primary button-large" value="<?php echo esc_attr( iluhin_t( 'Подтвердить', 'Confirm' ) ); ?>"></p>
+		<?php
+		if ( $keys && iluhin_pk_list( $user->ID ) ) {
+			iluhin_pk_button( 'second' );
+		}
+		?>
 	</form>
-	<p id="backtoblog"><a href="<?php echo esc_url( wp_login_url() ); ?>"><?php echo esc_html( iluhin_t( 'Вернуться ко входу', 'Back to sign-in' ) ); ?></a></p>
+	<p id="backtoblog"><a href="<?php echo esc_url( $pending['interim'] ? add_query_arg( 'interim-login', '1', wp_login_url() ) : wp_login_url() ); ?>"><?php echo esc_html( iluhin_t( 'Вернуться ко входу', 'Back to sign-in' ) ); ?></a></p>
 	<?php
 	login_footer();
 	exit;

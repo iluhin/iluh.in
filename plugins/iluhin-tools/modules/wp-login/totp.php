@@ -106,6 +106,10 @@ function iluhin_2fa_backup_codes() {
 /** Turns the second factor on and returns the backup codes. */
 function iluhin_2fa_enable( $user_id, $secret, $used_step ) {
 	list( $plain, $hashes ) = iluhin_2fa_backup_codes();
+	// Keys added with a password alone would go around the second factor.
+	if ( function_exists( 'iluhin_pk_forget' ) ) {
+		iluhin_pk_forget( $user_id );
+	}
 	update_user_meta( $user_id, ILUHIN_2FA_META, array(
 		'secret' => iluhin_2fa_seal( $secret ),
 		'step'   => $used_step,

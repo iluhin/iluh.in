@@ -1,9 +1,9 @@
 <?php
 /**
- * ILUHIN TOOLS module "WP Login". The look of the login page, a second factor and sign-in by QR.
+ * ILUHIN TOOLS module "WP Login". The look of the login page, a second factor, sign-in by QR and passkeys.
  * WordPress still owns the forms of the password, the credentials and the notices.
  *
- * Version: 3.0
+ * Version: 3.6
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -15,6 +15,7 @@ function iluhin_login_defaults() {
 		'picker'   => true,
 		'accent'   => '#ff5b36',
 		'brand'    => '',
+		'copy'     => '',
 		'title_ru' => '',
 		'text_ru'  => '',
 		'title_en' => '',
@@ -24,6 +25,8 @@ function iluhin_login_defaults() {
 		'steps'    => true,
 		'langs'    => true,
 		'qr'       => true,
+		'passkey'  => false,
+		'passkey2' => false,
 	);
 }
 
@@ -41,6 +44,7 @@ add_filter( 'iluhin_tools_modules', function ( $modules ) {
 require __DIR__ . '/totp.php';
 require __DIR__ . '/auth.php';
 require __DIR__ . '/qr-login.php';
+require __DIR__ . '/passkey.php';
 
 if ( is_admin() ) {
 	require __DIR__ . '/settings.php';
@@ -50,7 +54,7 @@ add_action( 'login_enqueue_scripts', 'iluhin_login_assets' );
 
 function iluhin_login_assets() {
 	global $action, $interim_login;
-	if ( $interim_login || ! in_array( $action, array( 'login', 'register', 'lostpassword', 'retrievepassword', 'rp', 'resetpass', 'checkemail', 'ilw_2fa', 'ilw_qr', 'ilw_approve' ), true ) ) {
+	if ( ! in_array( $action, array( 'login', 'register', 'lostpassword', 'retrievepassword', 'rp', 'resetpass', 'checkemail', 'ilw_2fa', 'ilw_qr', 'ilw_approve' ), true ) ) {
 		return;
 	}
 	$version = iluhin_tools_module_version( __FILE__ ); // the module is updated apart from the plugin
@@ -60,15 +64,22 @@ function iluhin_login_assets() {
 		wp_add_inline_style( 'iluhin-login', 'body.login.ilw{--accent:' . sanitize_hex_color( $settings['accent'] ) . '}' );
 	}
 	wp_enqueue_script( 'iluhin-login', plugins_url( 'login.js', __FILE__ ), array(), $version, true );
+	if ( 'login' === $action || 'ilw_2fa' === $action ) {
+		wp_enqueue_script( 'iluhin-login-passkey', plugins_url( 'passkey.js', __FILE__ ), array( 'iluhin-login' ), $version, true );
+	}
 	if ( 'ilw_qr' === $action ) {
 		wp_enqueue_script( 'iluhin-login-qrcode', plugins_url( 'qrcode.js', __FILE__ ), array(), $version, true );
 		wp_enqueue_script( 'iluhin-login-auth', plugins_url( 'auth.js', __FILE__ ), array( 'iluhin-login-qrcode' ), $version, true );
 	}
-	add_filter( 'login_body_class', function ( $classes ) use ( $settings ) {
+	add_filter( 'login_body_class', function ( $classes ) use ( $settings, $interim_login ) {
 		$classes[] = $settings['motion'] ? 'ilw' : 'ilw ilw-still';
+		if ( $interim_login ) {
+			$classes[] = 'ilw-interim'; // the small "session expired" window of the admin
+		}
 		return $classes;
 	} );
 	add_filter( 'login_message', 'iluhin_login_intro', 20 );
+	add_action( 'login_footer', 'iluhin_login_copy', 5 );
 	add_filter( 'login_language_dropdown_args', 'iluhin_login_language_args' );
 	add_filter( 'login_display_language_dropdown', function ( $show ) use ( $settings ) {
 		return $show && $settings['langs'] && count( iluhin_login_languages() ) > 1;
@@ -104,13 +115,31 @@ function iluhin_login_language_args( $args ) {
 	return array( 'languages' => array_keys( $translations ), 'translations' => $translations, 'show_option_en_us' => false ) + $args;
 }
 
+/** The line under the card: the own text, else what the theme puts in its footer, else the site name. */
+function iluhin_login_copy_default() {
+	return function_exists( 'iluhin_copyright' ) ? wp_strip_all_tags( iluhin_copyright() ) : '© ' . wp_date( 'Y' ) . ' ' . get_bloginfo( 'name' );
+}
+
+function iluhin_login_copy() {
+	global $interim_login;
+	$own = iluhin_login_settings()['copy'];
+	// The small "session expired" window has no room for it.
+	if ( ! $interim_login ) {
+		printf( '<p class="ilw-copy">%s</p>', esc_html( '' !== $own ? $own : iluhin_login_copy_default() ) );
+	}
+}
+
 function iluhin_login_intro( $message ) {
-	global $action;
+	global $action, $interim_login;
 	$ru = 'ru' === substr( determine_locale(), 0, 2 );
 	$settings = iluhin_login_settings();
 	$scheme = $settings['scheme'];
 	if ( 'site' === $scheme ) {
 		$scheme = function_exists( 'iluhin_get' ) ? iluhin_get( 'look', 'scheme' ) : 'light';
+	}
+	// The "session expired" window is small, and nothing in it may lead away from the sign-in.
+	if ( $interim_login ) {
+		$settings['print'] = false;
 	}
 	$register = 'register' === $action;
 	$login = 'login' === $action;
@@ -138,7 +167,7 @@ function iluhin_login_intro( $message ) {
 	ob_start();
 	?>
 	<div class="ilw-intro" data-scheme="<?php echo esc_attr( $scheme ); ?>" data-steps="<?php echo $settings['steps'] ? '1' : '0'; ?>" data-next="<?php echo esc_attr( $ru ? 'Далее' : 'Next' ); ?>" data-back="<?php echo esc_attr( $ru ? 'Назад' : 'Back' ); ?>" data-user="<?php echo esc_attr( $ru ? 'Логин или почта' : 'Username or email' ); ?>">
-		<?php if ( $settings['picker'] ) : ?>
+		<?php if ( $settings['picker'] && ! $interim_login ) : ?>
 		<div class="ilw-picker ilw-mode" hidden>
 			<button type="button" class="ilw-trigger" aria-expanded="false" aria-controls="ilw-view" aria-label="<?php echo $ru ? 'Вид сайта' : 'Appearance'; ?>"><span class="dashicons dashicons-admin-generic" aria-hidden="true"></span></button>
 			<div class="ilw-menu" id="ilw-view" hidden>
@@ -161,7 +190,7 @@ function iluhin_login_intro( $message ) {
 			printf( '<template data-ilw-flag="%s">%s</template>', esc_attr( $code ), ilt_flag( $code ) );
 		}
 		?>
-		<?php if ( ( $login || $register ) && get_option( 'users_can_register' ) ) : ?>
+		<?php if ( ( $login || $register ) && ! $interim_login && get_option( 'users_can_register' ) ) : ?>
 			<nav class="ilw-tabs">
 				<a href="<?php echo esc_url( wp_login_url() ); ?>" <?php if ( $login ) echo 'aria-current="page"'; ?>><?php echo $ru ? 'Вход' : 'Sign in'; ?></a>
 				<a href="<?php echo esc_url( wp_registration_url() ); ?>" <?php if ( $register ) echo 'aria-current="page"'; ?>><?php echo $ru ? 'Регистрация' : 'Join'; ?></a>
@@ -177,7 +206,7 @@ function iluhin_login_intro( $message ) {
 		<?php endif; ?>
 		<h2><?php echo esc_html( $title ); ?></h2>
 		<?php if ( $subtitle ) : ?><p><?php echo esc_html( $subtitle ); ?></p><?php endif; ?>
-		<?php if ( $login && iluhin_qr_available() ) : ?>
+		<?php if ( $login && ! $interim_login && iluhin_qr_available() ) : ?>
 			<p><a class="ilw-qr-go" href="<?php echo esc_url( add_query_arg( array( 'action' => 'ilw_qr', 'redirect_to' => rawurlencode( iluhin_request_text( 'redirect_to' ) ) ), wp_login_url() ) ); ?>"><?php echo $ru ? 'Войти по QR-коду' : 'Sign in with QR'; ?></a></p>
 		<?php endif; ?>
 	</div>

@@ -24,6 +24,7 @@ add_action( 'admin_enqueue_scripts', function () {
 		$version = iluhin_tools_module_version( __DIR__ . '/wp-login.php' );
 		wp_enqueue_script( 'iluhin-login-qrcode', plugins_url( 'qrcode.js', __FILE__ ), array(), $version, true );
 		wp_enqueue_script( 'iluhin-login-auth', plugins_url( 'auth.js', __FILE__ ), array( 'iluhin-login-qrcode' ), $version, true );
+		wp_enqueue_script( 'iluhin-login-passkey', plugins_url( 'passkey.js', __FILE__ ), array(), $version, true );
 	}
 } );
 
@@ -105,7 +106,7 @@ function iluhin_login_page() {
 	$s    = iluhin_login_settings();
 	$name = ILUHIN_LOGIN_OPTION;
 	$view = sprintf( '<a class="itk-btn itk-btn--ghost" href="%s" target="_blank" rel="noopener">Посмотреть страницу</a>', esc_url( wp_login_url() ) );
-	iluhin_tools_shell_open( 'wp-login', 'Страница входа', 'Внешний вид страницы входа, двухфакторный вход и вход по QR-коду.', $view );
+	iluhin_tools_shell_open( 'wp-login', 'Страница входа', 'Внешний вид страницы входа, двухфакторный вход, ключи входа и вход по QR-коду.', $view );
 	$packs = isset( $_GET['packs'] ) ? sanitize_key( $_GET['packs'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only picks the message
 	if ( 'done' === $packs ) {
 		echo '<p class="itk-note" role="status">Языковые пакеты установлены.</p>';
@@ -113,6 +114,7 @@ function iluhin_login_page() {
 		echo '<p class="itk-note itk-note--warn" role="alert">Не все пакеты удалось установить. Для языка может не быть перевода WordPress, или хостинг не разрешает запись файлов.</p>';
 	}
 	iluhin_2fa_card();
+	iluhin_pk_card();
 	echo '<form method="post" action="options.php" class="itk-cards itk-cards--two" data-itk-form>';
 	settings_fields( 'iluhin_login' );
 
@@ -135,6 +137,7 @@ function iluhin_login_page() {
 	iluhin_login_text_field( 'title_en', 'Заголовок на английском', 'Welcome back' );
 	iluhin_login_text_field( 'text_en', 'Подпись на английском', 'Sign in to your space' );
 	iluhin_login_text_field( 'brand', 'Название над отпечатком', get_bloginfo( 'name' ) );
+	iluhin_login_text_field( 'copy', 'Копирайт под формой', iluhin_login_copy_default() );
 	echo '</div></section>';
 
 	echo '<section class="itk-card"><h3>Отпечаток</h3><div class="itk-fields itk-fields--one">';
@@ -146,6 +149,8 @@ function iluhin_login_page() {
 	iluhin_login_switch( 'steps', 'Вход по шагам', 'Сначала логин, потом пароль. Если выключить, оба поля будут на одном экране.' );
 	iluhin_login_switch( 'langs', 'Выбор языка', 'Кнопка языков под формой.' );
 	iluhin_login_switch( 'qr', 'Вход по QR-коду', 'Подтверждается с телефона, где вы уже вошли. Появляется, когда хотя бы у одной учётной записи включён двухфакторный вход.' );
+	iluhin_login_switch( 'passkey', 'Вход по отпечатку, лицу или Windows Hello', 'Кнопка на странице входа: ключ заменяет и пароль, и код. Пароль остаётся запасным путём.' );
+	iluhin_login_switch( 'passkey2', 'Ключ вместо кода на втором шаге', 'После пароля можно приложить палец вместо ввода кода. Нужен включённый двухфакторный вход.' );
 	$languages = implode( ', ', iluhin_login_languages() );
 	if ( function_exists( 'ilt_languages' ) ) {
 		printf( '<p class="itk-note">Сейчас в списке: %s. Он берётся из раздела <a href="%s">«Языки сайта»</a>.</p>', esc_html( $languages ), esc_url( admin_url( 'admin.php?page=ilt&tab=settings' ) ) );

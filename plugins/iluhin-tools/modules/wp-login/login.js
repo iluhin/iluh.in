@@ -3,6 +3,8 @@
   const panel = document.querySelector('#login');
   const intro = panel?.querySelector('.ilw-intro');
   if (!intro) return;
+  // Until here the page is bare WordPress; the styles keep it hidden so it does not flash by.
+  document.body.classList.add('ilw-ready');
 
   const mode = intro.querySelector('.ilw-mode');
   function picker(box) {
@@ -31,7 +33,7 @@
   }
   let scheme = intro.dataset.scheme || 'light';
   // Without the switch the theme from the settings is final.
-  if (mode) try {
+  if (mode || document.body.classList.contains('ilw-interim')) try {
     scheme = localStorage.getItem(preference) || (localStorage.getItem('iluhin.login.dark') === '1' ? 'dark' : scheme);
   } catch {}
   theme(scheme);
@@ -98,6 +100,60 @@
       if (separator?.nodeType === Node.TEXT_NODE && /^[\s|·]*$/.test(separator.textContent)) separator.remove();
       extra.remove();
     }
+  }
+
+  // The second step: six boxes drawn over the real field, so paste and the phone's code suggestion keep working.
+  const codeForm = panel.querySelector('#ilw-code');
+  const otp = codeForm?.querySelector('#ilw-otp');
+  if (otp) {
+    const box = document.createElement('div');
+    const cells = Array.from({ length: 6 }, () => document.createElement('i'));
+    const swap = document.createElement('button');
+    let timer = 0;
+    box.className = 'ilw-otp';
+    otp.before(box);
+    box.append(otp, ...cells);
+    cells.forEach(cell => cell.setAttribute('aria-hidden', 'true'));
+    swap.type = 'button';
+    swap.className = 'ilw-swap';
+    codeForm.querySelector('.submit').after(swap);
+    const draw = () => {
+      const active = document.activeElement === otp ? Math.min(otp.value.length, 5) : -1;
+      cells.forEach((cell, i) => {
+        cell.textContent = otp.value[i] || '–';
+        cell.classList.toggle('is-set', i < otp.value.length);
+        cell.classList.toggle('is-on', i === active);
+      });
+    };
+    const digits = on => {
+      clearTimeout(timer);
+      box.classList.toggle('is-digits', on);
+      otp.value = '';
+      otp.inputMode = on ? 'numeric' : 'text';
+      swap.textContent = on ? codeForm.dataset.backup : codeForm.dataset.app;
+      draw();
+    };
+    otp.addEventListener('input', () => {
+      clearTimeout(timer);
+      if (!box.classList.contains('is-digits')) return;
+      // A pasted "123 456" is six digits too.
+      otp.value = otp.value.replace(/\D/g, '').slice(0, 6);
+      draw();
+      if (otp.value.length === 6) timer = setTimeout(() => codeForm.requestSubmit(), 250);
+    });
+    // The boxes show no caret, so typing always goes on at the end.
+    const toEnd = () => { if (box.classList.contains('is-digits')) otp.setSelectionRange(otp.value.length, otp.value.length); };
+    ['focus', 'blur', 'click', 'keyup'].forEach(type => otp.addEventListener(type, () => { toEnd(); draw(); }));
+    swap.onclick = () => { digits(!box.classList.contains('is-digits')); otp.focus(); };
+    codeForm.addEventListener('submit', event => {
+      clearTimeout(timer);
+      // Enter and the timer must not send the same code twice: the second copy would be refused.
+      if (panel.classList.contains('ilw-sending')) return event.preventDefault();
+      panel.classList.add('ilw-sending');
+    });
+    window.addEventListener('pageshow', () => panel.classList.remove('ilw-sending'));
+    digits(true);
+    return;
   }
 
   const form = panel.querySelector('#loginform,#registerform,#lostpasswordform');
