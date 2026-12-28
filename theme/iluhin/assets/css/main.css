@@ -892,6 +892,21 @@ html.is-dragging, html.is-dragging * { cursor: grabbing !important; user-select:
   html[data-menu="dock"] .site-foot { bottom: calc(var(--f) + 10px); }
 }
 @media (prefers-reduced-motion: reduce) { .site-foot__full { scale: 1; } }
+/* arrow key hints: slide out from behind the chip at the end of a post or a work, make way for the open footer line */
+.akeys { pointer-events: none; }
+.akeys__i { position: absolute; bottom: 0; display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 12px 0 4px; border-radius: 999px; white-space: nowrap; color: var(--ink); opacity: 0; transition: opacity .5s var(--ease), translate .6s var(--ease); }
+.akeys__i--prev { right: calc(100% + 10px); translate: 24px 0; }
+.akeys__i--next { left: calc(100% + 10px); flex-direction: row-reverse; padding: 0 4px 0 12px; translate: -24px 0; }
+.akeys.is-on .akeys__i { opacity: 1; translate: 0 0; }
+.site-foot:is(:hover, :focus-within, .is-on) .akeys__i { opacity: 0; }
+.site-foot:hover .akeys__i { transition-delay: .45s; }
+.akeys kbd { display: grid; place-items: center; width: 24px; height: 20px; border: 1px solid color-mix(in oklab, currentColor 45%, transparent); border-bottom: 2px solid var(--acc); border-radius: 7px; }
+.akeys__i--prev kbd { border-radius: 10px 7px 7px 10px; }
+.akeys__i--next kbd { border-radius: 7px 10px 10px 7px; }
+.akeys svg { width: 13px; height: 13px; }
+.akeys__i--prev svg { rotate: 180deg; }
+@media (pointer: coarse), (max-width: 640px) { .akeys { display: none; } }
+@media (prefers-reduced-motion: reduce) { .akeys__i { transition: none; } }
 
 /* ---------- vertical layout ---------- */
 html[data-eff="v"] .panel:not(.hero) { min-height: 100dvh; }
@@ -1851,15 +1866,6 @@ html[data-eff="h"] .shint__ico { rotate: -90deg; }
 .shint--text .shint__ico { display: none; }
 .shint--text .shint__t { position: relative; padding-bottom: 10px; }
 .shint--text .shint__t::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 32px; height: 1px; margin-left: -16px; background: var(--acc); animation: shint-sweep 2.4s var(--ease) infinite; }
-/* arrow keys on a post or a work: a pill, because it lies over the text */
-.shint--keys { flex-direction: row; gap: 8px; padding: 10px 18px 10px 10px; border-radius: 14px; color: var(--ink); white-space: nowrap; }
-.shint--keys.is-on { opacity: 1; }
-.shint__key { display: grid; place-items: center; width: 30px; height: 28px; border: 1px solid color-mix(in oklab, currentColor 55%, transparent); border-bottom: 3px solid var(--acc); border-radius: 8px; animation: shint-key 2.4s var(--ease) infinite; }
-.shint__key svg { width: 15px; height: 15px; }
-.shint__key--prev svg { rotate: 180deg; }
-.shint__key + .shint__key { animation-delay: 1.2s; }
-@media (pointer: coarse) { .shint--keys { display: none; } }
-@keyframes shint-key { 0%, 24%, 100% { translate: 0 0; } 12% { translate: 0 2px; } }
 @keyframes shint-wheel { 0% { opacity: 0; translate: 0 -3px; } 30% { opacity: 1; } 100% { opacity: 0; translate: 0 11px; } }
 @keyframes shint-line { to { top: 100%; } }
 @keyframes shint-chev { 0%, 100% { opacity: .35; translate: 0 -2px; } 50% { opacity: 1; translate: 0 2px; } }

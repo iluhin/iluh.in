@@ -488,15 +488,22 @@
       evs.forEach((ev) => removeEventListener(ev, done, true));
     };
     evs.forEach((ev) => addEventListener(ev, done, { capture: true, passive: true }));
-    const keys = shint.matches(".shint--keys"); // a reader starts scrolling soon, so this one comes earlier; not needed once the arrows were used
-    if (!location.hash && !(keys && store.get("ilu-arrows"))) timer = setTimeout(() => shint.classList.add("is-on"), keys ? 1500 : 4500);
-    // left and right arrows open the neighbouring post or work, unless the key belongs to a field, a dialog or a strip
-    if (keys) addEventListener("keydown", (e) => {
-      const url = { ArrowLeft: shint.dataset.prev, ArrowRight: shint.dataset.next }[e.key];
-      if (!url || e.defaultPrevented || e.repeat || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (!location.hash) timer = setTimeout(() => shint.classList.add("is-on"), 4500);
+  }
+
+  // left and right arrows open the neighbouring post or work; the hint shows once the reader gets to the end ([data-end])
+  const akeys = $(".akeys");
+  if (akeys) {
+    const end = $("[data-end]");
+    // the huge top margin counts everything above the screen as seen, so a jump past the end (the End key) works too
+    if (end) new IntersectionObserver((es) => akeys.classList.toggle("is-on", es.at(-1).isIntersecting), { rootMargin: "1000000px 0px 0px 0px" }).observe(end);
+    const to = (side) => akeys.querySelector(`.akeys__i--${side}`)?.dataset.url;
+    const urls = { ArrowLeft: to("prev"), ArrowRight: to("next") };
+    addEventListener("keydown", (e) => {
+      if (!urls[e.key] || e.defaultPrevented || e.repeat || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      // the key may belong to a field, a dialog, the menu or a strip
       if ($("dialog[open]") || isOpen() || e.target.closest?.("input, textarea, select, audio, video, [contenteditable], [role], [tabindex]")) return;
-      store.set("ilu-arrows", "1");
-      location.href = url;
+      location.href = urls[e.key];
     });
   }
 

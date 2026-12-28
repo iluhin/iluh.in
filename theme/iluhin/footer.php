@@ -13,8 +13,17 @@ defined( 'ABSPATH' ) || exit;
 <?php
 // A small "©" chip; the full line opens on a deliberate hover (after a pause), on focus or on a tap,
 // so a passing pointer never lands on the privacy link by accident. With the bottom dock it moves to the right edge.
+// On a post or a work the arrow keys open its neighbours; main.js shows these two hints beside the chip at the end of the text.
+$near = is_singular( array( 'post', 'portfolio' ) ) && iluhin_get( 'look', 'arrows' ) ? array_filter( array( 'prev' => get_previous_post(), 'next' => get_next_post() ) ) : array();
 ?>
 <footer class="site-foot" id="siteFoot">
+	<?php if ( $near ) : ?>
+		<div class="akeys" aria-hidden="true">
+			<?php foreach ( $near as $side => $near_post ) : ?>
+				<span class="akeys__i akeys__i--<?php echo esc_attr( $side ); ?> glass" data-url="<?php echo esc_url( get_permalink( $near_post ) ); ?>"><kbd><?php echo iluhin_icon( 'arrow-right' ); // phpcs:ignore ?></kbd><?php echo 'prev' === $side ? 'Раньше' : 'Позже'; ?></span>
+			<?php endforeach; ?>
+		</div>
+	<?php endif; ?>
 	<button type="button" class="site-foot__chip glass" aria-expanded="false" aria-controls="siteFootFull" aria-label="<?php echo esc_attr( wp_strip_all_tags( iluhin_copyright() ) ); ?>"><?php echo esc_html( iluhin_get( 'contact', 'chip' ) ? iluhin_get( 'contact', 'chip' ) : '©' ); ?></button>
 	<div class="site-foot__full glass" id="siteFootFull">
 		<span><?php echo iluhin_kses_inline( iluhin_copyright() ); ?></span>
@@ -25,18 +34,6 @@ defined( 'ABSPATH' ) || exit;
 		<?php endif; ?>
 	</div>
 </footer>
-<?php
-// Neighbours for the left and right arrow keys, with a hint in the manner of the front page (assets/js/main.js).
-$near = is_singular( array( 'post', 'portfolio' ) ) && iluhin_get( 'look', 'arrows' ) ? array_filter( array( 'prev' => get_previous_post(), 'next' => get_next_post() ) ) : array();
-?>
-<?php if ( $near ) : ?>
-	<div class="shint shint--keys glass" aria-hidden="true"<?php foreach ( $near as $side => $near_post ) { printf( ' data-%s="%s"', esc_attr( $side ), esc_url( get_permalink( $near_post ) ) ); } ?>>
-		<?php foreach ( $near as $side => $near_post ) : ?>
-			<kbd class="shint__key shint__key--<?php echo esc_attr( $side ); ?>"><?php echo iluhin_icon( 'arrow-right' ); // phpcs:ignore ?></kbd>
-		<?php endforeach; ?>
-		<span class="shint__t">Листайте стрелками</span>
-	</div>
-<?php endif; ?>
 <?php $c = iluhin_get( 'contact' ); ?>
 <?php if ( $c['cookie_on'] && $c['cookie_text'] ) : // shown by main.js until the visitor accepts ?>
 	<div class="cnote glass" id="cnote" role="region" aria-label="Уведомление о файлах" hidden>

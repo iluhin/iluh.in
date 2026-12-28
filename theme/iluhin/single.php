@@ -37,7 +37,7 @@ while ( have_posts() ) :
 		</div>
 		<?php echo iluhin_post_bottom_html( get_the_ID() ); // phpcs:ignore -- escaped inside ?>
 		<?php the_tags( '<p class="tags"><span class="tags__label">Теги</span>', '', '</p>' ); ?>
-		<nav class="post-nav" aria-label="Соседние записи">
+		<nav class="post-nav" data-end aria-label="Соседние записи">
 			<?php previous_post_link( '<div class="post-nav__prev">%link</div>', '<small>Раньше</small>%title' ); ?>
 			<?php next_post_link( '<div class="post-nav__next">%link</div>', '<small>Позже</small>%title' ); ?>
 		</nav>

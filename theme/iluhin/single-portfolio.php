@@ -192,6 +192,7 @@ while ( have_posts() ) :
 			</section>
 		<?php endif; ?>
 
+		<div data-end></div>
 		<?php
 		$iluhin_terms = wp_get_post_terms( $iluhin_id, 'portfolio_categories', array( 'fields' => 'ids' ) );
 		$iluhin_more  = new WP_Query(
