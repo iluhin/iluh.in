@@ -193,7 +193,7 @@ function iluhin_admin_blocks( $sec, $fields ) {
 	if ( 'look' === $sec ) {
 		$cards = array(
 			'Цвет и фон'             => array( 'scheme', 'accent', 'accent_custom', 'bg', 'bg_intensity', 'refract' ),
-			'Меню и навигация'       => array( 'layout', 'menu', 'mmenu', 'dock', 'drag' ),
+			'Меню и навигация'       => array( 'layout', 'menu', 'mmenu', 'dock', 'drag', 'arrows' ),
 			'Загрузка и редактор'    => array( 'preloader', 'fresh', 'editor_style' ),
 			'Уведомление о работах'  => array( 'wip', 'wip_text' ),
 			'Замок закрытых записей' => array( 'lock', 'lock_mode' ),

@@ -1851,6 +1851,15 @@ html[data-eff="h"] .shint__ico { rotate: -90deg; }
 .shint--text .shint__ico { display: none; }
 .shint--text .shint__t { position: relative; padding-bottom: 10px; }
 .shint--text .shint__t::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 32px; height: 1px; margin-left: -16px; background: var(--acc); animation: shint-sweep 2.4s var(--ease) infinite; }
+/* arrow keys on a post or a work: a pill, because it lies over the text */
+.shint--keys { flex-direction: row; gap: 8px; padding: 10px 18px 10px 10px; border-radius: 14px; color: var(--ink); white-space: nowrap; }
+.shint--keys.is-on { opacity: 1; }
+.shint__key { display: grid; place-items: center; width: 30px; height: 28px; border: 1px solid color-mix(in oklab, currentColor 55%, transparent); border-bottom: 3px solid var(--acc); border-radius: 8px; animation: shint-key 2.4s var(--ease) infinite; }
+.shint__key svg { width: 15px; height: 15px; }
+.shint__key--prev svg { rotate: 180deg; }
+.shint__key + .shint__key { animation-delay: 1.2s; }
+@media (pointer: coarse) { .shint--keys { display: none; } }
+@keyframes shint-key { 0%, 24%, 100% { translate: 0 0; } 12% { translate: 0 2px; } }
 @keyframes shint-wheel { 0% { opacity: 0; translate: 0 -3px; } 30% { opacity: 1; } 100% { opacity: 0; translate: 0 11px; } }
 @keyframes shint-line { to { top: 100%; } }
 @keyframes shint-chev { 0%, 100% { opacity: .35; translate: 0 -2px; } 50% { opacity: 1; translate: 0 2px; } }
