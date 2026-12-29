@@ -499,10 +499,14 @@
     if (end) new IntersectionObserver((es) => akeys.classList.toggle("is-on", es.at(-1).isIntersecting), { rootMargin: "1000000px 0px 0px 0px" }).observe(end);
     const to = (side) => akeys.querySelector(`.akeys__i--${side}`)?.dataset.url;
     const urls = { ArrowLeft: to("prev"), ArrowRight: to("next") };
+    // a reader who has used the keys once knows them: no more hints
+    akeys.hidden = !!store.get("iluhin_akeys");
     addEventListener("keydown", (e) => {
       if (!urls[e.key] || e.defaultPrevented || e.repeat || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       // the key may belong to a field, a dialog, the menu or a strip
       if ($("dialog[open]") || isOpen() || e.target.closest?.("input, textarea, select, audio, video, [contenteditable], [role], [tabindex]")) return;
+      store.set("iluhin_akeys", "1");
+      akeys.hidden = true; // the Back button can restore this page as it was
       location.href = urls[e.key];
     });
   }
