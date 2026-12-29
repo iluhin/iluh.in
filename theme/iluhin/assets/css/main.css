@@ -1625,7 +1625,7 @@ html.has-modal { overflow: hidden; }
 .pdrop__rows { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .pdrop__rows li { display: grid; }
 .pdrop__rows li > * { grid-area: 1 / 1; }
-.pdrop__base, .pdrop__off, .pdrop__chip { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 6px 12px; border-radius: 12px; font: 400 14.5px/1.3 Onest, sans-serif; text-align: left; }
+.pdrop__base, .pdrop__off, .pdrop__chip { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 6px 12px; border-radius: 12px; font: 400 14.5px/1.3 "Medeo Sans", sans-serif; text-align: left; }
 .pdrop__base .i { width: 20px; height: 20px; padding: 2px; color: var(--acc-ink); }
 .pdrop__off { color: var(--dim); background: color-mix(in oklab, var(--bg) 55%, transparent); }
 .pdrop__off i { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border: 1.5px solid currentColor; border-radius: 50%; }
