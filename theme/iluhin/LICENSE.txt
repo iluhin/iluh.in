@@ -7,5 +7,5 @@ modified, redistributed, sublicensed or sold without the author's prior
 written permission.
 
 Bundled third-party assets keep their own licenses:
-- Oswald and Onest fonts: SIL Open Font License 1.1.
+- Oswald and Medeo fonts: SIL Open Font License 1.1 (Medeo: assets/fonts/medeo/OFL.txt).
 - Phosphor icons: MIT License.

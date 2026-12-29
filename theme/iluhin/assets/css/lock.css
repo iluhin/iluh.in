@@ -31,7 +31,7 @@
 /* a word password: the glass field itself */
 .lock--text .lock__body { align-items: end; }
 .lock--text .lock__field { flex: 1; min-width: 0; }
-.lock--text .lock__input { width: 100%; font: 400 18px/1 Onest, sans-serif; letter-spacing: .08em; }
+.lock--text .lock__input { width: 100%; font: 400 18px/1 "Medeo Sans", sans-serif; letter-spacing: .08em; }
 .lock--text .lock__go { width: 58px; height: 58px; }
 /* with JS the field stays the real control, out of sight */
 .lock.is-live .lock__field { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -255,7 +255,7 @@ html .is-locked.is-locked figure img, html .is-locked.is-locked figure .work__bl
 .post-password-form label { display: grid; gap: 8px; flex: 1 1 220px; font-size: 13px; color: var(--dim); }
 .post-password-form input[type="password"] {
   width: 100%; height: 50px; padding: 0 16px; border-radius: 14px; border: 1px solid var(--glass-b);
-  background: color-mix(in oklab, var(--bg) 55%, transparent); color: var(--ink); font: 400 16px/1 Onest, sans-serif;
+  background: color-mix(in oklab, var(--bg) 55%, transparent); color: var(--ink); font: 400 16px/1 "Medeo Sans", sans-serif;
 }
 .post-password-form input[type="password"]:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 .post-password-form input[type="submit"] {
