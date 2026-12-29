@@ -3,6 +3,12 @@
  * Copyright (c) 2026 Ilya Anisimov (https://iluh.in). All rights reserved.
  */
 (() => {
+  // a select's note follows the picked option
+  document.addEventListener("change", (e) => {
+    const field = e.target.closest?.(".ilu-field");
+    if (e.target.type !== "radio" || !field) return;
+    field.querySelectorAll(".ilu-note").forEach((n) => { n.hidden = n.dataset.note !== e.target.value; });
+  });
   const form = document.getElementById("iluForm");
   // in the page editor the fields sit in boxes inside the editor's own form
   const root = form || document.querySelector(".ilu--box")?.closest("form");
@@ -92,6 +98,12 @@
       b.setAttribute("aria-expanded", b.closest(".ilu-field").classList.toggle("is-help"));
       return;
     }
+    if (b.hasAttribute("data-color-set")) {
+      const text = b.closest(".ilu-color").querySelector("input[type=text]");
+      text.value = b.dataset.colorSet;
+      text.dispatchEvent(new Event("input", { bubbles: true }));
+      return;
+    }
     if (b.hasAttribute("data-add")) {
       const tpl = rep.querySelector(":scope > template");
       const id = String(uid++);
@@ -112,6 +124,15 @@
       row.remove();
       syncRep(list.closest(".ilu-rep"));
       setDirty(true);
+    } else if (b.matches("[data-oup],[data-odown]")) {
+      const item = b.closest(".ilu-order__item");
+      const up = b.hasAttribute("data-oup");
+      const sib = up ? item.previousElementSibling : item.nextElementSibling;
+      if (!sib || !sib.matches(".ilu-order__item")) return;
+      if (up) sib.before(item); else sib.after(item);
+      const box = item.closest("[data-order]");
+      box.querySelector(":scope > input").value = [...box.querySelectorAll(":scope > .ilu-order__item")].map((el) => el.dataset.key).join(",");
+      b.focus(); setDirty(true);
     } else if (b.hasAttribute("data-up") && row.previousElementSibling) {
       row.previousElementSibling.before(row); b.focus(); setDirty(true);
     } else if (b.hasAttribute("data-down") && row.nextElementSibling) {
@@ -164,7 +185,7 @@
   const conds = $$("[data-show-if]");
   const syncConds = () => conds.forEach((f) => {
     const on = root.querySelector(`input[name="${CSS.escape(f.dataset.showIf)}"]:checked`);
-    f.hidden = !on || on.value !== f.dataset.showValue;
+    f.hidden = !on || !f.dataset.showValue.split(" ").includes(on.value);
   });
   root.addEventListener("change", syncConds);
   syncConds();

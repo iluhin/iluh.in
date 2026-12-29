@@ -61,11 +61,29 @@ function iluhin_resume_ways() {
 		'phone'    => array( 'Телефон', 'phone' ),
 		'telegram' => array( 'Telegram', 'telegram' ),
 		'whatsapp' => array( 'WhatsApp', 'whatsapp' ),
-		'vk'       => array( 'ВКонтакте', 'vk' ),
+		'zoom'     => array( 'Zoom', 'video-camera' ),
 		'teams'    => array( 'Teams', 'teams' ),
+		'github'   => array( 'GitHub', 'github' ),
+		'vk'       => array( 'ВКонтакте', 'vk' ),
+		'youtube'  => array( 'YouTube', 'youtube' ),
+		'instagram' => array( 'Instagram', 'instagram' ),
+		'facebook' => array( 'Facebook', 'facebook' ),
+		'twitter'  => array( 'X', 'twitter' ),
+		'pinterest' => array( 'Pinterest', 'pinterest' ),
+		'nowapp'   => array( 'Now', 'nowapp' ),
 		'site'     => array( 'Сайт', 'globe' ),
 		'link'     => array( 'Ссылка', 'arrow-up-right' ),
 	);
+}
+
+/** Preview address of the 404 page: a made-up path, so the real page opens; ?nf= shows a look without saving it. */
+function iluhin_notfound_url( $style = '' ) {
+	return home_url( '/404-page/' . ( $style ? '?nf=' . $style : '' ) );
+}
+
+/** "See it on the site" link for the notes under the 404 looks. */
+function iluhin_notfound_link( $style ) {
+	return '<a href="' . esc_url( iluhin_notfound_url( $style ) ) . '" target="_blank">Посмотреть на сайте</a>';
 }
 
 /** Kinds of a resume contact for the select. */
@@ -104,6 +122,19 @@ function iluhin_schema() {
 						'none'      => 'Без эффекта',
 					),
 					'help'    => 'Частицы: фото собирается из точек и рассыпается под курсором. Жидкое стекло: проступает сквозь рябь, за курсором ходит линза. Проявка: проявляется из темноты, как в фотолаборатории. Жалюзи: собирается из полос, полосы тянутся за курсором. Прожектор: свет выхватывает лицо и следует за курсором. Посетители с отключённой анимацией видят просто фото.',
+				),
+				'scroll_hint' => array(
+					'type'    => 'select',
+					'label'   => 'Подсказка «Листайте вниз»',
+					'default' => 'mouse',
+					'options' => array(
+						'mouse'   => 'Мышь с колёсиком',
+						'line'    => 'Бегущая линия',
+						'chevron' => 'Две стрелки',
+						'text'    => 'Надпись с чертой',
+						'none'    => 'Без подсказки',
+					),
+					'help'    => 'Появляется внизу первого экрана главной, если гость несколько секунд ничего не делает, и исчезает при первой прокрутке, клике или нажатии клавиши.',
 				),
 				'cta'        => array( 'type' => 'text', 'label' => 'Главная кнопка', 'default' => 'Познакомиться' ),
 				'cta2'       => array( 'type' => 'text', 'label' => 'Вторая кнопка (к кейсам)', 'default' => 'Кейсы', 'help' => 'Оставьте пустым, чтобы скрыть.' ),
@@ -408,12 +439,13 @@ function iluhin_schema() {
 			'title'  => 'Контакты',
 			'icon'   => 'email-alt',
 			'fields' => iluhin_panel_fields( 'Контакты', 'Давайте знакомиться', 'portrait-hero.webp', 'Контакты', 'contact.mp4' ) + array(
-				'lead'        => array( 'type' => 'text', 'label' => 'Текст над почтой', 'default' => 'Встреча в Мурманске или видеозвонок. Отвечаю сам, обычно в тот же день.' ),
+				'lead'        => array( 'type' => 'text', 'wide' => true, 'label' => 'Текст над плитками', 'default' => 'Встреча в Мурманске или видеозвонок. Отвечаю сам, обычно в тот же день.' ),
 				'email'       => array( 'type' => 'email', 'label' => 'Почта на сайте', 'default' => 'web@iluh.in' ),
 				'phone'       => array( 'type' => 'text', 'label' => 'Телефон', 'default' => '+7 (911) 333 96 33', 'help' => 'Пустое поле скрывает строку.' ),
 				'whatsapp'    => array( 'type' => 'text', 'label' => 'WhatsApp (номер)', 'default' => '+7 (911) 333 96 33', 'help' => 'Ссылка на чат соберётся из номера. Пустое поле скрывает строку.' ),
 				'teams'       => array( 'type' => 'text', 'label' => 'Microsoft Teams', 'default' => '@iluhin', 'help' => 'Подпись на плитке. Пустое поле скрывает плитку.' ),
 				'teams_url'   => array( 'type' => 'url', 'label' => 'Ссылка-приглашение Teams', 'default' => 'https://teams.live.com/l/invite/FEAh1VlFAc9LiqZIg', 'help' => 'С ней плитка Teams открывает встречу по клику.' ),
+				'github'      => array( 'type' => 'url', 'label' => 'GitHub', 'default' => 'https://github.com/iluhin', 'help' => 'Пустое поле скрывает кнопку.' ),
 				'form_to'     => array( 'type' => 'email', 'label' => 'Куда приходят заявки', 'default' => 'web@iluh.in', 'help' => 'Письма с формы уходят сюда через почту WordPress.' ),
 				'topics'      => array( 'type' => 'textarea', 'label' => 'Темы в форме (по строке)', 'default' => "Автоматизация\nОбучение команды", 'help' => 'Названия тарифов добавятся сами.' ),
 				'ask_title'   => array( 'type' => 'text', 'label' => 'Окно «Обсудить»: заголовок', 'default' => 'Обсудим задачу', 'help' => 'Окно с формой открывают кнопки тарифов и любая ссылка с адресом #discuss в записи или работе. Тема подставится из ссылки вида #discuss:Тема или из шорткода [ilu_discuss topic="Тема"]Обсудить[/ilu_discuss]. Заявки приходят на почту выше и сохраняются в разделе «Заявки» админки.' ),
@@ -427,6 +459,44 @@ function iluhin_schema() {
 				'facebook'     => array( 'type' => 'url', 'label' => 'Facebook', 'default' => 'https://facebook.com/iluhin' ),
 				'twitter'      => array( 'type' => 'url', 'label' => 'X (Twitter)', 'default' => '', 'help' => 'Ссылка вида https://x.com/имя. Пустое поле скрывает кнопку.' ),
 				'nowapp'       => array( 'type' => 'url', 'label' => 'Now', 'default' => 'https://nowapp.me/iluhin' ),
+				'pinterest'    => array( 'type' => 'url', 'label' => 'Pinterest', 'default' => 'https://www.pinterest.com/iluhin/', 'help' => 'Пустое поле скрывает кнопку.' ),
+				'ways_order'   => array(
+					'type'    => 'order',
+					'label'   => 'Порядок плиток',
+					'default' => 'email,phone,whatsapp,telegram,zoom,teams',
+					'items'   => array( 'email' => array( 'email' ), 'phone' => array( 'phone' ), 'whatsapp' => array( 'whatsapp' ), 'telegram' => array( 'telegram' ), 'zoom' => array( 'zoom' ), 'teams' => array( 'teams', 'teams_url' ) ),
+				),
+				'social_order' => array(
+					'type'    => 'order',
+					'label'   => 'Порядок соцсетей',
+					'default' => 'vk,youtube,instagram,facebook,twitter,github,pinterest,nowapp',
+					'items'   => array( 'vk' => array( 'vk' ), 'youtube' => array( 'youtube' ), 'instagram' => array( 'instagram' ), 'facebook' => array( 'facebook' ), 'twitter' => array( 'twitter' ), 'github' => array( 'github' ), 'pinterest' => array( 'pinterest' ), 'nowapp' => array( 'nowapp' ) ),
+				),
+				'more'         => array(
+					'type'    => 'repeater',
+					'label'   => 'Ещё контакты',
+					'add'     => 'Добавить контакт',
+					'max'     => 12,
+					'help'    => 'Свои плитки и кнопки соцсетей, кроме тех, что выше. Появляются после них.',
+					'fields'  => array(
+						'place' => array(
+							'type'    => 'select',
+							'label'   => 'Где показать',
+							'default' => 'tile',
+							'options' => array( 'tile' => 'Плитка', 'social' => 'Кнопка соцсети' ),
+						),
+						'kind'  => array(
+							'type'    => 'select',
+							'label'   => 'Что это',
+							'default' => 'link',
+							'options' => iluhin_resume_way_kinds(),
+						),
+						'value' => array( 'type' => 'text', 'label' => 'Что показать', 'help' => 'Почта, номер, @имя в Telegram или адрес сайта.' ),
+						'label' => array( 'type' => 'text', 'label' => 'Подпись', 'help' => 'Пусто: по виду контакта, например «Почта».' ),
+						'link'  => array( 'type' => 'url', 'label' => 'Ссылка', 'help' => 'Для почты, телефона и WhatsApp соберётся сама. Для остального: адрес вида https://….' ),
+					),
+					'default' => array(),
+				),
 				'privacy_url' => array( 'type' => 'url', 'label' => 'Политика конфиденциальности', 'default' => '/privacy-policy/' ),
 				'copyright'   => array( 'type' => 'text', 'label' => 'Подпись в подвале', 'default' => 'Илья Анисимов', 'help' => 'На сайте будет: © год и эта подпись.' ),
 				'chip'        => array( 'type' => 'text', 'label' => 'Значок подвала', 'default' => '©iluhin', 'help' => 'Короткая надпись внизу экрана; полная строка с политикой раскрывается из неё.' ),
@@ -445,8 +515,8 @@ function iluhin_schema() {
 					'type'    => 'repeater',
 					'label'   => 'Контакты в резюме',
 					'add'     => 'Добавить контакт',
-					'max'     => 12,
-					'help'    => 'Плитки в блоке «Контакты». Пустой список: почта, телефон и Telegram из раздела «Контакты» и адрес сайта.',
+					'max'     => 16,
+					'help'    => 'Плитки в блоке «Контакты» резюме, сверху вниз. Пустой список: телефон, почта и Telegram из раздела «Контакты».',
 					'fields'  => array(
 						'kind'  => array(
 							'type'    => 'select',
@@ -460,6 +530,43 @@ function iluhin_schema() {
 					),
 					'default' => array(),
 				),
+			),
+		),
+		'notfound' => array(
+			'title'  => 'Страница 404',
+			'icon'   => 'editor-unlink',
+			'fields' => array(
+				'style'    => array(
+					'type'    => 'select',
+					'label'   => 'Вид страницы',
+					'default' => 'maze',
+					'options' => array(
+						'maze'  => 'Лабиринт',
+						'lens'  => 'Стеклянная линза',
+						'spot'  => 'Прожектор',
+						'frame' => 'Галерея',
+						'note'  => 'Записка',
+						'random' => 'Случайно',
+					),
+					'notes'   => array(
+						'maze'  => 'Вместо нуля в «404» стоит логотип, а его цветной квадрат бродит по ходам и ищет выход. ' . iluhin_notfound_link( 'maze' ),
+						'lens'  => 'Огромные контурные цифры, над ними плавает стеклянная линза: увеличивает и закрашивает то, что под ней. Следует за курсором или пальцем. ' . iluhin_notfound_link( 'lens' ),
+						'spot'  => 'Тёмная комната, луч выхватывает цифры и портрет с главного экрана. Следует за курсором или пальцем. ' . iluhin_notfound_link( 'spot' ),
+						'frame' => 'На стене висят четыре случайные ваши работы с обложками, каждая открывается по нажатию. Пятой картины нет: рама перекосилась, внутри карточка с адресом, который искал гость, а цифры выпали на пол. Нужны опубликованные «Работы», без них останется одна пустая рама. ' . iluhin_notfound_link( 'frame' ),
+						'note'  => 'Страница ушла и оставила записку от руки, приклеенную на скотч. Текст записки меняется здесь же. ' . iluhin_notfound_link( 'note' ),
+						'random' => 'При каждом открытии выбирается один из пяти видов. ' . iluhin_notfound_link( 'random' ) . ' (обновите страницу, чтобы увидеть другой)',
+					),
+					'help'    => 'Гости с отключённой анимацией видят ту же страницу без движения.',
+				),
+				'letter'   => array( 'type' => 'textarea', 'label' => 'Текст записки', 'default' => "Ушла искать себя.\nКогда вернусь, не знаю.\nP. S. Код от двери: 404", 'show_if' => array( 'style', 'note random' ), 'help' => 'Каждая строка пишется с новой строки. Лучше до пяти коротких строк.' ),
+				'search'   => array( 'type' => 'checkbox', 'label' => 'Показывать поиск по блогу', 'default' => true ),
+				'kicker'   => array( 'type' => 'text', 'label' => 'Надпись над заголовком', 'default' => 'Ошибка 404' ),
+				'heading'  => array( 'type' => 'text', 'label' => 'Заголовок', 'default' => 'Такой страницы нет' ),
+				'lead'     => array( 'type' => 'textarea', 'label' => 'Пояснение', 'default' => 'Она переехала, спряталась или её никогда не было. Начните с главной или загляните в блог.' ),
+				'cta'      => array( 'type' => 'text', 'label' => 'Главная кнопка', 'default' => 'На главную', 'help' => 'Оставьте пустым, чтобы скрыть.' ),
+				'cta_url'  => array( 'type' => 'url', 'label' => 'Ссылка главной кнопки', 'default' => '/' ),
+				'cta2'     => array( 'type' => 'text', 'label' => 'Вторая кнопка', 'default' => 'Блог', 'help' => 'Оставьте пустым, чтобы скрыть.' ),
+				'cta2_url' => array( 'type' => 'url', 'label' => 'Ссылка второй кнопки', 'default' => '', 'help' => 'Пусто: страница блога из раздела «Блог».' ),
 			),
 		),
 		'seo'      => array(
@@ -513,29 +620,33 @@ function iluhin_schema() {
 					'label'   => 'Акцентный цвет',
 					'default' => '#ffb627',
 					'swatch'  => true,
+					// one lightness and strength for all: readable on the dark and grey schemes, dark text on buttons
 					'options' => array(
 						'#ffb627' => 'Янтарь',
-						'#ff8a3d' => 'Апельсин',
-						'#ff6b5a' => 'Коралл',
-						'#e5484d' => 'Красный',
-						'#ec4899' => 'Фуксия',
-						'#8b5cf6' => 'Фиалка',
-						'#6366f1' => 'Индиго',
-						'#3b82f6' => 'Синий',
-						'#22b8cf' => 'Бирюза',
-						'#14b8a6' => 'Морская волна',
-						'#22c55e' => 'Зелёный',
-						'#a3e635' => 'Лайм',
+						'#ff7a66' => 'Коралл',
+						'#4db2f0' => 'Лазурь',
+						'#45d0a0' => 'Мята',
+						'#b197fc' => 'Сирень',
 						'custom'  => 'Свой',
 					),
 				),
-				'accent_custom' => array( 'type' => 'color', 'label' => 'Свой цвет', 'default' => '#ffb627', 'show_if' => array( 'accent', 'custom' ), 'help' => 'Выберите на палитре или впишите код, например #e4572e. Для тёмных цветов текст на кнопках станет белым сам.' ),
+				'accent_custom' => array( 'type' => 'color', 'label' => 'Свой цвет', 'default' => '#ffb627', 'show_if' => array( 'accent', 'custom' ), 'wide' => true, 'history' => true, 'help' => 'Выберите на палитре или впишите код, например #e4572e. Рядом пять ваших прошлых цветов: нажмите на любой, чтобы вернуть его. Прошлый цвет попадает туда, когда вы сохраняете новый. Для тёмных цветов текст на кнопках станет белым сам.' ),
 				'bg'        => array(
 					'type'    => 'select',
 					'label'   => 'Движение фона',
-					'default' => 'liquid',
-					'options' => array( 'liquid' => 'Жидкая вода', 'aurora' => 'Северное сияние', 'drift' => 'Дрейф света', 'breathe' => 'Дыхание', 'rays' => 'Лучи', 'random' => 'Случайно', 'off' => 'Отключено' ),
-					'help'    => '«Случайно» выбирает один из пяти эффектов при каждой загрузке страницы. У посетителей, которые отключили анимацию в системе, фон всегда неподвижен.',
+					'default' => 'season',
+					'options' => array( 'season' => 'Время года', 'aurora' => 'Северное сияние', 'drift' => 'Дрейф света', 'breathe' => 'Дыхание', 'rays' => 'Лучи', 'random' => 'Случайно', 'off' => 'Отключено' ),
+					// one note per option, shown under the buttons for the picked one; links open the site with that effect
+					'notes'   => array(
+						'season' => 'Фон меняется вместе с сезоном. Весной (март–май) по ветру летят лепестки цветущих деревьев. Летом (июнь–август) светит солнце, по странице пробегает солнечный зайчик, иногда проходят тени облаков. Осенью идёт косой дождь, зимой падает снег. Посмотреть: <a href="' . esc_url( home_url( '/?bg=season&season=spring' ) ) . '" target="_blank">весна</a> · <a href="' . esc_url( home_url( '/?bg=season&season=summer' ) ) . '" target="_blank">лето</a> · <a href="' . esc_url( home_url( '/?bg=season&season=autumn' ) ) . '" target="_blank">осень</a> · <a href="' . esc_url( home_url( '/?bg=season&season=winter' ) ) . '" target="_blank">зима</a>',
+						'aurora' => 'Волнистые ленты холодного света медленно колышутся поперёк фона и переливаются от бирюзового к сиреневому. <a href="' . esc_url( home_url( '/?bg=aurora' ) ) . '" target="_blank">Посмотреть на сайте</a>',
+						'drift'  => 'Широкая тёплая полоса света неспешно проплывает по фону по диагонали, как солнечный блик по стене. <a href="' . esc_url( home_url( '/?bg=drift' ) ) . '" target="_blank">Посмотреть на сайте</a>',
+						'breathe' => 'Мягкое пятно света в центре плавно расширяется и сжимается в ритме спокойного дыхания. <a href="' . esc_url( home_url( '/?bg=breathe' ) ) . '" target="_blank">Посмотреть на сайте</a>',
+						'rays'   => 'Тёплые лучи расходятся из верхнего правого угла и чуть покачиваются, будто свет падает сквозь жалюзи. <a href="' . esc_url( home_url( '/?bg=rays' ) ) . '" target="_blank">Посмотреть на сайте</a>',
+						'random' => 'При каждой загрузке страницы выбирается один из пяти эффектов. <a href="' . esc_url( home_url( '/?bg=random' ) ) . '" target="_blank">Посмотреть на сайте</a> (обновите страницу, чтобы увидеть другой)',
+						'off'    => 'Фон неподвижен, остаётся только мягкая подсветка акцентным цветом.',
+					),
+					'help'    => 'У посетителей, которые отключили анимацию в системе, фон всегда неподвижен.',
 				),
 				'bg_intensity' => array(
 					'type'    => 'number',

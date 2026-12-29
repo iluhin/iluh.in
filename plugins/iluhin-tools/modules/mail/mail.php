@@ -4,6 +4,8 @@
  * resets, notifications) goes through the hosting's SMTP mailbox instead of PHP mail(), which
  * mail services often reject or put into spam. Settings live on the "Почта" screen.
  *
+ * Version: 1.0
+ *
  * @package   IluhinTools
  * @copyright 2026 Ilya Anisimov. All rights reserved.
  */

@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       ILUHIN TOOLS
  * Plugin URI:        https://iluh.in
- * Description:       Tools of the Iluhin site in one plugin. Required modules keep the theme working (works, requests, mail, shortcodes); the other ones (AI translation, link previews) are switched on in ILUHIN TOOLS and suit any site.
- * Version:           1.2.0
+ * Description:       Tools of the Iluhin site in one plugin. Modules (shortcodes, local translation, link previews, protection, works, requests, mail) are switched on in ILUHIN TOOLS; the screen marks the ones the Iluhin theme needs.
+ * Version:           1.15.0
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Author:            Илья Анисимов
@@ -30,7 +30,7 @@ function iluhin_tools_activate() {
 	$legacy = array_filter( iluhin_tools_legacy_plugins(), 'is_plugin_active' );
 	// an explicit default: the registered setting would otherwise answer with its own default
 	if ( null === get_option( ILUHIN_TOOLS_OPTION, null ) ) {
-		add_option( ILUHIN_TOOLS_OPTION, isset( $legacy['translate'] ) ? array( 'seo', 'translate' ) : array( 'seo' ) );
+		add_option( ILUHIN_TOOLS_OPTION, isset( $legacy['translate'] ) ? array( 'seo', 'translate', 'shortcodes' ) : array( 'seo', 'shortcodes' ) );
 	}
 	deactivate_plugins( array_values( $legacy ), true );
 }
@@ -40,5 +40,16 @@ add_filter(
 	function ( $links ) {
 		array_unshift( $links, '<a href="' . esc_url( admin_url( 'admin.php?page=iluhin-tools' ) ) . '">Модули</a>' );
 		return $links;
+	}
+);
+
+// The separate plugin ILUHIN CARE 0.1 wipes its settings when it is deleted, and now they belong to the module
+// "Защита и SEO". Here and not in the module: the owner may delete the plugin before switching the module on.
+add_action(
+	'pre_uninstall_plugin',
+	function ( $plugin ) {
+		if ( 'iluhin-care/iluhin-care.php' === $plugin ) {
+			wp_delete_file( WP_PLUGIN_DIR . '/iluhin-care/uninstall.php' );
+		}
 	}
 );

@@ -111,6 +111,11 @@ add_action(
 			wp_enqueue_script( 'iluhin-hero-fx', ILUHIN_URI . '/assets/js/hero-fx.js', array(), iluhin_ver( '/assets/js/hero-fx.js' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
 		}
 
+		if ( is_404() ) {
+			wp_enqueue_style( 'iluhin-notfound', ILUHIN_URI . '/assets/css/notfound.css', array( 'iluhin' ), iluhin_ver( '/assets/css/notfound.css' ) );
+			wp_enqueue_script( 'iluhin-notfound', ILUHIN_URI . '/assets/js/notfound.js', array(), iluhin_ver( '/assets/js/notfound.js' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
+		}
+
 		$accent = iluhin_accent();
 		if ( $accent && '#ffb627' !== strtolower( $accent ) ) {
 			// darker accents (blue, violet, red) need white text on buttons

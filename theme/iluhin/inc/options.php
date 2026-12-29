@@ -51,6 +51,14 @@ function iluhin_settings() {
 		foreach ( $defaults as $sec => $fields ) {
 			$cache[ $sec ] = array_merge( $fields, isset( $saved[ $sec ] ) && is_array( $saved[ $sec ] ) ? $saved[ $sec ] : array() );
 		}
+		if ( 'liquid' === $cache['look']['bg'] ) {
+			$cache['look']['bg'] = 'season'; // "Жидкая вода" was replaced by "Время года"
+		}
+		if ( ! iluhin_is_accent_option( $cache['look']['accent'] ) ) {
+			// a colour dropped from the palette in 2.3 lives on as the custom one
+			$cache['look']['accent_custom'] = $cache['look']['accent'];
+			$cache['look']['accent']        = 'custom';
+		}
 	}
 	return $cache;
 }
@@ -316,6 +324,33 @@ function iluhin_upgrade_tariffs_page() {
 }
 add_action( 'init', 'iluhin_upgrade_tariffs_page', 20 );
 
+function iluhin_is_accent_option( $color ) {
+	return isset( iluhin_schema()['look']['fields']['accent']['options'][ $color ] );
+}
+
+/** The last five custom accent colours, newest first, without the current one. */
+function iluhin_accent_history() {
+	return array_slice( array_filter( array_map( 'sanitize_hex_color', (array) get_option( 'iluhin_accent_history', array() ) ) ), 0, 5 );
+}
+
+add_action(
+	'update_option_' . ILUHIN_OPTION,
+	function ( $old, $new ) {
+		$was = strtolower( isset( $old['look']['accent_custom'] ) ? $old['look']['accent_custom'] : '' );
+		$now = strtolower( isset( $new['look']['accent_custom'] ) ? $new['look']['accent_custom'] : '' );
+		if ( $was === $now ) {
+			return;
+		}
+		$past = array_diff( iluhin_accent_history(), array( $was, $now ) );
+		if ( $was && ! iluhin_is_accent_option( $was ) ) {
+			array_unshift( $past, $was );
+		}
+		update_option( 'iluhin_accent_history', array_slice( $past, 0, 5 ), false );
+	},
+	10,
+	2
+);
+
 /** Read one value: iluhin_get( 'hero', 'role' ). */
 function iluhin_get( $sec, $key = null ) {
 	$all = iluhin_settings();
@@ -346,6 +381,19 @@ function iluhin_inline_html() {
 	}
 	$tags['a'] = array( 'href' => true, 'target' => true, 'rel' => true, 'title' => true, 'class' => true, 'style' => true, 'data-discuss' => true );
 	return $tags;
+}
+
+/**
+ * Item keys of an "order" field in the saved order: unknown keys dropped, missing ones appended
+ * in the default order, so a contact added in an update still shows.
+ *
+ * @return string[]
+ */
+function iluhin_order_keys( $field, $value ) {
+	$known = array_keys( $field['items'] );
+	$keys  = array_values( array_intersect( array_unique( array_map( 'trim', explode( ',', (string) $value ) ) ), $known ) );
+	$all   = array_merge( explode( ',', $field['default'] ), $known );
+	return array_values( array_unique( array_merge( $keys, array_intersect( $all, $known ) ) ) );
 }
 
 function iluhin_sanitize_field( $field, $raw ) {
@@ -388,6 +436,8 @@ function iluhin_sanitize_field( $field, $raw ) {
 			return $c ? $c : ( isset( $field['default'] ) ? $field['default'] : '' );
 		case 'select':
 			return array_key_exists( (string) $raw, $field['options'] ) ? (string) $raw : $field['default'];
+		case 'order':
+			return implode( ',', iluhin_order_keys( $field, $raw ) );
 		case 'icon':
 			return array_key_exists( (string) $raw, iluhin_service_icons() ) ? (string) $raw : 'globe';
 		case 'repeater':

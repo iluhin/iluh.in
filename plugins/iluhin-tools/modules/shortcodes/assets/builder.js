@@ -2,13 +2,13 @@
  * Iluhin Shortcodes: the "Вставить шорткод" window. Tiles by group, a form built from
  * ILUS_BUILDER.schema, a live preview rendered by the server, Insert / Copy / Reset.
  * window.IlusBuilder.open({ tag, onInsert }) opens it; without onInsert there is no Insert button.
+ * open({ edit, onInsert }) opens the form of a shortcode found in a text by IlusBuilder.find(text).
  */
 (() => {
   const data = window.ILUS_BUILDER;
   if (!data) return;
   const { schema, groups, icons } = data;
-  // Kinds the visitor types: written whenever filled. Choices: written only when they differ from the default.
-  const FREE = ["text", "textarea", "url", "icon", "image", "media", "datetime-local"];
+  const { defaults, write, find } = window.IlusMarkup;
 
   const h = (tag, attrs = {}, ...kids) => {
     const el = document.createElement(tag);
@@ -22,7 +22,6 @@
     return el;
   };
   const dashicon = (name) => h("span", { class: `dashicons dashicons-${name}`, "aria-hidden": "true" });
-  const clean = (v) => String(v).replace(/"/g, "”").replace(/\[/g, "(").replace(/\]/g, ")");
 
   let dlg;
   let main;
@@ -34,41 +33,18 @@
   let suspended = false; // closed only while the media library is open
   let opener = null;
   let state = null;
+  let edited = null; // the state being edited as it was read from the text
   let previewTimer = 0;
   let previewSeq = 0;
   let scheme = "dark";
   const thumbs = {}; // attachment id -> thumbnail url, filled by the media picker
-
-  /* ---------- shortcode text ---------- */
-
-  const defaults = (fields) => Object.fromEntries(Object.entries(fields).map(([n, f]) => [n, f.default]));
-  const attrs = (fields, vals, always = []) => Object.entries(fields).map(([n, f]) => {
-    const v = vals[n] ?? "";
-    const write = always.includes(n) || (FREE.includes(f.type) ? v !== "" : String(v) !== String(f.default));
-    return write ? ` ${n}="${clean(v)}"` : "";
-  }).join("");
-  const tagText = (tag, fields, vals, content, inner, always) => {
-    const open = `[ilu_${tag}${attrs(fields, vals, always)}]`;
-    if (inner) return `${open}\n${inner}\n[/ilu_${tag}]`;
-    return content === false ? open : `${open}${content}[/ilu_${tag}]`;
-  };
-  const code = () => {
-    const e = schema[state.tag];
-    const inner = e.child
-      ? state.items.map((it) => tagText(e.child.tag, e.child.fields, it.values, e.child.content === false ? false : it.content)).join("\n")
-      : "";
-    const content = e.content === false || (e.child && !inner && !state.content) ? false : state.content;
-    // Stories have their own server defaults (9:16, autoplay), so the form's values must be written out.
-    const always = state.tag === "goal" ? ["value", "max"] : state.tag === "slider" && state.values.view === "stories" ? ["ratio", "autoplay"] : [];
-    return tagText(state.tag, e.fields, state.values, content, inner, always);
-  };
 
   /* ---------- preview ---------- */
 
   const refresh = () => {
     if (!state) return;
     previewSeq++;
-    codeBox.value = code();
+    codeBox.value = write(schema, state);
     clearTimeout(previewTimer);
     previewTimer = setTimeout(preview, 300);
   };
@@ -183,7 +159,7 @@
         h("input", { type: "checkbox", id, checked: value === "yes", onchange: (e) => set(e.target.checked ? "yes" : "no") }),
         h("span", { "aria-hidden": "true" }));
     } else if (type === "textarea") {
-      input = h("textarea", { id, rows: 2, oninput: (e) => set(e.target.value) }, value);
+      input = h("textarea", { id, rows: f.rows || 2, class: f.mono ? "ilb-mono" : "", spellcheck: f.mono ? "false" : null, wrap: f.mono ? "off" : null, oninput: (e) => set(e.target.value) }, value);
     } else if (type === "number") {
       input = h("span", { class: "ilb-num" },
         h("input", { type: "number", id, value, min: f.min, max: f.max, step: f.step || 1, oninput: (e) => set(e.target.value) }),
@@ -214,6 +190,11 @@
   const mediaField = (f, value, set, many) => {
     const list = h("ul", { class: "ilb-media" });
     let ids = String(value).split(",").map((s) => s.trim()).filter(Boolean);
+    // A shortcode opened for editing knows only the ids: ask the media library for the pictures.
+    const loadThumbs = () => ids.filter((id) => /^\d+$/.test(id) && !(id in thumbs)).forEach((id) => {
+      thumbs[id] = "";
+      window.wp?.media?.attachment(id).fetch().then((a) => { thumbs[id] = a.sizes?.thumbnail?.url || a.image?.src || a.icon || ""; draw(); }, () => {});
+    });
     const draw = () => {
       list.replaceChildren(...ids.map((id, k) => h("li", {},
         thumbs[id] ? h("img", { src: thumbs[id], alt: "" }) : h("span", { class: "ilb-media__ph" }, `#${id}`),
@@ -241,6 +222,7 @@
       media.open();
     };
     draw();
+    loadThumbs();
     return h("div", { class: "ilb-mediafield" }, list, h("button", { type: "button", class: "ilb-btn ilb-btn--ghost", onclick: pick }, many ? "Выбрать в медиатеке" : "Выбрать картинку"));
   };
 
@@ -278,7 +260,7 @@
     lightbox: ["src", "type title"],
     button: ["url target", "desc", "style size", "wide center", "background color"],
     discuss: ["topic", "style size", "center"],
-    app: ["google_play app_store", "rustore appgallery", "microsoft_store apk",
+    app: ["google_play app_store", "rustore appgallery", "microsoft_store github", "apk",
       "chrome firefox", "edge opera", "file", "name note", "version version_url",
       "filesize bits", "md5", "theme align", "background color"]
   };
@@ -370,19 +352,44 @@
 
   /* ---------- views ---------- */
 
+  // Starred on the «Шорткоды» page (catalog.js), which stores them under the path of admin.php.
+  const favorites = () => {
+    try {
+      const key = "ilus-catalog:" + location.pathname.replace(/[^/]*$/, "admin.php");
+      return JSON.parse(localStorage.getItem(key)).fav.filter((tag) => Object.hasOwn(schema, tag));
+    } catch { return []; }
+  };
+
+  // The last five shortcodes put into a text or copied, newest first.
+  const RECENT = "ilus-recent:" + location.pathname.replace(/[^/]*$/, "");
+  const recent = () => {
+    try {
+      return JSON.parse(localStorage.getItem(RECENT)).filter((tag) => Object.hasOwn(schema, tag)).slice(0, 5);
+    } catch { return []; }
+  };
+  const remember = (tag) => {
+    try {
+      localStorage.setItem(RECENT, JSON.stringify([tag, ...recent().filter((t) => t !== tag)].slice(0, 5)));
+    } catch { /* storage is off: the window works without the list */ }
+  };
+
   const list = () => {
     clearTimeout(previewTimer);
     previewSeq++;
     state = null;
     dlg.classList.remove("is-form");
     insertBtn.closest(".ilb-foot").hidden = true;
+    const tile = (tag, find) => h("button", { type: "button", class: "ilb-tile", "data-find": find.toLowerCase(), onclick: () => form(tag) },
+      dashicon(schema[tag].icon), h("span", {}, schema[tag].title));
+    const section = (label, tiles) => h("section", { class: "ilb-group" }, h("h3", {}, label), h("div", { class: "ilb-tiles" }, tiles));
+    // Recent and favorite tiles carry no search text, so a search shows each match once, in its group.
+    const last = recent().map((tag) => tile(tag, ""));
+    const fav = favorites().map((tag) => tile(tag, ""));
     main.replaceChildren(h("div", { class: "ilb-list" },
-      Object.entries(groups).map(([g, label]) => {
-        const tiles = Object.entries(schema).filter(([, e]) => e.group === g)
-          .map(([tag, e]) => h("button", { type: "button", class: "ilb-tile", "data-find": `${e.title} ${e.desc} ilu_${tag} ${e.child?.tag || ""}`.toLowerCase(), onclick: () => form(tag) },
-            dashicon(e.icon), h("span", {}, e.title)));
-        return h("section", { class: "ilb-group" }, h("h3", {}, label), h("div", { class: "ilb-tiles" }, tiles));
-      }),
+      last.length ? section("Последние", last) : [],
+      fav.length ? section("★ Избранное", fav) : [],
+      Object.entries(groups).map(([g, label]) => section(label, Object.entries(schema).filter(([, e]) => e.group === g)
+        .map(([tag, e]) => tile(tag, `${e.title} ${e.desc} ilu_${tag} ${e.child?.tag || ""}`)))),
       h("p", { class: "ilb-empty", hidden: true }, "Ничего не нашлось.")));
     filter();
   };
@@ -396,22 +403,28 @@
     if (empty) empty.hidden = !!main.querySelector(".ilb-tile:not([hidden])");
   };
 
+  const QUOTE_TAGS = ['p','br','strong','em','u','s','ol','ul','li','a','b','i','strike','div'];
+  // Parsed apart from the page: nothing in a saved quote can run or load here.
+  const parseQuote = (html) => new DOMParser().parseFromString(html, 'text/html').body;
+  const allowedURL = v => /^(?:https?:\/\/|mailto:|tel:|\/|#|\.\.?\/)/i.test(v) && !/\s/.test(v);
+  // Quotes with other tags or attributes are edited as text, so the visual editor cannot drop them.
+  const quoteFits = (html) => Array.from(parseQuote(html).querySelectorAll('*')).every((el) => QUOTE_TAGS.includes(el.localName)
+    && Array.from(el.attributes).every(({ name, value }) => (name === 'href' && el.localName === 'a' ? allowedURL(value)
+      : /^(?:p|div|li|ul|ol)$/.test(el.localName) && (name === 'align' || (name === 'style' && /^\s*text-align:\s*\w+\s*;?\s*$/.test(value))))));
+
   // Visual editor used only by ilu_quote. Keep the saved code portable between editors.
   const quoteEditor = (value, set) => {
     const id = 'ilb-quote-' + (++uid);
     const toolbar = h('div', {class:'ilb-qbar', role:'group', 'aria-label':'Форматирование текста'});
     const editor = h('div', {class:'ilb-qtext', id, contenteditable:'true', role:'textbox',
       'aria-multiline':'true', 'aria-labelledby':id+'-label'});
-    const p = h('p', {}, value);
-    editor.append(p);
     const url = h('input', {type:'text', placeholder:'https://', 'aria-label':'Адрес ссылки'});
     const linkRow = h('div', {class:'ilb-qurl', hidden:true}, url);
     const buttons = new Map();
-    const allowedURL = v => /^(?:https?:\/\/|mailto:|tel:|\/|#|\.\.?\/)/i.test(v) && !/\s/.test(v);
     // Keep only the tags and paragraph alignment the toolbar produces.
-    const serialize = () => {
-      if (!editor.textContent.trim()) return '';
-      const copy = editor.cloneNode(true);
+    const serialize = (source = editor) => {
+      if (!source.textContent.trim()) return '';
+      const copy = source.cloneNode(true);
       const tags = {b:'strong',i:'em',strike:'s',div:'p'};
       Array.from(copy.querySelectorAll('*')).reverse().forEach(node => {
         const tag = tags[node.localName] || node.localName;
@@ -435,6 +448,10 @@
       });
       return copy.innerHTML;
     };
+    // Plain text keeps its paragraphs and line breaks, as WordPress shows them.
+    const blocks = /<(?:p|div|ul|ol)\b/i.test(value) ? value
+      : value.trim().split(/\n\s*\n/).map((t) => '<p>' + t.replace(/(?:<br\s*\/?>)?\n/gi, '<br>') + '</p>').join('');
+    editor.innerHTML = serialize(parseQuote(blocks)) || '<p><br></p>';
     let saved;
     const remember = () => {
       const selection = window.getSelection();
@@ -565,6 +582,7 @@
       items: e.child ? Array.from({ length: e.child.items }, (_,i) => newItem(e,tag === "pricing" && i === 0,i)) : [],
     };
     dlg.classList.add("is-form");
+    const visual = tag === "quote" && quoteFits(state.content);
     insertBtn.closest(".ilb-foot").hidden = false;
     // Same origin, as in WordPress's own post preview: an opaque-origin frame gets no theme styles or fonts in some browsers.
     frame = h("iframe", { class: "ilb-frame", title: "Предпросмотр", sandbox: "allow-scripts allow-same-origin" });
@@ -577,12 +595,12 @@
     }, "Повторить") : null;
     main.replaceChildren(
       h("div", { class: "ilb-form", "data-tag": tag },
-        h("nav", { class: "ilb-crumbs" },
+        edited ? null : h("nav", { class: "ilb-crumbs" },
           h("button", { type: "button", class: "ilb-link", onclick: () => { search.value = ""; list(); } }, "Все шорткоды"),
           h("span", { "aria-hidden": "true" }, " / "), h("strong", {}, e.title)),
-        h("p", { class: "ilb-desc" }, tag === "quote" ? "Выделите текст и выберите форматирование. Enter — новый абзац, Shift + Enter — перенос строки." : e.desc),
-        tag === "quote" ? quoteEditor(state.content, v => { state.content = v; refresh(); }) :
-        e.content === false || e.child ? null : control({ type: "textarea", label: tag === "expand" ? "Продолжение" : "Текст" }, state.content, (v) => { state.content = v; refresh(); }),
+        h("p", { class: "ilb-desc" }, visual ? "Выделите текст и выберите форматирование. Enter — новый абзац, Shift + Enter — перенос строки." : e.desc),
+        visual ? quoteEditor(state.content, v => { state.content = v; refresh(); }) :
+        e.content === false || e.child ? null : control({ type: "textarea", label: tag === "expand" ? "Продолжение" : tag === "code" ? "Код" : "Текст", rows: tag === "code" ? 12 : 2, mono: tag === "code" }, state.content, (v) => { state.content = v; refresh(); }),
         fieldsOf(tag, e.fields, state.values, () => {
           if (replay) replay.disabled = state.values.animation === "none";
           refresh();
@@ -600,12 +618,13 @@
         frame,
         codeBox));
     refresh();
-    main.querySelector(tag === "quote" ? ".ilb-qtext" : ".ilb-form input, .ilb-form textarea, .ilb-form select, .ilb-form button:not(.ilb-link)")?.focus();
+    main.querySelector(visual ? ".ilb-qtext" : ".ilb-form input, .ilb-form textarea, .ilb-form select, .ilb-form button:not(.ilb-link)")?.focus();
   };
 
   /* ---------- window ---------- */
 
   const copy = async (btn) => {
+    remember(state.tag);
     try {
       await navigator.clipboard.writeText(codeBox.value);
     } catch {
@@ -626,9 +645,9 @@
         const shown = [...main.querySelectorAll(".ilb-tile:not([hidden])")];
         if (shown.length === 1) shown[0].click();
       } });
-    insertBtn = h("button", { type: "button", class: "ilb-btn", onclick: () => { const c = codeBox.value; const cb = onInsert; dlg.close(); cb?.(c); } }, "Вставить");
+    insertBtn = h("button", { type: "button", class: "ilb-btn", onclick: () => { const c = codeBox.value; const cb = onInsert; remember(state.tag); dlg.close(); cb?.(c); } }, "Вставить");
     const copyBtn = h("button", { type: "button", class: "ilb-btn ilb-btn--ghost", onclick: (e) => copy(e.currentTarget) }, "Скопировать");
-    const resetBtn = h("button", { type: "button", class: "ilb-btn ilb-btn--ghost", onclick: () => { const t = state.tag; state = null; form(t); } }, "Сбросить");
+    const resetBtn = h("button", { type: "button", class: "ilb-btn ilb-btn--ghost", onclick: () => { const t = state.tag; state = edited && structuredClone(edited); form(t); } }, "Сбросить");
     main = h("div", { class: "ilb-main" });
     dlg = h("dialog", { class: "ilb", "aria-labelledby": "ilb-title" },
       h("header", { class: "ilb-head" },
@@ -649,19 +668,24 @@
     document.body.append(dlg);
   };
 
-  const open = ({ tag = "", onInsert: cb = null } = {}) => {
+  const open = ({ tag = "", edit = null, onInsert: cb = null } = {}) => {
     if (!dlg) build();
     opener = document.activeElement;
     onInsert = cb;
     insertBtn.hidden = !cb;
     search.value = "";
-    state = null;
-    if (tag && schema[tag]) form(tag); else list();
+    edited = edit;
+    state = edit && structuredClone(edit);
+    search.hidden = !!edit;
+    insertBtn.textContent = edit ? "Сохранить" : "Вставить";
+    dlg.querySelector("#ilb-title").textContent = edit ? `Изменить: ${schema[edit.tag].title}` : "Вставить шорткод";
+    const start = edit ? edit.tag : tag;
+    if (start && schema[start]) form(start); else list();
     if (!dlg.open) dlg.showModal();
-    if (!tag) search.focus();
+    if (!start) search.focus();
   };
 
-  window.IlusBuilder = { open };
+  window.IlusBuilder = { open, find: (text) => find(schema, text) };
 
   document.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-ilus-builder], [data-ilus-builder-tag]");

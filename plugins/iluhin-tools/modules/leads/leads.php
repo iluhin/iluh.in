@@ -4,6 +4,8 @@
  * keeps a copy in the private "Заявки" list and sends the request by wp_mail. The theme draws the
  * forms and posts them to admin-ajax.php with action=iluhin_contact.
  *
+ * Version: 1.0
+ *
  * @package   IluhinTools
  * @copyright 2026 Ilya Anisimov. All rights reserved.
  */

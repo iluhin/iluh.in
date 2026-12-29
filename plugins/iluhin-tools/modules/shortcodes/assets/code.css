@@ -1,0 +1,20 @@
+/* The code block is dark in every colour scheme of the site: the highlight colours are made for it. */
+.ilus-code { margin: 1.4em 0; border: 1px solid #2c2c31; border-radius: 14px; overflow: hidden; background: #17171a; color: #e8e6e1; }
+.ilus-code__bar, .ilus-code__files { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 14px; font-size: 13px; }
+.ilus-code__bar { border-bottom: 1px solid #2c2c31; }
+.ilus-code__bar > span { margin-right: auto; color: #a5a29b; font-weight: 600; }
+.ilus-code__files { border-top: 1px solid #2c2c31; }
+.ilus-code__files > span { color: #a5a29b; }
+.ilus-code button { margin: 0; padding: 5px 12px; border: 1px solid #3a3a41; border-radius: 8px; background: transparent; color: #e8e6e1; font-family: inherit; font-size: 13px; font-weight: 600; line-height: 1.4; cursor: pointer; }
+.ilus-code button:hover, .ilus-code button:focus-visible { border-color: var(--ilus-acc, #ffb627); color: var(--ilus-acc, #ffb627); }
+.ilus-code__files button { background: var(--ilus-acc, #ffb627); border-color: transparent; color: #171717; }
+.ilus-code__files button:hover, .ilus-code__files button:focus-visible { color: #171717; filter: brightness(1.08); }
+.ilus-code pre { margin: 0; padding: 14px 16px; max-height: 520px; overflow: auto; border: 0; border-radius: 0; background: none; color: inherit; font-size: 14px; line-height: 1.55; tab-size: 4; white-space: pre; text-align: left; direction: ltr; }
+.ilus-code code { display: block; width: max-content; min-width: 100%; padding: 0; background: none; color: inherit; font: inherit; font-family: ui-monospace, Consolas, "Cascadia Mono", monospace; }
+.ilus-t-com { color: #7f8c7a; font-style: italic; }
+.ilus-t-str { color: #a8d58a; }
+.ilus-t-num { color: #f2a06e; }
+.ilus-t-key { color: #ffc75f; }
+.ilus-t-tag { color: #7cc4ff; }
+.ilus-t-attr { color: #c9a7ff; }
+.ilus-t-var { color: #6fd6c8; }

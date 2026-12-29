@@ -352,8 +352,7 @@
       at = (i + list.length) % list.length;
       const card = list[at], tpl = card.querySelector("template.work__more"), go = card.querySelector("h4 a");
       const img = card.querySelector(".work__open img"), pic = img ? img.cloneNode() : card.querySelector(".work__blank")?.cloneNode(true);
-      if (img) Object.assign(pic, { loading: "eager", alt: "", sizes: "(max-width: 640px) 100vw, 720px" });
-      q(".wdlg__pic").replaceChildren(...(pic ? [pic] : []));
+      if (img) Object.assign(pic, { loading: "eager", alt: "", sizes: "(max-width: 1000px) 100vw, 1000px" });
       q(".wdlg__cat").textContent = card.querySelector(".work__cat")?.textContent || "";
       q(".wdlg__title").textContent = go.textContent;
       const more = tpl.content.cloneNode(true);
@@ -371,6 +370,10 @@
       }
       // photo reports: thumbnails on the picture switch between the shots
       const shots = JSON.parse(tpl.dataset.photos || "[]"), thumbs = q(".wdlg__thumbs");
+      const paint = (big, bg) => q(".wdlg__pic").replaceChildren(...[["wdlg__bg", bg], ["", big]].map(([className, src]) => Object.assign(document.createElement("img"), { className, fetchPriority: "high", alt: "", src })));
+      // the tile's picture is loaded already: blurred, it fills the stage until the original arrives
+      if (shots.length > 1) paint(shots[0][0], img?.currentSrc || shots[0][0]);
+      else q(".wdlg__pic").replaceChildren(...(pic ? [pic] : []));
       thumbs.hidden = shots.length < 2;
       wdlg.classList.toggle("is-photos", shots.length > 1);
       thumbs.replaceChildren(...shots.map(([big, small], n) => {
@@ -380,7 +383,7 @@
         if (!n) b.setAttribute("aria-current", "true");
         b.append(Object.assign(document.createElement("img"), { src: small || big, alt: "", loading: "lazy" }));
         b.addEventListener("click", () => {
-          q(".wdlg__pic").replaceChildren(Object.assign(document.createElement("img"), { src: big, alt: "" }));
+          paint(big, small || big);
           thumbs.querySelectorAll("button").forEach((x) => x.toggleAttribute("aria-current", x === b));
         });
         return b;
@@ -408,7 +411,7 @@
   // The frame is sandboxed: archived pages run their own scripts but cannot navigate this page away.
   document.addEventListener("click", (e) => {
     const go = e.target.closest(".mock-b__live");
-    if (!go || !matchMedia("(min-width: 641px)").matches) return;
+    if (!go || go.hasAttribute("data-arch-open") || !matchMedia("(min-width: 641px)").matches) return;
     e.preventDefault();
     const win = go.closest(".mock-b");
     const frame = Object.assign(document.createElement("iframe"), { className: "mock-b__frame is-loading", src: go.href, title: go.textContent.trim(), referrerPolicy: "no-referrer" });
@@ -419,6 +422,74 @@
     const bar = win.querySelector(".mock-b__bar span");
     if (go.dataset.when) bar.textContent += ` · ${go.dataset.when}`;
   });
+
+  // work page, own archive copy (#archDlg): a full-screen browser over the page. The copy runs in a frame
+  // sandboxed without same-origin, so it cannot touch this page or the site's cookies; a bridge script in
+  // every archived page (ILUHIN TOOLS) reports the open page and takes back, forward and reload.
+  const adlg = $("#archDlg");
+  if (adlg) {
+    const open = modal(adlg);
+    const stage = adlg.querySelector(".abro__stage"), path = adlg.querySelector("[data-path]"), tab = adlg.querySelector('[data-ab="tab"]');
+    const base = new URL(".", new URL(adlg.dataset.src, location.href)).pathname; // the folder of the start page
+    let frame = null, width = 0; // 0: the full width of the window
+    const shown = () => { frame.classList.remove("is-loading"); stage.classList.add("is-on"); };
+    const fit = () => {
+      if (!frame) return;
+      const w = width ? Math.max(width, 320) : stage.clientWidth, k = Math.min(1, stage.clientWidth / w);
+      Object.assign(frame.style, { width: `${w}px`, height: `${stage.clientHeight / k}px`, transform: `scale(${k})` });
+      stage.classList.toggle("is-narrow", w < stage.clientWidth);
+    };
+    const pick = (w) => {
+      width = w;
+      adlg.querySelectorAll("[data-dev]").forEach((b) => b.setAttribute("aria-checked", String(+b.dataset.dev === w)));
+      fit();
+    };
+    const send = (cmd) => frame?.contentWindow?.postMessage({ iluArch: cmd }, "*");
+    addEventListener("message", (e) => {
+      if (!frame || e.source !== frame.contentWindow || e.data?.iluArch !== "nav") return;
+      shown();
+      const p = String(e.data.path || "/");
+      const rel = p.startsWith(base) ? "/" + p.slice(base.length) : p;
+      path.textContent = rel.replace(/(^|\/)index\.html?$/i, "$1") || "/";
+      tab.href = new URL(p, location.href).href;
+    });
+    document.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-arch-open]");
+      if (!b) return;
+      open(b);
+      if (!frame) {
+        frame = Object.assign(document.createElement("iframe"), { className: "abro__frame is-loading", src: adlg.dataset.src, title: adlg.getAttribute("aria-label"), referrerPolicy: "no-referrer" });
+        frame.setAttribute("sandbox", "allow-scripts");
+        frame.addEventListener("load", shown); // pages without the bridge (an old dead counter can hold "load" back, the bridge reports earlier)
+        stage.append(frame);
+        pick(0);
+      }
+      requestAnimationFrame(fit);
+    });
+    adlg.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-ab],[data-dev]");
+      if (!b) return;
+      if (b.hasAttribute("data-dev")) pick(+b.dataset.dev);
+      else if (b.dataset.ab !== "tab") send(b.dataset.ab);
+    });
+    addEventListener("resize", fit);
+  }
+  // the still preview of the copy in the work page window: a 1280 px page scaled to the window
+  $$(".mock-b__screen--peek").forEach((el) => new ResizeObserver(() => el.style.setProperty("--k", el.clientWidth / 1280)).observe(el));
+
+  // "scroll down" hint: after a few idle seconds on the first screen; the first scroll, tap or key hides it for good
+  const shint = $(".shint");
+  if (shint) {
+    const evs = ["scroll", "wheel", "touchstart", "keydown", "pointerdown"];
+    let timer = 0;
+    const done = () => {
+      clearTimeout(timer);
+      shint.classList.remove("is-on");
+      evs.forEach((ev) => removeEventListener(ev, done, true));
+    };
+    evs.forEach((ev) => addEventListener(ev, done, { capture: true, passive: true }));
+    if (!location.hash) timer = setTimeout(() => shint.classList.add("is-on"), 4500);
+  }
 
   // tariff page sliders: a scroll-snap strip with arrows, dots, a caption, thumbnails and an optional autoplay
   $$("[data-slider]").forEach((root) => {
@@ -987,19 +1058,72 @@
   if (!ambient) return;
   const panels = [...document.querySelectorAll('.panel:not(.hero)')];
   let hosts, layers = [], separate;
+  // ?bg=aurora (and ?season=winter) shows an effect without changing the setting: the admin notes link here
+  const ask = new URLSearchParams(location.search);
+  if (/^(season|aurora|drift|breathe|rays|random)$/.test(ask.get('bg') || '')) root.dataset.bg = ask.get('bg');
+  const month = new Date().getMonth();
+  const season = /^(spring|summer|autumn|winter)$/.test(ask.get('season') || '') ? ask.get('season')
+    : ['winter','winter','spring','spring','spring','summer','summer','summer','autumn','autumn','autumn','winter'][month];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   // Precompute wave samples once. The browser scales the small light map.
   const table = new Float32Array(4096);
   for(let i=0;i<4096;i++) table[i]=Math.sin(i*Math.PI/2048);
   const s = x => table[(x*651.89865)&4095];
   const glow = x => 1/(1+x*x);
+  const rnd = new Float32Array(256).map(() => Math.random());
+  const R = n => rnd[n & 255];
+  // one layer of falling flakes: n cells across, fall speed in screens per second, share of filled cells
+  function flakes(x, y, t, n, speed, share, size, seed) {
+    const X = x*1.63*n + .35*s(5*y + .3*t + seed), Y = (y - t*speed)*n;
+    const i = Math.floor(X), j = Math.floor(Y), id = i*31 + j*17 + seed;
+    if (R(id) > share) return 0;
+    const dx = X - i - .2 - .6*R(id + 101), dy = Y - j - .2 - .6*R(id + 53);
+    const d = 1 - (dx*dx + dy*dy)/(size*size);
+    return d > 0 ? d*d : 0;
+  }
+  // one layer of petals: carried by the wind to the right, swaying, and turning (flat, then full face)
+  function petals(x, y, t, n, speed, share, size, seed) {
+    const X = (x*1.63 - t*speed*.7)*n + .6*s(3*y + .5*t + seed), Y = (y - t*speed)*n;
+    const i = Math.floor(X), j = Math.floor(Y), id = i*31 + j*17 + seed;
+    if (R(id) > share) return 0;
+    const turn = .25 + .75*Math.abs(s(.8*t + 20*R(id + 7)));
+    const dx = (X - i - .25 - .5*R(id + 101))*1.5, dy = (Y - j - .25 - .5*R(id + 53))/turn;
+    const d = 1 - (dx*dx + dy*dy)/(size*size);
+    return d > 0 ? d*(.6 + .4*turn) : 0;
+  }
   const fields = {
-    liquid(x,y,t) {
-      // Cross waves and narrow caustics.
-      const a=13*x+3*y+.95*t+1.6*s(8*y-t)+.65*s(16*y+.7*t);
-      const b=12*y-5*x-.74*t+1.2*s(9*x+1.1*t)+.72*s(a);
-      const u=s(a)+.46*s(1.7*b+t), v=s(b)+.48*s(a*1.6-t);
-      return .84*glow(4.4*u)+.73*glow(4*v)+.19*s(a+b)-.32;
+    // spring: blossom petals drift on the wind under a soft low sun in the upper left
+    spring(x,y,t) {
+      const a=x-.12, b=(y-.1)*.62, r=a*a+b*b;
+      return .5*glow(r*6)+petals(x,y,t,5,.05,.4,.26,5)+.75*petals(x,y,t,9,.035,.35,.24,2)+.5*petals(x,y,t,15,.025,.3,.22,9)-.08;
+    },
+    // summer: a hot sun with shimmering rays; now and then a sun spot (a reflection off glass) darts
+    // across the page, and soft cloud shadows pass over
+    summer(x,y,t) {
+      const a=x-.84, b=(y-.16)*.62, r=a*a+b*b;
+      const sun=1.5*glow(r*22)+.65*glow(r*4)+.16*s(30*Math.atan2(b,a)+.6*t)*glow(r*2.5);
+      const cover=Math.max(0,s(.045*t+1.3));
+      const cloud=Math.max(0,(.5+.5*s(2.4*x-.11*t+.7*s(3*y+.05*t)))*(.5+.5*s(4*y+1.2*x+.06*t))-.42)*2.4*cover;
+      const k=Math.floor(t/7), f=t/7-k;
+      let spot=0;
+      if(f<.5) {
+        const env=s(f*4096/651.89865), bx=.15+.7*R(k)+.12*s(2.1*t+k), by=.2+.6*R(k+7)+.1*s(2.9*t+k);
+        const dx=(x-bx)*1.63, dy=y-by, d=dx*dx*(1.3+.3*s(5*t))+dy*dy;
+        spot=env*(2.6*glow(d*900)+.5*glow(d*110));
+      }
+      return Math.min(1,sun)*(1-.6*cloud)+spot-.3*cloud-.06;
+    },
+    // autumn: thin slanted rain falling under an overcast sky (drops on the glass: rainGlass)
+    autumn(x,y,t) {
+      const sky=-.14+.05*s(2*x+.1*t);
+      const u=x*1.63*46+y*9, i=Math.floor(u), r=R(i);
+      if(r>.5) return sky;
+      const q=y*2.4-t*(1.6+.8*r)+r*9, f=q-Math.floor(q), w=1-Math.abs(u-i-.5)*4;
+      return (f>.84&&w>0 ? ((f-.84)/.16)*w*.85 : 0)+sky;
+    },
+    // winter: snow in three depths, near flakes larger and faster
+    winter(x,y,t) {
+      return .95*flakes(x,y,t,6,.09,.55,.2,7)+.7*flakes(x,y,t,11,.06,.5,.18,3)+.45*flakes(x,y,t,19,.035,.45,.16,1)-.08;
     },
     aurora(x,y,t) {
       const u=x+.13*y+.065*s(6*y+t);
@@ -1024,11 +1148,11 @@
       return (.36+bands)*glow(1.7*(u+.36))*(1-.46*y)-.13;
     }
   };
-  const effects = Object.keys(fields);
+  const effects = ['season','aurora','drift','breathe','rays'];
   let picked;
   const percent = Number(root.dataset.bgIntensity ?? 85);
   const intensity = Number.isFinite(percent) ? Math.max(0, Math.min(100, percent)) / 100 : .85;
-  const speeds = { liquid:.73, aurora:.64, drift:.48, breathe:.89, rays:.42 };
+  const speeds = { spring:1, summer:.6, autumn:1, winter:1, aurora:.64, drift:.48, breathe:.89, rays:.42 };
   const style = document.createElement('style');
   style.textContent = `
     html.ilu-motion .ambient, html[data-bg="off"] .ambient { background:none }
@@ -1037,6 +1161,17 @@
     html.ilu-motion[data-eff="h"] .panel:not(.hero) { isolation:isolate }
     .ilu-field { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:-1; border-radius:inherit }
     .ambient > .ilu-field { z-index:0 }
+    .rain-glass { position:fixed; inset:0; z-index:55; pointer-events:none; overflow:hidden }
+    .rain-glass i { position:absolute; border-radius:50% 50% 47% 47% / 54% 54% 46% 46%;
+      background:radial-gradient(circle at 33% 27%, rgba(255,255,255,.85) 0 6%, transparent 16%), radial-gradient(ellipse 60% 35% at 50% 82%, rgba(255,255,255,.3), transparent 70%), rgba(255,255,255,.05);
+      -webkit-backdrop-filter:blur(1.4px) brightness(1.22) saturate(1.3); backdrop-filter:blur(1.4px) brightness(1.22) saturate(1.3);
+      box-shadow:inset 0 2px 4px rgba(0,0,0,.4), inset 0 -1.5px 1.5px rgba(255,255,255,.5), 0 0 0 .5px rgba(255,255,255,.14), 0 2px 3px rgba(0,0,0,.45) }
+    html[data-scheme="light"] .rain-glass i { -webkit-backdrop-filter:blur(1.4px) brightness(.96) contrast(1.2) saturate(1.3); backdrop-filter:blur(1.4px) brightness(.96) contrast(1.2) saturate(1.3);
+      box-shadow:inset 0 2px 4px rgba(40,50,70,.28), inset 0 -2px 2px rgba(255,255,255,.95), 0 0 0 .5px rgba(40,50,70,.18), 0 2px 4px rgba(40,50,70,.22) }
+    html[data-scheme="light"] .rain-glass b { background:linear-gradient(rgba(40,50,70,0), rgba(40,50,70,.07)) }
+    .rain-glass b { position:absolute; border-radius:2px; transform-origin:top;
+      background:linear-gradient(rgba(255,255,255,0), rgba(255,255,255,.16)); -webkit-backdrop-filter:blur(.7px); backdrop-filter:blur(.7px) }
+    @media print { .rain-glass { display:none } }
     @media print { .ilu-field { display:none } }
   `;
   document.head.append(style);
@@ -1055,7 +1190,7 @@
     const light=root.dataset.scheme==='light', grey=root.dataset.scheme==='grey';
     const fn=fields[mode], t=time*speeds[mode]+phase;
     const {width:w,height:h,data}=img;
-    const warm=mode==='rays'||mode==='drift', polar=mode==='aurora';
+    const warm=mode==='rays'||mode==='drift'||mode==='summer', polar=mode==='aurora', bloom=mode==='spring', sunny=mode==='summer';
     const peak=light?69:grey?62:55;
     for(let j=0,k=0;j<h;j++) {
       const y=j/(h-1), fade=separate?Math.min(1,10*y,10*(1-y)):1;
@@ -1066,18 +1201,57 @@
         const alpha=bright?peak:(light?166:144);
         const edge=.72+.28*(2*x-1)**2;
         if(light) {
-          data[k++]=bright?(warm?112:polar?48+53*tint:48):255;
-          data[k++]=bright?(warm?75:polar?132-57*tint:83):255;
-          data[k++]=bright?(warm?30:148):255;
+          // summer on a light page is golden sunlight, not the brown of the other warm effects
+          data[k++]=bright?(sunny?236:warm?112:bloom?158:polar?48+53*tint:48):255;
+          data[k++]=bright?(sunny?160:warm?75:bloom?62:polar?132-57*tint:83):255;
+          data[k++]=bright?(sunny?40:warm?30:bloom?98:148):255;
         } else {
-          data[k++]=bright?(warm?255:polar?115+77*tint:178):5;
-          data[k++]=bright?(warm?223:polar?249-75*tint:220):9;
-          data[k++]=bright?(warm?177:255):17;
+          data[k++]=bright?(warm?255:bloom?255:polar?115+77*tint:178):5;
+          data[k++]=bright?(warm?223:bloom?196:polar?249-75*tint:220):9;
+          data[k++]=bright?(warm?177:bloom?222:255):17;
         }
-        data[k++]=Math.min(1,Math.abs(f)*1.24)*fade*alpha*edge*intensity;
+        data[k++]=Math.min(mode==='summer'?2.6:1,Math.abs(f)*1.24)*fade*alpha*edge*intensity; // the summer sun spot may outshine the rest
       }
     }
     ctx.putImageData(img,0,0);
+  }
+  // autumn: drops land on the screen glass, sit, and some of them run down leaving a wet trail.
+  // Real elements, so each one refracts (blurs and brightens) whatever is under it like a small lens.
+  let glassLayer = null, glassTimer = 0;
+  function rainDrop() {
+    if (document.hidden || glassLayer.childElementCount > 44) return;
+    const size = 7 + Math.random()**1.6 * 20, x = Math.random() * innerWidth, y = Math.random() * innerHeight * .85;
+    const hold = 1500 + Math.random() * 6000, runs = size > 12 && Math.random() < .7;
+    const run = runs ? 60 + Math.random() * 320 : 0, slide = run * 14, total = 350 + hold + slide + 700;
+    const at = (ms) => ms / total, drop = document.createElement('i');
+    drop.style.cssText = `left:${x - size/2}px;top:${y - size/2}px;width:${size}px;height:${size * 1.06}px`;
+    glassLayer.append(drop);
+    drop.animate([
+      { transform:'scale(.2)', opacity:0 },
+      { transform:'scale(1)', opacity:1, offset:at(350) },
+      { transform:'translateY(0) scale(1)', opacity:1, offset:at(350 + hold), easing:'cubic-bezier(.55,0,.85,.6)' },
+      { transform:`translateY(${run}px) scale(.92,1.12)`, opacity:1, offset:at(350 + hold + slide) },
+      { transform:`translateY(${run}px) scale(.6,.7)`, opacity:0 }
+    ], { duration:total, fill:'forwards' }).finished.then(() => drop.remove(), () => drop.remove());
+    if (!runs) return;
+    const trail = document.createElement('b'), w = Math.max(1.5, size * .28);
+    trail.style.cssText = `left:${x - w/2}px;top:${y}px;width:${w}px;height:${run}px`;
+    glassLayer.prepend(trail);
+    trail.animate([
+      { transform:'scaleY(0)', opacity:1 },
+      { transform:'scaleY(0)', opacity:1, offset:at(350 + hold), easing:'cubic-bezier(.55,0,.85,.6)' },
+      { transform:'scaleY(1)', opacity:1, offset:at(350 + hold + slide) },
+      { transform:'scaleY(1)', opacity:0 }
+    ], { duration:total + 2500, fill:'forwards' }).finished.then(() => trail.remove(), () => trail.remove());
+  }
+  function rainGlass(on) {
+    if (!on) { clearInterval(glassTimer); glassTimer = 0; glassLayer?.remove(); glassLayer = null; return; }
+    if (glassLayer) return;
+    glassLayer = document.createElement('div');
+    glassLayer.className = 'rain-glass';
+    glassLayer.setAttribute('aria-hidden', 'true');
+    document.body.append(glassLayer);
+    glassTimer = setInterval(rainDrop, 450);
   }
   let interval = 48;
   function tick(now) {
@@ -1097,6 +1271,7 @@
       if (!picked) picked = effects[Math.floor(Math.random() * effects.length)];
       mode = picked;
     }
+    if (mode === 'season') mode = season;
     const active = Object.prototype.hasOwnProperty.call(fields,mode) && !reduce.matches;
     // Use the effective layout, including the theme's automatic mobile fallback.
     const perPanel = root.dataset.eff === 'h' && panels.length > 0;
@@ -1112,6 +1287,7 @@
       if(!separate && layers.length) visible.add(layers[0]);
     }
     root.classList.toggle('ilu-motion',active && layers.length > 0);
+    rainGlass(active && mode === 'autumn');
     for(const l of layers) {
       if(!active) l.c.remove();
       else if(!l.c.parentNode) l.host.append(l.c);

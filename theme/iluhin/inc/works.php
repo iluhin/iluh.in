@@ -26,6 +26,30 @@ if ( ! function_exists( 'iluhin_work_meta' ) ) {
 }
 
 /**
+ * A work's date typed as 12.05.2026, 12/05/26, 12-5-2026 or 2026-05-12, shown as "12 мая 2026 г.";
+ * anything else ("март 2016") stays as typed.
+ */
+function iluhin_work_date( $value ) {
+	$value = trim( (string) $value );
+	if ( preg_match( '~^(\d{4})-(\d{1,2})-(\d{1,2})$~', $value, $m ) ) {
+		list( , $y, $mo, $d ) = $m;
+	} elseif ( preg_match( '~^(\d{1,2})[./-](\d{1,2})[./-](\d{2}|\d{4})$~', $value, $m ) ) {
+		list( , $d, $mo, $y ) = $m;
+		if ( 2 === strlen( $y ) ) {
+			$y = ( (int) $y > (int) gmdate( 'y' ) ? '19' : '20' ) . $y; // "98" is 1998, "24" is 2024
+		}
+	} else {
+		return $value;
+	}
+	if ( ! checkdate( (int) $mo, (int) $d, (int) $y ) ) {
+		return $value;
+	}
+	// the usual short month names (May, June, July stay whole); no-break spaces keep the date on one line
+	$months = array( 'янв.', 'февр.', 'марта', 'апр.', 'мая', 'июня', 'июля', 'авг.', 'сент.', 'окт.', 'нояб.', 'дек.' );
+	return (int) $d . "\u{00A0}" . $months[ (int) $mo - 1 ] . "\u{00A0}" . (int) $y . "\u{00A0}г.";
+}
+
+/**
  * The filled details of the work's categories as a definition list, or an empty string. Links are buttons
  * and technologies chips, so neither is a row; a value left from another category is not shown.
  */
@@ -35,27 +59,36 @@ function iluhin_work_info_html( $post_id ) {
 	$rows   = '';
 	foreach ( iluhin_work_fields() as $key => $field ) {
 		if ( 'text' === $field['type'] && 'stack' !== $key && '' !== $meta[ $key ] && iluhin_field_in( $field, $groups ) ) {
-			$rows .= '<div><dt>' . esc_html( iluhin_field_label( $field, $groups ) ) . '</dt><dd>' . esc_html( $meta[ $key ] ) . '</dd></div>';
+			$value = in_array( $key, array( 'release', 'updated' ), true ) ? iluhin_work_date( $meta[ $key ] ) : $meta[ $key ];
+			$label = 'hash' === $key ? iluhin_work_hash_name( $value ) : iluhin_field_label( $field, $groups );
+			$rows .= '<div><dt>' . esc_html( $label ) . '</dt><dd' . ( 'hash' === $key ? ' class="whash"' : '' ) . '>' . esc_html( $value ) . '</dd></div>';
 		}
 	}
 	return $rows ? '<dl class="winfo">' . $rows . '</dl>' : '';
 }
 
+/** Row title of a file's checksum: the algorithm by its length, or a common name. */
+function iluhin_work_hash_name( $hash ) {
+	$by = array( 32 => 'MD5', 40 => 'SHA-1', 64 => 'SHA-256', 128 => 'SHA-512' );
+	return ctype_xdigit( $hash ) && isset( $by[ strlen( $hash ) ] ) ? $by[ strlen( $hash ) ] : 'Хэш файла';
+}
+
 /**
  * Filled links of the work's categories (site, stores, album…), without the archive copy. One per site:
- * an old work may have its store page both in "Ссылка" and in the store's own field.
+ * an old work may have its store page both in "Ссылка" and in the store's own field. The file to download
+ * stays next to its site's page (a GitHub release and the repository).
  */
 function iluhin_work_links( $post_id ) {
 	$meta   = iluhin_work_meta( $post_id );
 	$groups = iluhin_work_groups( $post_id );
 	$out    = array();
 	foreach ( iluhin_work_fields() as $key => $field ) {
-		$host = (string) wp_parse_url( $meta[ $key ], PHP_URL_HOST );
+		$host = 'download' === $key ? $key : (string) wp_parse_url( $meta[ $key ], PHP_URL_HOST );
 		if ( 'url' === $field['type'] && '' !== $meta[ $key ] && iluhin_field_in( $field, $groups ) && ! isset( $out[ $host ] ) ) {
 			$out[ $host ] = $meta[ $key ];
 		}
 	}
-	return array_values( $out );
+	return array_values( array_unique( $out ) );
 }
 
 /** Address of a site to show: its host without www; old copies on drv.tw keep the real one in /sites/<host>. */
@@ -117,7 +150,7 @@ function iluhin_work_kind( $post_id ) {
 	$by = array(
 		'photo' => '/photo|foto|фото/u',
 		'site'  => '/web|site|sajt|сайт|лендинг/u',
-		'app'   => '/app|mobile|prilozh|приложен/u',
+		'app'   => '/app|mobile|prilozh|приложен|soft|софт|програм|program|game|игр/u',
 	);
 	foreach ( $by as $name => $re ) {
 		if ( preg_grep( $re, $words ) ) {
@@ -135,6 +168,10 @@ function iluhin_work_link_label( $url, $kind ) {
 		'play.google.com' => 'Google Play',
 		'rustore.ru'      => 'RuStore',
 		'appgallery'      => 'AppGallery',
+		'microsoft.com'   => 'Microsoft Store',
+		'steampowered.com' => 'Steam',
+		'itch.io'         => 'itch.io',
+		'github.com'      => 'GitHub',
 		'web.archive.org' => 'Архивная копия',
 	);
 	foreach ( $known as $part => $label ) {

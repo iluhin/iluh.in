@@ -120,22 +120,14 @@ function iluhin_admin_page() {
 									</label>
 								<?php endif; ?>
 							</div>
+							<div class="ilu-cards">
 							<?php foreach ( iluhin_admin_blocks( $sec, $def['fields'] ) as $title => $keys ) : ?>
 								<details class="ilu-block" open>
 									<summary><span><?php echo esc_html( $title ); ?></span><span class="dashicons dashicons-arrow-down-alt2" aria-hidden="true"></span></summary>
-									<div class="ilu-grid">
-										<?php
-										foreach ( $keys as $key ) {
-											$field = $def['fields'][ $key ];
-											if ( 'repeater' === $field['type'] ) {
-												$field['label'] = ''; // the card title already names the list
-											}
-											iluhin_admin_field( ILUHIN_OPTION . "[$sec][$key]", $field, $values[ $sec ][ $key ], "$sec-$key" );
-										}
-										?>
-									</div>
+									<?php iluhin_admin_block_fields( $sec, $def['fields'], $keys, $values ); ?>
 								</details>
 							<?php endforeach; ?>
+							</div>
 						</section>
 					<?php endforeach; ?>
 				</div>
@@ -156,7 +148,7 @@ function iluhin_admin_page() {
 function iluhin_admin_groups( $schema ) {
 	$groups = array(
 		'Главная страница' => array( 'hero', 'about', 'services', 'path', 'cases', 'prices', 'reviews', 'blog', 'contact' ),
-		'Страницы'         => array( 'resume' ),
+		'Страницы'         => array( 'resume', 'notfound' ),
 		'Оформление'       => array( 'look' ),
 		'Ссылки и поиск'   => array( 'seo' ),
 	);
@@ -183,6 +175,9 @@ function iluhin_admin_view_url( $sec ) {
 	if ( 'resume' === $sec ) {
 		return home_url( '/resume/' );
 	}
+	if ( 'notfound' === $sec ) {
+		return iluhin_notfound_url();
+	}
 	return in_array( $sec, array( 'hero', 'look', 'seo' ), true ) ? home_url( '/' ) : '';
 }
 
@@ -197,22 +192,40 @@ function iluhin_admin_blocks( $sec, $fields ) {
 	$cards = array();
 	if ( 'look' === $sec ) {
 		$cards = array(
-			'Цвет и тема'           => array( 'scheme', 'accent', 'accent_custom', 'bg', 'bg_intensity', 'refract' ),
-			'Меню и навигация'      => array( 'layout', 'menu', 'mmenu', 'dock', 'drag' ),
-			'Редактор'              => array( 'editor_style' ),
-			'Анимация'              => array( 'preloader' ),
-			'Уведомление о работах' => array( 'wip', 'wip_text' ),
+			'Цвет и фон'             => array( 'scheme', 'accent', 'accent_custom', 'bg', 'bg_intensity', 'refract' ),
+			'Меню и навигация'       => array( 'layout', 'menu', 'mmenu', 'dock', 'drag' ),
+			'Загрузка и редактор'    => array( 'preloader', 'fresh', 'editor_style' ),
+			'Уведомление о работах'  => array( 'wip', 'wip_text' ),
+			'Замок закрытых записей' => array( 'lock', 'lock_mode' ),
+		);
+	} elseif ( 'notfound' === $sec ) {
+		$cards = array(
+			'Вид'             => array( 'style', 'letter', 'search' ),
+			'Тексты и кнопки' => array( 'kicker', 'heading', 'lead', 'cta', 'cta_url', 'cta2', 'cta2_url' ),
+		);
+	} elseif ( 'contact' === $sec ) {
+		// by what the visitor sees, top to bottom: the card, ways to reach, networks, the form, the footer
+		$cards = array(
+			'Карточка на главной'  => array( 'nav', 'heading', 'card_title', 'card_image', 'card_video' ),
+			'Плитки для связи'     => array(
+				'lead',
+				array(
+					'Контакты' => array( 'ways_order' ),
+					'Соцсети'  => array( 'social_title', 'social_order' ),
+				),
+			),
+			'Ещё контакты'         => array( 'more' ),
+			'Форма заявки'         => array( 'form_to', 'ask_title', 'ask_text', 'topics' ),
+			'Подвал'               => array( 'copyright', 'chip', 'privacy_url' ),
+			'Плашка про cookie'    => array( 'cookie_on', 'cookie_text', 'cookie_link', 'cookie_btn' ),
 		);
 	} else {
-		$kind = array(
-			'image'    => 'Фото',
-			'select'   => 'Вид',
-			'checkbox' => 'Вид',
-			'icon'     => 'Вид',
+		// texts on one card, photos and look switches on another; a section this small gets one card
+		$kind = array_fill_keys( array( 'image', 'select', 'checkbox', 'icon' ), 'Фото и вид' );
+		$cards = array(
+			'Тексты'     => array(),
+			'Фото и вид' => array(),
 		);
-		foreach ( array( 'Тексты', 'Фото', 'Вид' ) as $t ) {
-			$cards[ $t ] = array();
-		}
 		foreach ( $fields as $key => $f ) {
 			if ( 'repeater' === $f['type'] ) {
 				$cards[ $f['label'] ] = array( $key );
@@ -220,11 +233,28 @@ function iluhin_admin_blocks( $sec, $fields ) {
 				$cards[ isset( $kind[ $f['type'] ] ) ? $kind[ $f['type'] ] : 'Тексты' ][] = $key;
 			}
 		}
+		if ( count( $cards['Тексты'] ) + count( $cards['Фото и вид'] ) <= 3 ) {
+			$cards = array( 'Настройки' => array_merge( $cards['Тексты'], $cards['Фото и вид'] ) ) + array_slice( $cards, 2, null, true );
+		}
 	}
 	$placed = array();
 	foreach ( $cards as $t => $keys ) {
-		$cards[ $t ] = array_values( array_filter( $keys, fn( $k ) => isset( $fields[ $k ] ) ) );
-		$placed      = array_merge( $placed, $cards[ $t ] );
+		$cards[ $t ] = array();
+		foreach ( $keys as $k ) {
+			if ( is_array( $k ) ) {
+				// side-by-side columns: column title => field keys
+				$cols = array_filter( array_map( fn( $c ) => array_values( array_filter( $c, fn( $ck ) => isset( $fields[ $ck ] ) ) ), $k ) );
+				$cards[ $t ][] = $cols;
+				foreach ( $cols as $col ) {
+					foreach ( $col as $ck ) {
+						$placed = array_merge( $placed, array( $ck ), iluhin_admin_order_fields( $fields[ $ck ] ) );
+					}
+				}
+			} elseif ( isset( $fields[ $k ] ) ) {
+				$cards[ $t ][] = $k;
+				$placed[]      = $k;
+			}
+		}
 	}
 	$rest = array_diff( array_keys( $fields ), $placed );
 	if ( $rest ) {
@@ -233,9 +263,73 @@ function iluhin_admin_blocks( $sec, $fields ) {
 	return array_filter( $cards );
 }
 
+/**
+ * The fields of one card: keys render in the two-column grid, a nested array renders as titled columns.
+ *
+ * @param string $sec    Section key.
+ * @param array  $fields Section fields.
+ * @param array  $keys   Field keys or column arrays from iluhin_admin_blocks().
+ * @param array  $values Saved settings.
+ */
+function iluhin_admin_block_fields( $sec, $fields, $keys, $values ) {
+	echo '<div class="ilu-grid">';
+	foreach ( $keys as $key ) {
+		if ( is_array( $key ) ) {
+			echo '<div class="ilu-cols is-wide">';
+			foreach ( $key as $title => $col ) {
+				echo '<div class="ilu-col"><h4 class="ilu-col__title">' . esc_html( $title ) . '</h4><div class="ilu-grid ilu-grid--one">';
+				foreach ( $col as $ck ) {
+					if ( 'order' === $fields[ $ck ]['type'] ) {
+						iluhin_admin_order( $sec, $ck, $fields, $values );
+					} else {
+						iluhin_admin_field( ILUHIN_OPTION . "[$sec][$ck]", $fields[ $ck ], $values[ $sec ][ $ck ], "$sec-$ck" );
+					}
+				}
+				echo '</div></div>';
+			}
+			echo '</div>';
+			continue;
+		}
+		$field = $fields[ $key ];
+		if ( 'repeater' === $field['type'] ) {
+			$field['label'] = ''; // the card title already names the list
+		}
+		iluhin_admin_field( ILUHIN_OPTION . "[$sec][$key]", $field, $values[ $sec ][ $key ], "$sec-$key" );
+	}
+	echo '</div>';
+}
+
+/** Field keys an "order" field moves around; none for other fields. */
+function iluhin_admin_order_fields( $field ) {
+	return 'order' === $field['type'] ? array_merge( ...array_values( $field['items'] ) ) : array();
+}
+
+/**
+ * An "order" field: its items' fields in the saved order, each with up/down buttons; the order
+ * itself travels in a hidden input that admin.js rewrites on every move.
+ */
+function iluhin_admin_order( $sec, $key, $fields, $values ) {
+	$field = $fields[ $key ];
+	$keys  = iluhin_order_keys( $field, $values[ $sec ][ $key ] );
+	printf( '<div class="ilu-order" data-order><input type="hidden" name="%s" value="%s">', esc_attr( ILUHIN_OPTION . "[$sec][$key]" ), esc_attr( implode( ',', $keys ) ) );
+	foreach ( $keys as $item ) {
+		printf( '<div class="ilu-order__item" data-key="%s"><div class="ilu-order__btns">', esc_attr( $item ) );
+		echo '<button type="button" class="ilu-ico" data-oup title="Выше" aria-label="Поднять выше"><span class="dashicons dashicons-arrow-up-alt2"></span></button>';
+		echo '<button type="button" class="ilu-ico" data-odown title="Ниже" aria-label="Опустить ниже"><span class="dashicons dashicons-arrow-down-alt2"></span></button>';
+		echo '</div><div class="ilu-order__fields">';
+		foreach ( $field['items'][ $item ] as $fk ) {
+			if ( isset( $fields[ $fk ] ) ) {
+				iluhin_admin_field( ILUHIN_OPTION . "[$sec][$fk]", $fields[ $fk ], $values[ $sec ][ $fk ], "$sec-$fk" );
+			}
+		}
+		echo '</div></div>';
+	}
+	echo '</div>';
+}
+
 /** Wide fields take the full row of the two-column grid. */
 function iluhin_admin_is_wide( $field ) {
-	return in_array( $field['type'], array( 'textarea', 'repeater', 'image', 'icon' ), true ) || ( 'select' === $field['type'] );
+	return in_array( $field['type'], array( 'textarea', 'repeater', 'image', 'icon', 'select' ), true ) || ! empty( $field['wide'] );
 }
 
 /**
@@ -306,7 +400,11 @@ function iluhin_admin_field( $name, $field, $value, $id ) {
 					empty( $field['swatch'] ) ? '' : ' style="--sw:' . esc_attr( 'custom' === $opt ? 'conic-gradient(#f43f5e, #f59e0b, #a3e635, #22b8cf, #6366f1, #ec4899, #f43f5e)' : $opt ) . '"'
 				);
 			}
-			echo '</div>' . $help; // phpcs:ignore
+			echo '</div>';
+			foreach ( isset( $field['notes'] ) ? $field['notes'] : array() as $opt => $note ) {
+				printf( '<p class="ilu-note" data-note="%s"%s>%s</p>', esc_attr( $opt ), (string) $value === (string) $opt ? '' : ' hidden', wp_kses( $note, array( 'a' => array( 'href' => true, 'target' => true ) ) ) );
+			}
+			echo $help; // phpcs:ignore
 			break;
 
 		case 'icon':
@@ -361,14 +459,22 @@ function iluhin_admin_field( $name, $field, $value, $id ) {
 			break;
 
 		case 'color':
+			$past = '';
+			if ( ! empty( $field['history'] ) ) {
+				foreach ( array_pad( iluhin_accent_history(), 5, '' ) as $c ) {
+					$past .= $c ? sprintf( '<button type="button" class="ilu-past" data-color-set="%1$s" style="--sw:%1$s">%1$s</button>', esc_attr( $c ) ) : '<span class="ilu-past" aria-hidden="true"></span>';
+				}
+				$past = '<div class="ilu-pasts" role="group" aria-label="Прошлые цвета">' . $past . '</div>';
+			}
 			// the text box holds the value; the palette only fills it
 			printf(
-				'<label for="%1$s">%2$s</label><div class="ilu-color"><input type="color" value="%3$s" aria-label="Палитра" data-color-for="%1$s"><input id="%1$s" type="text" name="%4$s" value="%3$s" maxlength="7" pattern="#[0-9a-fA-F]{6}" spellcheck="false"></div>%5$s',
+				'<label for="%1$s">%2$s</label><div class="ilu-color"><input type="color" value="%3$s" aria-label="Палитра" data-color-for="%1$s"><input id="%1$s" type="text" name="%4$s" value="%3$s" maxlength="7" pattern="#[0-9a-fA-F]{6}" spellcheck="false">%6$s</div>%5$s',
 				esc_attr( $id ),
 				esc_html( $label ),
 				esc_attr( $value ),
 				esc_attr( $name ),
-				$help // phpcs:ignore
+				$help, // phpcs:ignore
+				$past // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above
 			);
 			break;
 

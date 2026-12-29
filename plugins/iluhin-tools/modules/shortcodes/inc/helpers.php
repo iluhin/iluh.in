@@ -54,10 +54,41 @@ function ilus_register_all() {
 	foreach ( ilus_extra_tags() as $name ) {
 		add_shortcode( 'ilu_' . $name, 'ilus_' . $name );
 	}
+	// Before the core handler (10), which only knows /embed/ addresses.
+	wp_embed_register_handler( 'ilus_youtube', '#^https?://(?:(?:www|m|music)\.)?(?:youtu\.be|youtube(?:-nocookie)?\.com)/#i', 'ilus_youtube_embed', 5 );
 	wp_register_style( 'iluhin-shortcodes', ILUS_URI . '/assets/shortcodes.css', array(), ilus_ver( 'assets/shortcodes.css' ) );
 	wp_register_script( 'iluhin-shortcodes', ILUS_URI . '/assets/shortcodes.js', array(), ilus_ver( 'assets/shortcodes.js' ), true );
 	wp_register_style( 'iluhin-slider', ILUS_URI . '/assets/slider.css', array( 'iluhin-shortcodes' ), ilus_ver( 'assets/slider.css' ) );
 	wp_register_script( 'iluhin-slider', ILUS_URI . '/assets/slider.js', array(), ilus_ver( 'assets/slider.js' ), true );
+}
+
+/** Words the scripts put on the page: script handle => words. */
+function ilus_script_labels() {
+	return array(
+		'ilus-clock'        => array( 'дн.', 'ч.', 'мин.', 'сек.' ),
+		'ilus-code'         => array( 'Скопировано', 'Нажмите Ctrl+C' ),
+		'iluhin-shortcodes' => array( 'Просмотр', 'Закрыть', 'Предыдущая', 'Следующая', 'Видео' ),
+		'iluhin-slider'     => array( 'Видео YouTube', 'Запустить', 'Пауза' ),
+	);
+}
+
+/** Passes translated words to the scripts of this page; iluhin_text is answered by the translate module. */
+function ilus_print_script_labels() {
+	foreach ( ilus_script_labels() as $handle => $labels ) {
+		if ( ! wp_script_is( $handle, 'enqueued' ) ) {
+			continue;
+		}
+		$words = array();
+		foreach ( $labels as $label ) {
+			$text = apply_filters( 'iluhin_text', $label );
+			if ( $text !== $label ) {
+				$words[ $label ] = $text;
+			}
+		}
+		if ( $words ) {
+			wp_add_inline_script( $handle, 'window.ilusText=Object.assign(window.ilusText||{},' . wp_json_encode( $words, JSON_HEX_TAG | JSON_HEX_AMP ) . ');', 'before' );
+		}
+	}
 }
 
 function ilus_ver( $file ) {
@@ -126,5 +157,5 @@ function ilus_content( $content ) {
 	$content = do_shortcode( shortcode_unautop( trim( (string) $content ) ) );
 	$content = preg_replace( '#^\s*(</p>|<br\s*/?>)\s*#i', '', $content );
 	$content = preg_replace( '#\s*(<p>|<br\s*/?>)\s*$#i', '', $content );
-	return $content;
+	return apply_filters( 'ilus_content', $content );
 }

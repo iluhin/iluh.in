@@ -29,22 +29,11 @@ $facts  = array_values(
 	)
 );
 $skills = array_values( array_filter( array_map( 'trim', preg_split( '/\R/u', (string) $path['skills'] ) ) ) );
-$phone  = preg_replace( '/\D+/', '', (string) $c['phone'] );
 
-// tiles set by hand in "Страница «Резюме»"; none: mail, phone and Telegram from Contacts plus the site
-$ways = array_values( array_filter( array_map( 'iluhin_resume_way', (array) iluhin_get( 'resume', 'ways' ) ) ) );
-if ( ! $ways ) {
-	if ( $c['email'] ) {
-		$ways[] = array( 'envelope', 'Почта', $c['email'], 'mailto:' . $c['email'] );
-	}
-	if ( $phone ) {
-		$ways[] = array( 'phone', 'Телефон', $c['phone'], 'tel:+' . $phone );
-	}
-	if ( $c['telegram'] ) {
-		$ways[] = array( 'telegram', 'Telegram', preg_match( '~t(?:elegram)?\.me/([A-Za-z0-9_]{3,})~', $c['telegram'], $m ) ? '@' . $m[1] : 'Написать', $c['telegram'] );
-	}
-	$ways[] = array( 'globe', 'Сайт', wp_parse_url( home_url(), PHP_URL_HOST ), home_url( '/' ) );
-}
+// tiles set in the page's "Контакты" box; none: phone, mail and Telegram from Contacts
+$rows = (array) iluhin_get( 'resume', 'ways' );
+$ways = array_values( array_filter( array_map( 'iluhin_resume_way', $rows ? $rows : iluhin_resume_default_ways() ) ) );
+$meta = array_unique( array_intersect( wp_list_pluck( $ways, 0 ), array( 'instagram', 'facebook' ) ) );
 
 // Numbered blocks, only those with something to show.
 $blocks = array_filter(
@@ -168,6 +157,9 @@ $head = static function ( $key, $title ) use ( $num ) {
 					</li>
 				<?php endforeach; ?>
 			</ul>
+			<?php if ( $meta ) : ?>
+				<p class="socials__note"><?php echo esc_html( implode( ' и ', array_map( 'ucfirst', $meta ) ) ); ?> принадлежат компании Meta, признанной экстремистской организацией и запрещённой в России.</p>
+			<?php endif; ?>
 		</div>
 	</section>
 

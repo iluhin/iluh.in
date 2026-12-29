@@ -70,6 +70,21 @@ $check( 'video uses nocookie domain', false !== strpos( do_shortcode( '[ilu_yout
 $lb = do_shortcode( '[su_lightbox src="https://example.com/a.jpg" type="image" mobile="yes"]<img src="https://example.com/a.jpg">[/su_lightbox]' );
 $check( 'lightbox wraps content in a link to the image', false !== strpos( $lb, 'href="https://example.com/a.jpg"' ) && false !== strpos( $lb, 'data-ilus-lightbox="image"' ) && false !== strpos( $lb, '<img' ) );
 $check( 'lightbox drops javascript src', false === strpos( do_shortcode( '[ilu_lightbox src="javascript:alert(1)"]x[/ilu_lightbox]' ), 'javascript' ) );
+// A YouTube address on its own line gets the player without asking YouTube, even after a failed request was stored.
+$embed_id = wp_insert_post( array( 'post_title' => 'embed', 'post_status' => 'publish', 'post_content' => 'x' ) );
+$embed    = function ( $url ) use ( $embed_id ) {
+	$GLOBALS['post'] = get_post( $embed_id );
+	update_post_meta( $embed_id, '_oembed_' . md5( $url . serialize( wp_embed_defaults( $url ) ) ), '{{unknown}}' );
+	return $GLOBALS['wp_embed']->autoembed( "<div class=\"wp-block-embed__wrapper\">\n$url\n</div>" );
+};
+foreach ( array( 'https://youtu.be/dQw4w9WgXcQ', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=10', 'https://m.youtube.com/shorts/dQw4w9WgXcQ' ) as $url ) {
+	$check( 'embed: player for ' . $url, false !== strpos( $embed( $url ), 'youtube-nocookie.com/embed/dQw4w9WgXcQ' ) );
+}
+$check( 'embed: other sites are left to WordPress', false === strpos( $embed( 'https://vimeo.com/123' ), 'ilus-video' ) );
+$check( 'embed: a playlist is left to WordPress', false === strpos( $embed( 'https://www.youtube.com/playlist?list=PL123' ), 'ilus-' ) );
+wp_delete_post( $embed_id, true );
+unset( $GLOBALS['post'] );
+
 $check( 'lightbox iframe turns youtube into embed', false !== strpos( do_shortcode( '[ilu_lightbox type="iframe" src="https://youtu.be/dQw4w9WgXcQ"]v[/ilu_lightbox]' ), 'youtube-nocookie.com/embed/dQw4w9WgXcQ' ) );
 $check( 'lightbox inline type shows content only', 'x' === do_shortcode( '[ilu_lightbox type="inline" src="#a"]x[/ilu_lightbox]' ) );
 
@@ -140,7 +155,7 @@ if ( ! function_exists( 'ilus_schema' ) && file_exists( ILUS_DIR . '/inc/schema.
 	require_once ILUS_DIR . '/inc/schema.php';
 }
 $schema = function_exists( 'ilus_schema' ) ? ilus_schema() : array();
-$check( 'schema has 31 entries (23 old, 8 new in 1.2.0)', 31 === count( $schema ) );
+$check( 'schema has 32 entries', 32 === count( $schema ) );
 $check( 'text callout offers four types and sixteen animations plus no motion', 4 === count( $schema['text_callout']['fields']['type']['options'] ) && 17 === count( $schema['text_callout']['fields']['animation']['options'] ) );
 $check( 'app is in the actions group', isset( $schema['app'] ) && 'actions' === $schema['app']['group'] );
 $bad = array();
@@ -206,5 +221,57 @@ delete_post_meta( $fid2, '_ilus_md5' );
 $front = do_shortcode( "[ilu_app file=\"$fid2\"]" );
 $check( 'public page never hashes a file itself', false === strpos( $front, md5( 'world' ) ) && '' === get_post_meta( $fid2, '_ilus_md5', true ) );
 wp_delete_attachment( $fid2, true );
+
+// Official stores accept an app ID in place of the full link.
+$ids = do_shortcode( '[ilu_app google_play="ru.iluhin.app" app_store="1234567890" appgallery="C101234567"]' );
+$check( 'Google Play package name becomes a store link', false !== strpos( $ids, 'href="https://play.google.com/store/apps/details?id=ru.iluhin.app"' ) );
+$check( 'App Store number becomes a store link', false !== strpos( $ids, 'href="https://apps.apple.com/app/id1234567890"' ) );
+$check( 'AppGallery ID becomes a store link', false !== strpos( $ids, 'href="https://appgallery.huawei.com/app/C101234567"' ) );
+$ids = do_shortcode( '[ilu_app app_store=" id1234567890 " appgallery="101234567"]' );
+$check( 'App Store id prefix and AppGallery digits alone work too', false !== strpos( $ids, 'apps.apple.com/app/id1234567890"' ) && false !== strpos( $ids, 'huawei.com/app/C101234567"' ) );
+$ids = do_shortcode( '[ilu_app google_play="https://play.google.com/store/apps/details?id=ru.iluhin.app&hl=ru" app_store="https://apps.apple.com/ru/app/name/id1234567890"]' );
+$check( 'full store links stay as they are', false !== strpos( $ids, 'id=ru.iluhin.app&#038;hl=ru"' ) && false !== strpos( $ids, 'href="https://apps.apple.com/ru/app/name/id1234567890"' ) );
+$check( 'junk in a store field gives no button', false === strpos( do_shortcode( '[ilu_app google_play="my app" app_store="abc" appgallery="x y" chrome="https://chromewebstore.google.com/detail/x"]' ), 'ilus-store--google_play' ) && false === strpos( do_shortcode( '[ilu_app app_store="abc" chrome="https://chromewebstore.google.com/detail/x"]' ), 'ilus-store--app_store' ) );
+
+// Code block: what was typed reaches the reader character for character.
+$src  = "<div class=\"a\">\n\n  Tom &amp; 'Jerry' -- 1x2 :) wordpress [b]\n</div>\n\nhttps://youtu.be/dQw4w9WgXcQ\n<script>alert(\"x\")</script>";
+$page = apply_filters( 'the_content', "Before\n\n[ilu_code lang=\"html\"]\n" . $src . "\n[/ilu_code]\n\nAfter" );
+$got  = preg_match( '#<pre><code>(.*?)</code></pre>#s', $page, $m ) ? html_entity_decode( $m[1], ENT_QUOTES | ENT_HTML5, 'UTF-8' ) : '';
+$check( 'code: survives the content filters unchanged', $src === $got );
+$check( 'code: nothing inside becomes markup', 1 === substr_count( $page, '<pre>' ) && false === strpos( $page, '<script>alert' ) && false === strpos( $page, '<iframe' ) );
+$check( 'code: text around it is still formatted', false !== strpos( $page, '<p>Before</p>' ) && false !== strpos( $page, '<p>After</p>' ) );
+$check( 'code: translation leaves the code alone', false !== strpos( $page, '<!--ilt:skip--><pre>' ) );
+$check( 'code: select and copy buttons', false !== strpos( $page, 'data-act="select"' ) && false !== strpos( $page, 'data-act="copy"' ) );
+$check( 'code: download button named by extension', false !== strpos( $page, 'data-ext="html">html</button>' ) );
+$bat = do_shortcode( '[ilu_code lang="bat" name="../my tool"]@echo off[/ilu_code]' );
+$check( 'code: bat offers bat and cmd, with a safe file name', false !== strpos( $bat, 'data-ext="bat"' ) && false !== strpos( $bat, 'data-ext="cmd"' ) && false !== strpos( $bat, 'data-name="my-tool"' ) );
+$check( 'code: indentation of the first line stays', false !== strpos( do_shortcode( "[ilu_code]\n\n    x = 1\n[/ilu_code]" ), '<code>    x = 1</code>' ) );
+$samples = array(
+	'reg'  => "Windows Registry Editor Version 5.00\n\n[HKEY_CURRENT_USER\\Software\\X]",
+	'php'  => "<?php\necho 1;",
+	'html' => "<!DOCTYPE html>\n<html></html>",
+	'json' => '{"a": [1, 2]}',
+	'bat'  => "@echo off\nset X=1",
+	'vbs'  => "Dim s\nSet s = CreateObject(\"WScript.Shell\")",
+	'sh'   => "#!/bin/bash\necho hi",
+	'ps1'  => "Get-ChildItem | Write-Host",
+	'py'   => "import os\ndef main():\n    print(os.name)",
+	'sql'  => "SELECT id FROM wp_posts;",
+	'css'  => ".a:hover { color: red; }",
+	'ini'  => "[main]\nkey=value",
+	'js'   => "const a = () => 1;",
+	'txt'  => "Просто текст",
+);
+foreach ( $samples as $lang => $text ) {
+	$check( 'code: detects ' . $lang, ilus_code_detect( $text ) === $lang );
+}
+$check( 'code: empty block shows nothing to visitors', false === strpos( do_shortcode( '[ilu_code][/ilu_code]' ), '<pre>' ) );
+$check( 'code: preview shows it too', false !== strpos( ilus_render_own( "[ilu_code]\n<b>\n\nx\n[/ilu_code]" ), "<code>&lt;b&gt;\n\nx</code>" ) );
+require_once ILUS_DIR . '/inc/schema.php';
+$dashicons = (string) file_get_contents( ABSPATH . WPINC . '/css/dashicons.css' );
+foreach ( ilus_schema() as $tag => $entry ) {
+	$check( 'builder: the tile icon of ' . $tag . ' exists', 1 === preg_match( '/\.dashicons-' . preg_quote( $entry['icon'], '/' ) . '::?before/', $dashicons ) );
+}
+$check( 'code: in the builder', isset( ilus_schema()['code'] ) );
 
 echo $fails ? "\n$fails FAILED\n" : "\nall passed\n";
