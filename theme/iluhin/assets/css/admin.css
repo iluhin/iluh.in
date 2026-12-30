@@ -292,3 +292,11 @@ button.ilu-past:focus-visible { outline: 2px solid var(--acc); outline-offset: 2
 /* the note of the picked option (background motion): always visible, links in the accent colour */
 .ilu-note { margin: 2px 0 0; padding: 8px 12px; border-left: 3px solid var(--acc); border-radius: 0 8px 8px 0; background: color-mix(in oklab, var(--acc) 7%, var(--card)); color: var(--soft); font-size: 12.5px; line-height: 1.5; }
 .ilu-note a { color: color-mix(in oklab, var(--acc) 70%, var(--ink)); font-weight: 600; }
+
+/* client projects ticked on a tariff page */
+.ilu-works { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin: 8px 0; }
+.ilu-works__o { display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid #dcdcde; border-radius: 10px; cursor: pointer; }
+.ilu-works__o:has(input:checked) { border-color: var(--acc); }
+.ilu-works__o input { flex: none; margin: 0 !important; accent-color: var(--acc); }
+.ilu-works__o :is(img, i) { flex: none; width: 72px; height: 45px; border-radius: 6px; object-fit: cover; object-position: top; background: #f0f0f1; }
+.ilu-works__o b, .ilu-works__o small { display: block; }

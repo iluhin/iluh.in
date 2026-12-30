@@ -1534,6 +1534,47 @@ html.has-modal { overflow: hidden; }
 .tplans__bar { position: relative; height: 4px; margin: 10px 0 2px; border-radius: 4px; background: var(--line); overflow: hidden; }
 .tplans__bar::after { content: ""; position: absolute; inset: 0 auto 0 0; width: calc(var(--p) * 100%); border-radius: inherit; background: var(--acc); }
 .tplans small { font-size: 12.5px; color: var(--dim); }
+/* client projects of a plan, or the workbench note while there are none */
+.twork { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 0; padding: 0; }
+.twork > li { display: flex; flex-direction: column; overflow: hidden; border-radius: 20px; border: 1px solid var(--line); background: color-mix(in oklab, var(--bg2) 55%, transparent); transition: border-color .3s; }
+.twork > li:hover { border-color: color-mix(in oklab, var(--acc) 55%, transparent); }
+.twork > li:only-child { grid-column: 1 / -1; }
+.twork__pic { display: block; overflow: hidden; border-bottom: 1px solid var(--line); }
+.twork__pic img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top center; transition: transform .8s var(--ease); }
+.twork > li:hover img { transform: scale(1.03); }
+.twork__text { flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 20px 22px 22px; }
+.twork h3 { margin: 0; font-size: 22px; font-weight: 500; line-height: 1.15; }
+.twork p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--soft); }
+.twork__acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; padding-top: 8px; }
+.twork__acts .btn { padding: 11px 16px; font-size: 13px; }
+.tbench { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 28px 36px; align-items: center; padding: 28px; border-radius: 24px; border: 1px dashed color-mix(in oklab, var(--acc) 45%, var(--line)); }
+.tbench__draft { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 12px 1.6fr 10px 1fr; gap: 12px; aspect-ratio: 16 / 11; padding: 18px; border-radius: 16px; border: 1px solid var(--line);
+  background: linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 22px 22px, linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 22px 22px, var(--bg2); }
+.tbench__draft span { border: 1px dashed var(--dim); border-radius: 8px; background: color-mix(in oklab, var(--acc) 22%, var(--bg2)); }
+.tbench__draft span:nth-child(-n+3) { grid-column: 1 / -1; }
+.tbench__draft span:nth-child(3) { width: 62%; }
+.tbench__draft b { position: absolute; left: 62%; top: 44%; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--acc); color: var(--on-acc); box-shadow: 0 10px 24px -10px rgba(0,0,0,.6); }
+.tbench h3 { margin: 0 0 12px; font-size: clamp(26px, 2.4vw, 34px); font-weight: 500; line-height: 1.05; }
+.tbench p { margin: 0; line-height: 1.6; color: var(--soft); }
+.tbench__steps { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 18px 0 20px; padding: 0; }
+.tbench__steps li { padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line); font-size: 13px; color: var(--soft); }
+@media (max-width: 760px) { .twork, .tbench { grid-template-columns: minmax(0, 1fr); } .tbench { padding: 18px; } }
+@media (prefers-reduced-motion: no-preference) {
+  .tbench__draft span { animation: tbench-fill 12s infinite both; }
+  .tbench__draft span:nth-child(2) { animation-delay: .7s; }
+  .tbench__draft span:nth-child(3) { animation-delay: 1.4s; }
+  .tbench__draft span:nth-child(4) { animation-delay: 2.1s; }
+  .tbench__draft span:nth-child(5) { animation-delay: 2.8s; }
+  .tbench__draft span:nth-child(6) { animation-delay: 3.5s; }
+  .tbench__draft b { animation: tbench-pen 12s var(--ease) infinite; }
+  .tbench__steps li { animation: tbench-step 12s infinite; }
+  .tbench__steps li:nth-child(2) { animation-delay: 3s; }
+  .tbench__steps li:nth-child(3) { animation-delay: 6s; }
+  .tbench__steps li:nth-child(4) { animation-delay: 9s; }
+}
+@keyframes tbench-fill { 0% { background-color: transparent; opacity: .45; } 10%, 66% { background-color: color-mix(in oklab, var(--acc) 22%, var(--bg2)); opacity: 1; } 78%, 100% { background-color: transparent; opacity: .45; } }
+@keyframes tbench-pen { 0%, 100% { left: 6%; top: 4%; } 8% { left: 78%; top: 28%; } 16% { left: 46%; top: 56%; } 24% { left: 12%; top: 72%; } 32% { left: 46%; top: 74%; } 40%, 72% { left: 80%; top: 72%; } }
+@keyframes tbench-step { 0%, 25%, 100% { border-color: var(--line); color: var(--soft); } 4%, 21% { border-color: var(--acc); color: var(--acc-ink); } }
 .tcta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 32px; margin-top: 24px; padding: 32px 36px; border-radius: 24px; }
 .tcta h2 { font: 500 clamp(28px, 2.8vw, 40px)/1.05 Oswald, sans-serif; text-transform: uppercase; }
 .tcta p { margin-top: 8px; color: var(--soft); }

@@ -2,7 +2,7 @@
 /**
  * Boxes of a tariff page in "Редактировать страницу": which plan the page shows with that plan's
  * name, price and items (stored in the theme settings, the same as "Мой сайт" → "Тарифы"), and
- * the page's own lead text and screenshots (post meta _iluhin_tariff).
+ * the page's own lead text, screenshots and client projects (post meta _iluhin_tariff).
  *
  * @package   Iluhin
  * @copyright 2026 Ilya Anisimov. All rights reserved.
@@ -77,7 +77,10 @@ function iluhin_tariff_page_box( $post ) {
 		iluhin_admin_field( "iluhin_tariff[page][$key]", $field, $meta[ $key ], "tariff-page-$key" );
 	}
 	echo '</div></details>';
-	echo '<p class="ilu-box__note">Ниже на странице сами собираются блоки «Что входит», «Отзывы» и «Все тарифы». Текст из редактора страницы идёт в блок «Подробно».</p>';
+	iluhin_tariff_card( 'Работы' );
+	iluhin_dev_picker( 'iluhin_tariff[page][works]', $meta['works'] );
+	echo '</div></details>';
+	echo '<p class="ilu-box__note">Ниже на странице сами собираются блоки «Что входит», «Работы», «Отзывы» и «Все тарифы». Текст из редактора страницы идёт в блок «Подробно».</p>';
 	echo '</div>';
 }
 

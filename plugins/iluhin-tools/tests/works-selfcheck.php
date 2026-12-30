@@ -212,9 +212,11 @@ if ( function_exists( 'iluhin_tariff_relink' ) ) {
 	$clean = iluhin_tariff_clean( array( 'lead' => '<b>hi</b>', 'shots' => array( array( 'image' => '7' ), array( 'image' => '0', 'title' => 'no image' ), 'junk' ) ) );
 	$check( 'tariff: a screenshot without caption is kept', array( array( 'title' => '', 'image' => 7 ) ) === $clean['shots'] );
 	$check( 'tariff: lead is plain text', 'hi' === $clean['lead'] );
-	$check( 'tariff: junk meta is empty', array( 'lead' => '', 'look' => 'band', 'shots' => array() ) === iluhin_tariff_clean( 'x' ) );
+	$check( 'tariff: junk meta is empty', array( 'lead' => '', 'look' => 'band', 'shots' => array(), 'works' => array() ) === iluhin_tariff_clean( 'x' ) );
 	$check( 'tariff: a known slider look is kept', 'peek' === iluhin_tariff_clean( array( 'look' => 'peek' ) )['look'] );
 	$check( 'tariff: an unknown slider look falls back', 'band' === iluhin_tariff_clean( array( 'look' => 'evil' ) )['look'] );
+	$check( 'tariff: project ids are cleaned and unique', array( 'mira', 'ab12' ) === iluhin_tariff_clean( array( 'works' => array( 'mira', 'ab12', 'mira', '', array( 'x' ) ) ) )['works'] );
+	$check( 'tariff: a deleted project drops out', array() === iluhin_dev_works( array( 'no-such-project' ) ) );
 	$all = iluhin_tariffs_page_id();
 	$check( 'tariffs: the page with all plans has its own boxes', ! $all || 'tariffs' === iluhin_page_kind( get_post( $all ) ) );
 	$check( 'tariffs: without the page the link leads to the section', $all ? get_permalink( $all ) === iluhin_tariffs_url() : home_url( '/#prices' ) === iluhin_tariffs_url() );

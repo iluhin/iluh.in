@@ -1,7 +1,7 @@
 <?php
 /**
  * One plan of the "Тарифы" section: header with price and a screenshot, then numbered blocks
- * (what is included, examples, details, reviews, other plans) and a closing call to action.
+ * (what is included, examples, details, client projects, reviews, other plans) and a closing call to action.
  * Name, price and items come from the theme settings, screenshots and text from the page.
  * Template Name: Тариф
  *
@@ -32,6 +32,7 @@ $shots  = $about['shots'];
 $text   = $about['text'];
 $lead   = $about['lead'];
 $topic  = 'Тариф «' . $plan['name'] . '»';
+$works  = $about['works'];
 $back   = iluhin_tariffs_url();
 
 // three reviews picked at random on each visit, the rest turn in a slider card after them
@@ -65,6 +66,7 @@ $blocks = array_keys(
 			'inc'     => (bool) $items,
 			'shots'   => count( $shots ) > 1,
 			'more'    => $legacy ? (bool) $text : '' !== trim( wp_strip_all_tags( $html ) ),
+			'works'   => true, // without projects a "new ones are on the way" note stands here
 			'reviews' => (bool) $reviews,
 			'plans'   => count( $plans ) > 1,
 		)
@@ -166,6 +168,50 @@ $head = static function ( $key, $title ) use ( $blocks ) {
 			</div>
 		</section>
 	<?php endif; ?>
+
+	<section class="cvs">
+		<?php $head( 'works', 'Работы' ); ?>
+		<div class="cvs__body">
+			<?php if ( $works ) : ?>
+				<ul class="twork">
+					<?php foreach ( $works as $w ) : ?>
+						<li data-r>
+							<?php if ( $w['cover'] ) : ?>
+								<span class="twork__pic"><img src="<?php echo esc_url( $w['cover'] ); ?>" alt="" loading="lazy" decoding="async"></span>
+							<?php endif; ?>
+							<div class="twork__text">
+								<h3><?php echo esc_html( $w['name'] ); ?></h3>
+								<?php if ( $w['text'] ) : ?>
+									<p><?php echo esc_html( $w['text'] ); ?></p>
+								<?php endif; ?>
+								<div class="twork__acts">
+									<?php if ( $w['url'] ) : ?>
+										<a class="btn btn--acc" href="<?php echo esc_url( $w['url'] ); ?>" target="_blank" rel="noopener" aria-label="<?php echo esc_attr( 'Открыть демо: ' . $w['name'] ); ?>">Открыть демо <?php echo iluhin_icon( 'arrow-up-right' ); // phpcs:ignore ?></a>
+									<?php endif; ?>
+									<a class="btn btn--glass glass" href="#discuss" data-discuss="<?php echo esc_attr( $topic . ', похоже на «' . $w['name'] . '»' ); ?>">Хочу похожий</a>
+								</div>
+							</div>
+						</li>
+					<?php endforeach; ?>
+				</ul>
+			<?php else : ?>
+				<div class="tbench" data-r>
+					<div class="tbench__draft" aria-hidden="true">
+						<span></span><span></span><span></span><span></span><span></span><span></span>
+						<b><?php echo iluhin_icon( 'pen-nib' ); // phpcs:ignore ?></b>
+					</div>
+					<div class="tbench__text">
+						<h3>На верстаке</h3>
+						<p>Работы для этого тарифа ещё в мастерской. Я тщательно выбираю темы, перебираю идеи и довожу до конца только те концепции, под которыми готов подписаться.</p>
+						<ol class="tbench__steps">
+							<li>Тема</li><li>Идея</li><li>Концепция</li><li>Сборка</li>
+						</ol>
+						<a class="btn btn--glass glass" href="#discuss" data-discuss="<?php echo esc_attr( $topic . ', своя тема' ); ?>">Предложить тему <?php echo iluhin_icon( 'arrow-right' ); // phpcs:ignore ?></a>
+					</div>
+				</div>
+			<?php endif; ?>
+		</div>
+	</section>
 
 	<?php if ( in_array( 'reviews', $blocks, true ) ) : ?>
 		<section class="cvs">

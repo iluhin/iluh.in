@@ -93,7 +93,7 @@ function iluhin_tariff_fields() {
 	);
 }
 
-/** A tariff page's own values, cleaned: lead text and screenshot rows with an image. */
+/** A tariff page's own values, cleaned: lead text, screenshot rows with an image, ids of ILUHIN DEV projects. */
 function iluhin_tariff_clean( $raw ) {
 	$raw   = is_array( $raw ) ? $raw : array();
 	$shots = array();
@@ -111,6 +111,7 @@ function iluhin_tariff_clean( $raw ) {
 		'lead'  => sanitize_textarea_field( isset( $raw['lead'] ) ? (string) $raw['lead'] : '' ),
 		'look'  => isset( $raw['look'] ) && isset( $looks[ $raw['look'] ] ) ? (string) $raw['look'] : 'band',
 		'shots' => $shots,
+		'works' => iluhin_dev_ids( isset( $raw['works'] ) ? $raw['works'] : array() ),
 	);
 }
 
@@ -192,6 +193,7 @@ function iluhin_tariff_page( $page_id ) {
 		'text'   => $text,
 		'lead'   => $lead,
 		'look'   => $meta['look'],
+		'works'  => iluhin_dev_works( $meta['works'] ),
 		// each shot: picture, caption, full size for the viewer
 		'shots'  => $own ? $own : array_map( static fn( $src ) => array( $src, '', $src ), $legacy ? $legacy['shots'] : array() ),
 	);
