@@ -17,25 +17,38 @@ if ( ! $plans ) {
 }
 $open = (int) array_search( true, array_map( static fn( $p ) => ! empty( $p['featured'] ), $plans ), true ); // starts on the highlighted plan
 $rows = array(); // item => indexes of the plans that include it
+$vals = array(); // item => plan index => value, only for items with values
 foreach ( $plans as $i => $p ) {
 	foreach ( iluhin_plan_items( $p ) as $it ) {
 		$rows += array( $it[0] => array() );
 		if ( $it[1] ) {
 			$rows[ $it[0] ][] = $i;
+			if ( '' !== $it[2] ) {
+				$vals[ $it[0] ][ $i ] = $it[2];
+			}
 		}
 	}
 }
-$chip = static function ( $k, $item, $in ) use ( $plans, $open ) {
+/** The value of an item in one plan; main.js swaps it when the plan changes. */
+$value = static function ( $item, $plan ) use ( $vals ) {
+	if ( empty( $vals[ $item ] ) ) {
+		return '';
+	}
+	$now = isset( $vals[ $item ][ $plan ] ) ? $vals[ $item ][ $plan ] : '';
+	return sprintf( ' <b class="pval" data-vals="%s">%s</b>', esc_attr( wp_json_encode( (object) $vals[ $item ], JSON_UNESCAPED_UNICODE ) ), esc_html( $now ) );
+};
+$chip = static function ( $k, $item, $in ) use ( $plans, $open, $value ) {
 	$from = $plans[ $in[0] ]['name'];
 	$has  = in_array( $open, $in, true );
 	printf(
-		'<button type="button" class="pdrop__chip" data-k="%d" data-in="%s"%s><span class="pdrop__dot">%s%s</span><span class="pdrop__label">%s</span><em>%s</em></button>',
+		'<button type="button" class="pdrop__chip" data-k="%d" data-in="%s"%s><span class="pdrop__dot">%s%s</span><span class="pdrop__label">%s%s</span><em>%s</em></button>',
 		(int) $k,
 		esc_attr( implode( ',', $in ) ),
 		$has ? ' disabled' : '',
 		iluhin_icon( 'check' ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		iluhin_icon( 'plus' ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		esc_html( $item ),
+		$value( $item, $has ? $open : $in[0] ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside
 		esc_html( $from )
 	);
 };
@@ -64,7 +77,7 @@ $keys = array_flip( array_keys( $rows ) );
 					<?php foreach ( $rows as $item => $in ) : ?>
 						<li>
 							<?php if ( count( $in ) === count( $plans ) ) : ?>
-								<span class="pdrop__base"><?php echo iluhin_icon( 'check' ); // phpcs:ignore ?><?php echo esc_html( $item ); ?></span>
+								<span class="pdrop__base"><?php echo iluhin_icon( 'check' ); // phpcs:ignore ?><span class="pdrop__label"><?php echo esc_html( $item ) . $value( $item, $open ); // phpcs:ignore -- escaped inside ?></span></span>
 							<?php else : ?>
 								<span class="pdrop__off"<?php echo in_array( $open, $in, true ) ? ' aria-hidden="true"' : ''; ?>><i></i><?php echo esc_html( $item ); ?><span class="screen-reader-text"> (не входит)</span></span>
 								<?php

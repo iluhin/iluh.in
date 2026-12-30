@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-/** Items of a plan: list of array( label, included ). A leading minus means "not included". */
+/** Items of a plan: list of array( label, included, value ). A leading minus means "not included", "Label: value" gives the plan its own value. */
 function iluhin_plan_items( $plan ) {
 	$out = array();
 	foreach ( preg_split( '/\R/u', (string) $plan['features'] ) as $line ) {
@@ -18,10 +18,16 @@ function iluhin_plan_items( $plan ) {
 		$off  = '-' === substr( $line, 0, 1 );
 		$line = ltrim( $line, '- ' );
 		if ( '' !== $line ) {
-			$out[] = array( $line, ! $off );
+			$pair  = preg_split( '/:\s+/u', $line, 2 );
+			$out[] = array( $pair[0], ! $off, ! $off && isset( $pair[1] ) ? $pair[1] : '' );
 		}
 	}
 	return $out;
+}
+
+/** A plan item for output: its label and, if the plan has one, its value. */
+function iluhin_plan_label( $it ) {
+	return '<span>' . esc_html( $it[0] ) . ( '' !== $it[2] ? ' <b class="pval">' . esc_html( $it[2] ) . '</b>' : '' ) . '</span>';
 }
 
 /** Page id of a plan, 0 if none. */

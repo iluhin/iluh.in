@@ -111,7 +111,7 @@ $head = static function ( $key, $title ) use ( $blocks ) {
 			<div class="cvs__body">
 				<ul class="tinc">
 					<?php foreach ( $on as $it ) : ?>
-						<li data-r><?php echo iluhin_icon( 'check' ); // phpcs:ignore ?><?php echo esc_html( $it[0] ); ?></li>
+						<li data-r><?php echo iluhin_icon( 'check' ); // phpcs:ignore ?><?php echo iluhin_plan_label( $it ); // phpcs:ignore -- escaped inside ?></li>
 					<?php endforeach; ?>
 				</ul>
 				<?php if ( $off ) : ?>

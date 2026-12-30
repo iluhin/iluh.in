@@ -1580,6 +1580,12 @@ html.has-modal { overflow: hidden; }
 .tcta p { margin-top: 8px; color: var(--soft); }
 .ptable__more { display: inline-block; margin-top: 8px; font-size: 13px; font-weight: 400; color: var(--acc-ink); text-underline-offset: 3px; }
 
+/* what exactly a plan gives for an item, "Label: value" in the settings */
+.pval { display: inline-block; white-space: nowrap; padding: 1px 8px; border-radius: 7px; background: color-mix(in oklab, var(--acc) 14%, transparent); font-size: .9em; font-weight: 600; line-height: 1.35; color: var(--acc-ink); }
+.pval:empty { display: none; }
+.pdrop__chip .pval { background: color-mix(in oklab, currentColor 14%, transparent); color: inherit; }
+.pdrop__rows .pdrop__chip:has(.pval) em { display: none; } /* the value belongs to the open plan, not to the first one that has the item */
+
 /* ---------- pricing views: plan cards and a plan per row ---------- */
 .pplans { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
 .pplans--cards { grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); align-items: stretch; }

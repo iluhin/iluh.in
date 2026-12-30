@@ -217,6 +217,8 @@ if ( function_exists( 'iluhin_tariff_relink' ) ) {
 	$check( 'tariff: an unknown slider look falls back', 'band' === iluhin_tariff_clean( array( 'look' => 'evil' ) )['look'] );
 	$check( 'tariff: project ids are cleaned and unique', array( 'mira', 'ab12' ) === iluhin_tariff_clean( array( 'works' => array( 'mira', 'ab12', 'mira', '', array( 'x' ) ) ) )['works'] );
 	$check( 'tariff: a deleted project drops out', array() === iluhin_dev_works( array( 'no-such-project' ) ) );
+	$check( 'tariff: items carry a value of their plan', array( array( 'A', true, '' ), array( 'B', true, '1: 2' ), array( 'C', false, '' ), array( 'x:y', true, '' ) ) === iluhin_plan_items( array( 'features' => "A\nB: 1: 2\n-C: z\nx:y" ) ) );
+	$check( 'tariff: label and value are escaped', false === strpos( iluhin_plan_label( array( '<i>', true, '<u>' ) ), '<i>' ) && false === strpos( iluhin_plan_label( array( '<i>', true, '<u>' ) ), '<u>' ) );
 	$all = iluhin_tariffs_page_id();
 	$check( 'tariffs: the page with all plans has its own boxes', ! $all || 'tariffs' === iluhin_page_kind( get_post( $all ) ) );
 	$check( 'tariffs: without the page the link leads to the section', $all ? get_permalink( $all ) === iluhin_tariffs_url() : home_url( '/#prices' ) === iluhin_tariffs_url() );

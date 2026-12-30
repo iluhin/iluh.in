@@ -631,6 +631,10 @@
       prices.style.setProperty("--at", at);
       [...prices.children].forEach((b, i) => (i === at ? b.removeAttribute("aria-hidden") : b.setAttribute("aria-hidden", "true")));
       acts.forEach((a, i) => { a.hidden = i !== at; });
+      root.querySelectorAll("[data-vals]").forEach((b) => { // an item outside the plan shows what the plan it opens gives
+        const vals = JSON.parse(b.dataset.vals), chip = chips.find(({ el }) => el.contains(b));
+        b.textContent = vals[!chip || chip.plans.includes(at) ? at : chip.plans[0]] ?? "";
+      });
       if (!pile) return;
 
       const was = chips.map((c) => ({ xy: spot(c.el), rot: tilt(c.el), off: c.el.parentNode === pile })), high = pile.offsetHeight;

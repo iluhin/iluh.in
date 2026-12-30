@@ -16,10 +16,10 @@ defined( 'ABSPATH' ) || exit;
 $s     = iluhin_get( 'prices' );
 $view  = $args['view'];
 $plans = array_values( (array) $s['plans'] );
-$rows  = array(); // item => array( plan index => included )
+$rows  = array(); // item => array( plan index => value, true without one, false if not included )
 foreach ( $plans as $i => $p ) {
 	foreach ( iluhin_plan_items( $p ) as $it ) {
-		$rows[ $it[0] ][ $i ] = $it[1];
+		$rows[ $it[0] ][ $i ] = $it[1] && '' !== $it[2] ? $it[2] : $it[1];
 	}
 }
 $buttons = (bool) $s['button']; // the popup form works even with the Contacts section hidden
@@ -57,7 +57,7 @@ $open    = (int) array_search( true, array_map( static fn( $p ) => ! empty( $p['
 				</div>
 				<ul class="pplan__items">
 					<?php foreach ( iluhin_plan_items( $p ) as $it ) : ?>
-						<li class="<?php echo $it[1] ? '' : 'is-off'; ?>"><?php echo $it[1] ? iluhin_icon( 'check' ) : '<span class="ptable__no" aria-hidden="true"></span>'; // phpcs:ignore ?><?php echo esc_html( $it[0] ); ?><?php echo $it[1] ? '' : '<span class="screen-reader-text"> (не входит)</span>'; ?></li>
+						<li class="<?php echo $it[1] ? '' : 'is-off'; ?>"><?php echo $it[1] ? iluhin_icon( 'check' ) : '<span class="ptable__no" aria-hidden="true"></span>'; // phpcs:ignore ?><?php echo iluhin_plan_label( $it ); // phpcs:ignore -- escaped inside ?><?php echo $it[1] ? '' : '<span class="screen-reader-text"> (не входит)</span>'; ?></li>
 					<?php endforeach; ?>
 				</ul>
 				<div class="pplan__acts">
@@ -81,8 +81,8 @@ $open    = (int) array_search( true, array_map( static fn( $p ) => ! empty( $p['
 			$base    = '';
 			if ( 'cards' !== $view ) {
 				// a row or a step shows what this plan adds to the one before it, not the whole list again
-				$had   = $prev ? array_column( array_filter( iluhin_plan_items( $prev ), fn( $it ) => $it[1] ), 0 ) : array();
-				$items = array_filter( $items, fn( $it ) => $it[1] && ! in_array( $it[0], $had, true ) );
+				$had   = $prev ? array_filter( iluhin_plan_items( $prev ), fn( $it ) => $it[1] ) : array();
+				$items = array_filter( $items, fn( $it ) => $it[1] && ! in_array( $it, $had, true ) ); // a new value counts as added
 				$base  = $had ? $prev['name'] : '';
 			}
 			$prev = $p;
@@ -97,7 +97,7 @@ $open    = (int) array_search( true, array_map( static fn( $p ) => ! empty( $p['
 						<li class="is-base"><?php echo esc_html( 'Всё из «' . $base . '»' ); ?></li>
 					<?php endif; ?>
 					<?php foreach ( $items as $it ) : ?>
-						<li class="<?php echo $it[1] ? '' : 'is-off'; ?>"><?php echo $it[1] ? iluhin_icon( 'check' ) : '<span class="ptable__no" aria-hidden="true"></span>'; // phpcs:ignore ?><?php echo esc_html( $it[0] ); ?><?php echo $it[1] ? '' : '<span class="screen-reader-text"> (не входит)</span>'; ?></li>
+						<li class="<?php echo $it[1] ? '' : 'is-off'; ?>"><?php echo $it[1] ? iluhin_icon( 'check' ) : '<span class="ptable__no" aria-hidden="true"></span>'; // phpcs:ignore ?><?php echo iluhin_plan_label( $it ); // phpcs:ignore -- escaped inside ?><?php echo $it[1] ? '' : '<span class="screen-reader-text"> (не входит)</span>'; ?></li>
 					<?php endforeach; ?>
 				</ul>
 				<?php if ( $buttons || $page_id ) : ?>
@@ -145,7 +145,9 @@ $open    = (int) array_search( true, array_map( static fn( $p ) => ! empty( $p['
 					<th scope="row"><?php echo esc_html( $item ); ?></th>
 					<?php foreach ( $plans as $i => $p ) : ?>
 						<td<?php echo $p['featured'] ? ' class="is-pro"' : ''; ?>>
-							<?php if ( ! empty( $has[ $i ] ) ) : ?>
+							<?php if ( ! empty( $has[ $i ] ) && is_string( $has[ $i ] ) ) : ?>
+								<b class="pval"><?php echo esc_html( $has[ $i ] ); ?></b>
+							<?php elseif ( ! empty( $has[ $i ] ) ) : ?>
 								<?php echo iluhin_icon( 'check', 'ptable__yes' ); // phpcs:ignore ?><span class="screen-reader-text">входит</span>
 							<?php else : ?>
 								<span class="ptable__no" aria-hidden="true"></span><span class="screen-reader-text">не входит</span>
